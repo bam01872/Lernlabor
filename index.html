@@ -575,7 +575,7 @@ M.push({g:'Mechanik',name:'Hebel',desc:'Hebelgesetz: Im Gleichgewicht ist das li
  f(s){
   const M1=s.F1*s.l1,M2=s.F2*s.l2,bal=Math.abs(M1-M2)/Math.max(M1,M2)<.005,dg=bal?0:15*Math.tanh(3*(M1-M2)/Math.max(M1,M2)),r=-rad(dg),px=320,py=132,sc=Math.min(150,280/Math.max(s.l1,s.l2)),co=Math.cos(r),si=Math.sin(r);
   /* v146: Balken füllt die Breite; bis 1,85 m fester Maßstab 150 px/m, darüber wird verkleinert (Maßstabsbalken unten links) */
-  let h=`<polygon points="${px},${py} ${px-46},${py+88} ${px+46},${py+88}" fill="var(--mute)" stroke="var(--ink)" stroke-width="2.5"/><line x1="${px-80}" x2="${px+80}" y1="${py+88}" y2="${py+88}" stroke="var(--ink)" stroke-width="5"/><path d="M${px-sc/2} ${py+118}v8h${sc}v-8" fill="none" stroke="var(--mute)" stroke-width="2"/>${T(px+sc/2+6,py+127,'1 m','t2')}<g transform="rotate(${-dg} ${px} ${py})"><line x1="${px-s.l1*sc-14}" x2="${px+s.l2*sc+14}" y1="${py}" y2="${py}" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>${T(px-s.l1*sc/2,py-16,'l₁ = '+nf(s.l1)+' m','t2','middle')}${T(px+s.l2*sc/2,py-16,'l₂ = '+nf(s.l2)+' m','t2','middle')}</g><circle cx="${px}" cy="${py}" r="9" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`;
+  let h=`<polygon points="${px},${py} ${px-46},${py+88} ${px+46},${py+88}" fill="var(--mute)" stroke="var(--ink)" stroke-width="2.5"/><line x1="${px-80}" x2="${px+80}" y1="${py+88}" y2="${py+88}" stroke="var(--ink)" stroke-width="5"/><path d="M${px-sc/2} ${py+118}v8h${sc}v-8" fill="none" stroke="var(--mute)" stroke-width="2"/>${T(px+sc/2+6,py+127,'1 m','t2')}<g transform="rotate(${-dg} ${px} ${py})"><line x1="${px-s.l1*sc-14}" x2="${px+s.l2*sc+14}" y1="${py}" y2="${py}" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>${T(Math.min(px-s.l1*sc/2,px-50),py-16,'l₁ = '+nf(s.l1)+' m','t2','middle')}${T(Math.max(px+s.l2*sc/2,px+50),py-16,'l₂ = '+nf(s.l2)+' m','t2','middle')}</g><circle cx="${px}" cy="${py}" r="9" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`;
   [[[px-s.l1*sc*co,py-s.l1*sc*si],s.F1,'F₁'],[[px+s.l2*sc*co,py+s.l2*sc*si],s.F2,'F₂']].forEach(([p,F,n])=>{const q=30+16*Math.cbrt(F/100);
    h+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--ink)"/><line x1="${p[0]}" x2="${p[0]}" y1="${p[1]}" y2="${p[1]+14}" stroke="var(--ink)" stroke-width="2"/><rect class="box" x="${p[0]-q/2}" y="${p[1]+14}" width="${q}" height="${q}" rx="3"/>${T(p[0],p[1]+19+q/2,n,'t1','middle')}${T(p[0],p[1]+30+q,fmt(F,'N'),'t2','middle')}`});
   h+=T(320,26,bal?'Gleichgewicht':M1>M2?'Links sinkt (M₁ > M₂)':'Rechts sinkt (M₂ > M₁)','t1','middle')+T(20,48,'M₁ = '+fmt(M1,'N·m'),'t2')+T(620,48,'M₂ = '+fmt(M2,'N·m'),'t2','end');
@@ -2460,7 +2460,7 @@ fm(FP,MF,'Gesetz von Hooke','Die Federkraft ist proportional zur Dehnung: F = D 
  d+=`<ellipse cx="${cx+3}" cy="${ym+hm+6}" rx="${wm*.7}" ry="5" fill="url(#g-shad)"/><path d="M${xl} ${ym}V${ym+hm}A${wm/2} ${wm*.16} 0 0 0 ${xl+wm} ${ym+hm}V${ym}Z" fill="#a16207"/><path d="M${xl} ${ym}V${ym+hm}A${wm/2} ${wm*.16} 0 0 0 ${xl+wm} ${ym+hm}V${ym}Z" fill="url(#g-cyl)" stroke="var(--ink)" stroke-width="1.8"/><ellipse cx="${cx}" cy="${ym}" rx="${wm/2}" ry="${wm*.16}" fill="#d4a24c" stroke="var(--ink)" stroke-width="1.8"/><circle cx="${cx}" cy="${ym-3}" r="3.5" fill="none" stroke="var(--ink)" stroke-width="2"/>`+SXT(cx,ym+hm/2+8,nf(s.m)+' kg',13,'middle','#fff',800);
  const yr0=y1+len0-18+16,yr1=ym;d+=`<rect x="172" y="30" width="22" height="250" fill="#fde68a" stroke="var(--ink)" stroke-width="1.5"/>`+Array.from({length:26},(_,i)=>`<line x1="172" x2="${i%5?179:185}" y1="${30+i*10}" y2="${30+i*10}" stroke="var(--ink)" stroke-width="1"/>`).join('')+`<line x1="${cx+wm/2+4}" x2="172" y1="${yr0}" y2="${yr0}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${cx+wm/2+4}" x2="172" y1="${yr1}" y2="${yr1}" stroke="var(--red)" stroke-width="1.5"/>`+(yr1-yr0>6?`<path d="M204 ${yr0}V${yr1}" stroke="var(--red)" stroke-width="2"/><path d="M199 ${yr0}h10M199 ${yr1}h10" stroke="var(--red)" stroke-width="2"/>`:'')+T(212,(yr0+yr1)/2+5,'Δl = '+nf(dl*100)+' cm','t2')+T(200,yr0-6,'ohne Masse','t2')+(4*(s.l0+dl*100)>210?`<text class="t2" x="183" y="299" text-anchor="middle" style="fill:var(--red);font-weight:700">Feder überdehnt:</text><text class="t2" x="183" y="315" text-anchor="middle" style="fill:var(--red)">Maßstab zu kurz</text>`:'');
  /* Kraftpfeile links neben dem Massestück: Federkraft F_D nach oben, Gewichtskraft F_G gleich groß nach unten; Platz für die Beschriftung über vb mit negativem x */
- const LF=FLIN(F,6.6*G,16,56),xa=xl-10,yd=ym+2-LF/2,yg=ym+hm+LF/2;d+=AR(xa,ym+2,0,-LF,'var(--flow)')+T(xa-6,yd-2,'F_D','t1','end')+T(xa-6,yd+13,'Federkraft','t2','end')+AR(xa,ym+hm,0,LF,'var(--red)')+T(xa-6,yg-2,'F_G','t1','end')+T(xa-6,yg+13,'Gewichtskraft','t2','end');
+ const LF=FLIN(F,6.6*G,16,56),xa=xl-10,yd=ym+2-LF/2,yg=ym+hm+LF/2;d+=AR(xa,ym+2,0,-LF,'var(--flow)')+T(xa-6,yd-2,'F_D','t1','end')+T(xa-6,yd+16,'Federkraft','t2','end')+AR(xa,ym+hm,0,LF,'var(--red)')+T(xa-6,yg-2,'F_G','t1','end')+T(xa-6,yg+16,'Gewichtskraft','t2','end');
  return{d,vb:'-70 0 710 350',
  pl:[x=>s.D*x,xm,s.D*xm,dl,'Δl in m','F_D in N (Federkraft)'],res:[[fmt(F,'N'),'Kraft F'],[nf(dl*100)+' cm','Dehnung Δl'],[fmt(E,'J'),'Spannenergie']],rows:[['D',nf(s.D)+' N/m'],['neue Länge',nf(s.l0+dl*100)+' cm']],st:[['F = m · g',fmt(F,'N')],['F = D · Δl',`Δl = ${fmt(F,'N')} / ${nf(s.D)} N/m = ${nf(dl*100)} cm`],['E = ½ · D · Δl²',fmt(E,'J')]]}});
 /* Hydraulik und Pneumatik */
@@ -3192,7 +3192,7 @@ const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152
 const gz=(z,i)=>{const r=j=>{const x=Math.sin(z*97.3+j*131.7)*43758.5453;return x-Math.floor(x)};return Math.sqrt(-2*Math.log(r(2*i)+1e-9))*Math.cos(2*PI*r(2*i+1))};
 const DOTS=(d,ln)=>{const lo=d.v[0],hi=d.v[d.n-1],rg=Math.max(hi-lo,1e-9),X=x=>60+(x-lo)/rg*520,c={};let h=`<line x1="40" x2="600" y1="220" y2="220" stroke="var(--wire)" stroke-width="2"/>`;
  d.v.forEach(x=>{c[x]=(c[x]||0)+1;h+=`<circle cx="${X(x)}" cy="${Math.max(40,210-c[x]*17)}" r="7" fill="var(--flow)" opacity=".75" stroke="var(--ink)"/>`});
- ln.forEach(([v,col,l],i)=>{h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${34+i*16}" y2="220" stroke="${col}" stroke-width="3" stroke-dasharray="${i?'6 4':'0'}"/>`+T(Math.min(Math.max(X(v),90),550),30+i*16,l+' '+nf(v),'t2','middle')});
+ ln.forEach(([v,col,l],i)=>{h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${34+i*19}" y2="220" stroke="${col}" stroke-width="3" stroke-dasharray="${i?'6 4':'0'}"/>`+T(Math.min(Math.max(X(v),90),550),28+i*19,l+' '+nf(v),'t2','middle')});
  return h+T(60,246,nf(lo),'t2','middle')+T(580,246,nf(hi),'t2','middle')};
 fm(FS,LM,'Mittelwert, Median & Modalwert','Gib Deine Messreihe ein, Werte durch Leerzeichen oder Semikolon getrennt (Dezimalkomma ist erlaubt). Mittelwert, Median und Modalwert beschreiben die Mitte der Daten.',[['d','Daten','txt',DEF]],
  s=>{const d=SS(nums(s.d)),mo=d.mx==1?'keiner':d.mo.length>3?'mehrere':d.mo.map(x=>nf(x)).join('; ');
@@ -3264,7 +3264,7 @@ fm(FS,QM,'Prozess- & Maschinenfähigkeit','C_p misst die Streubreite im Vergleic
  s=>{const o=Math.max(s.o,s.u+.1),ma=s.t==1,cp=(o-s.u)/(6*s.sd),cpk=Math.min(o-s.mu,s.mu-s.u) / (3*s.sd),ppm=1e6*(Phi((s.u-s.mu)/s.sd)+1-Phi((o-s.mu)/s.sd)),req=ma?1.67:1.33,[a,b]=ma?['C_m','C_mk']:['C_p','C_pk'],lo=Math.min(s.u,s.mu-4*s.sd),hi=Math.max(o,s.mu+4*s.sd),X=x=>40+(x-lo)/(hi-lo)*560,Y=x=>250-190*Math.exp(-.5*((x-s.mu)/s.sd)**2);
  let c='',t1=`${X(lo)},250 `,t2=`${X(o)},250 `;for(let i=0;i<=120;i++){const x=lo+(hi-lo)*i/120;c+=`${X(x)},${Y(x)} `;if(x<=s.u)t1+=`${X(x)},${Y(x)} `;if(x>=o)t2+=`${X(x)},${Y(x)} `}t1+=`${X(Math.min(s.u,hi))},250`;t2+=`${X(hi)},250`;
  const bw=cpk>=req?'fähig':cpk>=1?'bedingt fähig':'nicht fähig';
- const h=`<polygon points="${t1}" fill="var(--red)" opacity=".5"/><polygon points="${t2}" fill="var(--red)" opacity=".5"/><polyline points="${c}" fill="none" stroke="var(--ink)" stroke-width="3"/><line x1="40" x2="600" y1="250" y2="250" stroke="var(--wire)"/>`+[[s.u,'USG'],[o,'OSG']].map(([x,l])=>`<line x1="${X(x)}" x2="${X(x)}" y1="50" y2="250" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"/>`+T(X(x),42,l+' '+nf(x),'t2','middle')).join('')+`<line x1="${X(s.mu)}" x2="${X(s.mu)}" y1="70" y2="250" stroke="var(--ok)" stroke-width="3"/>`+T(X(s.mu),270,'x̄ '+nf(s.mu),'t2','middle')+T(320,24,bw+' (Anforderung '+b+' ≥ '+nf(req)+')','t1','middle');
+ const h=`<polygon points="${t1}" fill="var(--red)" opacity=".5"/><polygon points="${t2}" fill="var(--red)" opacity=".5"/><polyline points="${c}" fill="none" stroke="var(--ink)" stroke-width="3"/><line x1="40" x2="600" y1="250" y2="250" stroke="var(--wire)"/>`+[[s.u,'USG'],[o,'OSG']].map(([x,l])=>`<line x1="${X(x)}" x2="${X(x)}" y1="50" y2="250" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"/>`+(Math.abs(X(o)-X(s.u))<120?T(l=='USG'?X(x)-5:X(x)+5,46,l+' '+nf(x),'t2',l=='USG'?'end':'start'):T(X(x),46,l+' '+nf(x),'t2','middle'))).join('')+`<line x1="${X(s.mu)}" x2="${X(s.mu)}" y1="70" y2="250" stroke="var(--ok)" stroke-width="3"/>`+T(X(s.mu),270,'x̄ '+nf(s.mu),'t2','middle')+T(320,22,bw+' (Anforderung '+b+' ≥ '+nf(req)+')','t1','middle');
  return{d:h,res:[[nf(cp),a],[nf(cpk),b],[nf(ppm,3)+' ppm','Fehleranteil']],rows:[['Toleranz OSG − USG',nf(o-s.u)],['Streubreite 6s',nf(6*s.sd)],['Anforderung',b+' ≥ '+nf(req)],['Bewertung',bw]],st:[[a+' = (OSG − USG) / (6 · s)',`${nf(o-s.u)} / ${nf(6*s.sd)} = ${nf(cp)}`],[b+' = min(OSG − x̄, x̄ − USG) / (3 · s)',nf(cpk)],['Zusammenhang','C_pk ≤ C_p, gleich bei zentrierter Lage'],['Richtwerte','Prozess C_pk ≥ 1,33, Maschine C_mk ≥ 1,67']]}});
 fm(FS,QM,'Qualitätsregelkarte (x̄-Karte)','Beispiel: Eine Drehmaschine fertigt Bolzen mit Ø 20,00 mm (Toleranz ± 0,10 mm). Jede Stunde misst der Werker n Teile (graue Punkte) und trägt ihren Mittelwert x̄ ein (blauer Punkt). Ab Stichprobe 16 tritt eine Störung auf. Rechts siehst Du, wie sich die Maße aller Teile dadurch verschieben und wie viel Ausschuss entsteht. Regler: σ = Streuung der Maschine, n = Teile pro Stichprobe, Art und Stärke = welche Störung ab Nr. 16 auftritt, Zufall = neue Messreihe.',[['sd','σ',.005,.04,.001,'mm',.025],['n','n',1,10,1,'Teile',5],['st','Art','sel',['keine Störung','Sprung: Werkzeug verstellt','Trend: Werkzeug verschleißt','Streuung: Spannung locker'],1],['sh','Stärke',0,.1,.005,'mm',.04],['z','Zufall',1,50,1,'',2]],
  s=>{const N0=20,TL=.1,K=25,n=Math.round(s.n),st=+s.st,sg=s.sd/Math.sqrt(n),U=N0+3*sg,Lc=N0-3*sg,lo=N0-.14,hi=N0+.14,f3=v=>v.toFixed(3).replace('.',','),mm=v=>f3(v)+' mm',
@@ -3489,8 +3489,8 @@ fm(FP,HP,'Gasdichte (Normzustand → Betrieb)','Die Dichte eines Gases hängt vo
    +`<path d="M${x0+a*.1} ${y0+a*.12}V${y0+a*.75}" stroke="#fff" stroke-opacity=".45" stroke-width="${Math.max(2,a*.035)}" stroke-linecap="round"/>`},xr=372;
  return{vb:'0 0 640 308',d:box(84,a1,273.15)+box(xr,a2,273.15+s.t)
   +AR(262,186,xr-14-262,0,'var(--mute)','')+TH((262+xr-12)/2,174,'gleiche Masse','t2','middle')+TH((262+xr-12)/2,206,'m = '+nf(r1)+' kg','t2','middle')
-  +T(84+a1*.72,250,'Normzustand: 0 °C, 1013 mbar','t2','middle')+T(84+a1*.72,268,'V₁ = 1 m³','t2','middle')+T(84+a1*.72,292,'ρ₁ = '+nf(r1)+' kg/m³','t1','middle')
-  +T(xr+a2*.72,250,s.p+' mbar, '+nf(s.t)+' °C','t2','middle')+T(xr+a2*.72,268,'V₂ = '+nf(V2,3)+' m³','t2','middle')+T(xr+a2*.72,292,'ρ₂ = '+nf(r2)+' kg/m³','t1','middle'),
+  +T(84+a1*.72,246,'Normzustand: 0 °C, 1013 mbar','t2','middle')+T(84+a1*.72,264,'V₁ = 1 m³','t2','middle')+T(84+a1*.72,296,'ρ₁ = '+nf(r1)+' kg/m³','t1','middle')
+  +T(xr+a2*.72,246,s.p+' mbar, '+nf(s.t)+' °C','t2','middle')+T(xr+a2*.72,264,'V₂ = '+nf(V2,3)+' m³','t2','middle')+T(xr+a2*.72,296,'ρ₂ = '+nf(r2)+' kg/m³','t1','middle'),
  res:[[nf(r2)+' kg/m³','Dichte ρ₂'],[nf(r2/r1*100)+' %','von ρ_Normzustand'],[nf(273.15+s.t)+' K','Temperatur T₂']],rows:[['ρ₁ (Normzustand)',nf(r1)+' kg/m³'],['Druckfaktor p₂/p₁',nf(s.p/1013)],['Temperaturfaktor T₁/T₂',nf(273.15/(273.15+s.t))],['Volumen von 1 m³ (Normzustand) im Betrieb',nf(V2,3)+' m³']],st:[['ρ₂ = ρ₁ · p₂ · T₁ / (p₁ · T₂)',`${nf(r1)} kg/m³ · ${s.p} mbar · 273,15 K / (1013 mbar · ${nf(273.15+s.t,5)} K) = ${nf(r2)} kg/m³`],['ρ₂',nf(r2)+' kg/m³']]}},
  'Beide Behälter enthalten dieselben Gasteilchen, also dieselbe Masse. Mehr Druck drückt sie enger zusammen (kleinerer Behälter, dichter). Mehr Temperatur lässt sie schneller fliegen und mehr Platz brauchen (größerer Behälter, weniger dicht). Das gilt für Gase, nicht für Flüssigkeiten.',1);
 /* Elektrotechnik: Drehstrom */
@@ -3683,7 +3683,7 @@ function DKANL(s,t,c){
  let d=`<defs><linearGradient id="${id}t" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3b82f6"/><stop offset=".55" stop-color="#a855f7"/><stop offset="1" stop-color="#ef4444"/></linearGradient><clipPath id="${id}k"><rect x="372" y="226" width="26" height="30"/></clipPath></defs>`
   +`<rect x="0" y="262" width="412" height="8" fill="#a3b18a" opacity=".45"/><line x1="0" x2="412" y1="262" y2="262" stroke="var(--ink)" stroke-width="1.2" opacity=".6"/>`
   +`<path d="M146 262V30L240 18L334 30V262" fill="#94a3b8" fill-opacity=".14" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="5 3"/>`
-  +SXT(332,41,'Maschinenhaus',9,'end','var(--mute)',600);
+  +SXT(332,32,'Maschinenhaus',9,'end','var(--mute)',600);
  /* Turbinentisch (Beton) mit Stützen; Kondensator darunter */
  d+=`<rect x="162" y="112" width="166" height="8" fill="#a8b1bc" stroke="var(--ink)" stroke-width="1.1"/><rect x="166" y="120" width="8" height="142" fill="#b8c0ca" stroke="var(--ink)" stroke-width="1"/><rect x="316" y="120" width="8" height="142" fill="#b8c0ca" stroke="var(--ink)" stroke-width="1"/>`;
  /* Schornstein mit Abgasfahne (Größe ∝ Abgasverlust) und Rauchgasfilter auf dem Kanal */
@@ -4029,7 +4029,7 @@ function PVANL(s,t){
  /* Beschriftungen */
  const gl='G = '+nf(s.G)+' W/m²',ul=night?'Nacht':'≈ '+PVUHR(h);
  if(night)d+=PVT(178,60,'Nacht: kein Licht, kein Strom','t2','middle');
- else if(sy<=150){d+=PVT(f2(sx+20),f2(sy-2),gl,'t2')+PVT(f2(sx+20),f2(sy+15),ul,'t2')}
+ else if(sy<=150){d+=PVT(f2(sx+20),f2(sy-4),gl,'t2')+PVT(f2(sx+20),f2(sy+17),ul,'t2')}
  else d+=PVT(326,40,gl,'t2','end')+PVT(326,57,ul,'t2','end');
  d+=PVT(328,118,'A = '+nf(s.A)+' m²','t2','end')+PVT(328,135,s.A>100?'Ausschnitt':n+(n>1?' Module':' Modul'),'t2','end')
   +PVT(54,288,'Wechselrichter','t2','middle')+PVT(139,288,'Zähler','t2','middle')+PVT(326,294,'Netz','t2','end');
@@ -4139,7 +4139,7 @@ function STSKY(s,t,id,hy){
 }
 /* Sonne am Vormittag rechts (Osten), G und Uhrzeit fest oben rechts: Die Ecke oben links (x < 180, y < 100) bleibt immer frei,
    dort stehen Pause/Neustart, und die Knöpfe springen nicht mehr über das Bild */
-const STLB=(sk,s)=>PVT(326,36,'G = '+nf(s.G)+' W/m²','t2','end')+PVT(326,53,'≈ '+PVUHR(sk.h),'t2','end');
+const STLB=(sk,s)=>PVT(326,34,'G = '+nf(s.G)+' W/m²','t2','end')+PVT(326,56,'≈ '+PVUHR(sk.h),'t2','end');
 const STBAR=(y,f,c,lab,val,loss)=>{const BW=268,wv=Math.max(2,BW*f);return T(350,y-6,lab,'t2')+`<rect x="350" y="${y}" width="${BW}" height="15" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/><rect x="350" y="${y}" width="${wv.toFixed(1)}" height="15" rx="3" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`
  +(f>.6?SXT(350+wv-6,y+12,val,12,'end','#5b3a00',700):SXT(f2(350+wv+6),y+12,val,12,'start','var(--ink)',700))+(loss?SXT(350+BW-4,y+12,loss,12,'end','var(--mute)',500):'')};
 function STKOL(s,t,c){
@@ -4301,7 +4301,7 @@ fm(FE,E3,'Geothermie','Mit der Tiefe steigt die Temperatur (in Deutschland im Mi
  +`<ellipse cx="225" cy="${yz}" rx="78" ry="10" fill="#dc2626" opacity=".35"/>`+cr+`<line x1="20" x2="380" y1="${yz}" y2="${yz}" stroke="var(--ink)" stroke-dasharray="5 4" opacity=".6"/>`
  +PIPE([[200,84],[200,yz]],'#2563eb',t,1,6)+PIPE([[250,yz],[250,84]],'#dc2626',t,1,6)+`<path d="M204 ${yz+2}Q225 ${yz+12} 246 ${yz+2}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5" stroke-dashoffset="${(-t*30).toFixed(1)}"/>`
  +HAUS(188,82,76,30,14,use,'#8b3a2a',Te>=100&&s.z>400?1:0,t)+AR(286,70,Te>=100&&s.z>400?40:44,0,'var(--ok)','')+(Te>=100&&s.z>400?PYL(414,22,1.2):'')+TH(290,58,Te>=100&&s.z>400?'Strom + Wärme':'Wärme','t2')
- +LBL(150,114,'Injektion')+LBL(256,114,'Förderung')+(yz<150?LBL(336,yz+5,'heißes Gestein'):LBL(225,yz+22,'heißes Gestein','middle'))
+ +LBL(150,114,'Injektion')+LBL(256,114,'Förderung')+(yz<150?LBL(336,yz+5,'heißes Gestein'):LBL(225,Math.min(yz+22,262),'heißes Gestein','middle'))
  +[0,1000,2000,3000,4000,5000].map(z=>`<line x1="20" x2="30" y1="${zy(z)}" y2="${zy(z)}" stroke="var(--ink)"/>`+LBL(34,zy(z)+(z?4:12),z+' m · '+nf(T0+s.g*z/100)+' °C')).join('')
  +T(430,90,'Oberflächennah ≤ 400 m:','t1')+T(430,108,'Wärmepumpe nötig','t2')+T(430,134,'Tiefe Geothermie ≤ 5 km:','t1')+T(430,152,'100–200 °C, Strom + Wärme','t2')+T(430,178,'Vorteil:','t1')+T(430,196,'rund um die Uhr, wetterfrei','t2'),vb:'0 0 640 270',
  res:[[nf(Te)+' °C','Temperatur in der Tiefe'],[nf(P/1000)+' MW','nutzbare Wärmeleistung'],[Te>=100?nf(Pel/1000)+' MW':'–',Te>=100?'elektrische Leistung':'Strom erst ab ≈ 100 °C']],rows:[['Nutzung',s.z<=400?'oberflächennah: Heizen mit Wärmepumpe':Te<100?'Fernwärme / Heizen':'Strom + Wärme (KWK)'],['Temperaturdifferenz ΔT',nf(dT)+' K'],['Verfügbarkeit','ganzjährig, wetterunabhängig']],st:[['ϑ = ϑ₀ + Gradient · z / 100 m',`10 °C + ${nf(s.g)} K · ${nf(s.z)} m / 100 m = ${nf(Te)} °C`],['P_th = ṁ · c · ΔT',`${s.m} kg/s · 4,19 kJ/(kg·K) · ${nf(dT)} K = ${nf(P)} kW`],['P_el = η · P_th',Te>=100?nf(Pel)+' kW':'zu kalt für Stromerzeugung']]}},
@@ -4341,13 +4341,13 @@ function wdWand(s,t,K){const x0=128,y0=80,y1=248,dz=28,dy=16,wM=Math.round(K.Mw[
  g+=[118,162,206].map((y,j)=>Array.from({length:7},(_,k)=>{const x=40+((t*38+k*L/7+j*19)%L);return `<path d="M${fr(x-7)} ${y-7}L${fr(x)} ${y}L${fr(x-7)} ${y+7}" fill="none" stroke="#f97316" stroke-width="${ww.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`}).join('')).join('');
  /* Schimmelgrenze und Schimmel */
  const mold=K.tsi<12.6;
- g+=`<line x1="10" x2="${x0}" y1="${Y(12.6)}" y2="${Y(12.6)}" stroke="var(--amber)" stroke-width="1.4" stroke-dasharray="5 4"/>`+TH(10,Y(12.6)+14,'Schimmelgrenze','t2')+TH(10,Y(12.6)+27,'12,6 °C','t2');
+ g+=`<line x1="10" x2="${x0}" y1="${Y(12.6)}" y2="${Y(12.6)}" stroke="var(--amber)" stroke-width="1.4" stroke-dasharray="5 4"/>`+TH(10,Y(12.6)+14,'Schimmelgrenze','t2')+TH(10,Y(12.6)+30,'12,6 °C','t2');
  if(mold)g+=[[x0+2,228,7,5],[x0+4,214,5,4],[x0+3,240,6,3],[x0+5,201,4,3]].map(([x,y,a,b])=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#1f3d2b" opacity=".75"/>`).join('')+LBL(x0-114,198,'Schimmelgefahr!');
  /* Temperaturkurve */
  const P=[[10,Y(20)],[x0-14,Y(20)],[x0,Y(K.tsi)],[x1,Y(K.tsi)],[x2,Y(K.t2)],[x3,Y(K.tse)],[x4,Y(K.tse)],[x4+14,Y(s.ta)],[436,Y(s.ta)]].map(p=>p.map(fr).join(',')).join(' ');
  g+=`<defs><linearGradient id="wdTG" gradientUnits="userSpaceOnUse" x1="${x0}" x2="${x4}" y1="0" y2="0"><stop offset="0" stop-color="#ef4444"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><polyline points="${P}" fill="none" stroke="var(--card)" stroke-width="7" stroke-linejoin="round" opacity=".85"/><polyline points="${P}" fill="none" stroke="url(#wdTG)" stroke-width="3.4" stroke-linejoin="round"/>`
   +`<circle cx="${x0}" cy="${fr(Y(K.tsi))}" r="4.5" fill="${mold?'var(--red)':'#ef4444'}" stroke="var(--ink)"/><circle cx="${x4}" cy="${fr(Y(K.tse))}" r="4" fill="#2563eb" stroke="var(--ink)"/>`
-  +TH(x0-10,Y(K.tsi)+(K.tsi>16?-8:20),'Wand '+WDF(K.tsi,1)+' °C','t1','end')+TH(x4+dz+4>400?x4+6:x4+dz+4,Y(K.tse)-10,WDF(K.tse,1)+' °C','t2');
+  +TH(x0-10,Y(K.tsi)+(K.tsi>16||Math.abs(Y(K.tsi)-Y(12.6))<34?-8:20),'Wand '+WDF(K.tsi,1)+' °C','t1','end')+TH(x4+dz+4>400?x4+6:x4+dz+4,Y(K.tse)-10,WDF(K.tse,1)+' °C','t2');
  g+=TH(10,46,'innen 20 °C','t1')+TH(434,46,'außen '+WDF(s.ta,0)+' °C','t1','end');
  /* Beschriftung der Schichten */
  g+=`<line x1="${x1+wM/2}" x2="${x1+wM/2}" y1="${y1}" y2="${y1+8}" stroke="var(--mute)"/>`+T(x1+wM/2,y1+22,K.Mw[0],'t2','middle');
@@ -4357,10 +4357,10 @@ function wdWand(s,t,K){const x0=128,y0=80,y1=248,dz=28,dy=16,wM=Math.round(K.Mw[
  /* Diagramm U über d */
  const X0=482,X1=622,YA=230,YB=88,U0=WDU(s.w,s.s,0),st=U0>2.5?1:U0>1.2?.5:.2,Um=Math.ceil(U0/st)*st,px=d=>X0+d/30*(X1-X0),py=u=>YA-u/Um*(YA-YB);
  let cv='';for(let d=0;d<=30;d++)cv+=(d?'L':'M')+fr(px(d))+' '+fr(py(WDU(s.w,s.s,d)));
- g+=T(456,48,'U-Wert und Dämmstärke','t1')+EFT(456,70,'U in W/(m²·K)','t2')
+ g+=T(452,48,'U-Wert & Dämmstärke','t1')+EFT(456,70,'U in W/(m²·K)','t2')
   +`<path d="M${X0} ${YB-6}V${YA}H${X1+4}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`
   +Array.from({length:Math.round(Um/st)+1},(_,i)=>{const u=i*st;return `<line x1="${X0-4}" x2="${X0}" y1="${fr(py(u))}" y2="${fr(py(u))}" stroke="var(--ink)"/>`+T(X0-7,py(u)+4,WDF(u,st<.5?1:st<1?1:0),'t2','end')}).join('')
-  +[0,10,20,30].map(d=>`<line x1="${fr(px(d))}" x2="${fr(px(d))}" y1="${YA}" y2="${YA+4}" stroke="var(--ink)"/>`+T(px(d),YA+18,String(d),'t2','middle')).join('')+T(X1+4,YA+34,'d in cm','t2','end')
+  +[0,10,20,30].map(d=>`<line x1="${fr(px(d))}" x2="${fr(px(d))}" y1="${YA}" y2="${YA+4}" stroke="var(--ink)"/>`+T(px(d),YA+18,String(d),'t2','middle')).join('')+T(X1+4,YA+37,'d in cm','t2','end')
   +(.24<Um?`<line x1="${X0}" x2="${X1}" y1="${fr(py(.24))}" y2="${fr(py(.24))}" stroke="var(--ok)" stroke-width="1.6" stroke-dasharray="5 4"/>`+TH(X1,py(.24)-5,'GEG 0,24','t2','end'):'')
   +`<path d="${cv}" fill="none" stroke="var(--acc)" stroke-width="2.6"/><circle cx="${fr(px(s.d))}" cy="${fr(py(K.Ue))}" r="5.5" fill="var(--red)" stroke="var(--ink)" stroke-width="1.4"/>`;
  return g}
@@ -4415,7 +4415,7 @@ function wpKreis(s,t,K){const fr=x=>x.toFixed(1),fbh=s.V<=45;let g='';
    +`<circle cx="70" cy="199" r="34" fill="#1f2937" stroke="var(--ink)" stroke-width="1.5"/>`+[14,22,30].map(r=>`<circle cx="70" cy="199" r="${r}" fill="none" stroke="#6b7280" stroke-width="1"/>`).join('')
    +[0,1,2].map(i=>{const a=t*6+i*2*PI/3;return `<path d="M70 199L${fr(70+30*Math.cos(a))} ${fr(199+30*Math.sin(a))}L${fr(70+26*Math.cos(a+.5))} ${fr(199+26*Math.sin(a+.5))}Z" fill="#cbd5e1" opacity=".85"/>`}).join('')+`<circle cx="70" cy="199" r="5" fill="#9ca3af" stroke="var(--ink)"/><rect x="26" y="240" width="10" height="5" fill="#64748b"/><rect x="118" y="240" width="10" height="5" fill="#64748b"/>`
    +[0,1,2].map(i=>{const f=(t*.6+i/3)%1;return `<path d="M${fr(-10+f*30)} ${170+i*22}q6 -4 12 0t12 0" fill="none" stroke="#60a5fa" stroke-width="2" opacity="${(1-f).toFixed(2)}"/>`}).join('')
-   +TH(77,140,'Außenluft '+WDF(s.T,0)+' °C','t1','middle')+(s.T<3?TH(4,122,s.T<-7?'Frost: Heizstab hilft oft':'Lamellen können vereisen','t2'):'');
+   +TH(77,140,'Außenluft '+WDF(s.T,0)+' °C','t1','middle')+(s.T<3?TH(4,119,s.T<-7?'Frost: Heizstab hilft oft':'Lamellen können vereisen','t2'):'');
   if(s.T<=0)g+=Array.from({length:8},(_,i)=>`<circle cx="${fr(10+((i*41)%160)+3*Math.sin(t+i))}" cy="${fr(20+((t*20+i*31)%100))}" r="2" fill="#fff" stroke="#93c5fd" stroke-width=".7"/>`).join('');
   g+=`<path d="M136 150H176" stroke="#3b82f6" stroke-width="${(4+12*K.QU/s.Q).toFixed(1)}" opacity=".45" stroke-linecap="round"/>`+AR(140,150,42,0,'#2563eb','')}
  else{g+=`<rect x="0" y="246" width="172" height="54" fill="#a47148"/>`+Array.from({length:22},(_,i)=>`<circle cx="${(i*37)%170}" cy="${252+(i*13)%44}" r="1.6" fill="#7c4a26" opacity=".7"/>`).join('')+`<rect x="0" y="240" width="172" height="6" fill="#65a30d"/>`;
@@ -4618,7 +4618,7 @@ fm(FE,E4,'Biogasanlage mit BHKW','Mikroorganismen zersetzen Biomasse ohne Luft (
  /* Feststoffdosierer: Trichterbehälter auf Füßen, Förderschnecke in den Fermenter */
  h+=`<path d="M14 150L92 150L80 196L26 196Z" fill="#9aa39b"/><path d="M14 150L92 150L80 196L26 196Z" fill="url(#g-cyl)" stroke="var(--ink)" stroke-width="1.5"/><path d="M14 150L30 142H108L92 150Z" fill="#c4cbc4" stroke="var(--ink)" stroke-width="1.3"/><path d="M92 150L108 142V188L80 196Z" fill="#6f786f" stroke="var(--ink)" stroke-width="1.3"/><path d="M30 196V250M76 196V250" stroke="var(--ink)" stroke-width="2.4"/><path d="M28 150Q53 168 78 150" fill="none" stroke="#4e3718" stroke-width="2"/><path d="M22 148Q40 136 60 146Q80 134 100 146" fill="#6b4a22" stroke="var(--ink)" stroke-width="1.2"/>`;
  h+=PIPE([[53,196],[53,216],[130,216]],'#8e979f',t,1,9)+`<path d="M60 216h64" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 4" opacity=".7"/>`;
- h+=TH(53,118,'Substrat','t2','middle')+TH(53,131,B[0],'t2','middle');
+ h+=TH(53,115,'Substrat','t2','middle')+TH(53,132,B[0],'t2','middle');
  /* Fermenter: Rundbehälter, Wand aufgeschnitten, darin Gärsubstrat mit Bläschen und Rührwerk */
  const fx=110,fw=150,fy=125,fh=125,ry=fw*.18;
  h+=VES(fx,fy,fw,fh,'#7c8f7a')+`<path d="M${fx} ${fy+ry}A${fw/2} ${ry} 0 0 0 ${fx+fw} ${fy+ry}A${fw/2} ${ry} 0 0 0 ${fx} ${fy+ry}Z" fill="#aab8a8" stroke="var(--ink)" stroke-width="1.3"/>`;
@@ -4634,14 +4634,14 @@ fm(FE,E4,'Biogasanlage mit BHKW','Mikroorganismen zersetzen Biomasse ohne Luft (
  h+=`<path d="M${wx+3} ${wy+wh-12}h${ww-6}M${wx+3} ${wy+wh-19}h${ww-6}" stroke="var(--red)" stroke-width="1.4" opacity=".7"/>`;
  h+=TH(fx+fw/2-14,fy+fh+16,'Fermenter · ca. 40 °C · ohne Luft','t2','middle');
  /* Gärrestlager hinter dem Fermenter rechts, Rohr vom Fermenterboden */
- h+=PIPE([[fx+fw-6,fy+fh-18],[290,fy+fh-18],[290,228]],'#6b7280',t,1,7)+VES(266,206,56,40,'#9ca3af')+`<path d="M266 216A28 10 0 0 0 322 216A28 10 0 0 0 266 216Z" fill="#5b4a2a" stroke="var(--ink)" stroke-width="1.2"/>`+TH(298,280,'Gärrest → Dünger','t2','middle');
+ h+=PIPE([[fx+fw-6,fy+fh-18],[290,fy+fh-18],[290,228]],'#6b7280',t,1,7)+VES(266,206,56,40,'#9ca3af')+`<path d="M266 216A28 10 0 0 0 322 216A28 10 0 0 0 266 216Z" fill="#5b4a2a" stroke="var(--ink)" stroke-width="1.2"/>`+TH(298,279,'Gärrest → Dünger','t2','middle');
  /* Gasleitung zum BHKW */
  h+=PIPE([[fx+fw-14,fy+10],[300,fy+10],[372,fy+10],[372,150]],'var(--amber)',t,1,7)+TH(300,fy,'Biogas','t2','middle');
  /* BHKW-Container mit aufgeschnittener Vorderwand: Gasmotor (rot), Generator (blau), Abgasrohr mit Wärmetauscher */
  h+=BOX3(336,150,130,74,18,'#d8ded6','#eef1ec','#aeb7ad')+`<rect x="342" y="158" width="118" height="60" rx="3" fill="#2f3337"/><rect x="342" y="158" width="118" height="60" rx="3" fill="url(#g-liqv)" opacity=".25"/>`;
  h+=BOX3(350,176,40,34,8,'#b91c1c','#dc2626','#7f1d1d',1.2)+`<rect x="356" y="166" width="24" height="10" rx="2" fill="#374151" stroke="var(--ink)" stroke-width="1"/>`+[0,1,2].map(i=>`<rect x="${358+i*8}" y="${168}" width="4" height="6" fill="#111827"/>`).join('')+`<rect x="390" y="190" width="8" height="6" fill="#6b7280" stroke="var(--ink)" stroke-width="1"/>`+GEN3(398,181,46,24);
  h+=`<rect x="440" y="136" width="8" height="22" fill="#6b7280" stroke="var(--ink)" stroke-width="1.1"/>`+[0,1,2].map(i=>{const f=(t*.5+i/3)%1;return `<circle cx="${(444+5*Math.sin(f*6)).toFixed(1)}" cy="${(132-f*22).toFixed(1)}" r="${(2.5+3.5*f).toFixed(1)}" fill="#9ca3af" opacity="${(.6*(1-f)).toFixed(2)}"/>`}).join('');
- h+=TH(401,262,'BHKW: Motor + Generator','t2','middle');
+ h+=TH(401,258,'BHKW: Motor + Generator','t2','middle');
  /* Strom: Kabel zum Freileitungsmast */
  h+=`<path d="M466 170Q520 150 566 174" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+PYL(584,160,1.6)+TH(540,146,'Strom ⚡','t2','middle');
  if(Pe>0){for(let i=0;i<5;i++){const u=(t*.3+i/5)%1,x=466+100*u,y=170-20*Math.sin(Math.PI*u)+(u>.5?4*(u-.5)*2:0);h+=BALL(x,y,3.2,'var(--flow)',1)}}
@@ -4747,11 +4747,11 @@ function VMBILD(s,t,eta){
  N4.forEach((n,i)=>{const y=75+i*18,on=i==k,vc=o=>o?'var(--ok)':'var(--mute)';
   d+=(on?`<rect x="${X0-4}" y="${y-13}" width="288" height="17" rx="5" fill="var(--amber)" opacity=".28"/>`:'')
    +SXT(X0,y,(i+1)+' '+n,12,'start',on?'var(--ink)':'var(--mute)',on?800:500)+SXT(482,y+1,KO[i],14,'middle',on?'var(--ink)':'var(--mute)',800)
-   +SXT(540,y,EV[i][0]?'auf':'zu',12,'middle',vc(EV[i][0]),EV[i][0]?800:500)+SXT(600,y,EV[i][1]?'auf':'zu',12,'middle',vc(EV[i][1]),EV[i][1]?800:500)});
+   +SXT(540,y,LTX(EV[i][0]?'Ventil auf':'Ventil zu').replace('Ventil ',''),12,'middle',vc(EV[i][0]),EV[i][0]?800:500)+SXT(600,y,LTX(EV[i][1]?'Ventil auf':'Ventil zu').replace('Ventil ',''),12,'middle',vc(EV[i][1]),EV[i][1]?800:500)});
  const TX=D?[['Der Kolben geht nach unten und','saugt nur Luft an.'],['Der Kolben drückt die Luft sehr stark','zusammen (ε ≈ 18). Die Teilchen werden','eng, die Luft wird über 700 °C heiß.'],['Diesel wird eingespritzt und zündet in','der heißen Luft von selbst. Das heiße Gas','drückt den Kolben nach unten: Kraft F.'],['Der Kolben geht hoch und schiebt','das Abgas durch den Auslass hinaus.']]
   :[['Der Kolben geht nach unten und saugt','Luft mit fein verteiltem Benzin an.'],['Der Kolben drückt das Gemisch zusammen','(ε ≈ 10). Die Teilchen werden eng,','Druck und Temperatur steigen.'],['Kurz vor OT zündet die Zündkerze. Das','Gemisch verbrennt, das heiße Gas drückt','den Kolben nach unten: Kraft F.'],['Der Kolben geht hoch und schiebt','das Abgas durch den Auslass hinaus.']];
  if(k==1&&ph>=344)TX[1]=D?['Kurz vor OT wird Diesel fein eingespritzt.','In der heißen Luft zündet er von selbst','(Selbstzündung). Die Verbrennung beginnt.']:['Kurz vor OT springt an der Zündkerze','ein Funke über (Fremdzündung). Die Flamme','breitet sich im Gemisch aus.'];
- d+=TX[k].map((q,i)=>SXT(X0,150+i*16,q,12.5,'start','var(--ink)',k==2&&i==2?700:500)).join('');
+ d+=LTXA(TX[k]).map((q,i)=>SXT(X0,150+i*16,q,12.5,'start','var(--ink)',k==2&&i==2?700:500)).join('');
  const BW=110,BX=440,BR=(y,lab,f,cl,val)=>SXT(X0,y+9,lab,12,'start','var(--ink)',600)+`<rect x="${BX}" y="${y}" width="${BW}" height="11" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/><rect x="${BX}" y="${y}" width="${f2(Math.max(2,BW*Math.min(1,f)))}" height="11" rx="3" fill="${cl}" stroke="var(--ink)" stroke-width=".8"/>`+SXT(BX+BW+6,y+10,val,12,'start','var(--ink)',700);
  d+=BR(198,'Druck p',g.p/100,'#3b82f6','≈ '+nf(+g.p.toPrecision(2))+' bar')+BR(216,'Temperatur ϑ',g.T/2200,PVMX('#fbbf24','#dc2626',hot),'≈ '+nf(Math.round(g.T/10)*10)+' °C')
   +SXT(X0,246,'Energie (aus den Reglern berechnet)',11,'start','var(--mute)',600)
@@ -8991,7 +8991,9 @@ ERK['Geschwindigkeit ⇄']=['km/h und m/s hängen über den Faktor 3,6 zusammen:
 ERK['Druck ⇄']=['1 bar = 100 000 Pa = 10 N/cm² = 0,1 N/mm². Überdruck und absoluter Druck unterscheiden sich um den Umgebungsdruck.',['bar und Pa verwechseln (Faktor 10⁵).','N/mm² und bar vertauschen (1 N/mm² = 10 bar).','Überdruck als absoluten Druck behandeln.']];
 /* ===== Fach Sicherheit: Gefährdung, Kennzeichnung, Elektro, Labor, Brandschutz ===== */
 const SXT=(x,y,s,z=20,a='start',c='var(--ink)',w=600)=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:${z}px;font-weight:${w};fill:${c}">${s}</text>`;
-const SXW=(s,n)=>{const o=[];let l='';s.split(' ').forEach(w=>{if(l&&(l+' '+w).length>n){o.push(l);l=w}else l=l?l+' '+w:w});if(l)o.push(l);return o};
+/* v306: LTX/LTXA übersetzen ganze Beschriftungen vor dem Umbruch (nur in der englischen Fassung aktiv, sonst unverändert) */
+const LTX=s=>window.llTX?window.llTX(s):s,LTXA=a=>{if(!window.llTX)return a;const s=a.join(' '),t=window.llTX(s);return t===s?a:SXW(t,Math.max(...a.map(x=>x.length)))};
+const SXW=(s,n)=>{s=LTX(s);const o=[];let l='';s.split(' ').forEach(w=>{if(l&&(l+' '+w).length>n){o.push(l);l=w}else l=l?l+' '+w:w});if(l)o.push(l);return o};
 const SXTW=(x,y,s,n,z=17,lh=22,c='var(--ink)',w=500,a='start')=>SXW(s,n).map((q,i)=>SXT(x,y+i*lh,q,z,a,c,w)).join('');
 const SXOK=(x,y,r=16)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--ok)"/><path d="M${x-r*.45} ${y}l${r*.3} ${r*.32} ${r*.6}-${r*.66}" stroke="#fff" stroke-width="${r*.22}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 const SXNO=(x,y,r=16)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--red)"/><path d="M${x-r*.4} ${y-r*.4}l${r*.8} ${r*.8}M${x+r*.4} ${y-r*.4}l-${r*.8} ${r*.8}" stroke="#fff" stroke-width="${r*.22}" stroke-linecap="round"/>`;
@@ -9074,7 +9076,7 @@ fm(FSI,SXG2,'Strom durch den Körper','Berührt man ein spannungsführendes Teil
  if(I>=.5)g+=FLO([[146,172],[182,192],[217,179],[220,242],[212,322]],t,7,'#dc2626',5,20+Math.min(I,300)/2);
  SXKZ.forEach((q,i)=>{const lo=i?SXKZ[i-1][0]:.1,y1=SXKY(Math.min(q[0],1000)),y0=SXKY(lo);g+=`<rect x="420" y="${y1}" width="30" height="${y0-y1}" fill="${q[2]}" opacity="${i==z?1:.45}"/>`+SXTW(460,(y0+y1)/2-2,q[4]||q[1],15,16,19,'var(--ink)',i==z?800:500)});
  [.1,1,10,100,1000].forEach(v=>{const y=SXKY(v);g+=`<line x1="414" x2="420" y1="${y}" y2="${y}" stroke="var(--ink)"/>`+SXT(410,y+5,(v<1?'0,1':v)+'',13,'end','var(--mute)',500)});
- const y30=SXKY(30);g+=`<line x1="410" x2="456" y1="${y30}" y2="${y30}" stroke="var(--flow)" stroke-width="3" stroke-dasharray="5 4"/>`+SXT(350,y30+5,'RCD 30',13,'start','var(--flow)',700)+SXT(410,30,'mA',13,'end','var(--mute)',600);
+ const y30=SXKY(30);g+=`<line x1="410" x2="456" y1="${y30}" y2="${y30}" stroke="var(--flow)" stroke-width="3" stroke-dasharray="5 4"/>`+SXT(350,y30+5,'RCD 30',13,'start','var(--flow)',700)+SXT(410,17,'mA',13,'end','var(--mute)',600);
  const yi=SXKY(I);g+=AR(300,yi,116,0,'var(--ink)','')+SXT(300,yi-10,`${nf(I)} mA`,20,'start','var(--ink)',800);
  return{vb:'0 0 640 365',d:g,res:[[`${nf(I)} mA`,'Körperstrom I_K'],[['kaum','Kribbeln','Krampf','Gefahr'][z],'Wirkung'],[s.u<=50?'≤ 50 V':'> 50 V',s.u<=50?'unter der Grenze':'über der Grenze']],
  rows:[['Rechnung',`I_K = ${s.u} V / ${R} Ω = ${nf(I)} mA`],['Wirkung',Z[3]],['Einwirkdauer','Je länger der Strom fließt, desto gefährlicher. Darum muss ein RCD in Sekundenbruchteilen abschalten.']].concat(s.u<=50&&I>=30?[['Hinweis','Der Körperwiderstand hängt von der Spannung ab: bei 50 V eher 1400 bis 2500 Ω, bei 230 V eher 800 bis 1200 Ω. Mit dem festen Rechenwert überschätzt die Simulation den Strom bei kleinen Spannungen. Mit dem echten, höheren Widerstand bleibt er unter der Flimmerschwelle. Darum gilt 50 V AC als dauernd zulässige Berührungsspannung.']]:[]),
@@ -9170,9 +9172,9 @@ fm(FSI,SXG2,'Fünf Sicherheitsregeln','Bevor an einer elektrischen Anlage gearbe
  g+=SXMAN(190,330,{d:1,s:1.15,helm:1,h1:n>=3?[258,236]:null});
  if(n>=3)g+=`<path d="M262 228Q280 200 306 186M312 228Q326 206 332 186" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="294" y="146" width="54" height="40" rx="6" fill="#facc15" stroke="var(--ink)" stroke-width="2"/>`+SXT(321,172,'0 V',15,'middle','#111',800);
  if(n>=4)g+=`<path d="M255 240H315" stroke="#16a34a" stroke-width="6"/><path d="M255 240H315" stroke="#facc15" stroke-width="6" stroke-dasharray="8 8"/><path d="M285 240V300" stroke="#16a34a" stroke-width="5"/>`+SXGND(285,314);
- g+=`<rect x="20" y="230" width="90" height="70" rx="6" fill="#9ca3af" fill-opacity=".45" stroke="#dc2626" stroke-width="3"/>`+SXT(65,258,'Nachbar-',14,'middle','var(--ink)',700)+SXT(65,276,'feld 400 V',14,'middle','#dc2626',700);
+ g+=`<rect x="20" y="230" width="90" height="70" rx="6" fill="#9ca3af" fill-opacity=".45" stroke="#dc2626" stroke-width="3"/>`+(n>=5?'':SXT(65,258,'Nachbar-',14,'middle','var(--ink)',700)+SXT(65,276,'feld 400 V',14,'middle','#dc2626',700));
  if(n>=5)g+=`<rect x="12" y="222" width="106" height="86" rx="6" fill="#f97316" stroke="var(--ink)" stroke-width="2"/>`+SXT(65,270,'abgedeckt',16,'middle','#fff',800);
- SX5.forEach((q,i)=>{const y=38+i*58,d=i<n,c=i==n-1;g+=(d?SXOK(388,y,15):`<circle cx="388" cy="${y}" r="15" fill="none" stroke="var(--mute)" stroke-width="3"/>`)+SXT(388,y+6,d?'':i+1,15,'middle','var(--mute)',800)+q[1].split('|').map((l,j)=>SXT(414,y+6+j*21-(q[1].includes('|')?10:0),l,18,'start',d?'var(--ink)':'var(--mute)',c?800:600)).join('')});
+ SX5.forEach((q,i)=>{const y=38+i*58,d=i<n,c=i==n-1;g+=(d?SXOK(388,y,15):`<circle cx="388" cy="${y}" r="15" fill="none" stroke="var(--mute)" stroke-width="3"/>`)+SXT(388,y+6,d?'':i+1,15,'middle','var(--mute)',800)+LTX(q[1]).split('|').map((l,j)=>SXT(414,y+6+j*21-(q[1].includes('|')?10:0),l,18,'start',d?'var(--ink)':'var(--mute)',c?800:600)).join('')});
  g+=`<rect x="372" y="322" width="258" height="40" rx="10" fill="${n==5?'var(--ok)':'var(--red)'}"/>`+SXT(501,348,n==5?'✓ Arbeit darf beginnen':`noch ${5-n} Regel${5-n==1?'':'n'} offen`,18,'middle','#fff',800);
  return{vb:'0 0 640 370',d:g,res:[[`${n} von 5`,'Regeln erledigt'],[n==5?'frei':'gesperrt','Arbeitsstelle'],['5 → 1','Aufheben in umgekehrter Reihenfolge']],rows:SX5.map((q,i)=>[(i<n?'✓ ':'○ ')+(i+1)+'. '+q[0],q[2]]),
  st:[['Reihenfolge','1 bis 5 vor Arbeitsbeginn, nichts auslassen'],['Aufheben','in umgekehrter Reihenfolge, erst wenn alle Personen die Arbeitsstelle verlassen haben'],['Wer darf?','Elektrofachkräfte oder elektrotechnisch unterwiesene Personen unter deren Leitung und Aufsicht (DGUV Vorschrift 3)']]}},
@@ -9299,7 +9301,7 @@ const SXMX=[[1,1,1,0,0,1],[0,1,1,1,0,2],[0,0,1,0,0,0],[0,0,0,0,1,0],[0,2,0,0,0,1
 fm(FSI,SXG4,'Brandklassen & Löschmittel','Brände werden nach dem brennenden Stoff in Klassen eingeteilt. Auf jedem Feuerlöscher steht, für welche Klassen er taugt. Das falsche Löschmittel kann einen Brand sogar verschlimmern. Wähle eine Brandklasse.',
  [['k','Klasse','sel',SXBK2.map(x=>x[0]+' – '+x[1]),0]],
  s=>{const B=SXBK2[s.k],x0=124,cw=86;let g=`<rect x="0" y="${88+s.k*56}" width="640" height="52" rx="10" fill="var(--acc)" opacity=".18"/>`;
- SXLM.forEach((h,j)=>h.split('|').forEach((l,i,a)=>{g+=SXT(x0+j*cw+cw/2,(a.length>1?38:52)+i*20,l,15,'middle','var(--ink)',700)}));
+ SXLM.forEach((h,j)=>LTX(h).split('|').forEach((l,i,a)=>{g+=SXT(x0+j*cw+cw/2,(a.length>1?38:52)+i*20,l,15,'middle','var(--ink)',700)}));
  SXBK2.forEach((q,i)=>{const y=88+i*56;g+=`<rect x="10" y="${y+6}" width="40" height="40" rx="6" fill="#c8102e"/>`+SXT(30,y+35,q[0],24,'middle','#fff',800)+SXT(58,y+32,q[4],16,'start','var(--ink)',i==s.k?800:500);
  SXMX[i].forEach((v,j)=>{const cx=x0+j*cw+cw/2,cy=y+26;g+=v==1?SXOK(cx,cy,15):v==2?`<circle cx="${cx}" cy="${cy}" r="15" fill="#eab308"/>`+SXT(cx,cy+6,'?',18,'middle','#111',800):SXNO(cx,cy,15)})});
  const ok=SXMX[s.k].map((v,j)=>v==1?SXLMN[j]:'').filter(x=>x);
@@ -9330,7 +9332,7 @@ const SXLOE=(k,ok,o,t)=>{const G=`<line x1="${o+10}" y1="290" x2="${o+305}" y2="
 fm(FSI,SXG4,'Brand löschen','Bei einem Brand zählt die richtige Reihenfolge: erst Menschen warnen und retten, dann löschen. Wer löscht, hält sich an ein paar einfache Regeln. Wähle eine Regel: Links richtig, rechts der typische Fehler.',
  [['k','Regel','sel',SXLB.map(x=>x[0]),0]],
  (s,t=0)=>{const L=SXLB[s.k];let g='';
- if(s.k==0){const B=['Ruhe|bewahren','Brand|melden','In Sicherheit|bringen','Löschversuch|unternehmen'];B.forEach((b,i)=>{const x=8+i*158;g+=`<rect x="${x}" y="110" width="140" height="110" rx="12" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/><circle cx="${x+70}" cy="110" r="18" fill="var(--acc)"/>`+SXT(x+70,117,i+1,18,'middle','#fff',800)+b.split('|').map((l,j)=>SXT(x+70,160+j*24,l,18,'middle','var(--ink)',700)).join('')+(i<3?AR(x+140,165,18,0,'var(--mute)',''):'')});
+ if(s.k==0){const B=['Ruhe|bewahren','Brand|melden','In Sicherheit|bringen','Löschversuch|unternehmen'];B.forEach((b,i)=>{const x=8+i*158;g+=`<rect x="${x}" y="110" width="140" height="110" rx="12" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/><circle cx="${x+70}" cy="110" r="18" fill="var(--acc)"/>`+SXT(x+70,117,i+1,18,'middle','#fff',800)+LTX(b).split('|').map((l,j)=>SXT(x+70,160+j*24,l,18,'middle','var(--ink)',700)).join('')+(i<3?AR(x+140,165,18,0,'var(--mute)',''):'')});
   g+=SXT(320,60,'Erst Menschen, dann Sachen',24,'middle','var(--ink)',800)+SXTW(320,264,'Türen schließen, keinen Aufzug benutzen, zur Sammelstelle gehen und dort melden.',52,17,22,'var(--mute)',500,'middle')}
  else if(s.k==1){g+=`<rect x="30" y="60" width="110" height="200" rx="18" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>`+SXT(85,170,'112',38,'middle','#dc2626',800);
   ['Wo brennt es?','Was brennt?','Wie viele Betroffene?','Welche Verletzungen?','Warten auf Rückfragen!'].forEach((w,i)=>{g+=`<text x="180" y="${72+i*52}" style="font-size:24px;font-weight:700;fill:var(--ink)"><tspan style="font-size:32px;font-weight:800;fill:var(--acc)">W</tspan>${w.slice(1)}</text>`})}
@@ -11221,7 +11223,8 @@ const ESFR1=x=>{if(ESFRM.has(x))return ESFRM.get(x);let r=x;try{const v=x.replac
   r=`<g${t.hasAttribute('transform')?` transform="${t.getAttribute('transform')}"`:''}>${EQFMT(X,Math.round(y*10)/10,h,fs,wt,col,an,at)}</g>`}
  ESFRS.innerHTML=''}}catch(e){}if(ESFRM.size>800)ESFRM.clear();ESFRM.set(x,r);return r};
 const ESFR=s=>s.includes('/')?s.replace(/<text[\s>][\s\S]*?<\/text>/g,x=>x.includes('/')?ESFR1(x):x):s;
-const ESIM=(n,ov,t,vb,x=0,y=0,w=480,h=270,pa='xMidYMid meet')=>{const i=byName(n);if(i<0)return'';let o;try{o=M[i].f(Object.assign(ESIMD(n),ov||{}),t||0)}catch(e){return''}return`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb||o.vb}" preserveAspectRatio="${pa}" overflow="hidden">${ESFR(o.svg)}</svg>`};
+/* v306: Breite/Höhe auch als style, sonst überschreibt die globale Regel svg{width:100%} den Ausschnitt (Lupe lag über den Beschriftungen) */
+const ESIM=(n,ov,t,vb,x=0,y=0,w=480,h=270,pa='xMidYMid meet')=>{const i=byName(n);if(i<0)return'';let o;try{o=M[i].f(Object.assign(ESIMD(n),ov||{}),t||0)}catch(e){return''}return`<svg x="${x}" y="${y}" width="${w}" height="${h}" style="width:${w}px;height:${h}px" viewBox="${vb||o.vb}" preserveAspectRatio="${pa}" overflow="hidden">${ESFR(o.svg)}</svg>`};
 /* Formelkarte ohne Pulsieren: L = [[Text,'ein1'|'ein2'], …], Mitte (cx, cy) */
 const ECARD=(cx,cy,L,mw=0)=>{const B=L.map(([x,c])=>EQBOX(x,c==='ein1'?21:17,c==='ein1'?700:400,c==='ein1'?'var(--ink)':'var(--mute)'));let y=0;const ys=B.map((b,i)=>{y=i?y+B[i-1].desc+b.asc+6:b.asc;return y});const H=y+B[B.length-1].desc+20,W=Math.max(mw,...B.map(b=>b.w))+24,y0=cy-H/2;cx=Math.min(cx,474-W/2);
  return`<rect x="${(cx-W/2).toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H.toFixed(1)}" rx="12" fill="var(--card)" stroke="var(--amber)" stroke-width="3"/>`+B.map((b,i)=>EQDRAW(cx,Math.round((y0+10+ys[i])*10)/10,b,'middle',`class="${L[i][1]}"`)).join('')};
@@ -12217,7 +12220,7 @@ Object.assign(EIN,{
   f:(k,t)=>{const a=EINQ(k/.8);return `<rect x="40" y="70" width="150" height="150" rx="8" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+EGAS(40,70,150,150,14,t,1)+EFT(115,50,'Normzustand','ein1','middle')+EFT(115,245,'0 °C, 1013 mbar','ein2','middle')+`<rect x="290" y="70" width="150" height="150" rx="8" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+EGAS(290,70,150,150,14,t,1.3)+EFT(365,50,'Betrieb','ein1','middle')+EFT(365,245,'15 °C, 1050 mbar','ein2','middle')+EFT(240,150,'ρ = ?','ein1','middle')}},
  {d:11,t:'Mehr Druck presst dieselbe Masse in weniger Raum: Die Dichte steigt proportional zum Druck. ρ ~ p.',
   s:'Mehr Druck presst dieselbe Masse in weniger Raum: Die Dichte steigt proportional zum Druck. Rho proportional p.',
-  f:(k,t)=>{const a=EINQ(k/.8),pos=.95-.45*a;return EZYL(40,80,240,100,pos)+EGAS(40,80,240*pos,100,14,t,1)+AR(380,130,-60*a,0,'var(--red)')+EFT(380,116,'p','ein1','middle')+EFT(240,230,'gleiche Masse, weniger Volumen','ein2','middle')+EFT(240,250,'ρ = m / V ~ p','ein1','middle')}},
+  f:(k,t)=>{const a=EINQ(k/.8),pos=.95-.45*a;return EZYL(40,80,240,100,pos)+EGAS(40,80,240*pos,100,14,t,1)+AR(380,130,-60*a,0,'var(--red)')+EFT(380,116,'p','ein1','middle')+EFT(240,226,'gleiche Masse, weniger Volumen','ein2','middle')+EFT(240,256,'ρ = m / V ~ p','ein1','middle')}},
  {d:11,t:'Wärme dehnt das Gas aus: Bei gleichem Druck wird es dünner. Die Dichte sinkt mit der absoluten Temperatur: ρ ~ 1 / T, in Kelvin.',
   s:'Wärme dehnt das Gas aus: Bei gleichem Druck wird es dünner. Die Dichte sinkt mit der absoluten Temperatur: Rho proportional 1 durch T, in Kelvin.',
   f:(k,t)=>{const a=EINQ(k/.8),pos=.5+.4*a;return EZYL(40,70,240,100,pos)+EGAS(40,70,240*pos,100,12,t,1+a)+EPLT(50,200,220,1,t)+ETHM(360,50,130,0+50*a)+EFT(240,250,'ρ ~ 1 / T','ein1','middle')+EFT(400,220,'T in K','ein2','middle')}},
