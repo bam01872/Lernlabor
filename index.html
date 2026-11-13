@@ -15624,12 +15624,12 @@ function fsList(){const el=$('#fsl');if(!el)return;const q=nz(FSS.q).replace(/_/
  if(!f||f==='K'){const k=FSK.map(tab).join('');if(k)h+=`<h3 class="fsh">📌 Konstanten und Stoffwerte</h3>`+k}
  el.innerHTML=h||'<div class="panel"><p class="sub">Nichts gefunden. Versuche es mit dem Namen der Größe (z. B. Leistung) oder dem Zeichen (z. B. F_G).</p></div>';
  el.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{go(+b.dataset.gi);window.scrollTo(0,0)})}
-// Indizes tiefstellen: F_G wird als F mit tiefgestelltem G angezeigt (Quelltext bleibt F_G)
+// Indizes tiefstellen: F_G wird als F mit tiefgestelltem G angezeigt (Quelltext bleibt F_G); llSUB (nur englische Fassung) setzt englische Indizes
 const SUBRX=/(^|[^A-Za-z0-9_À-ɏͰ-Ͽ])([A-Za-zͰ-Ͽ])_([A-Za-z0-9äöüÄÖÜß]+)/g,SUBSKIP=/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE|INPUT|SUB)$/,SVGNS='http://www.w3.org/2000/svg';
 const subTxt=t=>{const pa=t.parentNode;if(!pa||SUBSKIP.test(pa.nodeName.toUpperCase())||(pa.closest&&pa.closest('.sx')))return;const v=t.nodeValue;SUBRX.lastIndex=0;if(!SUBRX.test(v))return;
  const svg=pa.namespaceURI===SVGNS,f=document.createDocumentFragment();let last=0,m,up=false;SUBRX.lastIndex=0;
  const add=x=>{if(!x)return;if(svg&&up){const r=document.createElementNS(SVGNS,'tspan');r.setAttribute('dy','-0.2em');r.textContent=x;f.appendChild(r);up=false}else f.appendChild(document.createTextNode(x))};
- while((m=SUBRX.exec(v))){add(v.slice(last,m.index)+m[1]+m[2]);let e;if(svg){e=document.createElementNS(SVGNS,'tspan');e.setAttribute('class','sx');e.setAttribute('font-size','75%');e.setAttribute('dy','0.27em');up=true}else{e=document.createElement('sub');e.className='sx'}e.textContent=m[3];f.appendChild(e);last=m.index+m[0].length}
+ while((m=SUBRX.exec(v))){const sb=window.llSUB?window.llSUB(m[2],m[3]):m[3];add(v.slice(last,m.index)+m[1]+m[2]);let e;if(svg){e=document.createElementNS(SVGNS,'tspan');e.setAttribute('class','sx');e.setAttribute('font-size','75%');e.setAttribute('dy','0.27em');up=true}else{e=document.createElement('sub');e.className='sx'}e.textContent=sb;f.appendChild(e);last=m.index+m[0].length}
  add(v.slice(last));pa.replaceChild(f,t)};
 // Wurzelstrich: √(…), √3, √1.225 und ∛27 werden mit Strich über dem ganzen Ausdruck gezeigt; Klammern bleiben unsichtbar im Text (textContent unverändert)
 const RTOK=/^(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?|[A-Za-zα-ω](?:_[A-Za-z0-9]+)?²?)(?![A-Za-zα-ω\d])/,RSVG='<svg class="rv" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M.5 62 3 56 6 98 9.6 1.5H10" vector-effect="non-scaling-stroke"/></svg>',RIX={'∛':'3','∜':'4'},RCH=/[√∛∜]/;
