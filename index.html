@@ -2439,7 +2439,7 @@ const FR=[['Holz auf Holz',.5,.3,.02],['Stahl auf Stahl',.15,.1,.002],['Gummi au
 fm(FP,MF,'Gleit-, Haft- & Rollreibung','Die Haftreibung hält den Körper bis F_R,max = μ₀ · F_N, danach wirkt die kleinere Gleitreibung. Rollen braucht die geringste Kraft.',
  [['u','Paar','sel',FR.map(x=>x[0]),0],['m','m',1,200,1,'kg',50],['F','F',0,1500,5,'N',150]],
  s=>{const [,m0,m1,mr]=FR[s.u],FN_=s.m*G,a=FN_*m0,b=FN_*m1,c=FN_*mr,mx=Math.max(a,s.F,1)*1.1,gl=s.F>a,bars=[['Haft max',a,'var(--red)'],['Gleit',b,'var(--amber)'],['Roll',c,'var(--ok)']],xf=162+s.F/mx*370;
- return{vb:'0 0 640 236',d:bars.map((q,i)=>RSK(i,48+i*52,q[2])+T(80,72+i*52,q[0],'t1')+BAR3(162,48+i*52,Math.max(2,q[1]/mx*370),36,q[2],9)+T(178+q[1]/mx*370,72+i*52,fmt(q[1],'N'),'t1')).join('')+`<line x1="${xf}" x2="${xf}" y1="36" y2="194" stroke="var(--flow)" stroke-width="3" stroke-dasharray="6 4"/>`+T(xf,26,'Zugkraft '+fmt(s.F,'N'),'t1','middle')+T(320,222,gl?'Rutschen: Gleitreibung wirkt':'Haftung: Körper bleibt liegen','t1','middle'),
+ return{vb:'0 0 640 236',d:bars.map((q,i)=>RSK(i,48+i*52,q[2])+SXW(q[0],5).map((w,j,A)=>T(80,72+i*52+(j-(A.length-1)/2)*19,w,'t1')).join('')+BAR3(162,48+i*52,Math.max(2,q[1]/mx*370),36,q[2],9)+T(178+q[1]/mx*370,72+i*52,fmt(q[1],'N'),'t1')).join('')+`<line x1="${xf}" x2="${xf}" y1="36" y2="194" stroke="var(--flow)" stroke-width="3" stroke-dasharray="6 4"/>`+T(xf,26,'Zugkraft '+fmt(s.F,'N'),'t1','middle')+T(320,222,gl?'Rutschen: Gleitreibung wirkt':'Haftung: Körper bleibt liegen','t1','middle'),
  res:[[fmt(a,'N'),'Haftreibung max'],[fmt(b,'N'),'Gleitreibung'],[fmt(c,'N'),'Rollreibung']],rows:[['F_N = m · g',fmt(FN_,'N')],['Rutschen',gl?'a = '+nf((s.F-b)/s.m)+' m/s²':'Ruhe'],['Rollen',s.F>c?'a = '+nf((s.F-c)/s.m)+' m/s²':'Ruhe']],st:[['F_R = μ · F_N',`μ₀ = ${nf(m0)}, μ_Gleit = ${nf(m1)}, μ_Roll = ${nf(mr)}`],['Rangfolge','F_Haft,max > F_Gleit > F_Roll'],['Beschleunigung','a = (F − F_R) / m']]}});
 fm(FP,MF,'Schiefe Ebene','Einfache Maschine: Auf der Rampe braucht man nur die Kraft F = F_G · h / l, muss die Last aber über den längeren Weg l schieben. Die Arbeit W = F_G · h bleibt gleich.',
  [['m','m',1,500,1,'kg',100],['h','h',.1,2,.05,'m',1],['l','l',.5,6,.1,'m',4]],
@@ -2680,8 +2680,8 @@ fm(FP,ET,'Leitungswiderstand','Jede Leitung hat einen Widerstand: R = ρ · l / 
    +`<text class="t2" x="${X0}" y="${Y0-Hd-12}" style="fill:var(--flow);font-weight:700">ΔU in V</text><text class="t2" x="${X0+Wd}" y="${Y0-Hd-12}" text-anchor="end" style="fill:var(--red);font-weight:700">P_V in W</text>`+T(X0+Wd,318,'I in A','t2','end');
  return{d:hd+`<rect x="16" y="${yL-18}" width="60" height="${yN-yL+36}" rx="6" class="box" style="fill:var(--card)"/>`+T(46,(yL+yN)/2-2,'230 V','t2','middle')+T(46,(yL+yN)/2+16,'UV','t3','middle')
   +cyl(x1,yL,x2-x1)+cyl(x1,yN,x2-x1)+`<rect x="${x1}" y="${yL-t/2-4}" width="${x2-x1}" height="${t+8}" rx="6" fill="var(--red)" opacity="${heat.toFixed(2)}"/><rect x="${x1}" y="${yN-t/2-4}" width="${x2-x1}" height="${t+8}" rx="6" fill="var(--red)" opacity="${heat.toFixed(2)}"/>`
-  +[0,1,2,3].map(k=>{const x=x1+64+k*22,y=yN-t/2-6;return `<path d="M${x} ${y}q-6 -6 0 -12t0 -12t0 -12" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round" opacity="${Math.max(.35,Math.min(1,heat*1.4)).toFixed(2)}"/>`}).join('')+T(x1+4,(yL+yN)/2+5,'Wärme','t3')+T(x2-4,yN+t/2+16,'I = '+fmt(I,'A'),'t3','end')+T(x1+4,yL-t/2-8,'Hinleiter','t3')+T(x1+4,yN+t/2+16,'Rückleiter','t3')
-  +`<rect x="${x2}" y="${yL-18}" width="66" height="${yN-yL+36}" rx="6" class="box"/>`+T(x2+33,(yL+yN)/2-2,nf(s.P)+' W','t2','middle')+T(x2+33,(yL+yN)/2+16,Uv>0?fmt(Uv,'V'):'–','t2','middle')
+  +[0,1,2,3].map(k=>{const x=x1+64+k*22,y=yN-t/2-6;return `<path d="M${x} ${y}q-6 -6 0 -12t0 -12t0 -12" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round" opacity="${Math.max(.35,Math.min(1,heat*1.4)).toFixed(2)}"/>`}).join('')+T(x1+4,(yL+yN)/2+5,'Wärme','t3')+T(x1+4,yL-t/2-8,'Hinleiter','t3')+T(x1+4,yN+t/2+16,'Rückleiter','t3')
+  +`<rect x="${x2}" y="${yL-18}" width="66" height="${yN-yL+36}" rx="6" class="box"/>`+T(x2+33,(yL+yN)/2-2,nf(s.P)+' W','t2','middle')+T(x2+33,(yL+yN)/2+16,Uv>0?fmt(Uv,'V'):'–','t2','middle')+T(x2+33,(yL+yN)/2+34,fmt(I,'A'),'t2','middle')
   +bar(204,'Spannung: ΔU = '+fmt(dU,'V')+' ('+nf(pc,3)+' %)',Uv,dU,(Uv>0?fmt(Uv,'V'):'kein Betrieb')+' Verbraucher',fmt(dU,'V')+' verloren')
   +bar(270,'Leistung: P_V = '+fmt(PV,'W'),s.P,PV,nf(s.P)+' W Verbraucher',fmt(PV,'W')+' Wärme')+plot,vb:'0 0 640 330',
   res:[[fmt(dU,'V')+' = '+nf(pc,3)+' %','Spannungsfall ΔU'],[fmt(PV,'W'),'Verlustleistung P_V'],[fmt(RL,'Ω'),'Leitungswiderstand hin und zurück']],
@@ -3199,7 +3199,7 @@ fm(FS,LM,'Mittelwert, Median & Modalwert','Gib Deine Messreihe ein, Werte durch 
  return{d:DOTS(d,[[d.m,'var(--red)','x̄'],[d.md,'var(--ok)','Median']].concat(d.mx>1?[[d.mo[0],'var(--amber)','Modus']]:[])),res:[[nf(d.m),'Mittelwert x̄'],[nf(d.md),'Median'],[mo,'Modalwert']],rows:[['Anzahl n',d.n],['Summe Σx',nf(d.sum)],['Sortiert',d.v.slice(0,10).map(x=>nf(x)).join(' ')+(d.n>10?' …':'')]],st:[['x̄ = Σx / n',`${nf(d.sum)} / ${d.n} = ${nf(d.m)}`],['Median',d.n%2?'mittlerer Wert der sortierten Reihe':'Mittel der beiden mittleren Werte: '+nf(d.md)],['Modalwert',d.mx==1?'jeder Wert kommt nur einmal vor':`häufigster Wert (${d.mx}-mal): ${mo}`],['Hinweis','Ausreißer verschieben x̄ stark, den Median kaum']]}});
 fm(FS,SM,'Spannweite, Varianz & Standardabweichung','Die Streumaße zeigen, wie weit die Werte um den Mittelwert verteilt sind. Die Balken zeigen die Abweichung jedes Werts vom Mittelwert.',[['d','Daten','txt',DEF],['b','Bezug','sel',['Stichprobe (n−1)','Grundgesamtheit (N)'],0]],
  s=>{const d=SS(nums(s.d)),dv=s.b?d.p2:d.s2,sd=Math.sqrt(dv),mx=Math.max(...d.v.map(x=>Math.abs(x-d.m)),sd,1e-9),bw=Math.min(40,520/d.n);
- let h=`<line x1="40" x2="600" y1="150" y2="150" stroke="var(--ink)" stroke-width="2"/>`+T(44,40,'Abweichung vom Mittelwert x̄ = '+nf(d.m),'t2');
+ let h=`<line x1="40" x2="600" y1="150" y2="150" stroke="var(--ink)" stroke-width="2"/>`+T(44,40,LTX('Abweichung vom Mittelwert x̄ = '+nf(d.m)),'t2');
  d.v.forEach((x,i)=>{const e=(x-d.m)/mx*90;h+=`<rect x="${60+i*bw}" y="${e>=0?150-e:150}" width="${bw*.8}" height="${Math.abs(e)}" fill="${e>=0?'var(--amber)':'var(--flow)'}" opacity=".7" stroke="var(--ink)"/>`});
  h+=[1,-1].map(k=>`<line x1="40" x2="600" y1="${150-k*sd/mx*90}" y2="${150-k*sd/mx*90}" stroke="var(--red)" stroke-dasharray="6 4"/>`).join('')+T(600,150-sd/mx*90-6,'+s','t2','end')+T(600,150+sd/mx*90+16,'−s','t2','end');
  return{d:h,res:[[nf(d.R),'Spannweite R'],[nf(dv),s.b?'Varianz σ²':'Varianz s²'],[nf(sd),s.b?'Std.-Abw. σ':'Std.-Abw. s']],rows:[['x_max − x_min',nf(d.R)],['s² (n−1)',nf(d.s2)],['σ² (N)',nf(d.p2)],['s / σ',nf(Math.sqrt(d.s2))+' / '+nf(Math.sqrt(d.p2))]],st:[['R = x_max − x_min',`${nf(d.v[d.n-1])} − ${nf(d.v[0])} = ${nf(d.R)}`],[s.b?'σ² = Σ(x − μ)² / N':'s² = Σ(x − x̄)² / (n − 1)',nf(dv)],['s = √s²',nf(sd)],['Unterschied','n − 1 bei Stichproben, N bei vollständiger Grundgesamtheit']]}});
@@ -3930,7 +3930,7 @@ function WKD(s,t){
    +HAUS(hx,GL,hw,46,12,'','#8b3a2a',0,t,1)+`<rect x="${hx+4}" y="${GL-14}" width="${hw-8}" height="4" fill="#94a3b8" stroke="var(--ink)" stroke-width="1"/>`+gen(tx,GL-32)
    +SXT(tx+24,ty+4,pump?'P':'T',11,'middle','#111',800)+SXT(tx+24,GL-18,pump?'M':'G',11,'middle','#111',800)+TH(hx+hw/2+6,GL-80,'Krafthaus','t2','middle')
    +WSTR(hx+hw+(pump?40:10),ty+8,50,t,dir,qn,3,6)
-   +(ps?SXT(349,yL+17,'Unterbecken',11,'middle','#0c2d57',700):SXT(X1-4,yL+30,'Fluss',12,'end','#0c2d57',700)+AR(384,yL+12,28,0,'#fff',''))
+   +(ps?SXW('Unterbecken',12).map((w,j,A)=>SXT(349,yL+17+(j-(A.length-1)/2)*12,w,A.length>1?10:11,'middle','#0c2d57',700)).join(''):SXT(X1-4,yL+30,'Fluss',12,'end','#0c2d57',700)+AR(384,yL+12,28,0,'#fff',''))
    +cable(hx+hw+12,GL-38,388,GL-50)+PYL(402,GL-62,1.1)+TH(402,GL-70,'Netz','t2','middle')
    +harr(342,yU,GL-62);
  }
@@ -4422,7 +4422,7 @@ function wpKreis(s,t,K){const fr=x=>x.toFixed(1),fbh=s.V<=45;let g='';
   if(s.q==2)g+=`<rect x="0" y="276" width="172" height="24" fill="#3b82f6" opacity=".55"/>`+WAVE(2,170,277,t,1.2);
   const c1=s.q==1?'#14b8a6':'#38bdf8',c2=s.q==1?'#0f766e':'#0369a1';
   g+=PIPE([[62,300],[62,160],[184,160]],c2,t,1,6)+PIPE([[184,184],[110,184],[110,300]],c1,t,1,6)
-   +TH(86,126,s.q==1?'Erdsonde, bis 100 m tief':'Förder- und Schluckbrunnen','t2','middle')+TH(86,142,s.q==1?'Sole ≈ 5 °C':'Grundwasser ≈ 10 °C','t1','middle')}
+   /* zweizeilig, damit es am Handy nicht über den Rand oder in die Temperatur läuft */+SXW(s.q==1?'Erdsonde, bis 100 m tief':'Förder- und Schluckbrunnen',16).map((q,i,A)=>TH(86,118-(A.length-1-i)*19,q,'t2','middle')).join('')+TH(86,144,s.q==1?'Sole ≈ 5 °C':'Grundwasser ≈ 10 °C','t1','middle')}
  /* Kältemittelkreis */
  g+=`<rect x="176" y="40" width="240" height="200" rx="12" fill="var(--bg)" opacity=".5" stroke="var(--mute)" stroke-dasharray="5 4"/>`;
  g+=PIPE([[207,96],[207,72],[280,72]],'#60a5fa',t,1,6)+PIPE([[312,72],[383,72],[383,96]],'#ef4444',t,1,6)+PIPE([[383,206],[383,226],[312,226]],'#f59e0b',t,1,6)+PIPE([[278,226],[207,226],[207,206]],'#2563eb',t,1,6);
@@ -4461,8 +4461,8 @@ function wpFluss(s,t,K){const fr=x=>x.toFixed(1),H=120,hW=Math.max(4,H/K.e),hU=H
   +[0,1,2,3].map(i=>{const x=nx+34+((t*30+i*20)%60);return `<path d="M${fr(x)} ${yA+H/2-10}l8 10l-8 10" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`}).join('')
   +HAUS(294,yA+H/2+30,44,36,12,'');
  g+=TH(18,28,'Strom '+WDN(K.W)+' kWh','t1')+TH(18,234,'Umweltwärme '+WDN(K.QU)+' kWh','t1')+TH(nx+32,yA-10,'Wärme '+WDN(s.Q)+' kWh','t1')+TH(nx+13,yA+H+24,'Wärmepumpe','t2','middle')
-  +T(18,262,'Je dicker das Band, desto mehr Energie im Jahr.','t2');
- const grp=(y,tit,vals,unit)=>{const mx=Math.max(...vals);return T(360,y,tit,'t1')+[['Wärmepumpe','var(--ok)'],['Gaskessel','var(--amber)'],['Heizstab','var(--red)']].map(([n,col],i)=>T(360,y+19+i*19,n,'t2')+BAR3(448,y+8+i*19,Math.max(2,vals[i]/mx*80),12,col,4,{sw:1})+T(448+Math.max(2,vals[i]/mx*80)+10,y+19+i*19,WDN(vals[i])+' '+unit,'t2')).join('')};
+  +T(18,286,'Je dicker das Band, desto mehr Energie im Jahr.','t2');
+ /* Namen rechtsbündig vor den Balken (Wärmepumpe/Immersion heater sind am Handy breit), Balken ab 484, höchstens 56 breit */const grp=(y,tit,vals,unit)=>{const mx=Math.max(...vals),bw=v=>Math.max(2,v/mx*56);return T(354,y,tit,'t1')+[['Wärmepumpe','var(--ok)'],['Gaskessel','var(--amber)'],['Heizstab','var(--red)']].map(([n,col],i)=>T(477,y+19+i*19,n,'t2','end')+BAR3(484,y+8+i*19,bw(vals[i]),12,col,4,{sw:1})+T(484+bw(vals[i])+9,y+19+i*19,WDN(vals[i])+' '+unit,'t2')).join('')};
  g+=grp(26,'Gekaufte Energie im Jahr',[K.W,K.G,s.Q],'kWh')+grp(114,'Kosten im Jahr',[K.K,K.KG,K.KH],'€')+grp(202,'CO₂ im Jahr',[K.CW,K.CG,K.CH],'kg');
  return g}
 fm(FE,E5,'Wärmepumpe','Eine Wärmepumpe arbeitet wie ein Kühlschrank, nur umgekehrt: Sie holt Wärme aus Luft, Erde oder Grundwasser und hebt sie mit Strom auf Heiztemperatur. Aus 1 kWh Strom werden so etwa 3 bis 4 kWh Wärme. Wie gut das klappt, hängt vom Temperaturhub ab.',
@@ -4751,7 +4751,7 @@ function VMBILD(s,t,eta){
  const TX=D?[['Der Kolben geht nach unten und','saugt nur Luft an.'],['Der Kolben drückt die Luft sehr stark','zusammen (ε ≈ 18). Die Teilchen werden','eng, die Luft wird über 700 °C heiß.'],['Diesel wird eingespritzt und zündet in','der heißen Luft von selbst. Das heiße Gas','drückt den Kolben nach unten: Kraft F.'],['Der Kolben geht hoch und schiebt','das Abgas durch den Auslass hinaus.']]
   :[['Der Kolben geht nach unten und saugt','Luft mit fein verteiltem Benzin an.'],['Der Kolben drückt das Gemisch zusammen','(ε ≈ 10). Die Teilchen werden eng,','Druck und Temperatur steigen.'],['Kurz vor OT zündet die Zündkerze. Das','Gemisch verbrennt, das heiße Gas drückt','den Kolben nach unten: Kraft F.'],['Der Kolben geht hoch und schiebt','das Abgas durch den Auslass hinaus.']];
  if(k==1&&ph>=344)TX[1]=D?['Kurz vor OT wird Diesel fein eingespritzt.','In der heißen Luft zündet er von selbst','(Selbstzündung). Die Verbrennung beginnt.']:['Kurz vor OT springt an der Zündkerze','ein Funke über (Fremdzündung). Die Flamme','breitet sich im Gemisch aus.'];
- d+=LTXA(TX[k]).map((q,i)=>SXT(X0,150+i*16,q,12.5,'start','var(--ink)',k==2&&i==2?700:500)).join('');
+ d+=LTXA(TX[k]).map((q,i,A)=>SXT(X0,(A.length>3?146:150)+i*(A.length>3?Math.min(14,42/(A.length-1)):16),q,A.length>3?11.5:12.5,'start','var(--ink)',k==2&&i==2?700:500)).join('');
  const BW=110,BX=440,BR=(y,lab,f,cl,val)=>SXT(X0,y+9,lab,12,'start','var(--ink)',600)+`<rect x="${BX}" y="${y}" width="${BW}" height="11" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/><rect x="${BX}" y="${y}" width="${f2(Math.max(2,BW*Math.min(1,f)))}" height="11" rx="3" fill="${cl}" stroke="var(--ink)" stroke-width=".8"/>`+SXT(BX+BW+6,y+10,val,12,'start','var(--ink)',700);
  d+=BR(198,'Druck p',g.p/100,'#3b82f6','≈ '+nf(+g.p.toPrecision(2))+' bar')+BR(216,'Temperatur ϑ',g.T/2200,PVMX('#fbbf24','#dc2626',hot),'≈ '+nf(Math.round(g.T/10)*10)+' °C')
   +SXT(X0,246,'Energie (aus den Reglern berechnet)',11,'start','var(--mute)',600)
@@ -6350,7 +6350,7 @@ fm(FM,MR,'Bruchrechnung','Ein Bruch beschreibt einen Teil vom Ganzen: Der Nenner
   else if(m==1){const G=gcd23(a,b),[ka,kb]=bkz(a,b),W=Math.ceil(a/b),h=Math.min(34,60/W),gap=W*(h+6)+44;
    g=BRL(30,48,[[a,b],'=',[`${a} · ${k}`,`${b} · ${k}`],'=',[a*k,b*k,'var(--acc)']],22)+T(400,52,`erweitert mit ${k}`,'t2')+
     BBAR(30,92,400,h,a,b,'var(--flow)',bfs(a,b).replace(' / ','/'))+BBAR(30,92+gap/1.6,400,h,a*k,b*k,'var(--amber)',`${a*k}/${b*k}`)+
-    (G>1?BRL(30,262,[[a,b],'=',[`${a} : ${G}`,`${b} : ${G}`],'=',[ka,kb,'var(--ok)']],22)+T(400,266,`gekürzt durch ggT ${G}`,'t2'):T(30,272,`${a}/${b} lässt sich nicht kürzen: ggT(${a}, ${b}) = 1`,'t1'));
+    (G>1?BRL(30,262,[[a,b],'=',[`${a} : ${G}`,`${b} : ${G}`],'=',[ka,kb,'var(--ok)']],22)+T(400,266,`gekürzt durch ggT ${G}`,'t2'):T(30,272,LTX(`${a}/${b} lässt sich nicht kürzen: ggT(${a}, ${b}) = 1`),'t1'));
    res=[[`${a*k}/${b*k}`,'erweitert mit k'],[G>1?`${ka}/${kb}`:'–','vollständig gekürzt'],[nf(v1,4),'Wert bleibt gleich']];
    rows=[['Erweitern','Zähler und Nenner mit derselben Zahl malnehmen'],['Kürzen','Zähler und Nenner durch dieselbe Zahl teilen'],['ggT',`ggT(${a}, ${b}) = ${G}`],['Wert',`${a} / ${b} = ${a*k} / ${b*k} = ${nf(v1,4)}`]];
    st=[['Erweitern',`${a} / ${b} = (${a} · ${k}) / (${b} · ${k}) = ${a*k} / ${b*k}`],['Kürzen',G>1?`${a} / ${b} = (${a} : ${G}) / (${b} : ${G}) = ${bfs(ka,kb)}`:`ggT(${a}, ${b}) = 1, der Bruch ist schon vollständig gekürzt.`],['Bild','Die Teile werden feiner oder gröber, die gefärbte Länge bleibt gleich.'],['Achtung','Nur Faktoren kürzen, keine Summanden: (2 + 3) / 2 ist nicht 3.']]}
@@ -6370,7 +6370,7 @@ fm(FM,MR,'Bruchrechnung','Ein Bruch beschreibt einen Teil vom Ganzen: Der Nenner
    if(ok){for(let i=0;i<b;i++)g+=`<rect x="${x0+i*S2/b}" y="${y0}" width="${S2/b}" height="${S2}" fill="${i<a?'var(--flow)':'none'}" fill-opacity=".35" stroke="var(--ink)" stroke-width=".8"/>`;
     for(let j=0;j<d;j++)g+=`<rect x="${x0}" y="${y0+j*S2/d}" width="${S2}" height="${S2/d}" fill="${j<c?'var(--amber)':'none'}" fill-opacity=".35" stroke="var(--ink)" stroke-width=".8"/>`;
     g+=`<rect x="${x0}" y="${y0}" width="${S2*a/b}" height="${S2*c/d}" fill="var(--red)" fill-opacity=".35" stroke="var(--ink)" stroke-width="2.5"/><rect x="${x0}" y="${y0}" width="${S2}" height="${S2}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+
-     T(250,130,`Blau: ${a}/${b} der Breite`,'t1')+T(250,160,`Gelb: ${c}/${d} der Höhe`,'t1')+T(250,190,`Überlappung: ${P} von ${Q} Kästchen`,'t1')+T(250,220,`Das ist ${c}/${d} von ${a}/${b}`,'t2')+T(250,246,'„von“ heißt malnehmen','t2')}
+     T(250,130,LTX(`Blau: ${a}/${b} der Breite`),'t1')+T(250,160,LTX(`Gelb: ${c}/${d} der Höhe`),'t1')+T(250,190,`Überlappung: ${P} von ${Q} Kästchen`,'t1')+T(250,220,LTX(`Das ist ${c}/${d} von ${a}/${b}`),'t2')+T(250,246,'„von“ heißt malnehmen','t2')}
    else g+=T(20,150,'Das Kästchenbild gibt es nur für echte Brüche (Zähler ≤ Nenner).','t1');
    res=[[gcd23(P,Q)>1?`${pa}/${pb}`:`${P}/${Q}`,'Produkt'],[nf(v1*v2,4),'Dezimalzahl'],[`${P}/${Q}`,'vor dem Kürzen']];
    rows=[['Regel','Zähler mal Zähler, Nenner mal Nenner'],['Rechnung',`${a} / ${b} · ${c} / ${d} = (${a} · ${c}) / (${b} · ${d}) = ${P} / ${Q}`],['Ganze Zahl mal Bruch',`3 · ${a} / ${b} = ${3*a} / ${b}`],['„von“',`${c} / ${d} von ${a} / ${b} = ${c} / ${d} · ${a} / ${b}`]];
@@ -9569,7 +9569,7 @@ fm(FP,KD,EKL,'Eine Eiskunstläuferin zeigt drei Dinge auf einmal: Bei der Piroue
     `<g transform="translate(${ekF(P[0])} ${ekF(P[1])}) rotate(${ekF(-a*180/PI)})"><ellipse cx="0" cy="0" rx="9" ry="13" fill="${EKC.dk}" stroke="${EKC.I}" stroke-width="1.3"/><line x1="-26" y1="0" x2="26" y2="0" stroke="${EKC.I}" stroke-width="5" stroke-linecap="round"/><line x1="-26" y1="0" x2="26" y2="0" stroke="${EKC.dr}" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="0" r="6" fill="${EKC.hr}" stroke="${EKC.I}"/></g>`+
     AR(+ekF(P[0]),+ekF(P[1]),tg[0]*55,tg[1]*55,'var(--ok)','v')+AR(+ekF(P[0]),+ekF(P[1]),rd[0]*42,rd[1]*42,'var(--flow)');
    const Bx=500,By=356,k=150,ar=al*PI/180,Sx=Bx-.95*k*Math.sin(ar),Sy=By-.95*k*Math.cos(ar);
-   d+=SXT(372,46,'von hinten',15,'start','var(--mute)',600)+`<rect x="350" y="${By}" width="270" height="18" fill="#dbeafe" stroke="var(--ink)" stroke-width="1.5"/><line x1="${Bx}" y1="${By}" x2="${Bx}" y2="70" stroke="var(--mute)" stroke-dasharray="9 3 2 3"/>`+ekBack(Bx,By,k,al)+
+   d+=SXT(354,46,'von hinten',15,'start','var(--mute)',600)+`<rect x="350" y="${By}" width="270" height="18" fill="#dbeafe" stroke="var(--ink)" stroke-width="1.5"/><line x1="${Bx}" y1="${By}" x2="${Bx}" y2="70" stroke="var(--mute)" stroke-dasharray="9 3 2 3"/>`+ekBack(Bx,By,k,al)+
     `<path d="M${Bx} ${By-70}A70 70 0 0 0 ${ekF(Bx-70*Math.sin(ar))} ${ekF(By-70*Math.cos(ar))}" fill="none" stroke="var(--ink)" stroke-width="1.3"/>`+ekTH(Bx+10,By-60,'α = '+nf(al,3)+'°',16,'start','var(--ink)')+
     `<circle cx="${ekF(Sx)}" cy="${ekF(Sy)}" r="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`+AR(+ekF(Sx),+ekF(Sy),0,80,'var(--red)')+ekTH(Sx-10,Sy+78,'F_G',17,'end','var(--red)')+AR(+ekF(Sx),+ekF(Sy),-Math.max(22,80*FZ/FG),0,'var(--flow)')+ekTH(Sx-Math.max(22,80*FZ/FG),Sy-12,'F_Z',17,'end','var(--flow)')+
     SXT(360,By+40,'← Kreismitte',14,'start','var(--mute)',600);
@@ -15758,7 +15758,17 @@ let FXT=0;addEventListener('resize',()=>{clearTimeout(FXT);FXT=setTimeout(()=>do
 ['animationend','transitionend'].forEach(t=>document.addEventListener(t,e=>{const g=e.target;if(g&&g.querySelectorAll)g.querySelectorAll('.fml').forEach(fxLater)},true));
 try{document.fonts&&document.fonts.addEventListener('loadingdone',()=>document.querySelectorAll('.fml').forEach(fxLater))}catch(e){}
 window.llFx={find:fxFind,fit:fxFit,all:()=>document.querySelectorAll('.fml').forEach(fxFit)};
-const mathTxt=t=>fxTxt(t).flatMap(rootTxt).flatMap(fracTxt).flatMap(cfrTxt).forEach(subTxt);
+// Querstrich: „x̄“ (Buchstabe + kombinierender Makron) setzt die Schrift schief; stattdessen Buchstabe mit Überstrich (CSS overline)
+const BARX=/([A-Za-zμσ])\u0304/g;
+const barTxt=t=>{const pa=t.parentNode,v=t.nodeValue;if(!pa||v.indexOf('\u0304')<0||SUBSKIP.test(pa.nodeName.toUpperCase()))return[t];const svg=pa.namespaceURI===SVGNS,f=document.createDocumentFragment(),out=[];let last=0,m;BARX.lastIndex=0;
+ const txt=x=>{if(x){const n=document.createTextNode(x);f.appendChild(n);out.push(n)}};
+ while((m=BARX.exec(v))){txt(v.slice(last,m.index));const e=svg?document.createElementNS(SVGNS,'tspan'):document.createElement('span');e.setAttribute('class','ovl');e.setAttribute('style','text-decoration:overline;text-decoration-thickness:.07em');e.textContent=m[1];f.appendChild(e);last=m.index+m[0].length}
+ if(!last)return[t];txt(v.slice(last));pa.replaceChild(f,t);return out};
+const mathTxt=t=>fxTxt(t).flatMap(rootTxt).flatMap(fracTxt).flatMap(cfrTxt).flatMap(barTxt).forEach(subTxt);
+/* Querstrich überall (auch außerhalb von Formeln): nach dem Rendern und nach der Übersetzung im nächsten Frame nachziehen */
+const barScan=n=>{if(!n)return;if(n.nodeType===3){if(n.nodeValue.indexOf('\u0304')>=0&&!(n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.ovl,textarea,input,select,option,script,style')))barTxt(n);return}if(n.nodeType!==1||(n.textContent||'').indexOf('\u0304')<0)return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT),L=[];let t;while(t=w.nextNode())if(t.nodeValue.indexOf('\u0304')>=0)L.push(t);L.forEach(barScan)};
+let BARQ=[],BARF=0;const barQ=n=>{BARQ.push(n);clearTimeout(BARF);BARF=setTimeout(()=>{BARF=0;const q=BARQ;BARQ=[];q.forEach(x=>{if(x.isConnected)barScan(x)})},window.llTX?250:0)};
+try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')barQ(m.target);else m.addedNodes.forEach(barQ)}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});addEventListener('DOMContentLoaded',()=>barQ(document.body))}catch(e){}
 // Zahl und Einheit nie trennen (geschütztes Leerzeichen): „230 V“, „4000 m³/d“, „50 %“, „20 °C“, „270 1/min“, „48 Monteurtage“ (v194: so bleibt die Einheit auch im Bruch beim Zahlenwert); ebenso „z. B.“, „d. h.“ und „… in mm“ am Ende
 const NBU=/(\d) (?=(?:[kMGmµnchd]?(?:m|g|s|h|l|L|t|W|J|V|A|Ω|N|Pa|bar|Hz|K|mol|Wh|VA|var|lx|cd|C|U\/min|min)|°dH|°C|°|%|‰|€|ct|1\/[A-Za-zΩ]+|[A-ZÄÖÜ][a-zäöüß]{2,})(?:[²³⁻¹\/·][^\s]*)?(?![A-Za-zÄÖÜäöüß]))/g,NBA=/\b(z|d|u|o|i)\. (B|h|a|Ä|d|R)\./g;
 // Funktionsname und Argument nie trennen (v198): „sin 75°“, „cos α“, „tan² α“, „lg c(H₃O⁺)“, „log₂ x“, „√ 2“; nicht vor einem Wort („sin und cos“)
@@ -16953,7 +16963,7 @@ function place(){const s=document.getElementById('svg');if(!s)return;const pn=s.
  let best=-1;for(let i=0;i<4;i++)if(!cnt(cand[i])){best=i;break}
  if(best<0){s.style.marginTop=(bh+12)+'px';const S2=s.getBoundingClientRect();c.style.top=(S2.top-P.top-bh-8)+'px';c.style.left=(S2.right-P.left-bw)+'px';c.style.right='auto';return}
  c.style.top=(cand[best][1]-P.top)+'px';c.style.left=(cand[best][0]-P.left)+'px';c.style.right='auto'}
-const r0=render;render=function(){const r=r0.apply(this,arguments);try{vbx();const fresh=!C||!(M[cur].anim&&play);boost();const k=cur+'|'+innerWidth;if(fresh||PK!==k){PK=k;place()}
+const r0=render;render=function(){const r=r0.apply(this,arguments);try{vbx();const fresh=!C||!(M[cur].anim&&play);boost();const k=cur+'|'+innerWidth+'|'+[...document.querySelectorAll('#ctls select')].map(x=>x.value).join(',');if(fresh||PK!==k){PK=k;place()}
  /* Brüche in Beschriftungen werden erst nach dem Zeichnen gesetzt und machen Texte höher: danach noch einmal einpassen */
  if(fresh){cancelAnimationFrame(RF);RF=requestAnimationFrame(()=>{RF=requestAnimationFrame(()=>{if(M[cur]&&M[cur].anim&&play)return;C=null;try{boost();if(edge()){C=null;boost()}place()}catch(e){}})})}}catch(e){}return r};
 document.addEventListener('input',()=>{C=null},true);addEventListener('resize',()=>{C=null});
