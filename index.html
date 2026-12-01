@@ -733,7 +733,7 @@ const GLAS=(x,y,w,h,o={})=>{const tb=o.tube,ry=o.ry||(tb?w*.18:Math.min(14,w*.09
   `<rect x="${x+w*.1}" y="${y+ry+8}" width="${Math.max(3,w*.07)}" height="${hh}" rx="${Math.max(1.5,w*.035)}" fill="url(#g-hl)" opacity=".8"/><rect x="${x+w*.1+Math.max(3,w*.07)+Math.max(2,w*.025)}" y="${y+ry+14}" width="${Math.max(1.2,w*.015)}" height="${hh*.55}" fill="url(#g-hl)" opacity=".5"/><rect x="${x+w*.86}" y="${y+ry+18}" width="${Math.max(1.5,w*.025)}" height="${hh*.4}" rx="1" fill="url(#g-hl)" opacity=".35"/>`+
   (tb?`<ellipse cx="${x+r*.75}" cy="${yb+r*.45}" rx="${r*.25}" ry="${r*.12}" fill="#fff" opacity=".5"/>`:`<path d="M${x+w*.18} ${y+h+ry*.55}A${r} ${ry} 0 0 0 ${x+w*.55} ${y+h+ry*.98}" fill="none" stroke="#fff" stroke-width="1.5" opacity=".45"/>`);
  return{b,f}};
-/* v374-Entwurf: Lehrbuchstil für Wägestück, Manometer, Bürette (eigene Zeichnungen nach Markus' Stilvorbild vom 01.12.2026): klare dünne Konturen, flache Flächen mit wenigen harten Lichtstreifen, leicht räumlich.
+/* v374: Lehrbuchstil für Wägestück, Manometer, Bürette (eigene Zeichnungen nach Markus' Stilvorbild vom 01.12.2026): klare dünne Konturen, flache Flächen mit wenigen harten Lichtstreifen, leicht räumlich.
    LFW(cx,cy,R,F,o) Federwaage mit Zifferblatt (o.max Skalenende, o.u Einheit, o.rot Drehung, o.top/o.hook 0 blendet Öse/Haken aus); LFW.ty / LFW.hy: Öse oben / Haken unten
    LGEW(cx,yb,w,lab) Wägestück (Unterkante yb, Breite w), liefert {s,yt}: yt = Oberkante der Öse
    LMAN(cx,cy,R,p,max,u) Manometer, LBUR(x,y,h,f) Bürette mit Hahn, LERL(x,y,w,h,o) Erlenmeyerkolben */
@@ -20292,9 +20292,10 @@ function mcMemHTML(){const a=mcAll();if(!(a['1']&&a['1'].r))return`<div class="p
    APPN  = Versionsname für Lernende: kleine Änderungen (Korrekturen, neue Aufgaben) 1.1, 1.2, 1.3 …,
            große Neuerungen (neues Fach, englische Fassung, neuer Aufbau) 2.0, dann 2.1 …
    Angezeigt wird überall VNAME, z. B. „Version 1.1 (362)“. Im CHL-Eintrag steht APPN als 4. Wert. */
-const APPV=373,APPN='1.6',VNAME='Version '+APPN+' ('+APPV+')',NEWS='Probeprüfung auf Kursniveau: Standard Physik 50 / Chemie 30 / Statistik 20. Jede Prüfung enthält Elektrotechnik, Geschwindigkeit, Kräfte, Statistik und Korrosion oder Säuren/Basen. Höchstens eine umfangreiche Aufgabe. Neue Erläuterungsfragen zu Säuren/Basen und Energie.';
+const APPV=374,APPN='1.6',VNAME='Version '+APPN+' ('+APPV+')',NEWS='Neuer Zeichenstil: Gewichte als orange Wägestücke mit Öse (Hebel, Flaschenzug, Auftrieb und Dichte, Gesetz von Hooke). Titration mit Stativ, Bürette und Erlenmeyerkolben. Gasgesetze mit Glaszylinder, Kolben und Manometer.';
 /* Änderungsliste für Dozenten: fachliche Korrekturen mit Datum, neueste zuerst. Bei jeder fachlichen Korrektur ergänzen. */
 const CHL=[
+ ['01.12.2026',374,['Neuer Zeichenstil: Gewichte als orange Wägestücke mit Öse (Hebel, Flaschenzug, Auftrieb und Dichte, Gesetz von Hooke). Titration mit Stativ, Bürette und Erlenmeyerkolben. Gasgesetze mit Glaszylinder, Kolben und Manometer.']],
  ['30.11.2026',373,['Probeprüfung auf Kursniveau: Standard Physik 50 / Chemie 30 / Statistik 20. Jede Prüfung enthält Elektrotechnik, Geschwindigkeit, Kräfte, Statistik und Korrosion oder Säuren/Basen. Höchstens eine umfangreiche Aufgabe. Neue Erläuterungsfragen zu Säuren/Basen und Energie.'],'1.6'],
  ['29.11.2026',372,['Mathe-Check: Die Kennnummer „Satz …“ im Aufgabenkopf wird nur noch in der Dozentenversion angezeigt.'],'1.6'],
  ['29.11.2026',371,['Erklärvideos: Die Angabe „1/6“, auf welcher Folie man gerade ist, steht jetzt auch auf dem Handy in einer Zeile, als kleine Plakette oben rechts.'],'1.6'],
