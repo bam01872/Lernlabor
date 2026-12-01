@@ -760,7 +760,7 @@ const LGEW=(cx,yb,w,lab='',tn)=>{const F=LF1,h=w*.6,tw=w*.68,yt=yb-h,nk=w*.07,rr
   `<circle cx="${F(cx)}" cy="${F(yt-nk-rr)}" r="${F(rr)}" fill="none" stroke="#5d6671" stroke-width="${F(Math.max(2,w*.045))}"/><circle cx="${F(cx)}" cy="${F(yt-nk-rr)}" r="${F(rr+Math.max(1,w*.022))}" fill="none" stroke="var(--ink)" stroke-width=".9" opacity=".7"/>`+
   `<rect x="${F(cx-w*.12)}" y="${F(yt-nk-1)}" width="${F(w*.24)}" height="${F(nk+2)}" rx="1.5" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.2"/>`+
   `<path d="${p}" fill="var(--amber)"/><path d="${p}" fill="url(#g-lgw)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/>`+
-  `<path d="M${F(cx-tw/2+1.5)} ${F(yt+1.5)}H${F(cx+tw/2-1.5)}" stroke="#fff" stroke-width="1.6" opacity=".6"/>`+(tn&&tn.y<yb?`<clipPath id="c-lgw"><path d="${p}"/></clipPath><rect x="${F(cx-w/2)}" y="${F(Math.max(tn.y,yt))}" width="${F(w)}" height="${F(yb-Math.max(tn.y,yt))}" fill="${tn.c}" opacity="${tn.op}" clip-path="url(#c-lgw)"/>`:'')+
+  `<path d="M${F(cx-tw/2+1.5)} ${F(yt+1.5)}H${F(cx+tw/2-1.5)}" stroke="#fff" stroke-width="1.6" opacity=".6"/>`+(tn&&tn.y<yb?`<clipPath id="${tn.id||'c-lgw'}"><path d="${p}"/></clipPath><rect x="${F(cx-w/2)}" y="${F(Math.max(tn.y,yt))}" width="${F(w)}" height="${F(yb-Math.max(tn.y,yt))}" fill="${tn.c}" opacity="${tn.op}" clip-path="url(#${tn.id||'c-lgw'})"/>`:'')+
   (lab?`<text x="${F(cx)}" y="${F(yb-h*.32)}" text-anchor="middle" style="font-size:${F(Math.max(10,Math.min(16,w*.2)))}px;font-weight:800;fill:${LINK}">${lab}</text>`:'');
  return{s,yt:yt-nk-2*rr-1}},
 LMAN=(cx,cy,R,pv,mx,u='bar')=>LFW(cx,cy,R,pv,{max:mx,u,top:0,hook:0})+`<rect x="${LF1(cx-R*.2)}" y="${LF1(cy+R-1)}" width="${LF1(R*.4)}" height="${LF1(R*.35)}" fill="#c7ced6" stroke="var(--ink)" stroke-width="1.5"/><path d="M${LF1(cx-R*.28)} ${LF1(cy+R*1.35)}h${LF1(R*.56)}" stroke="var(--ink)" stroke-width="3"/>`,
@@ -12196,7 +12196,7 @@ const ECIR=(t,U,R,I)=>{const len=780;
 const EHEB=(dg,l1,l2,o={})=>{const px=240,py=150,sc=80,r=-dg*PI/180,co=Math.cos(r),si=Math.sin(r),A=[px-l1*sc*co,py-l1*sc*si],B=[px+l2*sc*co,py+l2*sc*si];
  let h=`<polygon points="${px},${py} ${px-30},${py+60} ${px+30},${py+60}" fill="var(--mute)" stroke="var(--ink)" stroke-width="2.5"/><line x1="${px-45}" x2="${px+45}" y1="${py+60}" y2="${py+60}" stroke="var(--ink)" stroke-width="5"/>`+
   `<line x1="${(px-(l1*sc+12)*co).toFixed(1)}" y1="${(py-(l1*sc+12)*si).toFixed(1)}" x2="${(px+(l2*sc+12)*co).toFixed(1)}" y2="${(py+(l2*sc+12)*si).toFixed(1)}" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/><circle cx="${px}" cy="${py}" r="8" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`;
- const box=(p,F,n)=>{const q=26+12*Math.cbrt(F/100);return`<line x1="${p[0].toFixed(1)}" x2="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" y2="${(p[1]+12).toFixed(1)}" stroke="var(--ink)" stroke-width="2"/><rect class="box" x="${(p[0]-q/2).toFixed(1)}" y="${(p[1]+12).toFixed(1)}" width="${q.toFixed(1)}" height="${q.toFixed(1)}" rx="3"/>`+EFT(p[0].toFixed(1),(p[1]+18+q/2).toFixed(1),n,'ein1','middle')+EFT(p[0].toFixed(1),(p[1]+34+q).toFixed(1),Math.round(F)+' N','ein2','middle')};
+ const box=(p,F,n)=>{const q=26+12*Math.cbrt(F/100),wg=q*1.25;return`<line x1="${p[0].toFixed(1)}" x2="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" y2="${(p[1]+13).toFixed(1)}" stroke="var(--ink)" stroke-width="2"/>`+EGW(p[0],p[1]+13,wg,n)+EFT(p[0].toFixed(1),(p[1]+13+wg*.87+22).toFixed(1),Math.round(F)+' N','ein2','middle')};
  if(o.F1)h+=box(A,o.F1,'F₁');if(o.F2)h+=box(B,o.F2,'F₂');
  if(o.P1)h+=AR(A[0],A[1]-12-o.P1L,0,o.P1L,'var(--red)')+EFT(A[0]+8,A[1]-18-o.P1L/2,'F₁ = '+Math.round(o.P1)+' N','ein1');
  if(o.St)h+=BAR3(B[0]-30,B[1]-46,60,40,'#8a96a1',10)+EFT(B[0]+4,B[1]-64,o.St,'ein2','middle');
@@ -12251,7 +12251,7 @@ Object.assign(EIN,{
    h+=`<line x1="${x0}" y1="${y0}" x2="${X(12*b).toFixed(1)}" y2="${Y(.5*b).toFixed(1)}" stroke="var(--red)" stroke-width="4"/>`+(b>.9?EFT(X(12)-6,Y(.5)+28,'R = 24 Ω','ein1','end'):'');return h}},
  {d:13,t:'Alles zusammen: U = R · I. Umgestellt nach dem Strom: I = U / R. Beispiel: 12 V an 24 Ω ergeben 0,5 A.',
   s:'Alles zusammen: U gleich R mal I. Umgestellt nach dem Strom: I gleich U durch R. Zwölf Volt an vierundzwanzig Ohm ergeben null Komma fünf Ampere.',
-  f:k=>EFX(k,[['U = R · I','h'],['I = U / R','h'],['I = 12 V / 24 Ω','m'],['I = 0,5 A','r']],['U: Spannung in V','R: Widerstand in Ω','I: Stromstärke in A'])},
+  f:k=>EFX(k,[['U = R · I | : R','h'],['I = U / R','h'],['I = 12 V / 24 Ω','m'],['I = 0,5 A','r']],['U: Spannung in V','R: Widerstand in Ω','I: Stromstärke in A'])},
  {d:9,t:'Merke: Der Strom steigt mit der Spannung und sinkt mit dem Widerstand. Mit U = R · I rechnest Du jede der drei Größen aus.',
   s:'Merke: Der Strom steigt mit der Spannung und sinkt mit dem Widerstand. Mit U gleich R mal I rechnest Du jede der drei Größen aus.',
   f:(k,t)=>EMRK(k,t,`<polygon points="120,40 30,210 210,210" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line x1="66" y1="140" x2="174" y2="140" stroke="var(--ink)" stroke-width="2.5"/><line x1="120" y1="140" x2="120" y2="210" stroke="var(--ink)" stroke-width="2.5"/><text x="120" y="122" text-anchor="middle" style="font-size:30px;font-weight:800">U</text><text x="90" y="190" text-anchor="middle" style="font-size:28px;font-weight:800">R</text><text x="150" y="190" text-anchor="middle" style="font-size:28px;font-weight:800">I</text>`+EFT(120,250,'Formeldreieck','ein2','middle'),'U = R · I','I = U / R, R = U / I')}
@@ -12272,7 +12272,7 @@ Object.assign(EIN,{
   f:k=>{const l1=Math.round((.75+1.25*EINQ((k-.1)/.7))*20)/20,F=300/l1;return EHEB(0,l1,.5,{P1:F,P1L:16+F/5,St:'600 N',l1:1})+EFT(20,30,'M = 600 N · 0,5 m = 300 N·m','ein2')}},
  {d:13,t:'Alles zusammen: F₁ · l₁ = F₂ · l₂. Beispiel: 100 N an 1,5 m halten 150 N an 1 m im Gleichgewicht.',
   s:'Alles zusammen: F eins mal l eins gleich F zwei mal l zwei. 100 Newton an 1,5 Metern halten 150 Newton an einem Meter im Gleichgewicht.',
-  f:k=>EFX(k,[['F₁ · l₁ = F₂ · l₂','h'],['F₂ = F₁ · l₁ / l₂','h'],['F₂ = 100 N · 1,5 m / 1 m','m'],['F₂ = 150 N','r']],['F: Kraft in N','l: Hebelarm in m','M = F · l in N·m'])},
+  f:k=>EFX(k,[['F₁ · l₁ = F₂ · l₂ | : l₂','h'],['F₂ = F₁ · l₁ / l₂','h'],['F₂ = 100 N · 1,5 m / 1 m','m'],['F₂ = 150 N','r']],['F: Kraft in N','l: Hebelarm in m','M = F · l in N·m'])},
  {d:9,t:'Merke: Langer Hebelarm, kleine Kraft. So funktionieren Schraubenschlüssel, Brechstange und Schubkarre.',
   s:'Merke: Langer Hebelarm, kleine Kraft. So funktionieren Schraubenschlüssel, Brechstange und Schubkarre.',
   f:(k,t)=>EMRK(k,t,`<g transform="rotate(-20 120 150)"><rect x="40" y="140" width="170" height="18" rx="9" fill="var(--wire)" stroke="var(--ink)" stroke-width="2"/><circle cx="40" cy="149" r="26" fill="var(--wire)" stroke="var(--ink)" stroke-width="2"/><polygon points="28,137 52,137 58,149 52,161 28,161 22,149" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/></g>`+AR(196,40,0,48,'var(--red)')+EFT(186,66,'F','ein1','end')+EFT(120,250,'Schraubenschlüssel','ein2','middle'),'F₁ · l₁ = F₂ · l₂','M = F · l')}
@@ -12325,11 +12325,20 @@ Object.assign(EIN,{
   f:(k,t)=>EMRK(k,t,EPHS(10,110,200,7)+EFT(110,80,'neutral','ein2','middle'),'pH 7 = neutral','jeder Schritt: Faktor 10')}
 ]});
 /* Zwei Pfeile Gewichtskraft (rot, nach unten) und Auftrieb (blau, nach oben) an einem Körper */
+/* v375: Kräfte am Wägestück, Pfeile von der Mitte, Namen links und rechts neben dem Körper (halbe Breite hw) */
+const EFGB=(x,y,hw,Lg,La)=>(Lg?AR(x-14,y,0,Lg,'var(--red)')+EFT(x-hw-6,y+Lg/2+6,ESB('F','G'),'ein1','end'):'')+(La?AR(x+14,y,0,-La,'var(--flow)')+EFT(x+hw+6,y-La/2+6,ESB('F','A'),'ein1'):'');
 const EFGA=(x,y,Lg,La)=>(Lg?AR(x-14,y,0,Lg,'var(--red)')+EFT(x-22,y+Lg/2+6,ESB('F','G'),'ein1','end'):'')+(La?AR(x+14,y,0,-La,'var(--flow)')+EFT(x+22,y-La/2+6,ESB('F','A'),'ein1'):'');
 /* Wasserbecken (Innenmaße), Wasserstand wy */
 const EBEC=(x,y,w,h,wy=0)=>{const g=EWAN(x,y-6,w,h+6,y+wy);return g.b+g.f};
 /* Kiste (Quader) mit Beschriftung */
 const EKIS=(x,y,w,h,l)=>BAR3(x,y,w,h,'#b89a6a',10)+(l?EFT(x+w/2,y+h/2+6,l,'ein1','middle'):'');
+/* v375: Lehrbuchstil wie in den Simulationen. EGW: Wägestück, Öse oben bei y (Breite w); EGWT: Unterkante des Körpers. EGZY: Glaszylinder mit Kolben (wie EZYL), o.p/o.max: Manometer oben links. ETIT: Stativ, Bürette, Erlenmeyerkolben */
+const EGW=(cx,y,w,l='',tn)=>LGEW(cx,y+w*.87,w,l,tn).s,EGWT=(cx,yb,w,l='',tn)=>LGEW(cx,yb,w,l,tn).s;
+const EGZY=(x,y,w,h,pos,o={})=>{const F=LF1,xp=x+w*pos,R=o.R||26;let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="url(#g-lgl)"/><rect x="${x+4}" y="${y+6}" width="3" height="${h-12}" fill="#fff" opacity=".5"/><path d="M${x+w} ${y}H${x+6}Q${x} ${y} ${x} ${y+6}V${y+h-6}Q${x} ${y+h} ${x+6} ${y+h}H${x+w}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<rect x="${F(xp)}" y="${y+2}" width="13" height="${h-4}" rx="2" fill="#9aa4ae" stroke="var(--ink)" stroke-width="1.5"/><rect x="${F(xp)}" y="${y+2}" width="13" height="${h-4}" rx="2" fill="url(#g-lgw)"/><rect x="${F(xp+13)}" y="${y+h/2-4}" width="${F(x+w+40-xp-13)}" height="8" fill="#b9c2cb" stroke="var(--ink)" stroke-width="1.3"/>`;
+ if(o.p!=null){const cx=x+R+10,cy=y-R*1.35-1;s+=LMAN(cx,cy,R,o.p,o.max||5)}return s};
+const ETIT=(fr,dr,t=0,o={})=>`<rect x="30" y="252" width="220" height="9" rx="3" fill="#8f99a4" stroke="var(--ink)" stroke-width="1.5"/><rect x="46" y="12" width="8" height="240" rx="3" fill="#b9c2cb" stroke="var(--ink)" stroke-width="1.4"/><rect x="47.5" y="14" width="2" height="236" fill="#fff" opacity=".7"/><rect x="44" y="44" width="104" height="7" rx="2" fill="#b9c2cb" stroke="var(--ink)" stroke-width="1.3"/><rect x="41" y="40" width="18" height="15" rx="3" fill="#5d6671" stroke="var(--ink)" stroke-width="1.3"/><path d="M128 37h24v21h-24z" fill="#5d6671" stroke="var(--ink)" stroke-width="1.3"/>`+
+ LERL(80,166,120,86,{lv:o.lv||40,c:o.c,op:o.op})+LBUR(140,18,150,fr,'var(--flow)',.6)+(dr?`<circle cx="140" cy="${(172+14*((t*2)%1)).toFixed(1)}" r="3" fill="var(--flow)"/>`:'');
 /* Reihenschaltung mit zwei Widerständen, Ladungen laufen mit I */
 const ESER=(t,I,o={})=>{const len=760;let h=`<path d="M40 50H110M170 50H230M290 50V220H40V150M40 130V50" class="w"/>`;
  if(I>0)for(let i=0;i<14;i++){let d=(((i/14)*len-t*60*I)%len+len)%len,x,y;if(d<250){x=40+d;y=50}else if(d<420){x=290;y=50+d-250}else if(d<670){x=290-(d-420);y=220}else{x=40;y=220-(d-670)}
@@ -12396,13 +12405,13 @@ Object.assign(EIN,{
    h+=BALL(340,120+100*a,18,'#8a96a1')+EFT(385,135+100*a,'Kugel','ein2');return h}},
  {d:11,t:'Taucht ein Körper ein, verdrängt er Wasser. Das verdrängte Wasser drückt zurück: Der Auftrieb F_A ist so groß wie dessen Gewichtskraft.',
   s:'Taucht ein Körper ein, verdrängt er Wasser. Das verdrängte Wasser drückt zurück. Der Auftrieb F A ist so groß wie dessen Gewichtskraft.',
-  f:k=>{const a=EINQ(k/.7),y=60+110*a,wy=40-18*a;let h=EBEC(40,70,200,180,wy);h+=EKIS(100,y,80,60,'');
-   if(a>.95)h+=EFGA(140,90,0,70);h+=`<path d="M250 ${(110+wy).toFixed(0)}h20" stroke="var(--red)" stroke-width="2"/><path d="M250 110h20" stroke="var(--red)" stroke-width="2" stroke-dasharray="3 3"/>`;
-   h+=EFT(280,100,'Wasser steigt um','ein2')+EFT(280,130,'das Körpervolumen','ein1')+(a>.95?EFT(280,190,ESB('F','A')+' = Gewicht','ein1')+EFT(280,218,'dieses Wassers','ein1'):'');
+  f:k=>{const a=EINQ(k/.7),y=60+110*a,wy=40-18*a;let h=EBEC(40,70,200,180,wy);h+=EGWT(140,y+53,88,'',y+53>70+wy?{y:70+wy,c:'var(--flow)',op:.3,id:'c-lgwe'}:0);
+   if(a>.95)h+=EFGB(140,y+27,44,0,64);h+=`<path d="M250 ${(110+wy).toFixed(0)}h20" stroke="var(--red)" stroke-width="2"/><path d="M250 110h20" stroke="var(--red)" stroke-width="2" stroke-dasharray="3 3"/>`;
+   h+=EFT(280,100,'Wasser steigt um das','ein2')+EFT(280,130,'Körpervolumen','ein1')+(a>.95?EFT(280,190,ESB('F','A')+' = Gewicht','ein1')+EFT(280,218,'dieses Wassers','ein1'):'');
    return h}},
  {d:11,t:'F_A = ρ_Fl · g · V. Je mehr Volumen eintaucht und je dichter die Flüssigkeit, desto größer der Auftrieb.',
   s:'F A gleich Rho der Flüssigkeit mal g mal V. Je mehr Volumen eintaucht und je dichter die Flüssigkeit, desto größer der Auftrieb.',
-  f:k=>{const a=EINQ(k/.6);let h=EBEC(30,70,170,180,30)+EKIS(75,130,80,60,'V');h+=EFGA(115,160,60*a,60*a);
+  f:k=>{const a=EINQ(k/.6);let h=EBEC(30,70,170,180,30)+EGWT(115,183,88,'V',{y:100,c:'var(--flow)',op:.3,id:'c-lgwe'});h+=EFGB(115,157,44,60*a,60*a);
    return h+`<text x="220" y="110" style="font-size:22px;font-weight:800">F<tspan baseline-shift="sub" style="font-size:70%">A</tspan> = ρ<tspan baseline-shift="sub" style="font-size:70%">Fl</tspan> · g · V</text>`+EFT(220,150,ESB('ρ','Fl')+': Dichte der Flüssigkeit','ein2')+EFT(220,180,'V: eingetauchtes Volumen','ein2')+EFT(220,210,'Wasser: 1 dm³ → 9,81 N','ein1')}},
  {d:11,t:'Dichte vergleichen: Ist der Körper leichter als Wasser (ρ < 1 kg/dm³), schwimmt er. Gleich dicht schwebt er, dichter sinkt er.',
   s:'Dichte vergleichen: Ist der Körper leichter als Wasser, schwimmt er. Gleich dicht schwebt er, dichter sinkt er.',
@@ -12413,7 +12422,7 @@ Object.assign(EIN,{
   f:k=>EFX(k,[[ESB('F','A')+' = '+ESB('ρ','Fl')+' · g · V','h'],[ESB('F','A')+' = 1000 kg/m³ · 9,81 m/s² · 0,01 m³','m'],[ESB('F','A')+' = 98,1 N','r']],['10 dm³ = 0,01 m³','Der Körper wird um 98,1 N leichter'])},
  {d:9,t:'Merke: Auftrieb = Gewichtskraft des verdrängten Wassers. Leichter als Wasser schwimmt, dichter sinkt.',
   s:'Merke: Auftrieb gleich Gewichtskraft des verdrängten Wassers. Leichter als Wasser schwimmt, dichter sinkt.',
-  f:(k,t)=>EMRK(k,t,EBEC(30,70,200,180,30)+EKIS(90,120,80,60,'')+EFGA(130,150,50,50),ESB('F','A')+' = '+ESB('ρ','Fl')+' · g · V','ρ < ρ(Wasser) → schwimmt')}
+  f:(k,t)=>EMRK(k,t,EBEC(30,70,200,180,30)+EGWT(130,173,88,'',{y:100,c:'var(--flow)',op:.3,id:'c-lgwe'})+EFGB(130,147,44,50,50),ESB('F','A')+' = '+ESB('ρ','Fl')+' · g · V','ρ < ρ(Wasser) → schwimmt')}
 ],
 'Kraftgesetz F = m · a':[
  {d:11,t:'Ein leerer Einkaufswagen kommt leicht in Fahrt, ein voller nur langsam. Gleiche Kraft, andere Beschleunigung.',
@@ -12432,7 +12441,7 @@ Object.assign(EIN,{
    (k>.5?EFT(240,60,ESB('F','netto')+' = 200 N − 50 N = 150 N','ein1','middle'):'')}},
  {d:13,t:'Alles zusammen: F = m · a, umgestellt a = F / m. Beispiel: 200 N auf 20 kg ergeben 10 m/s².',
   s:'Alles zusammen: F gleich m mal a, umgestellt a gleich F durch m. 200 Newton auf 20 Kilogramm ergeben 10 Meter pro Sekundequadrat.',
-  f:k=>EFX(k,[['F = m · a','h'],['a = F / m','h'],['a = 200 N / 20 kg','m'],['a = 10 m/s²','r']],['F in N, m in kg, a in m/s²','1 N = 1 kg · m/s²'])},
+  f:k=>EFX(k,[['F = m · a | : m','h'],['a = F / m','h'],['a = 200 N / 20 kg','m'],['a = 10 m/s²','r']],['F in N, m in kg, a in m/s²','1 N = 1 kg · m/s²'])},
  {d:9,t:'Merke: Mehr Kraft gibt mehr Beschleunigung, mehr Masse gibt weniger. 1 N beschleunigt 1 kg um 1 m/s².',
   s:'Merke: Mehr Kraft gibt mehr Beschleunigung, mehr Masse gibt weniger. 1 Newton beschleunigt 1 Kilogramm um 1 Meter pro Sekundequadrat.',
   f:(k,t)=>EMRK(k,t,`<path d="M10 165H205" stroke="var(--line)" stroke-width="2"/>`+EKIS(70,110,60,45,'1 kg')+AR(26,132,40,0,'var(--red)')+EFT(30,100,'1 N','ein1')+AR(134,132,40,0,'var(--flow)')+EFT(136,100,'1 m/s²','ein1'),'F = m · a','a = F / m')}
@@ -12734,10 +12743,10 @@ Object.assign(EIN,{
    h+=`<path d="M200 100h20M200 ${(30+L).toFixed(0)}h20" stroke="var(--red)" stroke-width="2"/>`+(a>.3?AR(210,100,0,L-70,'var(--red)')+EFT(226,(130+L)/2+6,'Δl','ein1'):'');return h+EFT(340,120,'mehr Masse,','ein2','middle')+EFT(340,150,'mehr Dehnung','ein1','middle')}},
  {d:11,t:'Doppelte Kraft, doppelte Dehnung: Die Federkraft ist proportional zur Auslenkung. Das ist das Hookesche Gesetz F = R · Δl.',
   s:'Doppelte Kraft, doppelte Dehnung. Die Federkraft ist proportional zur Auslenkung. Das ist das Hookesche Gesetz F gleich R mal Delta l.',
-  f:k=>{const a=EINQ(k/.7);return [[0,'0'],[1,'10 N'],[2,'20 N']].map(([n,l],i)=>{const x=70+i*120,L=60+40*n*a;return `<path d="M${x-30} 30H${x+30}" stroke="var(--ink)" stroke-width="4"/>`+EFED(x,30,L,6,10)+(n?BAR3(x-20,30+L+6,40,20*n,'#8a96a1',6)+EFT(x,30+L+20*n+26,l,'ein1','middle'):EFT(x,30+L+26,'ohne','ein2','middle'))}).join('')+(a>.9?EFT(468,70,'10 N → Δl = 5 cm','ein2','end')+EFT(468,100,'20 N → Δl = 10 cm','ein2','end'):'')+`<text x="468" y="200" text-anchor="end" style="font-size:24px;font-weight:800">F = R · Δl</text>`}},
+  f:k=>{const a=EINQ(k/.7);return [[0,'0'],[1,'10 N'],[2,'20 N']].map(([n,l],i)=>{const x=60+i*100,L=60+40*n*a;return `<path d="M${x-30} 30H${x+30}" stroke="var(--ink)" stroke-width="4"/>`+EFED(x,30,L,6,10)+(n?EGW(x,30+L-2,n>1?46:36)+EFT(x,30+L+(n>1?46:36)*.87+22,l,'ein1','middle'):EFT(x,30+L+26,'ohne','ein2','middle'))}).join('')+(a>.9?EFT(468,70,'10 N → Δl = 5 cm','ein2','end')+EFT(468,100,'20 N → Δl = 10 cm','ein2','end'):'')+`<text x="468" y="200" text-anchor="end" style="font-size:24px;font-weight:800">F = R · Δl</text>`}},
  {d:11,t:'R ist die Federrate: wie viel Kraft für 1 m (oder 1 cm) Dehnung nötig ist. Eine steife Feder hat ein großes R, eine weiche ein kleines.',
   s:'R ist die Federrate: wie viel Kraft für einen Meter oder einen Zentimeter Dehnung nötig ist. Eine steife Feder hat ein großes R, eine weiche ein kleines.',
-  f:k=>{const a=EINQ(k/.7);return [['weich',100,'R = 100 N/m'],['steif',25,'R = 400 N/m']].map(([n,dl,d],i)=>{const x=100+i*160,L=60+dl*a*.8;return `<path d="M${x-30} 40H${x+30}" stroke="var(--ink)" stroke-width="4"/>`+EFED(x,40,L,6,i?16:10)+BAR3(x-20,40+L+6,40,20,'#8a96a1',6)+EFT(x,40+L+50,'10 N','ein1','middle')+EFT(x,40+L+74,d,'ein2','middle')+EFT(x,30,n,'ein2','middle')}).join('')+EFT(410,140,'R = F / Δl','ein1','middle')}},
+  f:k=>{const a=EINQ(k/.7);return [['weich',100,'R = 100 N/m'],['steif',25,'R = 400 N/m']].map(([n,dl,d],i)=>{const x=100+i*160,L=60+dl*a*.8;return `<path d="M${x-30} 40H${x+30}" stroke="var(--ink)" stroke-width="4"/>`+EFED(x,40,L,6,i?16:10)+EGW(x,40+L-2,36)+EFT(x,40+L+50,'10 N','ein1','middle')+EFT(x,40+L+74,d,'ein2','middle')+EFT(x,30,n,'ein2','middle')}).join('')+EFT(410,140,'R = F / Δl','ein1','middle')}},
  {d:11,t:'In der gespannten Feder steckt Energie: E = ½ · R · Δl². Doppelte Dehnung speichert die vierfache Energie.',
   s:'In der gespannten Feder steckt Energie. E gleich ein halb R Delta l Quadrat. Doppelte Dehnung speichert die vierfache Energie.',
   f:k=>{const a=EINQ(k/.6),x0=70,y0=220,W=220,H=150;let h=`<path d="M${x0} ${y0-H-10}V${y0}H${x0+W+20}" fill="none" stroke="var(--ink)" stroke-width="2"/>`+EFT(x0-8,y0-H,'F','ein2','end')+EFT(x0+W+20,y0+24,'Δl','ein2','end');
@@ -12748,7 +12757,7 @@ Object.assign(EIN,{
   f:k=>EFX(k,[['F = m · g = 2 kg · 9,81 m/s² = 19,6 N','m'],['Δl = F / R','h'],['Δl = 19,6 N / 200 N/m','m'],['Δl = 0,098 m ≈ 9,8 cm','r']],['E = ½ · 200 N/m · (0,098 m)² = 0,96 J'])},
  {d:9,t:'Merke: Kraft und Dehnung sind proportional, F = R · Δl. Gilt nur, solange die Feder nicht überdehnt wird.',
   s:'Merke: Kraft und Dehnung sind proportional, F gleich R mal Delta l. Gilt nur, solange die Feder nicht überdehnt wird.',
-  f:(k,t)=>EMRK(k,t,`<path d="M80 40H160" stroke="var(--ink)" stroke-width="4"/>`+EFED(120,40,120)+BAR3(100,166,40,30,'#8a96a1',6)+EFT(120,230,'F = R · Δl','ein2','middle'),'F = R · Δl','E = ½ · R · Δl²')}
+  f:(k,t)=>EMRK(k,t,`<path d="M80 40H160" stroke="var(--ink)" stroke-width="4"/>`+EFED(120,40,120)+EGW(120,158,44)+EFT(120,230,'F = R · Δl','ein2','middle'),'F = R · Δl','E = ½ · R · Δl²')}
 ],
 'Gleit-, Haft- & Rollreibung':[
  {d:11,t:'Einen schweren Schrank schieben: Erst rührt er sich nicht, dann ruckt er los und gleitet leichter. Auf Rollen geht es am leichtesten.',
@@ -12840,16 +12849,16 @@ Object.assign(EIN,{
  {d:11,t:'Am Kran hängt eine Last von 50 kg an mehreren Seilsträngen. Der Haken zieht mit viel weniger Kraft, als die Last wiegt.',
   s:'Am Kran hängt eine Last von 50 Kilogramm an mehreren Seilsträngen. Der Haken zieht mit viel weniger Kraft, als die Last wiegt.',
   f:k=>{const a=EINQ(k/.8);let h=`<path d="M60 30H420" stroke="var(--ink)" stroke-width="6"/>`;[150,190].forEach(x=>h+=EROL(x,56,16));const y=200-40*a;[150,190].forEach(x=>h+=EROL(x,y,16));
-   h+=`<path d="M134 56V${y}M166 56V${y}M174 56V${y}M206 56V${y}M206 56Q230 56 230 80V210" stroke="var(--ink)" stroke-width="2.5" fill="none"/>`+BAR3(130,y+20,80,40,'#8a96a1',8)+EFT(170,y+46,'50 kg','ein1','middle');
+   h+=`<path d="M134 56V${y}M166 56V${y}M174 56V${y}M206 56V${y}M206 56Q230 56 230 80V210" stroke="var(--ink)" stroke-width="2.5" fill="none"/>`+`<path d="M150 ${y}L170 ${y+20}L190 ${y}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+EGW(170,y+19,60,'50 kg');
    return h+AR(230,210,0,40*a,'var(--red)')+EFT(240,236,'F = 123 N','ein1')+EFT(360,120,'4 Stränge','ein1','middle')+EFT(360,150,'tragen die Last','ein2','middle')}},
  {d:11,t:'Die feste Rolle ändert nur die Richtung: Du ziehst nach unten, die Last geht nach oben. Die Kraft bleibt F_G = 490 N.',
   s:'Die feste Rolle ändert nur die Richtung. Du ziehst nach unten, die Last geht nach oben. Die Kraft bleibt F G gleich 490 Newton.',
-  f:k=>{const a=EINQ(k/.8);let h=`<path d="M100 30H260" stroke="var(--ink)" stroke-width="6"/>`+EROL(180,60,22);const y=170-50*a;h+=`<path d="M158 60V${y}M202 60V${220-50*(1-a)}" stroke="var(--ink)" stroke-width="2.5"/>`+BAR3(118,y,80,40,'#8a96a1',8)+EFT(158,y+26,'50 kg','ein1','middle');
+  f:k=>{const a=EINQ(k/.8);let h=`<path d="M100 30H260" stroke="var(--ink)" stroke-width="6"/>`+EROL(180,60,22);const y=170-50*a;h+=`<path d="M158 60V${y}M202 60V${220-50*(1-a)}" stroke="var(--ink)" stroke-width="2.5"/>`+EGW(158,y,60,'50 kg');
    h+=AR(202,220-50*(1-a),0,30,'var(--red)')+EFT(214,245-50*(1-a),'F = 490 N','ein1');return h+EFT(360,100,'n = 1','ein1','middle')+EFT(360,130,'F = '+ESB('F','G'),'ein1','middle')+EFT(360,160,'Weg = Hubhöhe','ein2','middle')}},
  {d:11,t:'Die lose Rolle hängt an der Last: Zwei Seilstücke tragen, jedes trägt die Hälfte. F = F_G / 2, dafür ziehst Du doppelt so viel Seil.',
   s:'Die lose Rolle hängt an der Last. Zwei Seilstücke tragen, jedes trägt die Hälfte. F gleich F G durch 2, dafür ziehst Du doppelt so viel Seil.',
-  f:k=>{const a=EINQ(k/.8);let h=`<path d="M100 30H260" stroke="var(--ink)" stroke-width="6"/>`;const y=180-40*a;h+=EROL(160,y,22)+`<path d="M138 30V${y}M182 ${y}V30" stroke="var(--ink)" stroke-width="2.5"/><path d="M182 30Q210 30 210 60V${140+80*a}" stroke="var(--ink)" stroke-width="2.5" fill="none"/><path d="M160 ${y+22}V${y+40}" stroke="var(--ink)" stroke-width="2.5"/>`+BAR3(120,y+40,80,40,'#8a96a1',8)+EFT(160,y+66,'50 kg','ein1','middle');
-   h+=AR(210,140+80*a,0,30,'var(--red)')+EFT(222,165+80*a,'F = 245 N','ein1');return h+EFT(360,100,'n = 2','ein1','middle')+EFT(360,130,'F = '+ESB('F','G')+' / 2','ein1','middle')+EFT(360,160,'Seilweg = 2 · h','ein2','middle')}},
+  f:k=>{const a=EINQ(k/.8);let h=`<path d="M100 30H260" stroke="var(--ink)" stroke-width="6"/>`;const y=180-40*a;h+=EROL(160,y,22)+`<path d="M138 30V${y}M182 ${y}V30" stroke="var(--ink)" stroke-width="2.5"/><path d="M182 30Q210 30 210 60V${140+80*a}" stroke="var(--ink)" stroke-width="2.5" fill="none"/><path d="M160 ${y+22}V${y+29}" stroke="var(--ink)" stroke-width="2.5"/>`+EGW(160,y+28,60,'50 kg');
+   h+=AR(210,140+80*a,0,30,'var(--red)')+EFT(222,165+80*a,'F = 245 N','ein1');return h+EFT(400,100,'n = 2','ein1','middle')+EFT(400,130,'F = '+ESB('F','G')+' / 2','ein1','middle')+EFT(400,160,'Seilweg = 2 · h','ein2','middle')}},
  {d:11,t:'Allgemein: n tragende Seilstücke teilen die Last, F = F_G / n, der Seilweg wird s = n · h. Kraft mal Weg bleibt gleich.',
   s:'Allgemein: n tragende Seilstücke teilen die Last, F gleich F G durch n, der Seilweg wird s gleich n mal h. Kraft mal Weg bleibt gleich.',
   f:k=>[[1,490],[2,245],[4,123]].map(([n,F],i)=>{const g=EINQ((k-i*.15)/.45),y=50+i*66;return EFT(20,y+20,'n = '+n,'ein1')+BAR3(90,y,F*.38*g,26,'var(--amber)',8,{s:0})+(g>.9?EFT(104+F*.38,y+19,'F = '+F+' N','ein1'):'')+EFT(468,y+19,'s = '+n+' m','ein2','end')}).join('')+EFT(20,250,'Last 50 kg, Hub h = 1 m','ein2')},
@@ -12858,7 +12867,7 @@ Object.assign(EIN,{
   f:k=>EFX(k,[[ESB('F','G')+' = 50 kg · 9,81 m/s² = 490 N','m'],['F = '+ESB('F','G')+' / n = 490 N / 4 = 123 N','m'],['s = n · h = 4 · 1 m = 4 m','m'],['mit η = 0,9: F = 123 N / 0,9 = 136 N','r']],['Arbeit: 490 N · 1 m = 123 N · 4 m = 490 J'])},
  {d:9,t:'Merke: n tragende Seile, ein n-tel der Kraft, n-facher Weg. Die Arbeit bleibt gleich.',
   s:'Merke: n tragende Seile, ein n-tel der Kraft, n-facher Weg. Die Arbeit bleibt gleich.',
-  f:(k,t)=>EMRK(k,t,`<path d="M40 30H200" stroke="var(--ink)" stroke-width="5"/>`+EROL(100,56,14)+EROL(140,56,14)+EROL(100,150,14)+EROL(140,150,14)+`<path d="M86 56V150M114 56V150M126 56V150M154 56V150M154 56Q180 56 180 80V200" stroke="var(--ink)" stroke-width="2" fill="none"/>`+BAR3(80,170,80,30,'#8a96a1',6),'F = '+ESB('F','G')+' / n','s = n · h')}
+  f:(k,t)=>EMRK(k,t,`<path d="M40 30H200" stroke="var(--ink)" stroke-width="5"/>`+EROL(100,56,14)+EROL(140,56,14)+EROL(100,150,14)+EROL(140,150,14)+`<path d="M86 56V150M114 56V150M126 56V150M154 56V150M154 56Q180 56 180 80V200" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M100 150L120 166L140 150" fill="none" stroke="var(--ink)" stroke-width="2"/>`+EGW(120,165,50),'F = '+ESB('F','G')+' / n','s = n · h')}
 ],
 'Zug-/Druckspannung & Sicherheit':[
  {d:11,t:'Eine Zugstange am Kran trägt 60 kN. Hält sie? Dafür schaut man nicht auf die Kraft allein, sondern auf die Kraft je Querschnitt.',
@@ -12929,7 +12938,7 @@ Object.assign(EIN,{
    return h+EFT(400,120,'A','ein1')+EFT(400,60,'B','ein1')}},
  {d:13,t:'Alles zusammen: s_A = s_B heißt 50 m + 5 m/s · t = 10 m/s · t, also 50 m = 5 m/s · t. Das gibt t = 10 s, und beide sind bei 100 m.',
   s:'Alles zusammen: s A gleich s B heißt 50 Meter plus 5 Meter pro Sekunde mal t gleich 10 Meter pro Sekunde mal t, also 50 Meter gleich 5 Meter pro Sekunde mal t. Das gibt t gleich 10 Sekunden, und beide sind bei 100 Metern.',
-  f:k=>EFX(k,[['50 m + 5 m/s · t = 10 m/s · t','m'],['50 m = 5 m/s · t','m'],['t = 50 m / 5 m/s = 10 s','r'],['s = 10 m/s · 10 s = 100 m','r']],['Einholzeit = Vorsprung / Geschwindigkeitsunterschied'])},
+  f:k=>EFX(k,[['50 m + 5 m/s · t = 10 m/s · t | − 5 m/s · t','m'],['50 m = 5 m/s · t | : 5 m/s','m'],['t = 50 m / 5 m/s = 10 s','r'],['s = 10 m/s · 10 s = 100 m','r']],['Einholzeit = Vorsprung / Geschwindigkeitsunterschied'])},
  {d:9,t:'Merke: Gleichförmig heißt v konstant, s = v · t. Im Diagramm eine Gerade, die Steigung ist v.',
   s:'Merke: Gleichförmig heißt v konstant, s gleich v mal t. Im Diagramm eine Gerade, die Steigung ist v.',
   f:(k,t)=>EMRK(k,t,EAX(40,200,170,120,'t','s')+`<path d="M40 200L200 90" stroke="var(--red)" stroke-width="3"/>`,'s = v · t','v = s / t')}
@@ -13060,13 +13069,13 @@ Object.assign(EIN,{
 'Gasgesetze':[
  {d:11,t:'Eine Luftpumpe mit zugehaltenem Ausgang: Drückt man den Kolben auf die Hälfte, braucht es doppelt so viel Kraft. Der Druck hat sich verdoppelt.',
   s:'Eine Luftpumpe mit zugehaltenem Ausgang: Drückt man den Kolben auf die Hälfte, braucht es doppelt so viel Kraft. Der Druck hat sich verdoppelt.',
-  f:(k,t)=>{const a=EINQ(k/.8),pos=.9-.45*a;return EZYL(40,90,260,90,pos)+EGAS(40,90,260*pos,90,12,t,1+a)+AR(300+40+20+60,135,-60,0,'var(--red)')+EFT(420,120,'F','ein1','middle')+EFT(170,230,'V = 2 l → 1 l','ein1','middle')+EFT(170,258,'p = 1 bar → 2 bar','ein1','middle')}},
+  f:(k,t)=>{const a=EINQ(k/.8),pos=.9-.45*a;return EGZY(40,90,260,90,pos,{p:.9/pos,max:5})+EGAS(40,90,260*pos,90,12,t,1+a)+AR(300+40+20+60,135,-60,0,'var(--red)')+EFT(420,120,'F','ein1','middle')+EFT(170,230,'V = 2 l → 1 l','ein1','middle')+EFT(170,258,'p = 1 bar → 2 bar','ein1','middle')}},
  {d:11,t:'Boyle-Mariotte: Bei gleicher Temperatur ist p · V konstant. Halbes Volumen, doppelter Druck. Die Teilchen stoßen auf halber Fläche doppelt so oft an.',
   s:'Boyle Mariotte: Bei gleicher Temperatur ist p mal V konstant. Halbes Volumen, doppelter Druck. Die Teilchen stoßen auf halber Fläche doppelt so oft an.',
   f:k=>{const a=EINQ(k/.8),x0=60,y0=220,W=240,H=160;let d='';for(let i=1;i<=40;i++){const x=.25+.75*i/40*a;d+=(d?'L':'M')+(x0+W*x).toFixed(1)+' '+(y0-H*.25/x).toFixed(1)}return EAX(x0,y0,W,H,'V','p')+`<path d="${d}" fill="none" stroke="var(--red)" stroke-width="3"/>`+EFT(400,90,'p · V = konst.','ein1','middle')+EFT(400,124,'T gleich','ein2','middle')+EFT(400,160,'p₁ · V₁ = p₂ · V₂','ein1','middle')}},
  {d:11,t:'Erwärmt man das Gas bei festem Volumen, steigt der Druck: Die Teilchen werden schneller. Dabei zählt die absolute Temperatur in Kelvin: p / T = konstant.',
   s:'Erwärmt man das Gas bei festem Volumen, steigt der Druck: Die Teilchen werden schneller. Dabei zählt die absolute Temperatur in Kelvin: p durch T gleich konstant.',
-  f:(k,t)=>{const a=EINQ(k/.8);return EZYL(40,70,180,100,.95,{})+EGAS(40,70,170,100,12,t,1+2*a)+EPLT(50,200,160,1,t)+ETHM(290,60,120,20+40*a)+EFT(400,110,'p / T = konst.','ein1','middle')+EFT(400,146,'T in Kelvin!','ein1','middle')+EFT(400,180,'20 °C = 293 K','ein2','middle')+EFT(400,206,'60 °C = 333 K','ein2','middle')}},
+  f:(k,t)=>{const a=EINQ(k/.8);return EGZY(40,70,180,100,.95,{p:(293+40*a)/293,max:2,R:24})+EGAS(40,70,170,100,12,t,1+2*a)+EPLT(50,200,160,1,t)+ETHM(290,60,120,20+40*a)+EFT(400,110,'p / T = konst.','ein1','middle')+EFT(400,146,'T in Kelvin!','ein1','middle')+EFT(400,180,'20 °C = 293 K','ein2','middle')+EFT(400,206,'60 °C = 333 K','ein2','middle')}},
  {d:11,t:'Alles in einer Gleichung: p₁ · V₁ / T₁ = p₂ · V₂ / T₂. Damit rechnet man jeden Zustand in jeden anderen um. Temperaturen immer in Kelvin: T = ϑ + 273.',
   s:'Alles in einer Gleichung: p 1 V 1 durch T 1 gleich p 2 V 2 durch T 2. Damit rechnet man jeden Zustand in jeden anderen um. Temperaturen immer in Kelvin: T gleich Theta plus 273.',
   f:k=>{const a=EINQ(k/.6);return EQFMT(240,80,'p₁ · V₁ / T₁ = p₂ · V₂ / T₂',26,800,'var(--ink)','middle','style="font-size:26px;font-weight:800"')+`<g opacity="${a.toFixed(2)}">`+EFT(240,130,'T gleich: p₁ · V₁ = p₂ · V₂','ein2','middle')+EFT(240,160,'V gleich: p₁ / T₁ = p₂ / T₂','ein2','middle')+EFT(240,190,'p gleich: V₁ / T₁ = V₂ / T₂','ein2','middle')+'</g>'+EFT(240,240,'T in K = ϑ in °C + 273','ein1','middle')}},
@@ -13075,7 +13084,7 @@ Object.assign(EIN,{
   f:k=>EFX(k,[['T gleich: p₂ = p₁ · V₁ / V₂','h'],['p₂ = 1 bar · 2 l / 1 l = 2 bar','r'],['dann 60 °C: p₃ = p₂ · T₃ / T₂','h'],['p₃ = 2 bar · 333 K / 293 K = 2,27 bar','r']],['Absolutdruck: 1 bar Luft, nicht 0 bar Überdruck'])},
  {d:9,t:'Merke: p · V / T = konstant, T in Kelvin. Zusammendrücken erhöht den Druck, Erwärmen auch.',
   s:'Merke: p V durch T gleich konstant, T in Kelvin. Zusammendrücken erhöht den Druck, Erwärmen auch.',
-  f:(k,t)=>EMRK(k,t,EZYL(30,90,150,80,.5)+EGAS(30,90,75,80,8,t,1.5),'p₁·V₁/T₁ = p₂·V₂/T₂','T = ϑ + 273 K')}
+  f:(k,t)=>EMRK(k,t,EGZY(30,90,150,80,.5,{p:2,max:5,R:22})+EGAS(30,90,75,80,8,t,1.5),'p₁·V₁/T₁ = p₂·V₂/T₂','T = ϑ + 273 K')}
 ],
 'Gasdichte (Normzustand → Betrieb)':[
  {d:11,t:'Im Datenblatt steht die Dichte von Luft für den Normzustand: 1,293 kg/m³ bei 0 °C und 1013 mbar. Im Betrieb herrschen aber 15 °C und 1050 mbar. Wie dicht ist die Luft dann?',
@@ -13083,10 +13092,10 @@ Object.assign(EIN,{
   f:(k,t)=>{const a=EINQ(k/.8);return `<rect x="40" y="70" width="150" height="150" rx="8" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+EGAS(40,70,150,150,14,t,1)+EFT(115,50,'Normzustand','ein1','middle')+EFT(115,245,'0 °C, 1013 mbar','ein2','middle')+`<rect x="290" y="70" width="150" height="150" rx="8" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+EGAS(290,70,150,150,14,t,1.3)+EFT(365,50,'Betrieb','ein1','middle')+EFT(365,245,'15 °C, 1050 mbar','ein2','middle')+EFT(240,150,'ρ = ?','ein1','middle')}},
  {d:11,t:'Mehr Druck presst dieselbe Masse in weniger Raum: Die Dichte steigt proportional zum Druck. ρ ~ p.',
   s:'Mehr Druck presst dieselbe Masse in weniger Raum: Die Dichte steigt proportional zum Druck. Rho proportional p.',
-  f:(k,t)=>{const a=EINQ(k/.8),pos=.95-.45*a;return EZYL(40,80,240,100,pos)+EGAS(40,80,240*pos,100,14,t,1)+AR(380,130,-60*a,0,'var(--red)')+EFT(380,116,'p','ein1','middle')+EFT(240,230,'gleiche Masse, weniger Volumen','ein2','middle')+EFT(240,250,'ρ = m / V ~ p','ein1','middle')}},
+  f:(k,t)=>{const a=EINQ(k/.8),pos=.95-.45*a;return EGZY(40,80,240,100,pos,{p:.95/pos,max:5,R:24})+EGAS(40,80,240*pos,100,14,t,1)+AR(380,130,-60*a,0,'var(--red)')+EFT(380,116,'p','ein1','middle')+EFT(240,216,'gleiche Masse, weniger Volumen','ein2','middle')+EFT(240,254,'ρ = m / V ~ p','ein1','middle')}},
  {d:11,t:'Wärme dehnt das Gas aus: Bei gleichem Druck wird es dünner. Die Dichte sinkt mit der absoluten Temperatur: ρ ~ 1 / T, in Kelvin.',
   s:'Wärme dehnt das Gas aus: Bei gleichem Druck wird es dünner. Die Dichte sinkt mit der absoluten Temperatur: Rho proportional 1 durch T, in Kelvin.',
-  f:(k,t)=>{const a=EINQ(k/.8),pos=.5+.4*a;return EZYL(40,70,240,100,pos)+EGAS(40,70,240*pos,100,12,t,1+a)+EPLT(50,200,220,1,t)+ETHM(360,50,130,0+50*a)+EFT(240,250,'ρ ~ 1 / T','ein1','middle')+EFT(400,220,'T in K','ein2','middle')}},
+  f:(k,t)=>{const a=EINQ(k/.8),pos=.5+.4*a;return EGZY(40,70,240,100,pos)+EGAS(40,70,240*pos,100,12,t,1+a)+EPLT(50,200,220,1,t)+ETHM(360,50,130,0+50*a)+EFT(240,250,'ρ ~ 1 / T','ein1','middle')+EFT(400,220,'T in K','ein2','middle')}},
  {d:11,t:'Beides zusammen: ρ₂ = ρ₁ · (p₂ / p₁) · (T₁ / T₂). Druck im Zähler, Temperatur im Nenner. Normzustand: 273 K und 1013 mbar.',
   s:'Beides zusammen: Rho 2 gleich Rho 1 mal p 2 durch p 1 mal T 1 durch T 2. Druck im Zähler, Temperatur im Nenner. Normzustand: 273 Kelvin und 1013 Millibar.',
   f:k=>{const a=EINQ(k/.6);return `${EQFMT(240,96,'ρ₂ = ρ₁ · (p₂ / p₁) · (T₁ / T₂)',26,800,'var(--ink)','middle','style="font-weight:800"')}`+`<g opacity="${a.toFixed(2)}">`+EFT(240,140,'mehr Druck → dichter','ein2','middle')+EFT(240,170,'wärmer → dünner','ein2','middle')+'</g>'+EFT(240,225,'Norm: 273,15 K, 1013 mbar','ein1','middle')+EFT(240,255,'ρ₁ Luft = 1,293 kg/m³','ein2','middle')}},
@@ -13326,7 +13335,7 @@ Object.assign(EIN,{
   f:k=>{const a=EINQ(k/.8);return `<text x="240" y="90" text-anchor="middle" style="font-size:26px;font-weight:800">2 Mg + O₂ → 2 MgO</text>`+EFT(130,60,'0','ein2','middle')+EFT(212,60,'0','ein2','middle')+EFT(340,60,'+II  −II','ein2','middle')+`<g opacity="${a.toFixed(2)}">`+AR(130,110,200,0,'var(--red)')+EFT(230,135,'Oxidation: 0 → +II, gibt 2 e⁻ ab','ein2','middle')+AR(212,160,150,0,'var(--flow)')+EFT(290,185,'Reduktion: 0 → −II, nimmt 2 e⁻ auf','ein2','middle')+'</g>'+EFT(240,240,'Elektronen wandern vom Mg zum O','ein1','middle')}},
  {d:13,t:'Alles zusammen: In KMnO₄ hat K +1, O viermal −2 = −8, also Mn +7. Wird es zu Mn²⁺, sinkt die Zahl von +7 auf +2: Mangan wird reduziert und nimmt 5 Elektronen auf.',
   s:'Alles zusammen: In Kaliumpermanganat hat K plus 1, O viermal minus 2 gleich minus 8, also Mangan plus 7. Wird es zu Mangan 2 plus, sinkt die Zahl von plus 7 auf plus 2: Mangan wird reduziert und nimmt 5 Elektronen auf.',
-  f:k=>EFX(k,[['KMnO₄: (+1) + x + 4 · (−2) = 0','m'],['x = +7: Mn hat +VII','r'],['Mn(+VII) → Mn²⁺(+II): Zahl sinkt um 5','m'],['Reduktion, 5 e⁻ aufgenommen','r']],['Oxidation: Zahl steigt · Reduktion: Zahl sinkt'])},
+  f:k=>EFX(k,[['KMnO₄: (+1) + x + 4 · (−2) = 0 | + 7','m'],['x = +7: Mn hat +VII','r'],['Mn(+VII) → Mn²⁺(+II): Zahl sinkt um 5','m'],['Reduktion, 5 e⁻ aufgenommen','r']],['Oxidation: Zahl steigt · Reduktion: Zahl sinkt'])},
  {d:9,t:'Merke: Summe = Ladung. O −II, H +I. Oxidation: Zahl steigt, Reduktion: Zahl sinkt.',
   s:'Merke: Summe gleich Ladung. O minus 2, H plus 1. Oxidation: Zahl steigt, Reduktion: Zahl sinkt.',
   f:(k,t)=>EMRK(k,t,AR(60,180,0,-90,'var(--red)')+EFT(60,210,'Oxidation','ein2','middle')+EFT(60,70,'Zahl ↑','ein2','middle')+AR(170,90,0,90,'var(--flow)')+EFT(170,210,'Reduktion','ein2','middle')+EFT(170,70,'Zahl ↓','ein2','middle'),'Σ OZ = Ladung','O: −II, H: +I')}
@@ -13394,7 +13403,7 @@ Object.assign(EIN,{
 'Neutralisation & Titration':[
  {d:11,t:'Wie stark ist die Säure im Abwasser? Man gibt tropfenweise Lauge dazu, bis der Indikator umschlägt. Das Verfahren heißt Titration, die Reaktion dahinter Neutralisation.',
   s:'Wie stark ist die Säure im Abwasser? Man gibt tropfenweise Lauge dazu, bis der Indikator umschlägt. Das Verfahren heißt Titration, die Reaktion dahinter Neutralisation.',
-  f:(k,t)=>{const a=EINQ(k/.9);return EBUR(120,30,120,1-.4*a)+`<circle cx="120" cy="${(170+20*((t*2)%1)).toFixed(1)}" r="3" fill="var(--flow)" opacity="${a>.1?1:0}"/>`+EGL(80,180,80,80,{lv:50})+EFT(330,90,'Bürette: Lauge','ein1','middle')+EFT(330,124,'c = 0,1 mol/l','ein2','middle')+EFT(330,170,'Kolben: 25 ml Säure','ein1','middle')+EFT(330,204,'mit Indikator, c = ?','ein2','middle')}},
+  f:(k,t)=>{const a=EINQ(k/.9);return ETIT(1-.4*a,a>.1,t)+EFT(330,90,'Bürette: Lauge','ein1','middle')+EFT(330,124,'c = 0,1 mol/l','ein2','middle')+EFT(330,170,'Kolben: 25 ml Säure','ein1','middle')+EFT(330,204,'mit Indikator, c = ?','ein2','middle')}},
  {d:11,t:'Neutralisation: Säure + Base → Salz + Wasser. Genauer: Die H₃O⁺-Ionen der Säure und die OH⁻-Ionen der Base vereinigen sich zu Wasser. HCl + NaOH → NaCl + H₂O.',
   s:'Neutralisation: Säure plus Base gibt Salz plus Wasser. Genauer: Die Oxonium Ionen der Säure und die Hydroxid Ionen der Base vereinigen sich zu Wasser. HCl plus NaOH gibt NaCl plus Wasser.',
   f:(k,t)=>{const a=EINQ(k/.8);return EION(100-30*(1-a),140,'H₃O⁺','var(--red)',20)+EION(200+30*(1-a),140,'OH⁻','var(--flow)',20)+(a>.9?EFT(150,200,'→ 2 H₂O','ein1','middle'):EFT(150,200,'+','ein1','middle'))+`<text x="340" y="100" text-anchor="middle" style="font-size:20px;font-weight:800">HCl + NaOH</text><text x="340" y="134" text-anchor="middle" style="font-size:20px;font-weight:800">→ NaCl + H₂O</text>`+EFT(340,180,'Säure + Base','ein2','middle')+EFT(340,206,'→ Salz + Wasser','ein2','middle')}},
@@ -13407,7 +13416,7 @@ Object.assign(EIN,{
    return EAX(x0,y0,W,H,'V(NaOH)','pH')+`<path d="${d}" fill="none" stroke="var(--red)" stroke-width="3"/>`+EFT(x0-8,y0-H*7/14+6,'7','ein2','end')+EFT(x0+W/2,y0+22,'25 ml','ein2','middle')+(a>.6?`<circle cx="${x0+W/2}" cy="${y0-H/2}" r="6" fill="var(--ok)"/>`+EFT(x0+W/2+12,y0-H/2-10,'Äquivalenzpunkt','ein1'):'')+EFT(x0+W*.2,y0-20,'sauer','ein2','middle')+EFT(x0+W*.8,y0-H+16,'basisch','ein2','middle')}},
  {d:13,t:'Alles zusammen: 25 ml Salzsäure brauchen bis zum Umschlag 25 ml Natronlauge mit 0,1 mol/l. c_a = c_b · V_b / V_a = 0,1 mol/l · 25 ml / 25 ml = 0,1 mol/l. Nach 10 ml ist erst pH 1,4.',
   s:'Alles zusammen: 25 Milliliter Salzsäure brauchen bis zum Umschlag 25 Milliliter Natronlauge mit 0,1 Mol pro Liter. c a gleich c b mal V b durch V a gleich 0,1 Mol pro Liter. Nach 10 Millilitern ist erst pH 1,4.',
-  f:k=>EFX(k,[[ESB('c','a')+' · '+ESB('V','a')+' = '+ESB('c','b')+' · '+ESB('V','b'),'h'],[ESB('c','a')+' = 0,1 mol/l · 25 ml / 25 ml','m'],[ESB('c','a')+' = 0,1 mol/l','r'],['n(HCl) = 0,1 mol/l · 0,025 l = 2,5 mmol','m']],['Indikator Phenolphthalein: farblos → rosa bei pH 8,2'])},
+  f:k=>EFX(k,[[ESB('c','a')+' · '+ESB('V','a')+' = '+ESB('c','b')+' · '+ESB('V','b')+' | : '+ESB('V','a'),'h'],[ESB('c','a')+' = 0,1 mol/l · 25 ml / 25 ml','m'],[ESB('c','a')+' = 0,1 mol/l','r'],['n(HCl) = 0,1 mol/l · 0,025 l = 2,5 mmol','m']],['Indikator Phenolphthalein: farblos → rosa bei pH 8,2'])},
  {d:9,t:'Merke: Säure + Base → Salz + Wasser. Am Äquivalenzpunkt c_a · V_a = c_b · V_b, der pH springt.',
   s:'Merke: Säure plus Base gibt Salz plus Wasser. Am Äquivalenzpunkt c a V a gleich c b V b, der pH springt.',
   f:(k,t)=>EMRK(k,t,EAX(40,210,170,130,'V','pH')+`<path d="M40 200Q110 190 120 150Q130 90 210 85" fill="none" stroke="var(--red)" stroke-width="3"/>`,ESB('c','a')+'·'+ESB('V','a')+' = '+ESB('c','b')+'·'+ESB('V','b'),'pH-Sprung')}
@@ -13494,7 +13503,7 @@ Object.assign(EIN,{
   f:k=>EFX(k,[['5x − 2 = 2x + 7 | − 2x','h'],['3x − 2 = 7 | + 2','m'],['3x = 9 | : 3','m'],['x = 3','r']],['Probe: 5 · 3 − 2 = 13 und 2 · 3 + 7 = 13 ✓'])},
  {d:13,t:'Alles zusammen: Gleichung aufstellen, auf beiden Seiten dasselbe tun, x isolieren, Probe. 2,5 · 100 + 80 = 330, stimmt. Allgemein: a · x + b = c · x + d ergibt x = (d − b) / (a − c).',
   s:'Alles zusammen: Gleichung aufstellen, auf beiden Seiten dasselbe tun, x isolieren, Probe. 2,5 mal 100 plus 80 gleich 330, stimmt. Allgemein: a x plus b gleich c x plus d ergibt x gleich d minus b durch a minus c.',
-  f:k=>EFX(k,[['2,5 · x + 80 = 330','m'],['x = (330 − 80) / 2,5 = 100','m'],['Probe: 2,5 · 100 + 80 = 330 ✓','r'],['a · x + b = c · x + d','m'],['x = (d − b) / (a − c)','m']],['Umformen ist Waage halten'])},
+  f:k=>EFX(k,[['2,5 · x + 80 = 330 | − 80, : 2,5','m'],['x = (330 − 80) / 2,5 = 100','m'],['Probe: 2,5 · 100 + 80 = 330 ✓','r'],['a · x + b = c · x + d | − c · x, − b, : (a − c)','m'],['x = (d − b) / (a − c)','m']],['Umformen ist Waage halten'])},
  {d:9,t:'Merke: Gleichung gleich Waage. Beide Seiten gleich behandeln, x allein stellen, zum Schluss die Probe in beide Seiten einsetzen.',
   s:'Merke: Gleichung gleich Waage. Beide Seiten gleich behandeln, x allein stellen, zum Schluss die Probe in beide Seiten einsetzen.',
   f:(k,t)=>EMRK(k,t,`<g transform="translate(-20 70) scale(.55)">${EWAG(240,150,0,'x','100')}</g>`,'links = rechts','beide Seiten gleich')}
@@ -13914,7 +13923,7 @@ Object.assign(EIN,{
   f:k=>ELAD(74,215,'c = 5 m','a','b',1,180)+ECARD(375,125,[['sin α = a / c','ein1'],['= 4,8 m / 5 m = 0,96','ein2'],['α ≈ 74°','ein1'],['Leiter: 65° bis 75°','ein2']])},
  {d:13,t:'Alles zusammen: a² + b² = c². Gesucht a: a = √(c² − b²) = √(25 − 1,96) m = 4,8 m. Winkel: sin α = a / c = 0,96, α ≈ 74°. Steigung in Prozent wäre a / b · 100 = 343 %.',
   s:'Alles zusammen: a Quadrat plus b Quadrat gleich c Quadrat. Gesucht a: a gleich Wurzel aus c Quadrat minus b Quadrat gleich 4,8 Meter. Winkel: Sinus Alpha gleich a durch c gleich 0,96, Alpha ungefähr 74 Grad.',
-  f:k=>EFX(k,[['a² + b² = c²','h'],['a = √(25 m² − 1,96 m²) = 4,8 m','m'],['sin α = 4,8 m / 5 m = 0,96 → α ≈ 74°','m'],['Höhe 4,8 m, Winkel 74°','r']],['Hypotenuse gesucht: addieren, Kathete: subtrahieren'])},
+  f:k=>EFX(k,[['a² + b² = c² | − b², √','h'],['a = √(25 m² − 1,96 m²) = 4,8 m','m'],['sin α = 4,8 m / 5 m = 0,96 → α ≈ 74°','m'],['Höhe 4,8 m, Winkel 74°','r']],['Hypotenuse gesucht: addieren, Kathete: subtrahieren'])},
  {d:9,t:'Merke: a² + b² = c², die Hypotenuse liegt gegenüber dem rechten Winkel. Sinus ist Gegenkathete durch Hypotenuse, Kosinus Ankathete durch Hypotenuse.',
   s:'Merke: a Quadrat plus b Quadrat gleich c Quadrat, die Hypotenuse liegt gegenüber dem rechten Winkel. Sinus ist Gegenkathete durch Hypotenuse, Kosinus Ankathete durch Hypotenuse.',
   f:(k,t)=>EMRK(k,t,ESIM('Pythagoras & rechtwinkliges Dreieck',{a:3,b:4},t,'0 0 640 400',0,30,220,140),'a² + b² = c²','sin α = a / c')}
@@ -14743,7 +14752,7 @@ const EXV={};
 EXV['Hydraulische Spannvorrichtung: Handpumpe und Spannkraft']=v=>{const {Fh,lH,lK,dP,dS,sP,sS,Fk,AP,AS,p,FS,n}=v,q=AS*sS/(AP*sP);return[
  XS(0,11,`Die Handkraft wird zweimal verstärkt: erst durch den Hebel der Handpumpe, dann durch die Hydraulik im Spannzylinder. Genau in dieser Reihenfolge rechnen wir.`,(k,t)=>XSPV(v,{a:(Math.sin(t*2.2)+1)/2,vals:1,lab:1}),'Aufgabe'),
  XS(0,11,`Schritt 1: Der Hebel dreht sich um den Drehpunkt. Die Hand greift weit außen an (l_H), der Pumpenkolben nah am Drehpunkt (l_K). Kurzer Arm, große Kraft.`,k=>XSPV(v,{dim:1,hl:k>.3?'hebel':0})+XNUM(12,150,[`l_H = ${lH} mm`,`l_K = ${lK} mm`])),
- XS(0,12,`Beide Momente sind gleich groß. Nach F_K umstellen: mm steht oben und unten und kürzt sich weg. F_K ist ${nf(lH/lK,3)}-mal so groß wie die Handkraft.`,k=>XFX(k,[['F_K · l_K = F_H · l_H','h'],['F_K = F_H · l_H / l_K','h'],[`F_K = ${Fh} N · ${lH} mm / ${lK} mm`,'m'],[`F_K = ${nf(Fk,4)} N`,'r']],['mm kürzt sich weg, es bleibt N'])),
+ XS(0,12,`Beide Momente sind gleich groß. Nach F_K umstellen: mm steht oben und unten und kürzt sich weg. F_K ist ${nf(lH/lK,3)}-mal so groß wie die Handkraft.`,k=>XFX(k,[['F_K · l_K = F_H · l_H | : l_K','h'],['F_K = F_H · l_H / l_K','h'],[`F_K = ${Fh} N · ${lH} mm / ${lK} mm`,'m'],[`F_K = ${nf(Fk,4)} N`,'r']],['mm kürzt sich weg, es bleibt N'])),
  XS(1,11,`Schritt 2: Der Pumpenkolben drückt mit F_K auf das Öl. Druck ist Kraft pro Fläche. Dafür brauchst Du zuerst die Kreisfläche A_P des Kolbens.`,k=>XKREIS(120,130,40+30*EINQ(k/.6),`d_P = ${dP} mm`,'F_K')+XT(250,100,'A = π · d² / 4')+XT(250,170,'p = F / A')+XT(250,206,'Kraft pro Fläche','ein2')),
  XS(1,12,`Erst die Fläche, dann Kraft durch Fläche. Weil die Fläche in mm² steht, kommt N/mm² heraus. Für bar mit 10 malnehmen.`,k=>XFX(k,[[`A_P = π · (${dP} mm)² / 4 = ${nf(AP,4)} mm²`,'m'],[`p = F_K / A_P = ${nf(Fk,4)} N / ${nf(AP,4)} mm²`,'m'],[`p = ${nf(p,4)} N/mm² = ${nf(p*10,4)} bar`,'r']],['1 N/mm² = 10 bar'])),
  XS(2,11,`Schritt 3: Der Druck ist im ganzen Öl gleich groß. Im Spannzylinder drückt er auf die viel größere Fläche A_S. Darum wird die Kraft noch einmal größer.`,k=>XSPV(v,{p:k,fs:k>.6,hl:k>.6?'spann':0,lab:1})),
@@ -14773,7 +14782,7 @@ EXV['Last an zwei Seilen: Kräftezerlegung']=v=>{const {m,al,G,Fy,Fs,Fx}=v,sn=Ma
  XS(0,11,`Eine Last von ${m} kg hängt an zwei Seilen, beide im Winkel ${al}° zur Waagerechten. Gesucht sind die Kräfte in einem Seil. Zuerst kommt die Gewichtskraft.`,k=>XSEIL(v,{fg:k>.4}),'Aufgabe'),
  XS(0,10,`Schritt 1: Die Gewichtskraft zieht die Last nach unten: F_G = m · g. Kilogramm mal m/s² ergibt genau Newton.`,k=>XFX(k,[['F_G = m · g','h'],[`F_G = ${m} kg · 9,81 m/s²`,'m'],[`F_G = ${nf(G)} N`,'r']],['1 kg · m/s² = 1 N'])),
  XS(1,11,`Schritt 2: Die Seile ziehen schräg nach oben. Nur ihr senkrechter Anteil F_y hält die Last. Weil alles symmetrisch ist, trägt jedes Seil senkrecht genau die Hälfte.`,k=>{const g=EINQ((k-.45)/.4);return`<g transform="translate(0 30) scale(.62)">${XSEIL(v,{fg:1,fy:EINQ(k/.5)})}</g>`+BAR3(300,96,160,30,'var(--ink)',8,{op:.85})+XT(380,76,'F_G','ein1','middle')+(g>0?BAR3(300,170,78*g,30,'var(--red)',8)+BAR3(382,170,78*g,30,'var(--red)',8):'')+(g>.95?XT(339,222,'F_y','ein1','middle')+XT(421,222,'F_y','ein1','middle'):'')}),
- XS(1,9,`Beide F_y zusammen gleichen F_G aus. Also ist ein F_y halb so groß wie F_G.`,k=>XFX(k,[['2 · F_y = F_G','h'],['F_y = F_G / 2','h'],[`F_y = ${nf(G)} N / 2 = ${nf(Fy)} N`,'r']])),
+ XS(1,9,`Beide F_y zusammen gleichen F_G aus. Also ist ein F_y halb so groß wie F_G.`,k=>XFX(k,[['2 · F_y = F_G | : 2','h'],['F_y = F_G / 2','h'],[`F_y = ${nf(G)} N / 2 = ${nf(Fy)} N`,'r']])),
  XS(2,12,`Schritt 3: Die Seilkraft F_S zeigt entlang des Seils, sie ist die Hypotenuse. F_y liegt dem Winkel α gegenüber, also ist sie die Gegenkathete. Gegenkathete durch Hypotenuse ist der Sinus.`,k=>XZER(v,{hl:k>.35?'sin':0,f:k>.6?'sin α = F_y / F_S':''})),
  XS(2,12,`Nach F_S umstellen heißt: durch sin α teilen. Weil sin α kleiner als 1 ist, wird F_S größer als F_y. Je flacher die Seile, desto größer die Seilkraft.`,k=>XFX(k,[['F_S = F_y / sin\u00a0α','h'],[`F_S = ${nf(Fy)} N / sin\u00a0${al}°`,'m'],[`F_S = ${nf(Fy)} N / ${nf(sn,4)}`,'m'],[`F_S = ${nf(Fs)} N`,'r']])),
  XS(3,11,`Schritt 4: F_x liegt am Winkel α an, sie ist die Ankathete. Ankathete durch Hypotenuse ist der Kosinus.`,k=>XZER(v,{hl:k>.35?'cos':0,f:k>.6?'cos α = F_x / F_S':''})),
@@ -14792,7 +14801,7 @@ const XDLE=(v,o={},t=0)=>{const F=n=>(+n).toFixed(1);let h='';
 EXV['Durchlauferhitzer: Strom und Erwärmung']=v=>{const {P,Q,Te,I,md,dT,Ta}=v;return[
  XS(0,11,`Der Durchlauferhitzer heizt kaltes Wasser im Vorbeifließen. Der Strom kommt aus dem Drehstromnetz. Wir rechnen erst den Strom, dann die Erwärmung des Wassers.`,(k,t)=>XDLE(v,{lab:1},t),'Aufgabe'),
  XS(0,11,`Schritt 1: Beim Drehstrom verteilt sich die Leistung auf drei Außenleiter. Darum steht √3 in der Formel: P = √3 · U · I · cos φ. Bei einer reinen Heizung ist cos φ = 1.`,(k,t)=>XDLE(v,{I:EINQ(k/.6),hl:k>.5?'strom':0},t)),
- XS(0,12,`Nach I umstellen und die Leistung in Watt einsetzen. Watt durch Volt ergibt Ampere. In jedem Außenleiter fließen rund ${nf(I,3)} A.`,k=>XFX(k,[['P = √3 · U · I','h'],['I = P / (√3 · U)','h'],[`I = ${P*1000} W / (1,732 · 400 V)`,'m'],[`I = ${nf(I)} A`,'r']],[`${P} kW = ${P*1000} W`])),
+ XS(0,12,`Nach I umstellen und die Leistung in Watt einsetzen. Watt durch Volt ergibt Ampere. In jedem Außenleiter fließen rund ${nf(I,3)} A.`,k=>XFX(k,[['P = √3 · U · I | : (√3 · U)','h'],['I = P / (√3 · U)','h'],[`I = ${P*1000} W / (1,732 · 400 V)`,'m'],[`I = ${nf(I)} A`,'r']],[`${P} kW = ${P*1000} W`])),
  XS(1,11,`Schritt 2: Leistung bedeutet Energie pro Sekunde. Darum brauchst Du auch das Wasser pro Sekunde: Liter in Kilogramm, Minuten in Sekunden.`,(k,t)=>XDLE(v,{lab:1,hl:'wasser'},t)),
  XS(1,10,`Ein Liter Wasser wiegt ein Kilogramm, eine Minute hat 60 Sekunden. So wird aus ${Q} Litern pro Minute der Massenstrom ṁ in kg/s.`,k=>XFX(k,[[`ṁ = ${Q} l/min = ${Q} kg/min`,'m'],[`ṁ = ${Q} kg / 60 s`,'m'],[`ṁ = ${nf(md)} kg/s`,'r']],['1 l Wasser = 1 kg, 1 min = 60 s'])),
  XS(2,11,`Schritt 3: Die ganze Heizleistung geht ins Wasser. In jeder Sekunde erwärmt sie ṁ Kilogramm Wasser um ΔT. Es gilt P = ṁ · c · ΔT.`,(k,t)=>XDLE(v,{lab:1},t)+XTG(240,250,'P = ṁ · c · ΔT','middle','ein1')),
@@ -14801,7 +14810,7 @@ EXV['Durchlauferhitzer: Strom und Erwärmung']=v=>{const {P,Q,Te,I,md,dT,Ta}=v;r
  XS(99,10,`Merke: Mehr Wasser pro Minute heißt weniger Erwärmung. Darum wird das Wasser nur lauwarm, wenn Du den Hahn weit aufdrehst.`,(k,t)=>XMRK(k,t,XDLE(v,{lab:1,ta:1},t),'P = ṁ · c · ΔT','mehr ṁ, kleineres ΔT'),'Merke')]};
 
 /* 4) Salzsäure titrieren */
-const XTIT=(v,o={},t=0)=>{const a=o.a||0;return EBUR(110,20,120,1-.45*a)+(a>.05&&a<.99?`<circle cx="110" cy="${(160+16*((t*2)%1)).toFixed(1)}" r="3" fill="var(--flow)"/>`:'')+EGL(70,176,80,80,{lv:46})+
+const XTIT=(v,o={},t=0)=>{const a=o.a||0;return ETIT(1-.45*a,a>.05&&a<.99,t)+
  XT(330,70,'Bürette: NaOH','ein1','middle')+XT(330,100,`c = ${de(v.cB)} mol/l`,'ein2','middle')+XT(330,160,`Kolben: ${v.VS} ml HCl`,'ein1','middle')+XT(330,190,`c = ${de(v.cS)} mol/l`,'ein2','middle')};
 const XPH=(ph,k)=>{const x0=40,W=400,y=150;let h='';for(let i=0;i<14;i++){const c=i<3?'#dc2626':i<6?'#f59e0b':i<8?'#16a34a':i<11?'#2563eb':'#7c3aed';h+=`<rect x="${x0+i*W/14}" y="${y}" width="${(W/14).toFixed(1)}" height="26" fill="${c}" opacity=".8"/>`}
  for(let i=0;i<=14;i+=7)h+=XT(x0+i*W/14,y+50,String(i),'ein2','middle');h+=XT(x0+W*3.5/14,y+50,'sauer','ein2','middle')+XT(x0+W*10.5/14,y+50,'basisch','ein2','middle');
@@ -15187,7 +15196,7 @@ EXV['Palette im Hochregal: Lageenergie und Fall']=v=>{const {m,h,t,E,P,v:u,vh}=v
  XS(0,10,`Schritt 1: Lageenergie ist Gewichtskraft mal Höhe. kg mal m/s² mal m ergibt Joule.`,k=>XFX(k,[['E_pot = m · g · h','h'],[`E_pot = ${m} kg · 9,81 m/s² · ${h} m`,'m'],[`E_pot = ${nf(E)} J`,'r']],['1 J = 1 N · m'])),
  XS(1,9,`Schritt 2: Leistung ist Arbeit pro Zeit. Joule pro Sekunde ist Watt.`,k=>XFX(k,[['P = E_pot / t','h'],[`P = ${nf(E)} J / ${t} s`,'m'],[`P = ${nf(P)} W`,'r']],['1 W = 1 J/s'])),
  XS(2,11,`Schritt 3: Beim freien Fall wird die ganze Lageenergie zu Bewegungsenergie. Unten ist die Lageenergie null und die Bewegungsenergie voll.`,k=>XREG(v,1-EINQ(k/.8)*EINQ(k/.8))+XHBAR(k,[['E_pot',E*(1-EINQ(k/.8)),'','var(--flow)'],['E_kin',E*EINQ(k/.8),'','var(--red)']],E,90,80,190,262)),
- XS(2,11,`m · g · h = ½ · m · v². Die Masse kürzt sich, dann nach v auflösen.`,k=>XFX(k,[['m · g · h = ½ · m · v²','h'],['v = √(2 · g · h)','h'],[`v = √(2 · 9,81 m/s² · ${h} m)`,'m'],[`v = ${nf(u)} m/s`,'r']])),
+ XS(2,11,`m · g · h = ½ · m · v². Die Masse kürzt sich, dann nach v auflösen.`,k=>XFX(k,[['m · g · h = ½ · m · v² | : m, · 2, √','h'],['v = √(2 · g · h)','h'],[`v = √(2 · 9,81 m/s² · ${h} m)`,'m'],[`v = ${nf(u)} m/s`,'r']])),
  XS(3,11,`Schritt 4: Nach der halben Höhe ist sie erst die Hälfte gefallen. Achtung: Die Geschwindigkeit ist dann nicht halb so groß, denn h steht unter der Wurzel.`,k=>XFX(k,[[`gefallen: ${h} m / 2 = ${nf(h/2)} m`,'m'],[`v = √(2 · 9,81 m/s² · ${nf(h/2)} m)`,'m'],[`v = ${nf(vh)} m/s`,'r']],['nicht die Hälfte von v'])),
  XS(99,9,`Merke: Beim freien Fall wird Lageenergie zu Bewegungsenergie, und v ist die Wurzel aus 2 · g · h. Die Masse spielt keine Rolle.`,k=>XMRK(k,0,XREG(v,.5),'v = √(2 · g · h)','halbe Höhe: nicht halbe Geschwindigkeit'),'Merke')]};
 
@@ -15396,7 +15405,7 @@ EXV['Brückenkran mit Blechrolle: Seilspannung und Auflagerkräfte']=z=>{const {
  XS(0,12,`Schritt 1: Die Rolle ist ein Hohlzylinder. Alle Maße in Dezimeter, dann dm³. Masse ist Dichte mal Volumen.`,k=>XFX(k,[[`V = (${nf6(D*10)}² − ${nf6(d*10)}²) · π/4 · ${nf6(L*10)} dm³ = ${nf6(V)} dm³`,'m'],['m = ρ · V','h'],[`m = ${de(rho)} kg/dm³ · ${nf6(V)} dm³`,'m'],[`m = ${nf6(m)} kg`,'r']],['1 m = 10 dm'])),
  XS(1,12,`Schritt 2: Das Seil besteht aus ${nw} dünnen Drähten. Ihr Querschnitt addiert sich. Die Gewichtskraft der Rolle verteilt sich auf alle Drähte.`,k=>XFX(k,[[`F = ${nf6(m)} kg · 9,81 m/s² = ${nf6(Fr/1000)} kN`,'m'],[`S = ${nw} · π/4 · (${de(dw)} mm)² = ${nf6(A)} mm²`,'m'],['σ = F / S','h'],[`σ = ${nf6(sg)} N/mm²`,'r']])),
  XS(2,12,`Schritt 3: Für F_B legen wir den Drehpunkt in Auflager A. Dann fällt F_A aus der Rechnung. Last und Katze wirken bei l₂, das Trägergewicht in der Mitte.`,k=>XKRN(z,k,{F:1,l:1})),
- XS(2,12,`Momente um A: rechtsdrehend gleich linksdrehend. In kN rechnen, dann bleiben die Zahlen handlich.`,k=>XFX(k,[['F_B · l₁ = (F_Last + F_Katze) · l₂ + F_Träger · l₁ / 2','h'],[`F_B = ((${nf6(Fr/1000)} kN + ${nf6(Fk/1000)} kN) · ${l2} m + ${nf6(Fb/1000)} kN · ${de(l1/2)} m) / ${l1} m`,'m'],[`F_B = ${nf6(FB/1000)} kN`,'r']])),
+ XS(2,12,`Momente um A: rechtsdrehend gleich linksdrehend. In kN rechnen, dann bleiben die Zahlen handlich.`,k=>XFX(k,[['F_B · l₁ = (F_Last + F_Katze) · l₂ + F_Träger · l₁ / 2 | : l₁','h'],[`F_B = ((${nf6(Fr/1000)} kN + ${nf6(Fk/1000)} kN) · ${l2} m + ${nf6(Fb/1000)} kN · ${de(l1/2)} m) / ${l1} m`,'m'],[`F_B = ${nf6(FB/1000)} kN`,'r']])),
  XS(3,10,`Schritt 4: Alle Kräfte nach unten müssen von den beiden Auflagern getragen werden. F_A ist der Rest.`,k=>XFX(k,[['F_A = F_Last + F_Katze + F_Träger − F_B','h'],[`F_A = ${nf6((Fr+Fk+Fb)/1000)} kN − ${nf6(FB/1000)} kN`,'m'],[`F_A = ${nf6(FA/1000)} kN`,'r']])),
  XS(99,9,`Merke: Für eine Auflagerkraft den Drehpunkt ins andere Auflager legen. Die zweite Kraft folgt dann aus der Summe der senkrechten Kräfte.`,(k,t)=>XMRK(k,t,XKRN(z,1,{F:1}),'ΣM_A = 0','F_A = ΣF − F_B'),'Merke')]};
 /* EXV-P3-END */
@@ -15698,7 +15707,7 @@ const XZHS=(z,t,o={})=>{let h='';if(o.r){h=XW('M80 120V60H400V200H80V160')+XQU(8
 EXV['Zwei Heizstäbe parallel: Stromaufteilung']=z=>{const {k:kk,U,I,Rp,R2,R1,P1,Ir,Pr}=z;return[
  XS(0,11,`Zwei Heizstäbe liegen parallel an ${U} V. R₁ ist ${kk}-mal so groß wie R₂. Der Gesamtstrom ist ${de(I)} A. Durch den kleineren Widerstand fließt mehr Strom.`,(k,t)=>XZHS(z,t),'Aufgabe'),
  XS(0,7,`Schritt 1: Ohmsches Gesetz mit dem Gesamtstrom.`,k=>XFX(k,[['R_ges = U / I_ges','h'],[`R_ges = ${U} V / ${de(I)} A`,'m'],[`R_ges = ${nf(Rp)} Ω`,'r']])),
- XS(1,12,`Schritt 2: Setze R₁ = ${kk} · R₂ in die Formel Produkt durch Summe ein. Dann kürzt sich ein R₂, und es bleibt R_ges = ${kk} · R₂ / ${kk+1}. Nach R₂ umstellen.`,k=>XFX(k,[['R_ges = R₁ · R₂ / (R₁ + R₂)','h'],[`R_ges = ${kk} · R₂ / ${kk+1}`,'m'],[`R₂ = ${nf(Rp)} Ω · ${kk+1} / ${kk}`,'m'],[`R₂ = ${nf(R2)} Ω`,'r']])),
+ XS(1,12,`Schritt 2: Setze R₁ = ${kk} · R₂ in die Formel Produkt durch Summe ein. Dann kürzt sich ein R₂, und es bleibt R_ges = ${kk} · R₂ / ${kk+1}. Nach R₂ umstellen.`,k=>XFX(k,[['R_ges = R₁ · R₂ / (R₁ + R₂)','h'],[`R_ges = ${kk} · R₂ / ${kk+1} | · ${kk+1}, : ${kk}`,'m'],[`R₂ = ${nf(Rp)} Ω · ${kk+1} / ${kk}`,'m'],[`R₂ = ${nf(R2)} Ω`,'r']])),
  XS(2,10,`Schritt 3: Parallel liegt an jedem Stab die volle Spannung. Darum P gleich U² durch R.`,k=>XFX(k,[[`R₁ = ${kk} · ${nf(R2)} Ω = ${nf(R1)} Ω`,'m'],['P₁ = U² / R₁','h'],[`P₁ = (${U} V)² / ${nf(R1)} Ω`,'m'],[`P₁ = ${nf(P1)} W`,'r']])),
  XS(3,10,`Schritt 4: In Reihe muss der Strom durch beide Stäbe nacheinander. Die Widerstände addieren sich, der Strom wird kleiner.`,(k,t)=>XZHS(z,t,{r:1})),
  XS(3,8,`Summe der Widerstände, dann Ohmsches Gesetz.`,k=>XFX(k,[[`R_Reihe = ${nf(R1)} Ω + ${nf(R2)} Ω = ${nf(R1+R2)} Ω`,'m'],['I = U / R_Reihe','h'],[`I = ${U} V / ${nf(R1+R2)} Ω`,'m'],[`I = ${nf(Ir)} A`,'r']])),
@@ -15714,7 +15723,7 @@ EXV['Wechselstromzähler am Trockenofen: Leistung und Widerstände']=z=>{const {
  XS(0,9,`Schritt 1: Umdrehungen durch Umdrehungen je kWh ergibt die Energie. Mal 1000 in Wattstunden.`,k=>XFX(k,[['W = n / c','h'],[`W = ${n} / ${c} kWh = ${nf(W,4)} kWh`,'m'],[`W = ${nf6(W*1000)} Wh`,'r']])),
  XS(1,10,`Schritt 2: Leistung ist Energie durch Zeit. Die Zeit in Stunden: Minuten durch 60. Also mal 60 durch die Minuten.`,k=>XFX(k,[['P = W / t','h'],[`P = ${nf6(W*1000)} Wh · 60 min/h / ${t} min`,'m'],[`P = ${nf6(P)} W`,'r']])),
  XS(2,7,`Schritt 3: Gesamtwiderstand aus Spannung und Leistung.`,k=>XFX(k,[['R = U² / P','h'],[`R = (230 V)² / ${nf6(P)} W`,'m'],[`R = ${nf6(R)} Ω`,'r']])),
- XS(3,10,`Schritt 4: Drei gleiche Widerstände parallel haben zusammen ein Drittel des Einzelwiderstands. Also ist ein einzelner dreimal so groß.`,k=>XFX(k,[['R_ges = R₁ / 3','h'],[`R₁ = 3 · ${nf6(R)} Ω`,'m'],[`R₁ = ${nf6(R1)} Ω`,'r']])),
+ XS(3,10,`Schritt 4: Drei gleiche Widerstände parallel haben zusammen ein Drittel des Einzelwiderstands. Also ist ein einzelner dreimal so groß.`,k=>XFX(k,[['R_ges = R₁ / 3 | · 3','h'],[`R₁ = 3 · ${nf6(R)} Ω`,'m'],[`R₁ = ${nf6(R1)} Ω`,'r']])),
  XS(4,11,`Schritt 5: In Reihe addieren sich alle drei: neunmal der Gesamtwiderstand von vorher. Die Leistung sinkt auf ein Neuntel.`,k=>XFX(k,[[`R_ges = 3 · ${nf6(R1)} Ω = ${nf6(3*R1)} Ω`,'m'],['P = U² / R_ges','h'],[`P = (230 V)² / ${nf6(3*R1)} Ω`,'m'],[`P = ${nf6(Pr)} W`,'r']],['ein Neuntel von vorher'])),
  XS(99,9,`Merke: Mit dem Zähler misst Du Energie, durch die Zeit wird daraus Leistung. Umdrehungen durch Zählerkonstante ergibt die Energie.`,(k,tt)=>XMRK(k,tt,XZAE(z,tt),'P = W / t','W = n / c'),'Merke')]};
 
@@ -16011,7 +16020,7 @@ const XKRAN=(z,o={})=>{const s=34,T=240,y=66,xa=T+z.a*s,xb=T-z.b*s;let h=`<path 
 EXV['Auslegerkran: Gegengewicht und Standkraft']=z=>{const {mL,a,b,mG,ML,Ft,Mg}=z;return[
  XS(0,10,`Am Ausleger hängt rechts die Last, links sitzt das Gegengewicht. Beide wollen den Ausleger um den Turm drehen, in entgegengesetzte Richtungen.`,k=>XKRAN(z),'Aufgabe'),
  XS(0,10,`Schritt 1: Drehmoment ist Kraft mal Hebelarm. Die Kraft ist die Gewichtskraft der Last.`,k=>XFX(k,[['M_L = m_L · g · a','h'],[`M_L = ${mL} kg · 9,81 m/s² · ${de(a)} m`,'m'],[`M_L = ${nf(ML*1000)} N·m = ${nf(ML)} kN·m`,'r']])),
- XS(1,11,`Schritt 2: Gleichgewicht heißt: linksdrehend gleich rechtsdrehend. g steht auf beiden Seiten und kürzt sich. Nach m_G umstellen.`,k=>XFX(k,[['m_L · a = m_G · b','h'],['m_G = m_L · a / b','h'],[`m_G = ${mL} kg · ${de(a)} m / ${de(b)} m`,'m'],[`m_G = ${nf(mG)} kg`,'r']])),
+ XS(1,11,`Schritt 2: Gleichgewicht heißt: linksdrehend gleich rechtsdrehend. g steht auf beiden Seiten und kürzt sich. Nach m_G umstellen.`,k=>XFX(k,[['m_L · a = m_G · b | : b','h'],['m_G = m_L · a / b','h'],[`m_G = ${mL} kg · ${de(a)} m / ${de(b)} m`,'m'],[`m_G = ${nf(mG)} kg`,'r']])),
  XS(1,8,`Das Gegengewicht muss schwerer sein, weil sein Hebelarm kürzer ist.`,k=>XKRAN(z,{g:1})),
  XS(2,9,`Schritt 3: Beide Massen hängen am Turm. Ihre Gewichtskräfte addieren sich.`,k=>XFX(k,[['F = (m_L + m_G) · g','h'],[`F = (${mL} kg + ${nf(mG)} kg) · 9,81 m/s²`,'m'],[`F = ${nf(Ft*1000)} N = ${nf(Ft)} kN`,'r']])),
  XS(3,10,`Schritt 4: Ohne Last bleibt nur das Gegengewicht. Sein Moment ist genauso groß wie vorher das Lastmoment, dreht aber andersherum.`,k=>XKRAN(z,{g:1,nol:1})),
@@ -16032,7 +16041,7 @@ const XSCR=(z,ang,o={})=>{const r=ang*PI/180,c=Math.cos(r),s=Math.sin(r),x0=40,y
 EXV['Schaltschrank auf Transportbrett: Kippen oder Rutschen']=z=>{const {b,h,mu,m,aR,aK,Gw,FH}=z,dA=+(aK-aR).toFixed(1);return[
  XS(0,12,`Das Transportbrett wird an einer Seite langsam angehoben. Der Schrank kann bei einem Winkel rutschen oder bei einem anderen kippen. Was passiert zuerst?`,k=>XSCR(z,10+(Math.min(aR,aK)*.8-10)*EINQ(k/.9)),'Aufgabe'),
  XS(0,11,`Schritt 1: Rutschen beginnt, wenn der Hangabtrieb die Haftreibung erreicht. F_G steht auf beiden Seiten und kürzt sich. Es bleibt tan\u00a0α gleich μ₀.`,k=>XSCR(z,aR,{fh:k>.3,lab:'α_Rutsch'})),
- XS(0,8,`Dann arctan.`,k=>XFX(k,[['F_G · sin\u00a0α = μ₀ · F_G · cos\u00a0α','m'],['tan\u00a0α = μ₀','h'],[`tan\u00a0α = ${de(mu)}`,'m'],[`α_Rutsch = ${nf(aR)}°`,'r']])),
+ XS(0,8,`Dann arctan.`,k=>XFX(k,[['F_G · sin\u00a0α = μ₀ · F_G · cos\u00a0α | : (F_G · cos\u00a0α)','m'],['tan\u00a0α = μ₀','h'],[`tan\u00a0α = ${de(mu)} | tan⁻¹`,'m'],[`α_Rutsch = ${nf(aR)}°`,'r']])),
  XS(1,12,`Schritt 2: Kippen beginnt, wenn der Schwerpunkt S genau senkrecht über der Kippkante steht. Dann trifft die gestrichelte Linie die Kante.`,k=>XSCR(z,aK*EINQ(.3+.7*k),{v:1,kk:1,lab:'α_Kipp'})),
  XS(1,10,`Im Dreieck liegt b gegenüber, h liegt am Winkel an. Also Tangens.`,k=>XRT({al:aK,a:'h',g:'b',hl:k>.3?'tan':'',f:k>.6?'tan\u00a0α = b / h':''})),
  XS(1,7,`Einsetzen, dann arctan.`,k=>XFX(k,[['tan\u00a0α = b / h','h'],[`tan\u00a0α = ${de(b)} m / ${de(h)} m = ${nf(b/h,4)}`,'m'],[`α_Kipp = ${nf(aK)}°`,'r']])),
@@ -16122,7 +16131,7 @@ EXV['Hydraulikzylinder: Formeln umstellen']=z=>{const {d,F,k:kk,A,p,pb,F2,A2,d2}
  XS(0,8,`Schritt 1: Der Kolben ist ein Kreis. Fläche ist π mal d Quadrat durch 4.`,k=>XFX(k,[['A = π · d² / 4','h'],[`A = π · (${d} mm)² / 4`,'m'],[`A = ${nf(A)} mm²`,'r']])),
  XS(1,11,`Schritt 2: F gleich p mal A, nach p umgestellt: F durch A. Die Kraft in Newton. N/mm² mal 10 ergibt bar.`,k=>XFX(k,[['p = F / A','h'],[`p = ${XK9(Math.round(F*1000))} N / ${nf(A)} mm² = ${nf(p)} N/mm²`,'m'],[`p = ${nf(pb)} bar`,'r']],['1 N/mm² = 10 bar'])),
  XS(2,9,`Schritt 3: Bei gleichem Druck braucht ${de(kk)}-mal so viel Kraft ${de(kk)}-mal so viel Fläche.`,k=>XFX(k,[['A₂ = F₂ / p','h'],[`A₂ = ${XK9(Math.round(F2*1000))} N / ${nf(p)} N/mm²`,'m'],[`A₂ = ${nf(A2)} mm²`,'r']])),
- XS(3,12,`Schritt 4: Die Kreisformel nach d umstellen. Beide Seiten mal 4, dann durch π, zum Schluss die Wurzel ziehen.`,k=>XFX(k,[['A = π · d² / 4','h'],['4 · A = π · d²','m'],['d² = 4 · A / π','m'],['d = √(4 · A / π)','r']])),
+ XS(3,12,`Schritt 4: Die Kreisformel nach d umstellen. Beide Seiten mal 4, dann durch π, zum Schluss die Wurzel ziehen.`,k=>XFX(k,[['A = π · d² / 4 | · 4','h'],['4 · A = π · d² | : π','m'],['d² = 4 · A / π | √','m'],['d = √(4 · A / π)','r']])),
  XS(3,8,`Einsetzen. mm² unter der Wurzel ergibt mm.`,k=>XFX(k,[['d₂ = √(4 · A₂ / π)','h'],[`d₂ = √(4 · ${nf(A2)} mm² / π)`,'m'],[`d₂ = ${nf(d2)} mm`,'r']])),
  XS(99,9,`Merke: Beim Umstellen auf beiden Seiten dasselbe tun. Ein Quadrat wird mit der Wurzel aufgelöst.`,(k,t)=>XMRK(k,t,XHZY(z,{p:1}),'d = √(4 · A / π)','p = F / A'),'Merke')]};
 
@@ -16246,13 +16255,13 @@ const XFSP=(z,o={})=>{const cx=240;let h='';
  if(o.lab)h+=XT(20,40,o.lab,'ein2');return h};
 EXV['Fallschirmspringen: Höchstgeschwindigkeit und Öffnungsstoß']=z=>{const {m,cA,cS,to,v1,v2,a,F}=z;return[
  XS(0,11,`Ein Fallschirmspringer mit ${m} kg fällt in Bauchlage. Je schneller er wird, desto größer wird der Luftwiderstand, bis er so groß ist wie die Gewichtskraft.`,k=>XFSP(z,{fu:EINQ(k/.8),lab:`m = ${m} kg, c_w · A = ${de(cA)} m²`}),'Aufgabe'),
- XS(0,12,`Schritt 1: Höchstgeschwindigkeit heißt Luftwiderstand gleich Gewichtskraft. Nach v umstellen und die Wurzel ziehen.`,k=>XFX(k,[['½ · ρ · c_w · A · v² = m · g','m'],['v = √(2 · m · g / (ρ · c_w · A))','h'],[`v = √(2 · ${m} kg · 9,81 m/s² / (1,2 kg/m³ · ${de(cA)} m²))`,'m'],[`v = ${nf(v1)} m/s`,'r']],['√(m²/s²) = m/s'])),
+ XS(0,12,`Schritt 1: Höchstgeschwindigkeit heißt Luftwiderstand gleich Gewichtskraft. Nach v umstellen und die Wurzel ziehen.`,k=>XFX(k,[['½ · ρ · c_w · A · v² = m · g | : (½ · ρ · c_w · A), √','m'],['v = √(2 · m · g / (ρ · c_w · A))','h'],[`v = √(2 · ${m} kg · 9,81 m/s² / (1,2 kg/m³ · ${de(cA)} m²))`,'m'],[`v = ${nf(v1)} m/s`,'r']],['√(m²/s²) = m/s'])),
  XS(1,7,`Schritt 2: Meter pro Sekunde mal 3,6 ergibt Kilometer pro Stunde.`,k=>XFX(k,[['v in km/h = v in m/s · 3,6','h'],[`v = ${nf(v1)} · 3,6 km/h`,'m'],[`v = ${nf(v1*3.6)} km/h`,'r']])),
  XS(2,8,`Schritt 3: Mit offenem Schirm ist die Fläche viel größer. Die gleiche Formel ergibt eine kleine Sinkgeschwindigkeit.`,k=>XFSP(z,{s:1,fu:.45*EINQ(k/.7),fg:.45,lab:`c_w · A = ${cS} m²`}),'Schritt 3'),
  XS(2,9,`Gleiche Formel, nur mit c_w mal A gleich ${cS} Quadratmeter.`,k=>XFX(k,[['v = √(2 · m · g / (ρ · c_w · A))','h'],[`v = √(2 · ${m} kg · 9,81 m/s² / (1,2 kg/m³ · ${cS} m²))`,'m'],[`v = ${nf(v2)} m/s`,'r']])),
  XS(3,9,`Schritt 4: Die Verzögerung ist die Geschwindigkeitsänderung durch die Zeit.`,k=>XFX(k,[['a = Δv / t','h'],[`a = (${nf(v1)} m/s − ${nf(v2)} m/s) / ${de(to)} s`,'m'],[`a = ${nf(a)} m/s²`,'r']],[`das sind ${nf(a/9.81,3)} · g`])),
  XS(4,9,`Schritt 5: Beim Öffnen bremst der Schirm und trägt zugleich das Gewicht. Die Kraft im Gurtzeug ist also größer als die Gewichtskraft.`,k=>XFSP(z,{s:1,fu:.4+.6*EINQ(k/.7),fg:.4,fl:'F'}),'Schritt 5'),
- XS(4,10,`Kräftebilanz nach oben: F minus m · g gleich m · a. Also F gleich m mal a plus g.`,k=>XFX(k,[['F − m · g = m · a','m'],['F = m · (a + g)','h'],[`F = ${m} kg · (${nf(a)} m/s² + 9,81 m/s²)`,'m'],[`F = ${nf(F)} N = ${nf(F/1000)} kN`,'r']])),
+ XS(4,10,`Kräftebilanz nach oben: F minus m · g gleich m · a. Also F gleich m mal a plus g.`,k=>XFX(k,[['F − m · g = m · a | + m · g','m'],['F = m · (a + g)','h'],[`F = ${m} kg · (${nf(a)} m/s² + 9,81 m/s²)`,'m'],[`F = ${nf(F)} N = ${nf(F/1000)} kN`,'r']])),
  XS(99,9,`Merke: Höchstgeschwindigkeit, wenn Luftwiderstand gleich Gewichtskraft. Beim Bremsen trägt der Gurt Gewicht plus Bremskraft.`,(k,t)=>XMRK(k,t,XFSP(z,{s:1,fu:.6,fg:.4,fl:'F'}),'v = √(2 · m · g / (ρ · c_w · A))','F = m · (a + g)'),'Merke')]};
 
 /* 2) Werkzeug fällt vom Gerüst */
@@ -16262,7 +16271,7 @@ const XGER=(z,q,o={})=>{let h='';for(const x of [110,170])h+=`<path d="M${x} 40V
  if(q>.1&&q<.8&&o.v!==0)h+=XAR(300,XN11(y-20),0,XN11(60*q),'var(--red)')+XT(312,XN11(y+10),'v','ein2');if(o.lab)h+=XT(470,40,o.lab,'ein2','end');return h};
 EXV['Werkzeug fällt vom Gerüst: freier Fall']=z=>{const {h,m,t,v,E,H,h2}=z;return[
  XS(0,10,`Ein Werkzeug mit ${de(m)} Kilogramm fällt aus ${h} Meter Höhe vom Gerüst. Der Luftwiderstand wird vernachlässigt.`,k=>XGER(z,EINQ(k/.9),{lab:`m = ${de(m)} kg`}),'Aufgabe'),
- XS(0,11,`Schritt 1: Fallweg gleich ein halb g t Quadrat. Nach t umstellen. Die Masse spielt keine Rolle.`,k=>XFX(k,[['h = ½ · g · t²','m'],['t = √(2 · h / g)','h'],[`t = √(2 · ${h} m / 9,81 m/s²)`,'m'],[`t = ${nf(t)} s`,'r']],['√(s²) = s'])),
+ XS(0,11,`Schritt 1: Fallweg gleich ein halb g t Quadrat. Nach t umstellen. Die Masse spielt keine Rolle.`,k=>XFX(k,[['h = ½ · g · t² | · 2, : g, √','m'],['t = √(2 · h / g)','h'],[`t = √(2 · ${h} m / 9,81 m/s²)`,'m'],[`t = ${nf(t)} s`,'r']],['√(s²) = s'])),
  XS(1,7,`Schritt 2: Die Geschwindigkeit wächst gleichmäßig: v gleich g mal t.`,k=>XFX(k,[['v = g · t','h'],[`v = 9,81 m/s² · ${nf(t)} s`,'m'],[`v = ${nf(v)} m/s`,'r']])),
  XS(2,6,`Schritt 3: Mal 3,6 ergibt Kilometer pro Stunde.`,k=>XFX(k,[['v in km/h = v in m/s · 3,6','h'],[`v = ${nf(v)} · 3,6 km/h`,'m'],[`v = ${nf(v*3.6)} km/h`,'r']])),
  XS(3,10,`Schritt 4: Die Lageenergie oben wird beim Fallen ganz zu Bewegungsenergie. Beide Wege führen zum gleichen Ergebnis.`,k=>XFX(k,[['E_kin = ½ · m · v²','h'],[`E_kin = ½ · ${de(m)} kg · (${nf(v)} m/s)²`,'m'],[`E_kin = ${nf(E)} J`,'r']],[`Kontrolle: E_pot = m · g · h = ${nf(E)} J`])),
@@ -16282,7 +16291,7 @@ EXV['Kreiselpumpe an der Sole: Leistung und Fördervolumen']=z=>{const {I,cp,lo,
  XS(1,9,`Schritt 2: Die Energie geht durch zwei Stationen. Motor und Pumpe verlieren jeweils einen Teil.`,k=>XKET(k,['Netz','Motor','Pumpe','Sole'],[`${nf6(Pm)} W`,`η_M = ${nf6(eM)}`,`η_P = ${de(ep)}`])),
  XS(1,10,`${lo} Prozent Motorverlust heißt Motorwirkungsgrad ${nf6(eM)}. Wirkungsgrade in einer Kette werden multipliziert.`,k=>XFX(k,[[`η_M = 1 − ${lo} % = ${nf6(eM)}`,'m'],['η_ges = η_M · η_P','h'],[`η_ges = ${nf6(eM)} · ${de(ep)}`,'m'],[`η_ges = ${nf6(eg)}`,'r']])),
  XS(2,8,`Schritt 3: Abgegebene Leistung ist zugeführte Leistung mal Gesamtwirkungsgrad.`,k=>XFX(k,[['P_ab = P_zu · η_ges','h'],[`P_ab = ${nf6(Pm)} W · ${nf6(eg)}`,'m'],[`P_ab = ${nf6(Pa)} W`,'r']])),
- XS(3,11,`Schritt 4: Die Pumparbeit P mal t wird ganz zur Hubarbeit m · g · h. Nach m umstellen.`,k=>XFX(k,[['P · t = m · g · h','m'],['m = P · t / (g · h)','h'],[`m = ${nf6(Pa)} W · ${t} s / (9,81 m/s² · ${de(h)} m)`,'m'],[`m = ${nf6(m)} kg`,'r']],['1 W · s = 1 J = 1 kg · m²/s²'])),
+ XS(3,11,`Schritt 4: Die Pumparbeit P mal t wird ganz zur Hubarbeit m · g · h. Nach m umstellen.`,k=>XFX(k,[['P · t = m · g · h | : (g · h)','m'],['m = P · t / (g · h)','h'],[`m = ${nf6(Pa)} W · ${t} s / (9,81 m/s² · ${de(h)} m)`,'m'],[`m = ${nf6(m)} kg`,'r']],['1 W · s = 1 J = 1 kg · m²/s²'])),
  XS(4,8,`Schritt 5: Volumen ist Masse durch Dichte. Kilogramm durch Kilogramm pro Kubikdezimeter ergibt Kubikdezimeter.`,k=>XFX(k,[['V = m / ρ','h'],[`V = ${nf6(m)} kg / ${de(rho)} kg/dm³`,'m'],[`V = ${nf6(V)} dm³`,'r']])),
  XS(4,6,`So viel Sole ist in ${t} Sekunden oben angekommen.`,(k,tt)=>XKP(z,tt,{v:1})+XT(390,145,`${nf6(V)} dm³`,'ein1','middle'),'Ergebnis'),
  XS(99,9,`Merke: Drehstromleistung mit Wurzel 3. Wirkungsgrade multiplizieren. Pumparbeit gleich Hubarbeit.`,(k,tt)=>XMRK(k,tt,XKP(z,tt),'m = P · t / (g · h)','P = √3 · U · I · cos φ'),'Merke')]};
@@ -16690,8 +16699,8 @@ EXV['Arbeitsplatte am Montageportal: Masse, Zugspannung, Auflagerkräfte']=z=>{c
  XS(1,7,`Zugspannung gleich Kraft durch Querschnitt.`,k=>XFX(k,[['σ = F / S','h'],[`σ = ${nf6(F)} N / ${nf6(A)} mm²`,'m'],[`σ = ${nf6(sg)} N/mm²`,'r']])),
  XS(2,10,`Schritt 3: Den Drehpunkt in Bock A legen. Dann fällt F_A aus der Gleichung heraus. Last und Trägergewicht drehen rechts herum, F_B dreht links herum.`,k=>XSK12(k,fg(),[['Drehpunkt: Bock A'],'rechtsdrehend:',`F bei x = ${de(x)} m`,`F_Tr bei ${de(l/2)} m`,'linksdrehend:',`F_B bei l = ${de(l)} m`]),'Schritt 3'),
  XS(2,8,`Der Träger wiegt ${mp} Kilogramm je Meter. Seine Gewichtskraft wirkt in der Mitte.`,k=>XFX(k,[['F_Tr = m′ · l · g','h'],[`F_Tr = ${mp} kg/m · ${de(l)} m · 9,81 m/s²`,'m'],[`F_Tr = ${nf6(FT)} N`,'r']])),
- XS(2,11,`Linksdrehend gleich rechtsdrehend, dann durch l teilen.`,k=>XFX(k,[['F_B · l = F · x + F_Tr · l / 2','h'],[`F_B = (${nf6(F)} N · ${de(x)} m + ${nf6(FT)} N · ${de(l/2)} m) / ${de(l)} m`,'m'],[`F_B = ${nf6(FB)} N`,'r']])),
- XS(3,9,`Schritt 4: Die Summe der senkrechten Kräfte ist null. Was B nicht trägt, trägt A.`,k=>XFX(k,[['F_A + F_B = F + F_Tr','h'],[`F_A = ${nf6(F)} N + ${nf6(FT)} N − ${nf6(FB)} N`,'m'],[`F_A = ${nf6(FA)} N`,'r']],['Kontrolle: Die Last hängt näher an A, also F_A > F_B'])),
+ XS(2,11,`Linksdrehend gleich rechtsdrehend, dann durch l teilen.`,k=>XFX(k,[['F_B · l = F · x + F_Tr · l / 2 | : l','h'],[`F_B = (${nf6(F)} N · ${de(x)} m + ${nf6(FT)} N · ${de(l/2)} m) / ${de(l)} m`,'m'],[`F_B = ${nf6(FB)} N`,'r']])),
+ XS(3,9,`Schritt 4: Die Summe der senkrechten Kräfte ist null. Was B nicht trägt, trägt A.`,k=>XFX(k,[['F_A + F_B = F + F_Tr | − F_B','h'],[`F_A = ${nf6(F)} N + ${nf6(FT)} N − ${nf6(FB)} N`,'m'],[`F_A = ${nf6(FA)} N`,'r']],['Kontrolle: Die Last hängt näher an A, also F_A > F_B'])),
  XS(99,9,`Merke: Erst die Momente um ein Auflager, dann die Summe der Kräfte für das andere.`,(k,t)=>XMRK(k,t,XFG12(fg()),'Σ M = 0 um Auflager A','dann Σ F = 0 liefert F_A'),'Merke')]};
 
 /* 2) Riemenspanner am Kompressor */
@@ -16702,7 +16711,7 @@ EXV['Riemenspanner am Kompressor: Trumkräfte, Moment und Federweg']=z=>{const {
  XS(1,7,`Moment gleich Kraft mal wirksamer Hebelarm. Millimeter in Meter umrechnen.`,k=>XFX(k,[['M = F_R · l_w','h'],[`M = ${nf6(FR)} N · ${nf6(lw1/1000)} m`,'m'],[`M = ${nf6(M)} N·m`,'r']])),
  XS(2,10,`Schritt 3: Die Feder hält das Moment von F_R im Gleichgewicht. Ihr wirksamer Hebelarm ist l₂ mal sin γ.`,k=>XSK12(k,fg(),[['Drehpunkt: Schwinge'],'F_R dreht links herum,','die Feder rechts herum',`l₂ = ${l2} mm, γ = ${g}°`]),'Schritt 3'),
  XS(2,11,`Das Moment in Newtonmillimeter umrechnen, dann passt es zu den Hebelarmen in Millimeter.`,k=>XFX(k,[['F_F · l₂ · sin γ = M','h'],[`l₂ · sin γ = ${l2} mm · sin ${g}° = ${nf6(lw2)} mm`,'m'],[`F_F = ${nf6(M*1000)} N·mm / ${nf6(lw2)} mm`,'m'],[`F_F = ${nf6(FF)} N`,'r']])),
- XS(3,8,`Schritt 4: Federkraft gleich Federrate mal Federweg. Nach s umstellen.`,k=>XFX(k,[['F_F = R · s','h'],['s = F_F / R','m'],[`s = ${nf6(FF)} N / ${c} N/mm`,'m'],[`s = ${nf6(s)} mm`,'r']])),
+ XS(3,8,`Schritt 4: Federkraft gleich Federrate mal Federweg. Nach s umstellen.`,k=>XFX(k,[['F_F = R · s | : R','h'],['s = F_F / R','m'],[`s = ${nf6(FF)} N / ${c} N/mm`,'m'],[`s = ${nf6(s)} mm`,'r']])),
  XS(99,9,`Merke: Nur der Kraftanteil senkrecht zum Hebel dreht. Der wirksame Hebelarm ist l mal Sinus des Winkels.`,(k,t)=>XMRK(k,t,XFG12(fg()),'M = F · l · sin β','F_R = 2 · F_T · cos ½φ'),'Merke')]};
 
 /* 3) Werkzeugschrank mit Schubladen */
@@ -16717,7 +16726,7 @@ EXV['Werkzeugschrank mit Schubladen: Kippen und Wandbefestigung']=z=>{const {mK,
  XS(3,10,`Schritt 4: Alle fünf Laden offen, dazu stützt sich eine Person auf. Der Wandwinkel oben muss das fehlende Moment liefern.`,k=>XSK12(k,fg(),[['Kippkante vorn'],'kippen: 5 Laden + Person',`F_P = ${FP} N`,`l_P = ${de(lP)} m`,'halten: Korpus + Wand',`h = ${de(h)} m`]),'Schritt 4'),
  XS(3,9,`Kippmoment aus fünf ausgezogenen Ladungen und der Person.`,k=>XFX(k,[['M_K = 5 · F_W · l_D + F_P · l_P','h'],[`M_K = 5 · ${nf6(FW)} N · ${de(lD)} m + ${FP} N · ${de(lP)} m`,'m'],[`M_K = ${nf6(Mk)} N·m`,'r']])),
  XS(3,7,`Standmoment des leeren Korpus.`,k=>XFX(k,[['M_0 = m_K · g · t / 2','h'],[`M_0 = ${mK} kg · 9,81 m/s² · ${de(t/2)} m`,'m'],[`M_0 = ${nf6(M0)} N·m`,'r']])),
- XS(3,9,`Der Wandwinkel liefert den Rest. Sein Hebelarm ist die Höhe h.`,k=>XFX(k,[['F_Wand · h = M_K − M_0','h'],[`F_Wand = (${nf6(Mk)} N·m − ${nf6(M0)} N·m) / ${de(h)} m`,'m'],[`F_Wand = ${nf6(FA)} N`,'r']])),
+ XS(3,9,`Der Wandwinkel liefert den Rest. Sein Hebelarm ist die Höhe h.`,k=>XFX(k,[['F_Wand · h = M_K − M_0 | : h','h'],[`F_Wand = (${nf6(Mk)} N·m − ${nf6(M0)} N·m) / ${de(h)} m`,'m'],[`F_Wand = ${nf6(FA)} N`,'r']])),
  XS(99,9,`Merke: Der Schrank kippt, wenn das Kippmoment größer als das Standmoment wird. Alle Hebelarme ab der Kippkante messen.`,(k,t)=>XMRK(k,t,XFG12(fg()),'M_Kipp > M_Stand: Schrank kippt','Hebelarme ab der Kippkante'),'Merke')]};
 
 /* 4) Werkstattkran */
@@ -16726,7 +16735,7 @@ EXV['Werkstattkran: Zylinderkraft und Öldruck']=z=>{const {m,mA,lL,lZ,be,d,ML,M
  XS(0,8,`Schritt 1: Der Motor hängt am Auslegerende. Moment gleich Kraft mal Hebelarm.`,k=>XFX(k,[['M_L = m · g · l_L','h'],[`M_L = ${m} kg · 9,81 m/s² · ${de(lL)} m`,'m'],[`M_L = ${nf(ML)} N·m`,'r']])),
  XS(1,8,`Schritt 2: Das Eigengewicht des Auslegers wirkt in seiner Mitte.`,k=>XFX(k,[['M_A = m_A · g · l_L / 2','h'],[`M_A = ${mA} kg · 9,81 m/s² · ${de(lL/2)} m`,'m'],[`M_A = ${nf(MA)} N·m`,'r']])),
  XS(2,10,`Schritt 3: Motor und Ausleger drehen rechts herum. Der Zylinder dreht links herum, aber nur mit seinem Anteil senkrecht zum Ausleger.`,k=>XSK12(k,fg(),[['Drehpunkt: Gelenk A'],'rechtsdrehend:','M_L + M_A','linksdrehend:','F_Z · l_Z · sin β']),'Schritt 3'),
- XS(2,11,`Linksdrehend gleich rechtsdrehend, dann durch l_Z mal sin β teilen.`,k=>XFX(k,[['F_Z · l_Z · sin β = M_L + M_A','h'],[`F_Z = (${nf(ML)} N·m + ${nf(MA)} N·m) / (${de(lZ)} m · sin ${be}°)`,'m'],[`F_Z = ${nf(FZ)} N = ${nf(FZ/1000)} kN`,'r']])),
+ XS(2,11,`Linksdrehend gleich rechtsdrehend, dann durch l_Z mal sin β teilen.`,k=>XFX(k,[['F_Z · l_Z · sin β = M_L + M_A | : (l_Z · sin β)','h'],[`F_Z = (${nf(ML)} N·m + ${nf(MA)} N·m) / (${de(lZ)} m · sin ${be}°)`,'m'],[`F_Z = ${nf(FZ)} N = ${nf(FZ/1000)} kN`,'r']])),
  XS(3,7,`Schritt 4: Kolbenfläche aus dem Durchmesser.`,k=>XFX(k,[['A = π · d² / 4','h'],[`A = π · (${d} mm)² / 4`,'m'],[`A = ${nf(Ak)} mm²`,'r']])),
  XS(3,9,`Druck gleich Kraft durch Fläche. Ein Newton pro Quadratmillimeter sind zehn bar.`,k=>XFX(k,[['p = F_Z / A','h'],[`p = ${nf(FZ)} N / ${nf(Ak)} mm²`,'m'],[`p = ${nf(p/10)} N/mm² = ${nf(p)} bar`,'r']],['1 N/mm² = 10 bar'])),
  XS(99,9,`Merke: Am schrägen Zylinder zählt nur der wirksame Hebelarm l mal sin β.`,(k,t)=>XMRK(k,t,XFG12(fg()),'F_Z · l_Z · sin β = M_L + M_A','p = F / A'),'Merke')]};
@@ -16737,7 +16746,7 @@ EXV['Umzug mit Klavier, Teil 3: Kräfte am Dachausleger']=z=>{const {FG,FZ,a,b,m
  XS(0,8,`Schritt 1: Am Trägerende ziehen die Last und das Zugseil der Packer, beide nach unten.`,k=>XFX(k,[['F_E = F_G + F_Z','h'],[`F_E = ${nf(FG)} N + ${FZ} N`,'m'],[`F_E = ${nf(FE)} N`,'r']])),
  XS(1,10,`Schritt 2: Drehpunkt ist die Dachkante A. F_E dreht rechts herum. Anker und Trägergewicht liegen hinter A und halten dagegen.`,k=>XSK12(k,fg(),[['Drehpunkt: Dachkante A'],'rechtsdrehend: F_E · a','linksdrehend:','F_B · b',`F_T · ${nf(-xc)} m`]),'Schritt 2'),
  XS(1,9,`Der Schwerpunkt des Trägers liegt in der Mitte zwischen B und E, also b minus a halbe hinter A.`,k=>XFX(k,[['F_T = m_T · g','h'],[`F_T = ${mT} kg · 9,81 m/s² = ${nf(FT)} N`,'m'],[`(b − a) / 2 = ${nf(-xc)} m`,'m']])),
- XS(1,11,`Linksdrehend gleich rechtsdrehend, nach F_B umstellen.`,k=>XFX(k,[['F_B · b + F_T · (b − a) / 2 = F_E · a','h'],[`F_B = (${nf(FE)} N · ${de(a)} m − ${nf(FT)} N · ${nf(-xc)} m) / ${de(b)} m`,'m'],[`F_B = ${nf(FB)} N`,'r']])),
+ XS(1,11,`Linksdrehend gleich rechtsdrehend, nach F_B umstellen.`,k=>XFX(k,[['F_B · b + F_T · (b − a) / 2 = F_E · a | − F_T · (b − a) / 2, : b','h'],[`F_B = (${nf(FE)} N · ${de(a)} m − ${nf(FT)} N · ${nf(-xc)} m) / ${de(b)} m`,'m'],[`F_B = ${nf(FB)} N`,'r']])),
  XS(2,9,`Schritt 3: Die Dachkante trägt alles, was nach unten zieht, auch die Ankerkraft.`,k=>XFX(k,[['F_A = F_E + F_T + F_B','h'],[`F_A = ${nf(FE)} N + ${nf(FT)} N + ${nf(FB)} N`,'m'],[`F_A = ${nf(FA)} N`,'r']])),
  XS(3,8,`Schritt 4: Zulässige Kraft beider Gewindestangen durch die tatsächliche Ankerkraft.`,k=>XFX(k,[[`F_zul = 2 · ${de(Fz)} kN = ${2*Fz*1000} N`,'m'],['ν = F_zul / F_B','h'],[`ν = ${2*Fz*1000} N / ${nf(FB)} N`,'m'],[`ν = ${nf(nu,3)}`,'r']])),
  XS(99,9,`Merke: Drehpunkt in ein Auflager legen, Momente aufstellen, dann mit der Summe der Kräfte das zweite Auflager bestimmen.`,(k,t)=>XMRK(k,t,XFG12(fg()),'Σ M = 0 um die Dachkante A','Σ F = 0 liefert F_A'),'Merke')]};
@@ -16773,7 +16782,7 @@ EXV['Spannpratze mit Pneumatikzylinder: Hebel und Kolbendurchmesser']=z=>{const 
  XS(0,11,`Eine Spannpratze ist ein Winkelhebel. Ein Pneumatikzylinder drückt schräg auf den senkrechten Arm, der waagerechte Arm spannt das Werkstück.`,k=>XSK12(k,fg(),[`F_Sp = ${F} N`,`l₁ = ${l1} mm`,`l₂ = ${l2} mm`,`α = ${a}°`,`p_e = ${p} bar`,'η = 0,85']),'Aufgabe'),
  XS(0,7,`Schritt 1: Moment gleich Spannkraft mal Spannarm. Millimeter in Meter umrechnen.`,k=>XFX(k,[['M = F_Sp · l₁','h'],[`M = ${F} N · ${de(l1/1000)} m`,'m'],[`M = ${nf6(M)} N·m`,'r']])),
  XS(1,9,`Schritt 2: Die Zylinderkraft steht nicht senkrecht auf dem Arm. Im rechtwinkligen Dreieck ist l₂ die Hypotenuse, der wirksame Hebelarm liegt am Winkel α an.`,k=>XFX(k,[['l_w = l₂ · cos α','h'],[`l_w = ${l2} mm · cos ${a}°`,'m'],[`l_w = ${nf6(lw)} mm`,'r']])),
- XS(2,9,`Schritt 3: Momentengleichgewicht um den Drehpunkt. Beide Hebelarme in Millimeter einsetzen.`,k=>XFX(k,[['F_Z · l_w = F_Sp · l₁','h'],['F_Z = F_Sp · l₁ / l_w','m'],[`F_Z = ${F} N · ${l1} mm / ${nf6(lw)} mm`,'m'],[`F_Z = ${nf6(FZ)} N`,'r']])),
+ XS(2,9,`Schritt 3: Momentengleichgewicht um den Drehpunkt. Beide Hebelarme in Millimeter einsetzen.`,k=>XFX(k,[['F_Z · l_w = F_Sp · l₁ | : l_w','h'],['F_Z = F_Sp · l₁ / l_w','m'],[`F_Z = ${F} N · ${l1} mm / ${nf6(lw)} mm`,'m'],[`F_Z = ${nf6(FZ)} N`,'r']])),
  XS(3,10,`Schritt 4: Ein bar sind 0,1 Newton pro Quadratmillimeter. Der Wirkungsgrad macht die nötige Fläche größer.`,k=>XFX(k,[[`p_e = ${p} bar = ${de(p/10)} N/mm²`,'m'],['A = F_Z / (p_e · η)','h'],[`A = ${nf6(FZ)} N / (${de(p/10)} N/mm² · 0,85)`,'m'],[`A = ${nf6(A)} mm²`,'r']])),
  XS(3,8,`Aus der Fläche den Durchmesser: A gleich π · d² / 4, nach d umstellen.`,k=>XFX(k,[['d = √(4 · A / π)','h'],[`d = √(4 · ${nf6(A)} mm² / π)`,'m'],[`d = ${nf6(d)} mm`,'r']])),
  XS(4,8,`Schritt 5: Immer zum nächstgrößeren Normdurchmesser aufrunden, sonst reicht die Spannkraft nicht.`,k=>XNORM12(k,d,dn),'Schritt 5'),
@@ -16787,7 +16796,7 @@ EXV['Werbeschild am Wandausleger: Seilkraft und Wandkraft']=z=>{const {B,H,s,x1,
  XS(1,10,`Schritt 2: Drehpunkt ist das Wandgelenk. Das Schild wirkt in seiner Mitte, der Ausleger in seiner Mitte.`,k=>XSK12(k,fg(),[['Drehpunkt: Wandgelenk'],'F_G bei x₁ + ½ B',`= ${de(xs)} m`,'F_Aus bei ½ l',`= ${de(l/2)} m`]),'Schritt 2'),
  XS(1,8,`Beide Gewichtskräfte berechnen.`,k=>XFX(k,[[`F_G = ${nf6(m)} kg · 9,81 m/s² = ${nf6(FG)} N`,'m'],[`F_Aus = ${mA} kg · 9,81 m/s² = ${nf6(FAu)} N`,'m']])),
  XS(1,9,`Beide drehen in dieselbe Richtung. Die Momente addieren sich.`,k=>XFX(k,[['M = F_G · (x₁ + ½ B) + F_Aus · ½ l','h'],[`M = ${nf6(FG)} N · ${de(xs)} m + ${nf6(FAu)} N · ${de(l/2)} m`,'m'],[`M = ${nf6(M)} N·m`,'r']])),
- XS(2,10,`Schritt 3: Nur die senkrechte Seilkomponente dreht um das Gelenk. Ihr Hebelarm ist die ganze Auslegerlänge.`,k=>XFX(k,[['F_S · sin α · l = M','h'],[`F_S = ${nf6(M)} N·m / (sin ${al}° · ${de(l)} m)`,'m'],[`F_S = ${nf6(FS)} N`,'r']])),
+ XS(2,10,`Schritt 3: Nur die senkrechte Seilkomponente dreht um das Gelenk. Ihr Hebelarm ist die ganze Auslegerlänge.`,k=>XFX(k,[['F_S · sin α · l = M | : (sin α · l)','h'],[`F_S = ${nf6(M)} N·m / (sin ${al}° · ${de(l)} m)`,'m'],[`F_S = ${nf6(FS)} N`,'r']])),
  XS(3,7,`Schritt 4: Querschnitt des Seils, vereinfacht als voller Kreis.`,k=>XFX(k,[['S = π · d² / 4','h'],[`S = π · (${dS} mm)² / 4`,'m'],[`S = ${nf6(A)} mm²`,'r']])),
  XS(3,7,`Zugspannung gleich Seilkraft durch Querschnitt.`,k=>XFX(k,[['σ = F_S / S','h'],[`σ = ${nf6(FS)} N / ${nf6(A)} mm²`,'m'],[`σ = ${nf6(sg)} N/mm²`,'r']])),
  XS(4,8,`Schritt 5: Die waagerechte Seilkomponente zieht den Ausleger gegen die Wand. Das Gelenk hält mit gleicher Kraft dagegen.`,k=>XFX(k,[['F_H = F_S · cos α','h'],[`F_H = ${nf6(FS)} N · cos ${al}°`,'m'],[`F_H = ${nf6(FH)} N`,'r']])),
@@ -16798,7 +16807,7 @@ EXV['Traktor mit Palettengabel: Hinterachse, Zwillingsreifen und Kippgrenze']=z=
  XS(0,11,`Ein Traktor hebt mit der Palettengabel eine Palette an. Die Last vorn entlastet die Hinterachse. Wird sie zu schwer, kippt der Traktor nach vorn.`,k=>XSK12(k,fg(),[`F₁ = ${F1} kN`,`m = ${nf(m,5)} kg`,`l₁ = ${de(l1)} m`,`l₂ = ${de(l2)} m`,`l_H = ${de(lH)} m`,`Reifen ${b} cm × ${lr} cm`]),'Aufgabe'),
  XS(0,7,`Schritt 1: Masse mal g, dann durch tausend für Kilonewton.`,k=>XFX(k,[['F₂ = m · g','h'],[`F₂ = ${nf(m,5)} kg · 9,81 m/s² = ${nf(F2*1000,5)} N`,'m'],[`F₂ = ${nf6(F2)} kN`,'r']])),
  XS(1,11,`Schritt 2: Drehpunkt ist die Vorderachse. Der Traktor drückt das Heck nach unten. Die Last und die Bodenkraft an der Hinterachse drehen in die andere Richtung.`,k=>XSK12(k,fg(),[['Drehpunkt: Vorderachse'],'+ F₁ · l₁ (Heck runter)','− F₂ · l₂ (Gabel runter)','− F_H · l_H (Boden hebt)']),'Schritt 2'),
- XS(1,12,`Summe der Momente gleich null, nach F_H umstellen.`,k=>XFX(k,[['F_H · l_H = F₁ · l₁ − F₂ · l₂','h'],[`F_H = (${F1} kN · ${de(l1)} m − ${nf6(F2)} kN · ${de(l2)} m) / ${de(lH)} m`,'m'],[`F_H = (${nf(F1*l1)} kN·m − ${nf(F2*l2)} kN·m) / ${de(lH)} m`,'m'],[`F_H = ${nf6(FH)} kN`,'r']],[`ohne Last: F₁ · l₁ / l_H = ${nf(F0)} kN`,`Entlastung: ${nf(F0-FH)} kN`])),
+ XS(1,12,`Summe der Momente gleich null, nach F_H umstellen.`,k=>XFX(k,[['F_H · l_H = F₁ · l₁ − F₂ · l₂ | : l_H','h'],[`F_H = (${F1} kN · ${de(l1)} m − ${nf6(F2)} kN · ${de(l2)} m) / ${de(lH)} m`,'m'],[`F_H = (${nf(F1*l1)} kN·m − ${nf(F2*l2)} kN·m) / ${de(lH)} m`,'m'],[`F_H = ${nf6(FH)} kN`,'r']],[`ohne Last: F₁ · l₁ / l_H = ${nf(F0)} kN`,`Entlastung: ${nf(F0-FH)} kN`])),
  XS(2,10,`Schritt 3: Die Hinterachslast verteilt sich auf zwei Reifen. Aufstandsfläche in Quadratmillimeter.`,k=>XFX(k,[[`A = ${b*10} mm · ${lr*10} mm = ${As} mm²`,'m'],['p = F_H / (2 · A)','h'],[`p = ${nf(FH*500,5)} N / ${As} mm²`,'m'],[`p = ${nf(p1,3)} N/mm²`,'r']],[`≈ ${nf(p1*10,2)} bar`])),
  XS(3,9,`Schritt 4: Mit Zwillingsreifen verteilt sich dieselbe Last auf vier Reifen. Die Pressung halbiert sich, der Boden wird geschont.`,k=>XFX(k,[['p = F_H / (4 · A)','h'],[`p = ${nf(FH*250,5)} N / ${As} mm²`,'m'],[`p = ${nf(p2,3)} N/mm²`,'r']],['halb so groß wie einfach bereift'])),
  XS(4,11,`Schritt 5: An der Kippgrenze trägt die Hinterachse nichts mehr. Dann ist das Moment der Last genau so groß wie das Moment des Traktors.`,k=>XFX(k,[['F_H = 0  →  F_K · l₂ = F₁ · l₁','h'],[`F_K = ${F1} kN · ${de(l1)} m / ${de(l2)} m = ${nf6(Fk)} kN`,'m'],[`m = ${nf6(Fk*1000)} N / 9,81 m/s² = ${nf(Fk*1000/9.81,4)} kg`,'r']])),
@@ -16825,8 +16834,8 @@ EXV['Motorrad in der Kurve: Schräglage und Grenzgeschwindigkeit']=z=>{const {R,
  XS(0,9,`Schritt 1: Erst in Meter pro Sekunde umrechnen, dann v² durch r.`,k=>XFX(k,[[`v = ${v} km/h = ${nf(v/3.6)} m/s`,'m'],['a_Z = v² / r','h'],[`a_Z = (${nf(v/3.6)} m/s)² / ${R} m`,'m'],[`a_Z = ${nf(a)} m/s²`,'r']])),
  XS(1,7,`Schritt 2: Die Reifen müssen die Zentripetalkraft übertragen.`,k=>XFX(k,[['F_Z = m · a_Z','h'],[`F_Z = ${m} kg · ${nf(a)} m/s²`,'m'],[`F_Z = ${nf(F)} N`,'r']])),
  XS(2,10,`Schritt 3: Die Resultierende aus Gewichtskraft und Zentripetalkraft zeigt durch den Reifen. Der Tangens der Schräglage ist a_Z durch g.`,k=>XFX(k,[['tan φ = F_Z / F_G = a_Z / g','h'],[`tan φ = ${nf(a)} m/s² / 9,81 m/s² = ${nf(a/9.81)}`,'m'],[`φ = ${nf(ph)}°`,'r']])),
- XS(3,10,`Schritt 4: Grenze, wenn die Zentripetalkraft gleich der größten Haftreibungskraft ist. Die Masse kürzt sich.`,k=>XFX(k,[['m · v² / r = μ₀ · m · g','h'],['v = √(μ₀ · g · r)','h'],[`v = √(${de(mu)} · 9,81 m/s² · ${R} m) = ${nf(vt/3.6)} m/s`,'m'],[`v = ${nf(vt)} km/h`,'r']])),
- XS(4,8,`Schritt 5: An der Grenze ist F_Z gleich μ₀ mal F_G. Also ist der Tangens gleich μ₀.`,k=>XFX(k,[['tan φ_max = μ₀ · F_G / F_G = μ₀','h'],[`tan φ_max = ${de(mu)}`,'m'],[`φ_max = ${nf(pm)}°`,'r']])),
+ XS(3,10,`Schritt 4: Grenze, wenn die Zentripetalkraft gleich der größten Haftreibungskraft ist. Die Masse kürzt sich.`,k=>XFX(k,[['m · v² / r = μ₀ · m · g | : m, · r, √','h'],['v = √(μ₀ · g · r)','h'],[`v = √(${de(mu)} · 9,81 m/s² · ${R} m) = ${nf(vt/3.6)} m/s`,'m'],[`v = ${nf(vt)} km/h`,'r']])),
+ XS(4,8,`Schritt 5: An der Grenze ist F_Z gleich μ₀ mal F_G. Also ist der Tangens gleich μ₀.`,k=>XFX(k,[['tan φ_max = μ₀ · F_G / F_G = μ₀','h'],[`tan φ_max = ${de(mu)} | tan⁻¹`,'m'],[`φ_max = ${nf(pm)}°`,'r']])),
  XS(5,8,`Schritt 6: Gleiche Formel, nur mit der kleineren Haftreibungszahl auf nasser Straße.`,k=>XFX(k,[['v = √(μ₀ · g · r)','h'],[`v = √(${de(mn)} · 9,81 m/s² · ${R} m) = ${nf(vn/3.6)} m/s`,'m'],[`v = ${nf(vn)} km/h`,'r']])),
  XS(99,9,`Merke: In der Kurve liefert die Haftreibung die Zentripetalkraft. Grenze bei v gleich Wurzel aus μ₀ · g · r.`,(k,t)=>XMRK(k,t,XFG12(fg()),'v_max = √(μ₀ · g · r)','tan φ = a_Z / g'),'Merke')]};
 
@@ -16888,7 +16897,7 @@ EXV['LKW mit Betonrohren: Bremsen und Ladung sichern']=z=>{const {d,sw,l,rho,v,a
  XS(1,11,`Schritt 2: Während der Reaktionszeit fährt der LKW ungebremst weiter. Danach kommt der Bremsweg.`,k=>XFX(k,[[`v = ${v} km/h = ${nf6(vs)} m/s`,'m'],[`s_R = ${nf6(vs)} m/s · 1 s = ${nf6(sR)} m`,'m'],[`s_B = (${nf6(vs)} m/s)² / (2 · ${de(aB)} m/s²) = ${nf6(sB)} m`,'m'],[`s_A = ${nf6(sR)} m + ${nf6(sB)} m = ${nf6(sA)} m`,'r']])),
  XS(2,9,`Schritt 3: Beim Bremsen will das Rohr weiterfahren. Trägheitskraft gleich Masse mal Verzögerung.`,k=>XFX(k,[[`m = ${nf6(mt)} t = ${nf6(m)} kg`,'m'],['F_T = m · a','h'],[`F_T = ${nf6(m)} kg · ${de(aB)} m/s² = ${nf6(FT)} N`,'m'],[`F_T = ${nf6(FT/1000)} kN`,'r']])),
  XS(2,10,`Dagegen hält nur die Reibung auf der nassen Ladefläche. Sie ist kleiner, das Rohr rutscht ohne Sicherung.`,k=>XFX(k,[[`F_G = ${nf6(m)} kg · 9,81 m/s² = ${nf6(FG)} N`,'m'],['F_R = μ_Gleit · F_G','h'],[`F_R = ${de(mu)} · ${nf6(FG)} N = ${nf6(FR)} N`,'m'],[`F_R = ${nf6(FR/1000)} kN`,'r']],[`F_T = ${nf6(FT/1000)} kN > F_R = ${nf6(FR/1000)} kN: Rohr rutscht`])),
- XS(3,10,`Schritt 4: Grenze, wenn Trägheitskraft gleich Reibkraft. Die Masse kürzt sich.`,k=>XFX(k,[['m · a_max = μ_Gleit · m · g','h'],[`a_max = ${de(mu)} · 9,81 m/s² = ${nf6(am)} m/s²`,'r'],[`s_B = (${nf6(vs)} m/s)² / (2 · ${nf6(am)} m/s²) = ${nf6(sBm)} m`,'m']],[`nur ${nf6(pc)} % der Vollbremsung`])),
+ XS(3,10,`Schritt 4: Grenze, wenn Trägheitskraft gleich Reibkraft. Die Masse kürzt sich.`,k=>XFX(k,[['m · a_max = μ_Gleit · m · g | : m','h'],[`a_max = ${de(mu)} · 9,81 m/s² = ${nf6(am)} m/s²`,'r'],[`s_B = (${nf6(vs)} m/s)² / (2 · ${nf6(am)} m/s²) = ${nf6(sBm)} m`,'m']],[`nur ${nf6(pc)} % der Vollbremsung`])),
  XS(4,10,`Schritt 5: Nach vorn muss die Sicherung 0,8 F_G halten. Die Reibung übernimmt einen Teil, den Rest die Gurte.`,k=>XFX(k,[[`0,8 · F_G = 0,8 · ${nf6(FG)} N = ${nf6(Fv)} N`,'m'],['F_S = 0,8 · F_G − F_R','h'],[`F_S = ${nf6(Fv)} N − ${nf6(FR)} N = ${nf6(FS)} N`,'m'],[`F_S = ${nf6(FS/1000)} kN`,'r']],[`seitlich 0,5 · F_G = ${nf6(Fs5)} N, auch mehr als F_R = ${nf6(FR)} N`])),
  XS(5,10,`Schritt 6: Beim Niederzurren drückt jeder Gurt das Rohr mit beiden Enden auf die Ladefläche. Nur der senkrechte Anteil zählt, und nur mal μ.`,k=>XFX(k,[['F_N = 2 · F_V · sin α','h'],[`F_N = 2 · ${nf6(FV)} N · sin ${al}° = ${nf6(FN)} N`,'m'],[`μ_Gleit · F_N = ${de(mu)} · ${nf6(FN)} N`,'m'],[`je Gurt: ${nf6(dR)} N`,'r']])),
  XS(5,9,`Wie viele Gurte decken F_S ab? Immer aufrunden.`,k=>XFX(k,[['n = F_S / (μ_Gleit · F_N)','h'],[`n = ${nf6(FS)} N / ${nf6(dR)} N = ${nf6(FS/dR)}`,'m'],[`n = ${n0} Gurte`,'r']])),
@@ -16921,7 +16930,7 @@ EXV['Transporter beladen: Federrate, Zuladung und Anfahren']=z=>{const {mL,mN,mP
 /* 10) Anhängerkupplung */
 EXV['Anhängerkupplung: Stützlast, Querbolzen und Einfedern']=z=>{const {mA,lK,lS,mSz,d,tB,nu,aB,FG,FS,mS,S,tZ,Fmax,mMax,lR,ue,Dh,DA,FSz,zu,FSw,lSm,FHA,FVA,sH,FAx,sA}=z,fg=()=>kmFig21();return[
  XS(0,12,`Ein Pkw zieht einen Anhänger mit Pflastersteinen. Passt die Stützlast, hält der Querbolzen, und wie weit federn beide ein?`,k=>XSK12(k,fg(),[`m_A = ${mA} kg`,`l_S = ${de(lS)} m, l_K = ${de(lK)} m`,`m_Szul = ${mSz} kg`,`Bolzen d = ${d} mm`,`τ_aB = ${tB} N/mm², ν = ${nu}`,`a_B = ${aB} m/s²`]),'Aufgabe'),
- XS(0,10,`Schritt 1: Momente um die Anhängerachse. Die Kupplung trägt nur den Teil der Gewichtskraft, der vor der Achse liegt.`,k=>XFX(k,[[`F_G = ${mA} kg · 9,81 m/s² = ${nf(FG)} N`,'m'],['F_S · l_K = F_G · l_S','h'],[`F_S = ${nf(FG)} N · ${de(lS)} m / ${de(lK)} m = ${nf(FS)} N`,'m'],[`m_S = ${nf(FS)} N / 9,81 m/s² = ${nf(mS)} kg`,'r']],[zu?`${nf(mS)} kg > ${mSz} kg: zu groß`:`${nf(mS)} kg ≤ ${mSz} kg: zulässig`])),
+ XS(0,10,`Schritt 1: Momente um die Anhängerachse. Die Kupplung trägt nur den Teil der Gewichtskraft, der vor der Achse liegt.`,k=>XFX(k,[[`F_G = ${mA} kg · 9,81 m/s² = ${nf(FG)} N`,'m'],['F_S · l_K = F_G · l_S | : l_K','h'],[`F_S = ${nf(FG)} N · ${de(lS)} m / ${de(lK)} m = ${nf(FS)} N`,'m'],[`m_S = ${nf(FS)} N / 9,81 m/s² = ${nf(mS)} kg`,'r']],[zu?`${nf(mS)} kg > ${mSz} kg: zu groß`:`${nf(mS)} kg ≤ ${mSz} kg: zulässig`])),
  XS(1,10,`Schritt 2: Dieselbe Momentengleichung, diesmal nach l_S umgestellt, mit der zulässigen Stützlast.`,k=>XFX(k,[[`F_Szul = ${mSz} kg · 9,81 m/s² = ${nf(FSz)} N`,'m'],['l_Smax = F_Szul · l_K / F_G','h'],[`l_Smax = ${nf(FSz)} N · ${de(lK)} m / ${nf(FG)} N = ${nf(lSm)} m`,'m'],[`l_Smax = ${nf(lSm*100)} cm`,'r']],[zu?`Ladung ${nf((lS-lSm)*100)} cm nach hinten`:'Die Ladung kann so bleiben'])),
  XS(2,10,`Schritt 3: Zulässige Spannung mit Sicherheit. Der Bolzen ist zweischnittig, also zählen zwei Querschnitte.`,k=>XFX(k,[[`τ_zul = ${tB} N/mm² / ${nu} = ${nf(tZ)} N/mm²`,'m'],[`S = 2 · π · (${d} mm)² / 4 = ${nf(S)} mm²`,'m'],['F_max = τ_zul · S','h'],[`F_max = ${nf(Fmax)} N`,'r']])),
  XS(3,9,`Schritt 4: Beim Aufschieben überträgt der Bolzen m mal a. Nach m umstellen.`,k=>XFX(k,[['m_Amax = F_max / a_B','h'],[`m_Amax = ${nf(Fmax)} N / ${aB} m/s²`,'m'],[`m_Amax = ${nf(mMax)} kg`,'r']],[mA<=mMax?`${mA} kg < ${nf(mMax)} kg: Der Bolzen hält`:`${mA} kg > ${nf(mMax)} kg: Bolzen zu schwach`])),
@@ -16945,7 +16954,7 @@ EXV['Drohne mit schrägem Gegenwind: Vorhaltewinkel und Flugzeit']=z=>{const {v,
  XS(0,11,`Eine Drohne fliegt geradeaus zu einem Messpunkt. Der Wind kommt schräg von vorn. Damit sie auf Kurs bleibt, dreht sie die Nase in den Wind.`,k=>XSK12(k,fg(),[`v = ${v} m/s`,`Wind w = ${w} m/s`,`β = ${be}°`,`Strecke ${s} km`]),'Aufgabe'),
  XS(0,8,`Schritt 1: Den Wind in einen Anteil längs und einen quer zum Kurs zerlegen. Längs gilt der Kosinus.`,k=>XFX(k,[['w_längs = w · cos β','h'],[`w_längs = ${w} m/s · cos ${be}°`,'m'],[`w_längs = ${nf(wl)} m/s`,'r']])),
  XS(1,7,`Schritt 2: Quer zum Kurs gilt der Sinus. Dieser Anteil würde die Drohne abtreiben.`,k=>XFX(k,[['w_quer = w · sin β','h'],[`w_quer = ${w} m/s · sin ${be}°`,'m'],[`w_quer = ${nf(wq)} m/s`,'r']])),
- XS(2,10,`Schritt 3: Der Queranteil der Eigengeschwindigkeit muss den Queranteil des Windes genau aufheben.`,k=>XFX(k,[['v · sin γ = w_quer','h'],[`sin γ = ${nf(wq)} m/s / ${v} m/s = ${nf(wq/v)}`,'m'],[`γ = ${nf(ga)}°`,'r']])),
+ XS(2,10,`Schritt 3: Der Queranteil der Eigengeschwindigkeit muss den Queranteil des Windes genau aufheben.`,k=>XFX(k,[['v · sin γ = w_quer | : v','h'],[`sin γ = ${nf(wq)} m/s / ${v} m/s = ${nf(wq/v)}`,'m'],[`γ = ${nf(ga)}°`,'r']])),
  XS(3,9,`Schritt 4: Längs bleibt der Anteil der Eigengeschwindigkeit minus Gegenwind.`,k=>XFX(k,[['v_G = v · cos γ − w_längs','h'],[`v_G = ${v} m/s · cos ${nf(ga)}° − ${nf(wl)} m/s`,'m'],[`v_G = ${nf(vh)} m/s`,'r']])),
  XS(4,7,`Schritt 5: Strecke durch Geschwindigkeit über Grund.`,k=>XFX(k,[['t = s / v_G','h'],[`t = ${s*1000} m / ${nf(vh)} m/s`,'m'],[`t = ${nf(t)} s`,'r']])),
  XS(5,9,`Schritt 6: Auf dem Rückflug kommt der Längsanteil des Windes dazu.`,k=>XFX(k,[['v_G = v · cos γ + w_längs','h'],[`v_G = ${v} m/s · cos ${nf(ga)}° + ${nf(wl)} m/s = ${nf(vz)} m/s`,'m'],[`t_zurück = ${s*1000} m / ${nf(vz)} m/s = ${nf(tz)} s`,'r']])),
@@ -16961,11 +16970,11 @@ EXV['Brücke mit LKW: Achslasten, Auflagerkräfte und Lager']=z=>{const {L,b,d,r
  XS(0,7,`Schritt 1: Die Platte ist ein Quader.`,k=>XFX(k,[['V = b · d · L','h'],[`V = ${de(b)} m · ${de(d)} m · ${L} m`,'m'],[`V = ${nf6(V)} m³`,'r']])),
  XS(0,9,`Masse gleich Dichte mal Volumen. Eine Tonne sind tausend Kilogramm.`,k=>XFX(k,[[`m = ${de(rho)} t/m³ · ${nf6(V)} m³ = ${nf6(mB)} t`,'m'],['F_G = m · g','h'],[`F_G = ${nf6(mB*1000)} kg · 9,81 m/s² = ${nf6(FG*1000)} N`,'m'],[`F_G = ${nf6(FG)} kN`,'r']])),
  XS(1,10,`Schritt 2: Erst das Fahrzeug allein. Drehpunkt in die Vorderachse, dann fällt F₁ heraus.`,k=>XSK12(k,fg(),[['Drehpunkt: Vorderachse'],'F_L im Schwerpunkt:',`Hebelarm e = ${de(e)} m`,'F_2 an der Doppelachse:',`Hebelarm a_R = ${de(aR)} m`]),'Schritt 2'),
- XS(1,10,`Linksdrehend gleich rechtsdrehend, nach F₂ umstellen.`,k=>XFX(k,[[`F_L = ${XSP12(mL*1000)} kg · 9,81 m/s² = ${nf6(FL)} kN`,'m'],['F_2 · a_R = F_L · e','h'],[`F_2 = ${nf6(FL)} kN · ${de(e)} m / ${de(aR)} m`,'m'],[`F_2 = ${nf6(F2)} kN`,'r']])),
+ XS(1,10,`Linksdrehend gleich rechtsdrehend, nach F₂ umstellen.`,k=>XFX(k,[[`F_L = ${XSP12(mL*1000)} kg · 9,81 m/s² = ${nf6(FL)} kN`,'m'],['F_2 · a_R = F_L · e | : a_R','h'],[`F_2 = ${nf6(FL)} kN · ${de(e)} m / ${de(aR)} m`,'m'],[`F_2 = ${nf6(F2)} kN`,'r']])),
  XS(2,8,`Schritt 3: Was die Doppelachse nicht trägt, trägt die Vorderachse.`,k=>XFX(k,[['F_1 = F_L − F_2','h'],[`F_1 = ${nf6(FL)} kN − ${nf6(F2)} kN`,'m'],[`F_1 = ${nf6(F1)} kN`,'r']],[`Probe: F_L · (a_R − e) / a_R = ${nf6(F1)} kN`])),
  XS(3,10,`Schritt 4: Jetzt die Brücke. Drehpunkt in A. Platte, Vorderachse und Doppelachse drehen rechts herum, F_B links herum.`,k=>XSK12(k,fg(),[['Drehpunkt: Lager A'],`F_G bei ${de(L/2)} m`,`F_1 bei ${x1} m`,`F_2 bei ${de(x2)} m`,`F_B bei L = ${L} m`]),'Schritt 4'),
  XS(3,10,`Die drei rechtsdrehenden Momente einzeln.`,k=>XFX(k,[[`F_G · L / 2 = ${nf6(FG)} kN · ${de(L/2)} m = ${nf6(FG*L/2)} kN·m`,'m'],[`F_1 · x = ${nf6(F1)} kN · ${x1} m = ${nf6(F1*x1)} kN·m`,'m'],[`F_2 · (x − a_R) = ${nf6(F2)} kN · ${de(x2)} m = ${nf6(F2*x2)} kN·m`,'m'],[`Summe = ${nf6(SM)} kN·m`,'r']])),
- XS(3,8,`F_B mal L hält dieser Summe das Gleichgewicht.`,k=>XFX(k,[['F_B · L = Summe der Momente','h'],[`F_B = ${nf6(SM)} kN·m / ${L} m`,'m'],[`F_B = ${nf6(FB)} kN`,'r']])),
+ XS(3,8,`F_B mal L hält dieser Summe das Gleichgewicht.`,k=>XFX(k,[['F_B · L = Summe der Momente | : L','h'],[`F_B = ${nf6(SM)} kN·m / ${L} m`,'m'],[`F_B = ${nf6(FB)} kN`,'r']])),
  XS(4,8,`Schritt 5: Beide Auflager zusammen tragen alle Lasten.`,k=>XFX(k,[['F_A = F_G + F_1 + F_2 − F_B','h'],[`F_G + F_1 + F_2 = (${nf6(FG)} + ${nf6(F1)} + ${nf6(F2)}) kN`,'m'],[`F_A = ${nf6(FG+F1+F2)} kN − ${nf6(FB)} kN`,'m'],[`F_A = ${nf6(FA)} kN`,'r']])),
  XS(5,10,`Schritt 6: Im Stau wirkt der Verkehr als gleichmäßige Flächenlast. Gleichmäßig verteilt heißt: Jedes Auflager trägt die Hälfte.`,k=>XFX(k,[[`F_V = q_V · b · L = ${qV} kN/m² · ${de(b)} m · ${L} m = ${nf6(FV)} kN`,'m'],['F_A = (F_G + F_V) / 2','h'],[`F_A = (${nf6(FG)} kN + ${nf6(FV)} kN) / 2`,'m'],[`F_A = ${nf6(FAs)} kN`,'r']])),
  XS(6,10,`Schritt 7: Zwei Elastomerlager teilen sich die Auflagerkraft. Die Kraft in Newton umrechnen.`,k=>XFX(k,[[`F = ${nf6(FAs)} kN / 2 = ${nf6(FLg*1000)} N`,'m'],[`A = ${lg[0]} mm · ${lg[1]} mm = ${nf6(AL)} mm²`,'m'],['p = F / A','h'],[`p = ${nf6(FLg*1000)} N / ${nf6(AL)} mm² = ${nf6(p)} N/mm²`,'r']])),
@@ -16991,7 +17000,7 @@ EXV['Minibagger hebt ein Betonrohr seitlich: zulässige Last']=z=>{const {mO,e,m
  XS(0,9,`Schritt 1: Alle Hebelarme werden von der Kippkante aus gemessen, nicht von der Drehmitte.`,k=>XSK12(k,fg(),[['Kippkante: Kette außen'],'Hebelarm der Last:','l_L = r − e',`${de(R)} m − ${de(e)} m = ${lL} m`]),'Schritt 1'),
  XS(1,8,`Schritt 2: Das Grundgerät liegt mit seinem Schwerpunkt e vor der Kippkante auf der sicheren Seite.`,k=>XFX(k,[['M_S = m_G · g · e','h'],[`M_S = ${mO} kg · 9,81 m/s² · ${de(e)} m = ${nf(MS,5)} N·m`,'m'],[`M_S = ${nf(MS/1000)} kN·m`,'r']])),
  XS(2,8,`Schritt 3: Ausleger und Stiel liegen jenseits der Kippkante und kippen mit.`,k=>XFX(k,[['M_A = m_A · g · (x_A − e)','h'],[`M_A = ${mA} kg · 9,81 m/s² · ${lA} m = ${nf(MA)} N·m`,'m'],[`M_A = ${nf(MA/1000)} kN·m`,'r']])),
- XS(3,10,`Schritt 4: An der Kippgrenze sind Last und Ausleger zusammen so stark wie das Standmoment. Nach m_K umstellen.`,k=>XFX(k,[['m_K · g · (r − e) + M_A = M_S','h'],[`m_K = (${nf(MS,5)} − ${nf(MA)}) N·m / (9,81 m/s² · ${lL} m)`,'m'],[`m_K = ${nf(mK)} kg`,'r']])),
+ XS(3,10,`Schritt 4: An der Kippgrenze sind Last und Ausleger zusammen so stark wie das Standmoment. Nach m_K umstellen.`,k=>XFX(k,[['m_K · g · (r − e) + M_A = M_S | − M_A, : (g · (r − e))','h'],[`m_K = (${nf(MS,5)} − ${nf(MA)}) N·m / (9,81 m/s² · ${lL} m)`,'m'],[`m_K = ${nf(mK)} kg`,'r']])),
  XS(4,7,`Schritt 5: Im Hebezeugbetrieb sind nur 75 Prozent der Kipplast erlaubt.`,k=>XFX(k,[['m_zul = 0,75 · m_K','h'],[`m_zul = 0,75 · ${nf(mK)} kg`,'m'],[`m_zul = ${nf(mZ)} kg`,'r']])),
  XS(5,8,`Schritt 6: Zulässige Last minus Rohrmasse. Negativ heißt: Das Rohr ist zu schwer.`,k=>XFX(k,[['Reserve = m_zul − m_Rohr','h'],[`Reserve = ${nf(mZ)} kg − ${mR} kg`,'m'],[`Reserve = ${nf(mZ-mR)} kg`,'r']],[mZ>=mR?'Das Rohr darf so gehoben werden':'zu schwer: näher heranholen oder über das Schild heben'])),
  XS(99,9,`Merke: Kippgrenze, wenn das Kippmoment das Standmoment erreicht. Hebelarme immer ab der Kippkante.`,(k,t)=>XMRK(k,t,XFG12(fg()),'m_K · g · (r − e) + M_A = M_S','zulässig: 0,75 · m_K'),'Merke')]};
@@ -17002,9 +17011,9 @@ EXV['Plattenwender mit Winkelhebel: Gewichtskraft, Zylinderkraft und Winkel']=z=
  XS(0,8,`Schritt 1: Alle Maße in Dezimeter, dann passt die Dichte in Kilogramm pro Kubikdezimeter.`,k=>XFX(k,[['V = l · b · s','h'],[`V = ${de(la/100)} dm · ${de(lb/100)} dm · ${de(t/100)} dm`,'m'],[`V = ${nf6(V)} dm³`,'r']])),
  XS(0,7,`Masse und Gewichtskraft.`,k=>XFX(k,[[`m = 7,85 kg/dm³ · ${nf6(V)} dm³ = ${nf6(m)} kg`,'m'],['F_G = m · g','h'],[`F_G = ${nf6(m)} kg · 9,81 m/s²`,'m'],[`F_G = ${nf6(FG)} N`,'r']])),
  XS(1,9,`Schritt 2: Bei null Grad steht F_G senkrecht auf dem Lastarm. Beide Hebelarme haben ihre volle Länge.`,k=>XSK12(k,fg(),[['Drehpunkt D'],'F_G bei l₁ dreht rechts,','F_0 bei l₂ dreht links','α = 0°: volle Hebelarme']),'Schritt 2'),
- XS(1,8,`Linksdrehend gleich rechtsdrehend.`,k=>XFX(k,[['F_0 · l₂ = F_G · l₁','h'],[`F_0 = ${nf6(FG)} N · ${l1} mm / ${l2} mm`,'m'],[`F_0 = ${nf6(F0)} N`,'r']])),
+ XS(1,8,`Linksdrehend gleich rechtsdrehend.`,k=>XFX(k,[['F_0 · l₂ = F_G · l₁ | : l₂','h'],[`F_0 = ${nf6(FG)} N · ${l1} mm / ${l2} mm`,'m'],[`F_0 = ${nf6(F0)} N`,'r']])),
  XS(2,10,`Schritt 3: F_G zeigt immer senkrecht nach unten. Beim Schwenken wird der waagerechte Abstand kürzer: l₁ mal cos α.`,k=>XFX(k,[['r = l₁ · cos α','h'],[`r = ${l1} mm · cos ${aT}° = ${nf6(rw)} mm`,'m'],[`F_Z = ${nf6(FG)} N · ${nf6(rw)} mm / ${l2} mm`,'m'],[`F_Z = ${nf6(FT)} N`,'r']],['kürzer: F_Z = F_0 · cos α'])),
- XS(3,9,`Schritt 4: Halbe Kraft heißt cos α gleich ein halb. Das gilt für jede Platte.`,k=>XFX(k,[['F_Z = F_0 · cos α','h'],['F_0 · cos α = F_0 / 2','m'],['cos α = 0,5','m'],['α = 60°','r']])),
+ XS(3,9,`Schritt 4: Halbe Kraft heißt cos α gleich ein halb. Das gilt für jede Platte.`,k=>XFX(k,[['F_Z = F_0 · cos α','h'],['F_0 · cos α = F_0 / 2 | : F_0','m'],['cos α = 0,5 | cos⁻¹','m'],['α = 60°','r']])),
  XS(3,9,`Die Zylinderkraft fällt mit dem Kosinus. Bei neunzig Grad steht der Schwerpunkt über dem Drehpunkt, dann ist sie null.`,k=>XFG12(kmPlot19(F0,aT),40,2,400,266),'Schritt 4'),
  XS(4,9,`Schritt 5: Bei null Grad stehen F_G und F₀ rechtwinklig zueinander. Die Lagerkraft folgt mit Pythagoras.`,k=>XFX(k,[['F_A = √(F_G² + F_0²)','h'],[`F_A = √((${nf6(FG)} N)² + (${nf6(F0)} N)²)`,'m'],[`F_A = ${nf6(FA)} N`,'r']])),
  XS(5,9,`Schritt 6: Die größte Kraft braucht der Zylinder bei null Grad. Ein bar sind 0,1 Newton pro Quadratmillimeter.`,k=>XFX(k,[[`p_e = ${p} bar = ${de(p/10)} N/mm²`,'m'],['A = F_0 / p_e','h'],[`A = ${nf6(F0)} N / ${de(p/10)} N/mm²`,'m'],[`A = ${nf6(A)} mm²`,'r']])),
@@ -17017,7 +17026,7 @@ EXV['Wandteppich an der Gardinenstange: Konsole, Dübel und Einbindetiefe']=z=>{
  XS(0,11,`Ein Wandteppich hängt an einer Stange auf zwei Konsolen. Jede Konsole ist angeschraubt und kann um ihre Unterkante kippen. Die obere Schraube wird aus der Wand gezogen.`,k=>XSK12(k,fg(),[`Teppich ${mT} kg`,`Stange ${mS} kg`,'zwei Konsolen',`a = ${a} mm`,`b = ${b} mm`]),'Aufgabe'),
  XS(0,8,`Schritt 1: Erst die ganze Masse, dann auf zwei Konsolen verteilen.`,k=>XFX(k,[[`m = ${mT} kg + ${mS} kg = ${mT+mS} kg`,'m'],[`F_G = ${mT+mS} kg · 9,81 m/s² = ${nf(2*F,5)} N`,'m'],['F = F_G / 2','h'],[`F = ${nf(F,5)} N`,'r']])),
  XS(1,10,`Schritt 2: Drehpunkt ist die Kippkante unten. Die Last zieht mit dem langen Hebel a, die Schraube hält mit dem kurzen Hebel b.`,k=>XSK12(k,fg(),[['Kippkante unten'],`F bei a = ${a} mm`,'(kippt nach vorn)',`F_Z bei b = ${b} mm`,'(hält zur Wand)']),'Schritt 2'),
- XS(1,10,`Momentengleichgewicht um die Kippkante. Beide Hebelarme in Millimeter.`,k=>XFX(k,[[`M = F · a = ${nf(F,5)} N · ${de(a/1000)} m = ${nf(F*a/1000,5)} N·m`,'m'],['F_Z · b = F · a','h'],[`F_Z = ${nf(F,5)} N · ${a} mm / ${b} mm`,'m'],[`F_Z = ${nf(FZ,5)} N`,'r']],[`${nf(a/b,3)}-mal die Last: langer Hebel a, kurzer Hebel b`])),
+ XS(1,10,`Momentengleichgewicht um die Kippkante. Beide Hebelarme in Millimeter.`,k=>XFX(k,[[`M = F · a = ${nf(F,5)} N · ${de(a/1000)} m = ${nf(F*a/1000,5)} N·m`,'m'],['F_Z · b = F · a | : b','h'],[`F_Z = ${nf(F,5)} N · ${a} mm / ${b} mm`,'m'],[`F_Z = ${nf(FZ,5)} N`,'r']],[`${nf(a/b,3)}-mal die Last: langer Hebel a, kurzer Hebel b`])),
  XS(2,11,`Schritt 3: Der Dübel ändert die Auszugskraft nicht. Die Schraube spreizt ihn, er drückt gegen die Bohrlochwand, und die Haftreibung hält ihn fest.`,k=>XSK12(k,kmFig27d(),[['Reibschluss'],'Schraube spreizt Dübel:','F_N gegen die Wand','Haltekraft:','F_R = μ₀ · F_N','F_Z bleibt gleich']),'Schritt 3'),
  XS(3,8,`Schritt 4: Reibungsgesetz, für jeden Zentimeter Einbindetiefe gleich.`,k=>XFX(k,[['f_R = μ₀ · f_N','h'],[`f_R = ${de(mu)} · ${fN} N/cm`,'m'],[`f_R = ${nf(fR,5)} N/cm`,'r']])),
  XS(4,10,`Schritt 5: Erst die erforderliche Haltekraft mit Sicherheit drei, dann durch die Haltekraft je Zentimeter teilen.`,k=>XFX(k,[[`F_erf = 3 · ${nf(FZ,5)} N = ${nf(FE,5)} N`,'m'],['l_E = F_erf / f_R','h'],[`l_E = ${nf(FE,5)} N / ${nf(fR,5)} N/cm = ${nf(lE/10,4)} cm`,'m'],[`l_E = ${nf(lE,4)} mm`,'r']],[`gewählt: Dübel ${LD} mm (40, 50, 65, 80 mm)`])),
@@ -17067,7 +17076,7 @@ EXV['Pyramidenbau: Steinblock ziehen, hochziehen und anheben']=z=>{const {a,hP,l
  XS(3,9,`Reibkraft durch die Kraft eines Arbeiters. Ein angefangener Arbeiter zählt ganz, also aufrunden.`,k=>XFX(k,[[`F_R = ${de(muN)} · ${nf6(FG)} N = ${nf6(FRN)} N`,'m'],['n = F_R / F_A','h'],[`n = ${nf6(FRN)} N / ${FA} N = ${nf6(FRN/FA)}`,'m'],[`n = ${nN} Arbeiter`,'r']],[`trocken ${nT}, auf Rollen ${nR} Arbeiter`])),
  XS(4,10,`Schritt 5: Auf der Rampe wirken Hangabtrieb und Reibung gegen die Zugrichtung. Auf die Unterlage drückt nur F_G mal cos α.`,k=>XFX(k,[[`F_H = ${nf6(FG)} N · sin ${al}° = ${nf6(FH)} N`,'m'],[`F_R = ${de(muN)} · ${nf6(FG)} N · cos ${al}° = ${nf6(FRr)} N`,'m'],['F_Z = F_H + F_R','h'],[`F_Z = ${nf6(FZ)} N = ${nf6(FZ/1000)} kN`,'r']])),
  XS(5,11,`Schritt 6: Erst die Rampenlänge aus dem Sinus. Die flache Rampe spart Kraft, aber keine Arbeit. Wegen der Reibung ist die Zugarbeit sogar größer als die Hubarbeit.`,k=>XFX(k,[['s = Δh / sin α','h'],[`s = ${dh} m / sin ${al}° = ${nf6(s)} m`,'m'],[`W = ${nf6(FZ/1000)} kN · ${nf6(s)} m = ${nf6(W/1000)} kJ`,'r'],[`W_H = ${nf6(FG/1000)} kN · ${dh} m = ${nf6(WH/1000)} kJ`,'m']])),
- XS(6,10,`Schritt 7: Beim Ankippen trägt die Stange nur die halbe Gewichtskraft. Langer Kraftarm, kurzer Lastarm.`,k=>XFX(k,[[`F_L = F_G / 2 = ${nf6(FL)} N`,'m'],['F_Hand · l_K = F_L · l_L','h'],[`F_Hand = ${nf6(FL)} N · ${de(lL)} m / ${de(lK)} m`,'m'],[`F_Hand = ${nf6(Fh)} N`,'r']])),
+ XS(6,10,`Schritt 7: Beim Ankippen trägt die Stange nur die halbe Gewichtskraft. Langer Kraftarm, kurzer Lastarm.`,k=>XFX(k,[[`F_L = F_G / 2 = ${nf6(FL)} N`,'m'],['F_Hand · l_K = F_L · l_L | : l_K','h'],[`F_Hand = ${nf6(FL)} N · ${de(lL)} m / ${de(lK)} m`,'m'],[`F_Hand = ${nf6(Fh)} N`,'r']])),
  XS(7,10,`Schritt 8: Das Getriebe teilt das Moment durch i, wegen der Verluste steht η im Nenner. Dann durch den Kurbelradius.`,k=>XFX(k,[[`M_T = ${nf6(FG)} N · ${de(rT)} m = ${nf6(MT)} N·m`,'m'],[`M_K = ${nf6(MT)} N·m / (${i} · ${de(eta)}) = ${nf6(MK)} N·m`,'m'],['F_K = M_K / r_K','h'],[`F_K = ${nf6(MK)} N·m / ${de(rK)} m = ${nf6(FK)} N`,'r']])),
  XS(8,9,`Schritt 9: Hubarbeit durch Zeit, wegen der Verluste noch durch η.`,k=>XFX(k,[[`W_H = ${nf6(FG)} N · ${de(hW)} m = ${nf6(W2)} J`,'m'],['P = W_H / (η · t)','h'],[`P = ${nf6(W2)} J / (${de(eta)} · ${t*60} s)`,'m'],[`P = ${nf6(P)} W`,'r']])),
  XS(99,9,`Merke: Wasser und Rollen senken die Reibung. Die Rampe spart Kraft, aber keine Arbeit.`,(k,t)=>XMRK(k,t,XFG12(fg()),'F_Z = F_G · (sin α + μ · cos α)','Rampe spart Kraft, nicht Arbeit'),'Merke')]};
@@ -17118,7 +17127,7 @@ EXV['Pumpspeicherkraftwerk: Wie schnell trifft das Wasser die Turbine?']=z=>{con
  XS(0,11,`Das Wasser im Oberbecken fällt durch die Druckrohrleitung auf die Pelton-Turbine. Erst Masse und Lageenergie, dann die Geschwindigkeit des Strahls.`,k=>XSK12(k,fg(),[`V = ${de(V)} Mio. m³`,'ρ = 1000 kg/m³',`h = ${h} m`,`Verlust ${P} %`,`η = ${de(et)}`]),'Aufgabe'),
  XS(0,8,`Schritt 1: Masse gleich Dichte mal Volumen. Ein Kubikmeter Wasser hat eine Tonne.`,k=>XFX(k,[['m = ρ · V','h'],[`m = 1000 kg/m³ · ${de(V)} · 10⁶ m³`,'m'],[`m = ${nf(m)} kg`,'m'],[`m = ${nf(m/1000)} t = ${de(V)} Mio. t`,'r']])),
  XS(1,10,`Schritt 2: Lageenergie gleich m mal g mal h. Eine Megawattstunde sind 3,6 mal zehn hoch neun Joule.`,k=>XFX(k,[['E_pot = m · g · h','h'],[`E_pot = ${nf(m)} kg · 9,81 m/s² · ${h} m`,'m'],[`E_pot = ${nf(E)} J`,'m'],[`E_pot = ${nf(EM)} MWh`,'r']],['1 MWh = 3,6 · 10⁹ J'])),
- XS(2,10,`Schritt 3: Ohne Reibung wird die ganze Lageenergie zu Bewegungsenergie. Die Masse kürzt sich heraus.`,k=>XFX(k,[['m · g · h = ½ · m · v²','h'],['v = √(2 · g · h)','h'],[`v = √(2 · 9,81 m/s² · ${h} m)`,'m'],[`v = ${nf(v0)} m/s`,'r']],[`${nf(v0)} m/s = ${nf(v0*3.6)} km/h`])),
+ XS(2,10,`Schritt 3: Ohne Reibung wird die ganze Lageenergie zu Bewegungsenergie. Die Masse kürzt sich heraus.`,k=>XFX(k,[['m · g · h = ½ · m · v² | : m, · 2, √','h'],['v = √(2 · g · h)','h'],[`v = √(2 · 9,81 m/s² · ${h} m)`,'m'],[`v = ${nf(v0)} m/s`,'r']],[`${nf(v0)} m/s = ${nf(v0*3.6)} km/h`])),
  XS(3,10,`Schritt 4: In der Leitung wird ein Teil der Energie zu Wärme. Nur der Rest wird Bewegungsenergie.`,k=>XFX(k,[[`E_kin = (1 − ${de(p)}) · E_pot = ${de(q)} · E_pot`,'m'],[`v = √(2 · ${de(q)} · 9,81 m/s² · ${h} m)`,'m'],[`v = ${nf(v1)} m/s`,'r']],[`h_V = ${de(p)} · ${h} m = ${nf(hV)} m, h_N = ${nf(hN)} m`])),
  XS(4,9,`Schritt 5: Der Strahl ist nicht um den vollen Prozentsatz langsamer, sondern nur um etwa die Hälfte davon.`,k=>XHBAR(k,[['ohne Reibung',v0,`${nf(v0)} m/s`,'var(--flow)'],['mit Reibung',v1,`${nf(v1)} m/s`,'var(--ok)'],[`falsch: ${de(q)} · v`,vf,`${nf(vf)} m/s`,'var(--red)']],v0*1.45,58,72,260,20),'Schritt 5'),
  XS(4,10,`Die Geschwindigkeit wächst mit der Wurzel der Energie.`,k=>XFX(k,[[`v_mit / v_ohne = ${nf(v1)} m/s / ${nf(v0)} m/s`,'m'],[`v_mit / v_ohne = √${de(q)} = ${nf(ra)}`,'m'],[`(1 − ${nf(ra)}) · 100 % = ${nf(dv,3)} %`,'r']],[`nicht ${P} %: Energie −${P} %, Tempo nur −${nf(dv,3)} %`])),
@@ -17187,7 +17196,7 @@ EXV['Tauchgang im Meer: Luftvorrat der Pressluftflasche']=z=>{const {h,Vf,pF,AMV
  XS(1,11,`Schritt 2: Q₀ ist der Luftverbrauch an der Oberfläche. Die Lunge füllt sich mit Luft vom Umgebungsdruck. Bei höherem Druck steckt mehr Luft in jedem Atemzug.`,k=>XFX(k,[['Q = Q₀ · p_abs / 1 bar','h'],[`Q = ${AMV} l/min · ${nf(pa)} bar / 1 bar`,'m'],[`Q = ${nf(Q)} l/min`,'r']],['Boyle-Mariotte: p · V = konstant'])),
  XS(2,8,`Schritt 3: Flaschenvolumen mal nutzbarer Druckunterschied.`,k=>XFX(k,[['V = V_F · (p_F − p_Res)','h'],[`V = ${Vf} l · (${pF} − 50) bar / 1 bar`,'m'],[`V = ${nf(Vn)} l`,'r']])),
  XS(3,7,`Schritt 4: Vorrat durch Verbrauch.`,k=>XFX(k,[['t = V / Q','h'],[`t = ${nf(Vn)} l / ${nf(Q)} l/min`,'m'],[`t = ${nf(t)} min`,'r']])),
- XS(4,10,`Schritt 5: Beim Auftauchen sinkt der Druck, das Volumen steigt. Deshalb beim Auftauchen immer ausatmen.`,k=>XFX(k,[['p₁ · V₁ = p₂ · V₂','h'],[`V₂ = ${nf(pa)} bar · 5 l / 1 bar`,'m'],[`V₂ = ${nf(VL)} l`,'r']],['zu viel für die Lunge: immer ausatmen'])),
+ XS(4,10,`Schritt 5: Beim Auftauchen sinkt der Druck, das Volumen steigt. Deshalb beim Auftauchen immer ausatmen.`,k=>XFX(k,[['p₁ · V₁ = p₂ · V₂ | : p₂','h'],[`V₂ = ${nf(pa)} bar · 5 l / 1 bar`,'m'],[`V₂ = ${nf(VL)} l`,'r']],['zu viel für die Lunge: immer ausatmen'])),
  XS(99,9,`Merke: Absoluter Druck gleich Luftdruck plus Wasserdruck. Druck mal Volumen bleibt gleich.`,(k,t)=>XMRK(k,t,XFG12(fg()),'p_abs = 1 bar + ρ · g · h','p₁ · V₁ = p₂ · V₂'),'Merke')]};
 
 /* 7) Eiskunstläuferin, Teil 5 */
@@ -17197,7 +17206,7 @@ EXV['Eiskunstläuferin, Teil 5: Im Bogen über das Eis']=z=>{const {m,v,R,T,w,FZ
  XS(1,8,`Schritt 2: v = ω · r, nach ω umgestellt.`,k=>XFX(k,[['ω = v / r','h'],[`ω = ${de(v)} m/s / ${de(R)} m`,'m'],[`ω = ${nf(w)} 1/s`,'r']],[`Probe: 2 · π / ${nf(T)} s = ${nf(2*PI/T)} 1/s`])),
  XS(2,8,`Schritt 3: Die Zentripetalkraft zeigt zum Kreismittelpunkt. Das Eis bringt sie über die Kufenkante auf.`,k=>XFX(k,[['F_Z = m · v² / r','h'],[`F_Z = ${m} kg · (${de(v)} m/s)² / ${de(R)} m`,'m'],[`F_Z = ${nf(FZ)} N`,'r']])),
  XS(3,10,`Schritt 4: Die Kraft vom Eis muss genau durch den Schwerpunkt zeigen. F_Z und F_G stehen rechtwinklig zueinander.`,k=>XSK12(k,fg(),[['Kräfte am Schwerpunkt'],'F_G senkrecht nach unten','F_Z waagerecht zur Mitte','F_Res zum Schlittschuh','tan α = F_Z / F_G']),'Schritt 4'),
- XS(3,9,`Die Masse kürzt sich heraus.`,k=>XFX(k,[['tan α = F_Z / F_G = v² / (r · g)','h'],[`tan α = ${nf(v*v)} m²/s² / (${de(R)} m · 9,81 m/s²)`,'m'],[`tan α = ${nf(v*v/(R*9.81))}`,'m'],[`α = ${nf(al)}°`,'r']])),
+ XS(3,9,`Die Masse kürzt sich heraus.`,k=>XFX(k,[['tan α = F_Z / F_G = v² / (r · g)','h'],[`tan α = ${nf(v*v)} m²/s² / (${de(R)} m · 9,81 m/s²)`,'m'],[`tan α = ${nf(v*v/(R*9.81))} | tan⁻¹`,'m'],[`α = ${nf(al)}°`,'r']])),
  XS(4,9,`Schritt 5: Senkrechter und waagerechter Anteil stehen rechtwinklig. Also Pythagoras.`,k=>XFX(k,[[`F_G = ${m} kg · 9,81 m/s² = ${nf(FG)} N`,'m'],['F = √(F_G² + F_Z²)','h'],[`F = √((${nf(FG)} N)² + (${nf(FZ)} N)²)`,'m'],[`F = ${nf(F)} N`,'r']])),
  XS(99,9,`Merke: Zentripetalkraft gleich m · v² durch r. Die Neigung folgt aus tan α gleich F_Z durch F_G.`,(k,t)=>XMRK(k,t,XFG12(fg()),'F_Z = m · v² / r','tan α = F_Z / F_G'),'Merke')]};
 
@@ -17261,8 +17270,8 @@ HXV.k0a=z=>{const {p,A,F}=z,sk=()=>HZYL(40,90,['p','F'])+`<path d="M44 236H156" 
 
 HXV.k0b=z=>{const {p,A,F}=z,sk=()=>HZYL(40,90,['p','F'])+`<path d="M44 236H156" stroke="var(--amber)" stroke-width="3"/>`+XT(100,262,'A = ?','ein2','middle');return[
  XS(0,9,`Eine Presse soll eine bestimmte Kraft erzeugen. Gesucht ist die Kolbenfläche. Dazu stellen wir p gleich F durch A nach A um.`,k=>sk()+HGIV(230,80,[`F = ${hh(F,0)} N`,`p = ${p} N/cm²`,'gesucht: A']),'Aufgabe'),
- XS(0,9,`Schritt 1: A steht im Nenner. Beide Seiten mit A malnehmen, dann steht A oben.`,k=>XFX(k,[['p = F / A','h'],['p · A = F','m']],['beide Seiten · A'])),
- XS(1,8,`Schritt 2: Jetzt beide Seiten durch p teilen. Dann steht A allein.`,k=>XFX(k,[['p · A = F','m'],['A = F / p','r']],['beide Seiten : p'])),
+ XS(0,9,`Schritt 1: A steht im Nenner. Beide Seiten mit A malnehmen, dann steht A oben.`,k=>XFX(k,[['p = F / A | · A','h'],['p · A = F','m']])),
+ XS(1,8,`Schritt 2: Jetzt beide Seiten durch p teilen. Dann steht A allein.`,k=>XFX(k,[['p · A = F | : p','m'],['A = F / p','r']])),
  XS(2,9,`Schritt 3: Werte einsetzen. Newton kürzt sich, Quadratzentimeter bleibt.`,k=>XFX(k,[['A = F / p','h'],[`A = ${hh(F,0)} N / ${p} N/cm²`,'m'],[`A = ${hh(A,1)} cm²`,'r']])),
  XS(99,9,`Merke: Beim Umstellen machst Du auf beiden Seiten immer dasselbe.`,(k,t)=>XMRK(k,t,sk(),'A = F / p','auf beiden Seiten dasselbe tun'),'Merke')]};
 
@@ -17458,7 +17467,7 @@ const HHEB=(k=1)=>`<path d="M60 120H440" stroke="var(--ink)" stroke-width="10" s
  XDIM(70,120,190,'l₂')+(k>.5?XDIM(120,430,222,'l₁'):'');
 HXV.k14a=z=>{const {F2,l2,l1,F1}=z;return[
  XS(0,10,`Ein Montagehebel hebt ein Bauteil an. Die Last greift nah am Drehpunkt an, die Hand weit weg. Welche Handkraft ist nötig?`,k=>HHEB(k),'Aufgabe'),
- XS(0,10,`Schritt 1: Im Gleichgewicht ist das linksdrehende Moment so groß wie das rechtsdrehende. Kraft mal Hebelarm.`,k=>XFX(k,[['F₁ · l₁ = F₂ · l₂','h'],['F₁ = F₂ · l₂ / l₁','r']],[`F₂ = ${hh(F2,0)} N, l₂ = ${l2} mm, l₁ = ${l1} mm`])),
+ XS(0,10,`Schritt 1: Im Gleichgewicht ist das linksdrehende Moment so groß wie das rechtsdrehende. Kraft mal Hebelarm.`,k=>XFX(k,[['F₁ · l₁ = F₂ · l₂ | : l₁','h'],['F₁ = F₂ · l₂ / l₁','r']],[`F₂ = ${hh(F2,0)} N, l₂ = ${l2} mm, l₁ = ${l1} mm`])),
  XS(1,9,`Schritt 2: Werte einsetzen. Millimeter kürzt sich, Newton bleibt.`,k=>XFX(k,[[`F₁ = ${hh(F2,0)} N · ${l2} mm / ${l1} mm`,'m'],[`F₁ = ${hh(F1,1)} N`,'r']],[`langer Hebel: nur ${hh(F1/F2*100,1)} % der Last`])),
  XS(99,8,`Merke: Kraft mal Kraftarm gleich Last mal Lastarm.`,(k,t)=>XMRK(k,t,HHEB(1),'F₁ · l₁ = F₂ · l₂','langer Hebel, kleine Kraft'),'Merke')]};
 
