@@ -12718,16 +12718,16 @@ Object.assign(EIN,{
  {d:11,t:'Eine Last hängt an zwei Seilen. Je flacher die Seile hängen, desto stärker werden sie gespannt, obwohl die Last gleich bleibt.',
   s:'Eine Last hängt an zwei Seilen. Je flacher die Seile hängen, desto stärker werden sie gespannt, obwohl die Last gleich bleibt.',
   f:k=>{const a=EINQ(k/.8),al=(70-40*a)*PI/180,L=150,x=240,y=180,dx=L*Math.cos(al),dy=L*Math.sin(al);let h=`<path d="M40 40H440" stroke="var(--ink)" stroke-width="6"/><path d="M${(x-dx).toFixed(1)} ${(y-dy).toFixed(1)}L${x} ${y}L${(x+dx).toFixed(1)} ${(y-dy).toFixed(1)}" stroke="var(--ink)" stroke-width="3" fill="none"/>`;
-   h+=BAR3(x-40,y,80,50,'#8a96a1',10)+EFT(x,y+32,'500 kg','ein1','middle')+EFT(x,y+80,'Winkel α = '+Math.round(70-40*a)+'°','ein2','middle');
-   const F=4905/(2*Math.sin(al));h+=EFT(60,100,ESB('F','S')+' = '+Math.round(F)+' N','ein1');return h}},
+   h+=EGW(x,y,70,'500 kg')+EFT(x,y+86,'Winkel α = '+Math.round(70-40*a)+'°','ein2','middle');
+   const F=4905/(2*Math.sin(al));h+=EFT(300,214,ESB('F','S')+' = '+Math.round(F)+' N','ein1');return h}},
  {d:11,t:'Zuerst das Gewicht: F_G = m · g = 500 kg · 9,81 m/s² = 4905 N. Beide Seile zusammen müssen genau diese Kraft nach oben halten.',
   s:'Zuerst das Gewicht. F G gleich m mal g gleich 500 Kilogramm mal 9,81 gleich 4905 Newton. Beide Seile zusammen müssen genau diese Kraft nach oben halten.',
-  f:k=>{const a=EINQ(k/.6),x=240,y=150;let h=`<path d="M40 40H440" stroke="var(--ink)" stroke-width="6"/><path d="M125 40L${x} ${y}L355 40" stroke="var(--ink)" stroke-width="3" fill="none"/>`+BAR3(x-40,y,80,50,'#8a96a1',10)+EFT(x,y+32,'500 kg','ein1','middle');
-   h+=AR(x,y+50,0,60*a,'var(--red)')+EFT(x+12,y+95,ESB('F','G')+' = 4905 N','ein1');if(a>.9)h+=AR(x-20,y,0,-35,'var(--ok)')+AR(x+20,y,0,-35,'var(--ok)')+EFT(30,196,'je Seil senkrecht:','ein2')+EFT(30,244,'4905 N / 2 = 2453 N','ein1');return h}},
+  f:k=>{const a=EINQ(k/.6),x=240,y=150;let h=`<path d="M40 40H440" stroke="var(--ink)" stroke-width="6"/><path d="M125 40L${x} ${y}L355 40" stroke="var(--ink)" stroke-width="3" fill="none"/>`+EGW(x,y,70,'500 kg');
+   h+=AR(x,y+61,0,55*a,'var(--red)')+EFT(x+12,y+104,ESB('F','G')+' = 4905 N','ein1');if(a>.9)h+=AR(x-20,y,0,-35,'var(--ok)')+AR(x+20,y,0,-35,'var(--ok)')+EFT(30,196,'je Seil senkrecht:','ein2')+EFT(30,244,'4905 N / 2 = 2453 N','ein1');return h}},
  {d:11,t:'Das Seil zieht aber schräg. Sein senkrechter Anteil ist F_S · sin α. Also muss die Seilkraft größer sein: F_S = F_G / (2 · sin α).',
   s:'Das Seil zieht aber schräg. Sein senkrechter Anteil ist F S mal Sinus Alpha. Also muss die Seilkraft größer sein. F S gleich F G durch 2 Sinus Alpha.',
   f:k=>{const a=EINQ(k/.6),x=240,y=190,al=40*PI/180,L=130;let h=`<path d="M40 40H440" stroke="var(--ink)" stroke-width="6"/><path d="M${(x-(y-40)/Math.tan(al)).toFixed(0)} 40L${x} ${y}" stroke="var(--ink)" stroke-width="3"/>`;
-   h+=BAR3(x-40,y,80,50,'#8a96a1',10)+AR(x,y,-L*Math.cos(al),-L*Math.sin(al),'var(--red)')+EFT(x-L*Math.cos(al)-14,y-L*Math.sin(al)-2,ESB('F','S'),'ein1','end');
+   h+=EGW(x,y,70,'500 kg')+AR(x,y,-L*Math.cos(al),-L*Math.sin(al),'var(--red)')+EFT(x-L*Math.cos(al)-14,y-L*Math.sin(al)-2,ESB('F','S'),'ein1','end');
    h+=AR(x,y,0,-L*Math.sin(al)*a,'var(--ok)')+(a>.9?EFT(x+10,y-L*Math.sin(al)/2,ESB('F','S')+' · sin α','ein1'):'')+`<path d="M${x-40} ${y}A40 40 0 0 1 ${(x-40*Math.cos(al)).toFixed(1)} ${(y-40*Math.sin(al)).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+EFT(x-62,y-10,'α','ein2');
    return h+EFT(468,100,ESB('F','S')+' = '+ESB('F','G')+' / (2 · sin α)','ein1','end')}},
  {d:11,t:'Je flacher, desto schlimmer: Bei 90° trägt jedes Seil die Hälfte, bei 40° schon 3815 N, bei 10° über 14 000 N. Darum reißen flach gespannte Seile.',
@@ -12738,7 +12738,7 @@ Object.assign(EIN,{
   f:k=>EFX(k,[[ESB('F','G')+' = 500 kg · 9,81 m/s² = 4905 N','m'],[ESB('F','S')+' = '+ESB('F','G')+' / (2 · sin α)','h'],[ESB('F','S')+' = 4905 N / (2 · 0,643)','m'],[ESB('F','S')+' = 3815 N','r']],['α: Winkel des Seils zur Waagerechten'])},
  {d:9,t:'Merke: Flache Seile, große Kraft. Die Seilkraft ist F_G / (2 · sin α), bei kleinem Winkel wird sie riesig.',
   s:'Merke: Flache Seile, große Kraft. Die Seilkraft ist F G durch 2 Sinus Alpha, bei kleinem Winkel wird sie riesig.',
-  f:(k,t)=>EMRK(k,t,`<path d="M20 70H220" stroke="var(--ink)" stroke-width="5"/><path d="M40 70L120 120L200 70" stroke="var(--ink)" stroke-width="3" fill="none"/>`+BAR3(95,120,50,36,'#8a96a1',8)+AR(120,100,-50,-30,'var(--red)')+AR(120,100,50,-30,'var(--red)')+EFT(120,200,'flach = große '+ESB('F','S'),'ein2','middle'),ESB('F','S')+' = '+ESB('F','G')+' / (2 · sin α)','α zur Waagerechten')}
+  f:(k,t)=>EMRK(k,t,`<path d="M20 70H220" stroke="var(--ink)" stroke-width="5"/><path d="M40 70L120 120L200 70" stroke="var(--ink)" stroke-width="3" fill="none"/>`+EGW(120,120,44)+AR(120,100,-50,-30,'var(--red)')+AR(120,100,50,-30,'var(--red)')+EFT(120,200,'flach = große '+ESB('F','S'),'ein2','middle'),ESB('F','S')+' = '+ESB('F','G')+' / (2 · sin α)','α zur Waagerechten')}
 ],
 'Gesetz von Hooke':[
  {d:11,t:'Eine Kofferwaage ist eine Feder: Je schwerer der Koffer, desto weiter dehnt sie sich. Und zwar gleichmäßig.',
@@ -12974,7 +12974,7 @@ Object.assign(EIN,{
 'Schwingung':[
  {d:11,t:'Eine Masse hängt an einer Feder. Einmal angestoßen, pendelt sie auf und ab: eine Schwingung. Wie schnell, hängt von Feder und Masse ab.',
   s:'Eine Masse hängt an einer Feder. Einmal angestoßen, pendelt sie auf und ab: eine Schwingung. Wie schnell, hängt von Feder und Masse ab.',
-  f:(k,t)=>{const x=40*Math.sin(t*4.47),L=120+x;return `<path d="M100 30H180" stroke="var(--ink)" stroke-width="5"/>`+EFED(140,30,L)+BAR3(115,30+L+8,50,36,'#8a96a1',8)+EFT(140,30+L+32,'1 kg','ein1','middle')+`<path d="M220 110h20M220 190h20M230 110V190" stroke="var(--line)" stroke-width="1.5"/><path d="M220 150h20" stroke="var(--ink)" stroke-width="2"/>`+EFT(248,156,'Ruhelage','ein2')+EFT(370,70,'R = 20 N/m','ein1','middle')+EFT(370,104,'m = 1 kg','ein1','middle')+EFT(370,236,'Amplitude A = 20 cm','ein2','middle')}},
+  f:(k,t)=>{const x=40*Math.sin(t*4.47),L=120+x;return `<path d="M100 30H180" stroke="var(--ink)" stroke-width="5"/>`+EFED(140,30,L)+EGW(140,30+L,50,'1 kg')+`<path d="M220 110h20M220 190h20M230 110V190" stroke="var(--line)" stroke-width="1.5"/><path d="M220 150h20" stroke="var(--ink)" stroke-width="2"/>`+EFT(248,156,'Ruhelage','ein2')+EFT(370,70,'R = 20 N/m','ein1','middle')+EFT(370,104,'m = 1 kg','ein1','middle')+EFT(370,236,'Amplitude A = 20 cm','ein2','middle')}},
  {d:11,t:'Die Amplitude A ist der größte Ausschlag aus der Ruhelage. Die Periodendauer T ist die Zeit für ein volles Hin und Her. Die Frequenz f = 1 / T zählt die Schwingungen je Sekunde.',
   s:'Die Amplitude A ist der größte Ausschlag aus der Ruhelage. Die Periodendauer T ist die Zeit für ein volles Hin und Her. Die Frequenz f gleich 1 durch T zählt die Schwingungen je Sekunde.',
   f:k=>{const a=EINQ(k/.8),x0=50,y0=140,W=380,A=70;let d=`M${x0} ${y0}`;for(let i=1;i<=100;i++){const p=i/100*a;d+=`L${(x0+W*p).toFixed(1)} ${(y0-A*Math.sin(p*4*PI)).toFixed(1)}`}
@@ -12982,7 +12982,7 @@ Object.assign(EIN,{
  {d:11,t:'Der Ort folgt einer Sinuskurve: x(t) = A · sin(ω · t). ω ist die Kreisfrequenz, ω = 2 · π · f. Die Geschwindigkeit ist in der Mitte am größten, an den Umkehrpunkten null.',
   s:'Der Ort folgt einer Sinuskurve: x von t gleich A mal Sinus Omega t. Omega ist die Kreisfrequenz, Omega gleich 2 Pi f. Die Geschwindigkeit ist in der Mitte am größten, an den Umkehrpunkten null.',
   f:(k,t)=>{const w=t*4.47,x0=250,y0=140,W=200,A=60,x=40*Math.sin(w),L=110+x;let d=`M${x0} ${y0}`;for(let i=1;i<=60;i++){const p=i/60;d+=`L${(x0+W*p).toFixed(1)} ${(y0-A*Math.sin(w-p*4*PI)).toFixed(1)}`}
-   return `<path d="M70 30H130" stroke="var(--ink)" stroke-width="4"/>`+EFED(100,30,L,6,10)+BAR3(80,30+L+6,40,28,'#8a96a1',6)+`<path d="M160 ${(30+L+20).toFixed(1)}H${x0}" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/>`+`<path d="M${x0} ${y0}H${x0+W}" stroke="var(--line)" stroke-width="1.5"/><path d="${d}" fill="none" stroke="var(--red)" stroke-width="3"/><circle cx="${x0}" cy="${(y0-A*Math.sin(w)).toFixed(1)}" r="6" fill="var(--ink)"/>`+EFT(350,236,'x(t) = A · sin(ω · t)','ein1','middle')+EFT(350,262,'ω = 2 · π · f','ein2','middle')}},
+   return `<path d="M70 30H130" stroke="var(--ink)" stroke-width="4"/>`+EFED(100,30,L,6,10)+EGW(100,30+L,40)+`<path d="M160 ${(30+L+20).toFixed(1)}H${x0}" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4"/>`+`<path d="M${x0} ${y0}H${x0+W}" stroke="var(--line)" stroke-width="1.5"/><path d="${d}" fill="none" stroke="var(--red)" stroke-width="3"/><circle cx="${x0}" cy="${(y0-A*Math.sin(w)).toFixed(1)}" r="6" fill="var(--ink)"/>`+EFT(350,236,'x(t) = A · sin(ω · t)','ein1','middle')+EFT(350,262,'ω = 2 · π · f','ein2','middle')}},
  {d:11,t:'Das Tempo bestimmen Feder und Masse: ω = √(R / m). Eine steife Feder schwingt schnell, eine schwere Masse langsam. Die Amplitude ändert daran nichts.',
   s:'Das Tempo bestimmen Feder und Masse: Omega gleich Wurzel aus R durch m. Eine steife Feder schwingt schnell, eine schwere Masse langsam. Die Amplitude ändert daran nichts.',
   f:(k,t)=>[['steife Feder',8,36,'#8a96a1'],['schwere Masse',2.2,56,'#5a6670']].map(([l,w,s,c],i)=>{const x=90+i*170,d=30*Math.sin(t*w),L=90+d;return `<path d="M${x-30} 40H${x+30}" stroke="var(--ink)" stroke-width="4"/>`+EFED(x,40,L,6,i?10:7)+BAR3(x-s/2,40+L+6,s,s*.7,c,6)+EFT(x,250,l,'ein2','middle')}).join('')+EFT(400,110,'ω = √(R / m)','ein1','middle')+EFT(400,150,'T = 2 · π · √(m / R)','ein2','middle')},
