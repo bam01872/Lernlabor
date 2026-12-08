@@ -5076,6 +5076,113 @@ fm(FE,E1,'Verbrennungsmotor (Viertakt)','Im Arbeitszylinder wird die chemische E
  return{vb:'0 -18 640 320',d:VMBILD(s,t,eta),
  res:[[nf(P/1000)+' kW','Motorleistung P'],[nf(Pz/1000)+' kW','Kraftstoffleistung'],[(eta>(D?.5:.45)?'⚠️ ':'')+nf(eta*100)+' %','Wirkungsgrad']],rows:[['Plausibel?',eta>1?'Unmöglich: Der Wirkungsgrad kann nicht über 100 % liegen. Für diese Leistung braucht der Motor mehr Kraftstoff (Regler Verbr. erhöhen).':eta>(D?.5:.45)?'Unrealistisch: Reale Motoren erreichen höchstens etwa '+(D?'45':'40')+' %. Regler Verbr. erhöhen oder M bzw. n senken.':eta<.1?'Sehr niedrig, wie im Leerlauf oder bei kleiner Last.':'Ja, im realen Bereich.'],['Abwärme + Abgas',eta>1?'–':nf((Pz-P)/1000)+' kW'],['Arbeitsspiel','4 Takte = 2 Umdrehungen'],['Zündung',D?'Selbstzündung: Diesel entzündet sich in der heißen Luft':'Fremdzündung: Zündkerze kurz vor OT'],['Verdichtung (Modell)',`ε ≈ ${e} : 1, danach ≈ ${nf(Math.round(.9*e**1.4))} bar und ≈ ${nf(Math.round((T1*e**.4-273)/10)*10)} °C`],['Zeitlupe',`Bei ${nf(s.n)} 1/min dauert ein Arbeitsspiel nur ${nf(120/s.n)} s`],['Kraftstoff',D?'Diesel (H_i ≈ 42,7 MJ/kg)':'Benzin (H_i ≈ 43 MJ/kg)']],st:[['P = M · 2 · π · n',`${s.M} N·m · 2 · π · ${nf(s.n/60)} 1/s = ${nf(P)} W`],['P_zu = ṁ · H_i',`${nf(s.V)} l/h · ${nf(rho)} kg/l · ${nf(Hi)} MJ/kg = ${nf(Pz)} W`],['η = P / P_zu',nf(eta*100)+' %']]}},
  'Otto: Fremdzündung (Zündkerze), Diesel: Selbstzündung durch hochverdichtete, heiße Luft. Im Bild steht jede Kugel für sehr viele Moleküle. Heiße Teilchen bewegen sich schneller und drücken stärker auf den Kolben. Druck und Temperatur sind vereinfachte Modellwerte, der Brennraum ist nicht maßstäblich. Viele Ottomotoren spritzen heute direkt in den Zylinder ein, gezündet wird trotzdem mit der Zündkerze. Heizwerte in der Formelsammlung können abweichen. In der Prüfung die dort angegebenen Werte verwenden. Realer Wirkungsgrad: Otto ca. 30–36 %, Diesel ca. 35–42 %.',1);
+/* Elektromotor (Gleichstrom) mit Dauermagnet, Spule und Kommutator (Präfix EMX), 08.12.2026. Zusatzthema zum Vergleich mit dem Verbrennungsmotor, kein NTG-Prüfungsstoff.
+   Modell: Spule mit N Windungen, Leiterlänge im Feld l = 4 cm (entlang der Achse), Spulenbreite d = 3 cm.
+   F = N · B · I · l je Leiterseite, M(θ) = F · d · |cos θ| (θ = 0: Spulenebene parallel zu B), Mittelwert 2 / π · M_max.
+   Darstellung schräg von vorn rechts oben: Bildpunkt P(x,y,z), z nach hinten. Physikalische Stromrichtung: Elektronen fließen vom Minuspol zum Pluspol. */
+const EMN='Elektromotor (Gleichstrom)',EMXL=.04,EMXD=.03,
+ EMXW=s=>{const F=s.N*s.B*s.I*EMXL,Mx=F*EMXD;return{F,Mx,Mm:2/PI*Mx}},
+ /* Drehwinkel: Lüfterrad als Last, mehr Drehmoment → dreht schneller (nur Darstellung) */
+ EMXA=(s,t)=>{const w=EMXW(s);return s.I>0?.35+t*2*PI*(.16+.44*Math.min(1,Math.sqrt(w.Mm/.6))):.35},
+ /* Punkt auf einem Linienzug bei Anteil u (0…1) */
+ EMXPL=(P,u)=>{const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));let d=((u%1)+1)%1*L[L.length-1],i=1;while(i<P.length-1&&L[i]<d)i++;const f=(d-L[i-1])/((L[i]-L[i-1])||1);return[P[i-1][0]+(P[i][0]-P[i-1][0])*f,P[i-1][1]+(P[i][1]-P[i-1][1])*f]};
+function EMXBILD(s,t){
+ const w=EMXW(s),th=EMXA(s,t),on=s.I>0,CX=168,CY=148,P=(x,y,z)=>[CX+x+z*.55,CY-y-z*.4],pt=q=>f2(q[0])+' '+f2(q[1]),
+  r=58,zl=42,zc=-62,rc=11,cu='#c2783a',cuD='#8a4f22',sw=3+6*Math.min(1,s.N/200);
+ let d='';
+ /* Quader (Dauermagnet): sichtbar sind Vorder-, Ober- und rechte Seite */
+ const BOX=(x1,x2,y1,y2,z1,z2,c,lab)=>{const a=P(x1,y2,z1),b=P(x2,y2,z1),cc=P(x2,y1,z1),dd=P(x1,y1,z1),e=P(x1,y2,z2),f=P(x2,y2,z2),g=P(x2,y1,z2),pl=(Q,fill,ex='')=>`<path d="M${Q.map(pt).join('L')}Z" fill="${fill}" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"${ex}/>`;
+  return pl([a,b,f,e],c)+pl([a,b,f,e],'#fff',' fill-opacity=".35"')+pl([b,cc,g,f],c)+pl([b,cc,g,f],'#000',' fill-opacity=".18"')+pl([a,b,cc,dd],c)+`<path d="M${pt(a)}L${pt(b)}L${pt(cc)}L${pt(dd)}Z" fill="url(#g-cyl)" opacity=".5"/>`
+   +`<text x="${f2((a[0]+b[0])/2)}" y="${f2((a[1]+dd[1])/2+12)}" text-anchor="middle" style="font-size:34px;font-weight:800;fill:#fff">${lab}</text>`};
+ d+=BOX(-140,-86,-58,58,-45,45,'var(--red)','N');
+ /* Magnetfeld B: von N nach S, lila gestrichelt */
+ [-25,25].forEach(z=>[-40,-13,13,40].forEach(y=>{const a=P(-86,y,z),b=P(86,y,z),m=P(-4,y,z);
+  d+=`<path d="M${pt(a)}L${pt(b)}" stroke="#8b5cf6" stroke-width="1.6" stroke-dasharray="6 4" opacity="${z<0?.85:.5}"/><polygon points="${f2(m[0]+7)},${f2(m[1])} ${f2(m[0]-3)},${f2(m[1]-4.5)} ${f2(m[0]-3)},${f2(m[1]+4.5)}" fill="#8b5cf6" opacity="${z<0?.85:.5}"/>`}));
+ /* Spule: zwei Leiterseiten entlang der Achse, hinten verbunden, vorn über Zuleitungen am Kommutator */
+ const S=[0,1].map(k=>{const a=th+k*PI;return{a,x:r*Math.cos(a),y:r*Math.sin(a)}}),
+  wire=(Q,c=cu)=>`<path d="M${Q.map(pt).join('L')}" fill="none" stroke="var(--ink)" stroke-width="${f2(sw+2.4)}" stroke-linejoin="round" stroke-linecap="round"/><path d="M${Q.map(pt).join('L')}" fill="none" stroke="${c}" stroke-width="${f2(sw)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ const back=[P(S[0].x,S[0].y,zl),P(S[1].x,S[1].y,zl)];
+ d+=wire(back);
+ /* Welle */
+ d+=`<path d="M${pt(P(0,0,zl+30))}L${pt(P(0,0,zc-12))}" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/><path d="M${pt(P(0,0,zl+30))}L${pt(P(0,0,zc-12))}" stroke="#94a3b8" stroke-width="6" stroke-linecap="round"/>`;
+ S.forEach(q=>{d+=wire([P(q.x,q.y,zl),P(q.x,q.y,-zl),P(rc*Math.cos(q.a),rc*Math.sin(q.a),zc+7)])});
+ /* Kommutator: zwei Halbringe aus Kupfer, Trennfugen quer zur Spule */
+ const c0=P(0,0,zc+7),c1=P(0,0,zc-7);
+ d+=`<circle cx="${f2(c0[0])}" cy="${f2(c0[1])}" r="${rc}" fill="${cuD}" stroke="var(--ink)" stroke-width="1.2"/><path d="M${f2(c0[0]-rc*.8)} ${f2(c0[1]-rc*.6)}L${f2(c1[0]-rc*.8)} ${f2(c1[1]-rc*.6)}L${f2(c1[0]+rc*.8)} ${f2(c1[1]+rc*.6)}L${f2(c0[0]+rc*.8)} ${f2(c0[1]+rc*.6)}Z" fill="${cuD}"/>`;
+ [0,1].forEach(k=>{const a1=th+k*PI-PI/2+.18,a2=th+k*PI+PI/2-.18,p1=[c1[0]+rc*Math.cos(a1),c1[1]-rc*Math.sin(a1)],p2=[c1[0]+rc*Math.cos(a2),c1[1]-rc*Math.sin(a2)];
+  d+=`<path d="M${f2(c1[0])} ${f2(c1[1])}L${pt(p1)}A${rc} ${rc} 0 0 0 ${pt(p2)}Z" fill="${cu}" stroke="var(--ink)" stroke-width="1.2"/>`});
+ d+=`<circle cx="${f2(c1[0])}" cy="${f2(c1[1])}" r="3.5" fill="#94a3b8" stroke="var(--ink)" stroke-width="1"/>`;
+ /* Bürsten (Kohle) links und rechts, feststehend */
+ const bx=rc+5,BL=P(-bx,0,zc-7),BR=P(bx,0,zc-7);
+ d+=`<rect x="${f2(BL[0]-9)}" y="${f2(BL[1]-6)}" width="10" height="12" rx="2" fill="#374151" stroke="var(--ink)" stroke-width="1"/><rect x="${f2(BR[0]-1)}" y="${f2(BR[1]-6)}" width="10" height="12" rx="2" fill="#374151" stroke="var(--ink)" stroke-width="1"/>`;
+ /* Zuleitungen zur Batterie: links Minuspol, rechts Pluspol */
+ const yb=280,xm=BL[0]-50,xp=BR[0]+50,LW=[[BL[0]-9,BL[1]],[xm,BL[1]],[xm,yb]],RW=[[BR[0]+9,BR[1]],[xp,BR[1]],[xp,yb]],ln=(Q,c)=>`<path d="M${Q.map(pt).join('L')}" fill="none" stroke="var(--ink)" stroke-width="4.6" stroke-linejoin="round"/><path d="M${Q.map(pt).join('L')}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/>`;
+ d+=ln(LW,'#1f2937')+ln(RW,'#c0392b');
+ /* Batterie */
+ const bw=xp-xm-24;d+=`<rect x="${f2(xm+12)}" y="${yb-11}" width="${f2(bw)}" height="22" rx="4" fill="#475569"/><rect x="${f2(xm+12)}" y="${yb-11}" width="${f2(bw)}" height="22" rx="4" fill="url(#g-cyl)" stroke="var(--ink)" stroke-width="1.5"/><rect x="${f2(xm+12+bw*.62)}" y="${yb-11}" width="${f2(bw*.38)}" height="22" fill="#b45309" opacity=".85"/><rect x="${f2(xm+12+bw)}" y="${yb-5}" width="5" height="10" rx="1" fill="#94a3b8" stroke="var(--ink)" stroke-width="1"/>`
+  +`<path d="M${xm} ${yb}H${f2(xm+12)}M${f2(xm+17+bw)} ${yb}H${xp}" stroke="var(--ink)" stroke-width="2.4"/>`
+  +`<text x="${f2(xm+28)}" y="${yb+6}" text-anchor="middle" style="font-size:18px;font-weight:800;fill:#fff">−</text><text x="${f2(xm+12+bw*.81)}" y="${yb+6}" text-anchor="middle" style="font-size:18px;font-weight:800;fill:#fff">+</text>`;
+ /* Elektronen: vom Minuspol über die linke Bürste, durch die Spule, über die rechte Bürste zum Pluspol */
+ if(on){const L=S[0].x<0?S[0]:S[1],R=L===S[0]?S[1]:S[0],
+   path=[[xm,yb],[xm,BL[1]],[BL[0],BL[1]],P(rc*Math.cos(L.a),rc*Math.sin(L.a),zc+7),P(L.x,L.y,-zl),P(L.x,L.y,zl),P(R.x,R.y,zl),P(R.x,R.y,-zl),P(rc*Math.cos(R.a),rc*Math.sin(R.a),zc+7),[BR[0],BR[1]],[xp,BR[1]],[xp,yb]],
+   v=t*(.04+.06*Math.min(1,s.I/10));
+  for(let k=0;k<24;k++){const q=EMXPL(path,v+k/24);d+=`<circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="2.7" fill="var(--flow)" stroke="var(--ink)" stroke-width=".7"/>`}}
+ /* rechter Magnet liegt vor dem hinteren Teil der Spule */
+ d+=BOX(86,140,-58,58,-45,45,'var(--flow)','S');
+ /* Kräfte auf die Leiterseiten (Mitte, z = 0): rechte Seite Strom nach hinten → Kraft nach oben */
+ if(on){const fl=16+34*Math.min(1,Math.sqrt(w.F/40));S.forEach(q=>{const m=P(q.x,q.y,0),up=q.x>0?1:-1;if(Math.abs(Math.cos(q.a))<.02)return;
+   d+=ARW(f2(m[0]),f2(m[1]),f2(m[0]),f2(m[1]-up*fl),'var(--red)',4)+`<text x="${f2(m[0]+9)}" y="${f2(m[1]-up*fl*.6+6)}" style="font-size:17px;font-weight:800;fill:var(--red);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round">F</text>`})}
+ if(s.nl)return d;
+ /* Beschriftungen */
+ const lab=(x1,y1,x2,y2,tx,a='start')=>`<path d="M${f2(x1)} ${f2(y1)}L${f2(x2)} ${f2(y2)}" stroke="var(--mute)" stroke-width="1"/><circle cx="${f2(x1)}" cy="${f2(y1)}" r="2" fill="var(--ink)"/>`+TH(x2+(a=='end'?-3:3),y2+4,tx,'t2',a);
+ const pb=P(-86,40,-25);d+=`<text x="${f2(pb[0]+6)}" y="${f2(pb[1]-7)}" style="font-size:16px;font-weight:800;fill:#8b5cf6;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round">B</text>`;
+ d+=`<path d="M${f2(c1[0])} ${f2(c1[1]+rc+2)}V${f2(yb-36)}" stroke="var(--mute)" stroke-width="1"/>`+TH(f2(c1[0]),yb-24,'Kommutator + Bürsten','t2','middle');
+ d+=TH(f2(P(0,0,zl)[0]),22,'Spule ('+s.N+' Windungen)','t2','middle');
+ d+=TH(xp+8,yb+5,'Batterie','t2');
+  return d}
+/* Vergleich mit dem Verbrennungsmotor: Energiefluss und Vor-/Nachteile */
+function EMXVGL(s,t){
+ let d='';const G='var(--ok)',Rr='var(--red)',bar=(x,y,W,eta,c1,lab1,lab2)=>{const a=W*eta;return SXT(x,y-8,lab1,14,'start','var(--ink)',800)
+  +`<rect x="${x}" y="${y}" width="${f2(a)}" height="22" rx="4" fill="${G}" stroke="var(--ink)" stroke-width="1"/><rect x="${f2(x+a)}" y="${y}" width="${f2(W-a)}" height="22" rx="4" fill="${c1}" stroke="var(--ink)" stroke-width="1" opacity=".85"/>`
+  +SXT(x+6,y+16,Math.round(eta*100)+(eta>.5?' % an der Welle':' %'),12.5,'start','#fff',800)+SXT(x+W,y+38,lab2,12,'end','var(--mute)',600)};
+ d+=SXT(320,22,'Energiefluss: was kommt an der Welle an?',16,'middle','var(--ink)',800);
+ d+=bar(20,50,280,.9,'#f59e0b','Elektromotor: Strom 100 %','Rest ≈ 10 % Wärme');
+ d+=bar(340,50,280,.35,'#f97316','Verbrennungsmotor: Kraftstoff 100 %','35 % an der Welle, Rest Abgas und Kühlung');
+ const R=[['Wirkungsgrad','≈ 90 %',1,'≈ 30 bis 40 %',0],['Anfahren','volles Drehmoment ab Stillstand',1,'erst ab Leerlaufdrehzahl, mit Getriebe',0],['Vor Ort','kein Abgas, leise',1,'CO₂, Stickoxide, laut',0],['Wartung','wenige bewegte Teile',1,'Öl, Filter, Ventile, Zündkerze',0],['Energiespeicher','Akku schwer, Laden dauert',0,'Tank: viel Energie, schnell getankt',1],['Ohne Netz','braucht Akku oder Leitung',0,'läuft überall, z. B. Notstrom',1]];
+ const y0=112,rh=29,X1=142,X2=372;
+ d+=SXT(X1,y0,'Elektromotor',13.5,'start','var(--mute)',800)+SXT(X2,y0,'Verbrennungsmotor',13.5,'start','var(--mute)',800);
+ R.forEach((q,i)=>{const y=y0+24+i*rh,mk=(x,ok)=>`<circle cx="${x}" cy="${y-5}" r="8" fill="${ok?G:Rr}"/><text x="${x}" y="${y-0.5}" text-anchor="middle" style="font-size:12px;font-weight:800;fill:#fff">${ok?'+':'−'}</text>`;
+  if(i%2==0)d+=`<rect x="12" y="${y-19}" width="616" height="${rh}" rx="5" fill="var(--mute)" opacity=".08"/>`;
+  d+=SXT(20,y,q[0],13,'start','var(--ink)',700)+mk(X1+8,q[2])+SXT(X1+22,y,q[1],12.5,'start','var(--ink)',500)+mk(X2+8,q[4])+SXT(X2+22,y,q[3],12.5,'start','var(--ink)',500)});
+ /* kleiner drehender Elektromotor als Merkbild unten rechts entfällt: Platz für den Hinweis */
+ d+=SXT(320,y0+24+6*rh+6,'Im Betrieb: Stapler in der Halle elektrisch, Notstromaggregat mit Diesel.',12.5,'middle','var(--mute)',600);
+ return d}
+fm(FE,E1,EMN,'Ein Elektromotor macht aus elektrischer Energie eine Drehung. Fließt Strom durch eine Spule zwischen den Polen eines Magneten, wirkt auf die beiden Leiterseiten je eine Kraft, auf der einen Seite nach oben, auf der anderen nach unten. Das dreht die Spule. Der Kommutator polt den Strom jede halbe Umdrehung um, damit sie sich weiter in dieselbe Richtung dreht. Zusatzthema zum Vergleich mit dem Verbrennungsmotor, kein Prüfungsstoff.',
+ [['v','Ansicht','sel',['Motor im Schnitt','Vergleich mit Verbrennungsmotor'],0],['N','N',10,200,10,'',50],['B','B',.1,1,.05,'T',.4],['I','I',0,10,.5,'A',3]],
+ (s,t=0)=>{const w=EMXW(s);
+ return{vb:'0 0 640 320',d:s.v==1?EMXVGL(s,t):EMXBILD(s,t)+EMXINFO(s,t,w),
+ res:[[fmt(w.F,'N'),'Kraft je Leiterseite F'],[nf(w.Mx,3)+' N·m','größtes Drehmoment'],[nf(w.Mm,3)+' N·m','mittleres Drehmoment']],
+ rows:[['Läuft der Motor?',s.I>0?'Ja: Strom fließt, die Kräfte drehen die Spule.':'Nein: ohne Strom keine Kraft, der Magnet allein dreht nichts.'],['Spule',`N = ${s.N} Windungen, l = 4 cm im Feld, Breite d = 3 cm`],['Kommutator','polt den Strom jede halbe Umdrehung um, sonst würde die Spule nur hin und her pendeln'],['Mehr Drehmoment','mehr Windungen, stärkerer Magnet oder mehr Strom: jeweils doppelt → doppeltes Drehmoment'],['Preis dafür','mehr Windungen: längerer Draht, mehr Widerstand und Wärme; mehr Strom: dickere Leitungen, Akku schneller leer'],['Elektronen','fließen vom Minuspol über Bürste, Kommutator und Spule zum Pluspol']],
+ st:[['F = N · B · I · l',`${s.N} · ${nf(s.B)} T · ${nf(s.I)} A · 0,04 m = ${nf(w.F,3)} N`],['M_max = F · d',`${nf(w.F,3)} N · 0,03 m = ${nf(w.Mx,3)} N·m`],['M_mittel = 2 / π · M_max',`0,637 · ${nf(w.Mx,3)} N·m = ${nf(w.Mm,3)} N·m`]]}},
+ 'Rot: Nordpol N, blau: Südpol S, lila gestrichelt: Magnetfeld B von N nach S. Kupfer: Spule (dicker Strich = mehr Windungen), am Kommutator zwei Halbringe, dazu zwei Bürsten aus Kohle. Blaue Punkte: Elektronen, sie fließen vom Minuspol zum Pluspol. Rote Pfeile: Kraft F auf die Leiterseiten. Als Last hängt ein Lüfterrad an der Welle: Mehr Drehmoment heißt hier schneller drehen. Spule, Magnet und Kommutator sind vereinfacht, echte Motoren haben viele Spulen und einen Eisenkern.',1);
+/* Erklärfeld rechts: Zustand, Drehmoment über dem Drehwinkel */
+function EMXINFO(s,t,w){
+ const th=EMXA(s,t),deg=((th*180/PI)%360+360)%360,c=Math.abs(Math.cos(th)),X0=352,on=s.I>0;
+ let d=SXT(X0,24,'Gleichstrommotor',17,'start','var(--ink)',800);
+ const TX=!on?['Kein Strom: keine Kraft','Der Magnet allein dreht die Spule nicht,','der Motor steht.']:c<.25?['Totpunkt: Kommutator polt um','Die Spule steht quer zum Feld, die Kräfte','drücken nur nach außen. Der Schwung','trägt die Spule weiter.']:['Strom im Magnetfeld → Kraft F','Rechte Leiterseite: F nach oben,','linke Leiterseite: F nach unten.','Zusammen drehen sie die Spule.'];
+ d+=TX.map((q,i)=>SXT(X0,48+i*17,q,13,'start','var(--ink)',i==0?700:500)).join('');
+ /* Diagramm M(θ) */
+ const gx=X0+40,gy=236,gw=200,gh=90,SC=[.1,.25,.5,1,2.5],ym=SC.find(v=>v>=w.Mx*1.001)||2.5,Y=v=>gy-gh*Math.min(1.05,v/ym),X=a=>gx+gw*a/360;
+ d+=`<path d="M${gx} ${gy-gh-6}V${gy}H${gx+gw+8}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`;
+ [0,90,180,270,360].forEach(a=>d+=`<path d="M${f2(X(a))} ${gy}v4" stroke="var(--ink)"/>`+SXT(X(a),gy+16,a+'°',11,'middle','var(--mute)',600));
+ d+=SXT(gx-4,f2(Y(ym)+4),nf(ym),11,'end','var(--mute)',600)+SXT(gx-4,gy+4,'0',11,'end','var(--mute)',600)+`<path d="M${gx-3} ${f2(Y(ym))}h6" stroke="var(--ink)"/>`;
+ d+=SXT(gx-30,gy-gh-12,'M in N·m',11.5,'start','var(--mute)',700)+SXT(gx+gw+8,gy+30,'Drehwinkel θ',11.5,'end','var(--mute)',700);
+ if(on){let p='';for(let a=0;a<=360;a+=4)p+=(a?'L':'M')+f2(X(a))+' '+f2(Y(w.Mx*Math.abs(Math.cos(a*PI/180))));
+  d+=`<path d="${p}" fill="none" stroke="var(--red)" stroke-width="2.4"/><path d="M${gx} ${f2(Y(w.Mm))}H${gx+gw}" stroke="var(--red)" stroke-dasharray="5 4" opacity=".7"/>`+SXT(gx+gw+4,f2(Y(w.Mm)+4),'Mittel',11,'start','var(--red)',700);
+  const ca=deg,cy=Y(w.Mx*c);d+=`<path d="M${f2(X(ca))} ${gy}V${f2(gy-gh-4)}" stroke="var(--mute)" stroke-dasharray="3 3"/><circle cx="${f2(X(ca))}" cy="${f2(cy)}" r="5" fill="var(--red)" stroke="var(--ink)" stroke-width="1.2"/>`}
+ else d+=SXT(gx+gw/2,gy-gh/2,'M = 0',14,'middle','var(--mute)',700);
+ d+=SXT(X0,gy+48,'Totpunkte bei 90° und 270°: M = 0',12,'start','var(--mute)',600)+(on?`<circle cx="${X0+4}" cy="${gy+63}" r="3.2" fill="var(--flow)" stroke="var(--ink)" stroke-width=".7"/>`+SXT(X0+13,gy+67,'Elektronen fließen von − nach +',12,'start','var(--mute)',600):'');
+ return d}
 
 const GEN={
 'Leitungswiderstand':r=>{const k=Math.floor(r()*4),[mn,rho]=pk(r,[['Kupfer',.0178],['Kupfer',.0178],['Aluminium',.028]]),A=pk(r,[1.5,2.5,4,6]),l=rg(r,10,120,5),R=rho*l/A;
@@ -5660,6 +5767,7 @@ Object.assign(FX,{
 'Geothermie':['ϑ = ϑ₀ + Gradient · z','P_th = ṁ · c · ΔT','≈ 3 K je 100 m'],
 'Brennstoffzelle (Wasserstoff)':['2 H₂ + O₂ → 2 H₂O','P = n · U · I','η ≈ U_Zelle / 1,23 V'],
 'Biogasanlage mit BHKW':['V_Biogas = Menge · Gasausbeute','E = V_CH₄ · H_i (≈ 9,97 kWh/m³)','η_ges = η_el + η_th'],
+'Elektromotor (Gleichstrom)':['F = N · B · I · l','M_max = F · d','M_mittel = 2 / π · M_max'],
 'Verbrennungsmotor (Viertakt)':['P = M · 2 · π · n','P_zu = ṁ · H_i','η = P / P_zu']
 });
 /* ===== Übungen: Heizen & Dämmen (v268) ===== */
@@ -9511,6 +9619,7 @@ const ERK={
 'Geothermie':['Die Temperatur steigt mit der Tiefe um etwa 3 K pro 100 m. Tiefe Geothermie liefert Wärme oder Strom, oberflächennahe nutzt Wärmepumpen.',['Meinen, Wärmepumpen brauchten keinen Strom.','Tiefe und Temperatur falsch zusammenhängen.','Den COP (Verhältnis von Wärme zu Strom) vergessen.']],
 'Brennstoffzelle (Wasserstoff)':['Eine Brennstoffzelle wandelt Wasserstoff und Sauerstoff direkt in Strom und Wasser um (2 H₂ + O₂ → 2 H₂O). Der Wirkungsgrad liegt bei etwa 50 bis 60 %. Eine Zelle hat im Leerlauf theoretisch 1,23 V, im Betrieb liefert sie 0,6 bis 0,8 V.',['Brennstoffzelle und Batterie verwechseln. Der Brennstoff wird laufend zugeführt.','Wasserstoff als Primärenergiequelle ansehen. Er ist ein Energieträger.','Bei mehreren Zellen nur die Spannung einer Zelle nehmen, statt die Spannungen in Reihe zu addieren.']],
 'Biogasanlage mit BHKW':['In der Biogasanlage vergären Reststoffe zu Methan. Das Blockheizkraftwerk (BHKW) erzeugt daraus gleichzeitig Strom und Wärme. Das spart Brennstoff gegenüber getrennter Erzeugung.',['Elektrischen und thermischen Wirkungsgrad addieren und für Strom nutzen.','Heizwert und Brennwert verwechseln.','Methangehalt und Biogasmenge verwechseln.']],
+'Elektromotor (Gleichstrom)':['Fließt Strom durch eine Spule im Magnetfeld, wirkt auf die beiden Leiterseiten je eine Kraft in entgegengesetzter Richtung. Das ergibt ein Drehmoment. Der Kommutator polt den Strom jede halbe Umdrehung um, damit sich die Spule immer in dieselbe Richtung weiterdreht.',['Meinen, der Magnet allein treibt den Motor an. Ohne Strom wirkt keine Kraft.','Glauben, mehr Windungen machen den Motor ohne Nachteil stärker. Der Draht wird länger, Widerstand und Wärme steigen.','Den Kommutator vergessen: Ohne Umpolen pendelt die Spule nur hin und her.']],
 'Verbrennungsmotor (Viertakt)':['Ansaugen, Verdichten, Arbeiten, Ausstoßen: Ein Arbeitsspiel braucht vier Takte und zwei Kurbelwellenumdrehungen. Nur im dritten Takt entsteht Arbeit.',['Takt und Umdrehung verwechseln.','Meinen, jeder Takt liefere Arbeit.','Den Wirkungsgrad (etwa 30 %) mit der Wärmeausbeute verwechseln.']]
 };
 const ERKU=['Beim Umrechnen immer die Einheit und ihren Faktor bestimmen: Bei der Länge ändert jeder Schritt (zum Beispiel mm → cm → dm → m) den Wert um 10, bei der Fläche um 100, beim Volumen um 1000. Das Ergebnis zum Schluss auf Plausibilität prüfen.',['Fläche und Länge oder Volumen verwechseln (1 m² = 10 000 cm², nicht 100 cm²).','Bei der Zeit mit 100 statt 60 rechnen.','Kommastellen beim Verschieben falsch setzen.']];
@@ -9619,6 +9728,7 @@ const BET={
 'Geothermie':'Eine Wärmepumpe mit Erdsonden heizt ein Bürogebäude. In 100 m Tiefe ist es das ganze Jahr über etwa 10 bis 15 °C warm, auch im Winter.',
 'Brennstoffzelle (Wasserstoff)':'Gabelstapler mit Brennstoffzelle werden in wenigen Minuten mit Wasserstoff betankt statt stundenlang geladen. Das lohnt sich vor allem im Mehrschichtbetrieb.',
 'Biogasanlage mit BHKW':'Ein BHKW im Betrieb liefert Strom und nutzt die Abwärme für Heizung oder Prozesswärme. So wird bis zu rund 90 % der Brennstoffenergie genutzt.',
+'Elektromotor (Gleichstrom)':'Akkuschrauber, Lüfter und Scheibenwischer haben kleine Gleichstrommotoren. Elektrostapler fahren in der Halle elektrisch: kein Abgas, volles Drehmoment beim Anfahren. Große Antriebe wie Pumpen und Förderbänder laufen meist mit Drehstrom-Asynchronmotoren, die keinen Kommutator brauchen.',
 'Verbrennungsmotor (Viertakt)':'Das Notstromaggregat für die Serverräume läuft meist mit einem Dieselmotor. Ein Viertakter mit 1500 U/min hat je Zylinder 750 Arbeitsspiele pro Minute.'
 };
 /* Verstehen und typische Fehler, Im Betrieb: Analytische Chemie, Licht & Quanten, Kunststoffe, Haber-Bosch */
@@ -11855,6 +11965,7 @@ const ETHM=(x,y,h,Tc,lab=1)=>{const yt=y+h-14-(h-30)*Math.min(1,Math.max(0,Tc/10
 const EQAR=(x,y0,y1,t,n=3,sp=26)=>{let h='';for(let i=0;i<n;i++){const ph=((t*.9+i/n)%1),yy=y0-(y0-y1)*ph,xx=x+(i-(n-1)/2)*22+4*Math.sin(t*3+i);h+=`<g opacity="${(Math.sin(ph*PI)).toFixed(2)}">${AR(xx,yy,0,-sp,'var(--red)')}</g>`}return h};
 /* v221: Vermutungen und Aufträge für alle Physik- und Chemie-Themen (Vermutung nur in Physik und Chemie, keine Aufträge im Fach Energie) */
 const PRED_PC={
+'Elektromotor (Gleichstrom)':['Du verdoppelst die Stromstärke durch die Spule. Was passiert mit dem Drehmoment des Motors?',['Es verdoppelt sich','Es bleibt gleich','Es vervierfacht sich','Es halbiert sich'],'F = N · B · I · l: Die Kraft auf jede Leiterseite wächst im gleichen Verhältnis wie I, damit auch das Drehmoment M = F · d.'],
 'Wärmekapazität':['Du erwärmst 1 kg Wasser und 1 kg Eisen mit derselben Heizleistung um 50 K. Was braucht länger?',['Das Wasser, etwa neunmal so lange','Das Eisen','Beide gleich lang','Das hängt von der Anfangstemperatur ab'],'Q = m · c · ΔT. Wasser hat c = 4182 J/(kg·K), Eisen nur 449 J/(kg·K). Wasser braucht also etwa 9,3-mal so viel Wärme.'],
 'Schmelz- & Verdampfungswärme':['1 kg Eis von 0 °C soll ganz zu Dampf von 100 °C werden. Welcher Teil braucht die meiste Energie?',['Das Verdampfen','Das Schmelzen','Das Erwärmen von 0 °C auf 100 °C','Alle drei etwa gleich viel'],'Schmelzen 334 kJ, Erwärmen 1 kg · 4182 J/(kg·K) · 100 K = 418,2 kJ, Verdampfen 2257 kJ. Das Verdampfen braucht mehr als die beiden anderen zusammen.'],
 'Drehmoment':['Du ziehst am Schlüssel nicht senkrecht, sondern unter 30° zum Hebelarm. Wie groß ist das Drehmoment im Vergleich zu senkrecht?',['Halb so groß','Gleich groß','Doppelt so groß','Null'],'M = F · r · sin α. sin 30° = 0,5: Nur der senkrechte Kraftanteil dreht.'],
@@ -11899,6 +12010,9 @@ const PRED_PC={
 };
 const aufNf=(x,d)=>nf(x,d||3);
 const AUF_PC={
+'Elektromotor (Gleichstrom)':{t:'Der Motor soll ein <b>mittleres Drehmoment von 0,20 N·m bis 0,25 N·m</b> liefern. Mehr als <b>I = 5 A</b> verträgt die Spule nicht. Verändere nur die Windungszahl N und die Magnetstärke B.',st:{v:0,N:50,B:.4,I:5},fr:['N','B'],
+ ok:s=>{const m=EMXW(s).Mm;return m>=.2&&m<=.25},v:s=>'M_mittel = '+aufNf(EMXW(s).Mm)+' N·m',z:'0,20 N·m bis 0,25 N·m',h:s=>EMXW(s).Mm<.2?'Zu wenig: mehr Windungen oder stärkeren Magneten.':'Zu viel: Windungen oder Magnetstärke verringern.',
+ q:'Du hast die Windungszahl erhöht. Was gewinnst Du, und was ist der Preis?',a:'Auf jede Windung wirkt dieselbe Kraft, also wächst F = N · B · I · l und damit das Drehmoment mit N. Der Preis: Der Draht wird länger, sein Widerstand steigt. Für denselben Strom braucht der Motor mehr Spannung, und die Spule wird wärmer und schwerer.'},
 'Reihe':{t:'Bei <b>U = 24 V</b> sollen an <b>R₁ = 100 Ω</b> genau <b>6 V</b> anliegen. R₃ = 100 Ω bleibt. Verändere nur R₂.',st:{U:24,R1:100,R2:500,R3:100},fr:['R2'],
  ok:s=>Math.abs(s.U*s.R1/(s.R1+s.R2+s.R3)-6)<=.05,v:s=>'U₁ = '+aufNf(s.U*s.R1/(s.R1+s.R2+s.R3))+' V',z:'U₁ = 6 V',h:s=>s.U*s.R1/(s.R1+s.R2+s.R3)>6?'Zu viel Spannung an R₁: R₂ größer machen.':'Zu wenig Spannung an R₁: R₂ kleiner machen.',
  q:'Wie berechnest Du R₂, ohne zu probieren?',a:'I = U₁ / R₁ = 6 V / 100 Ω = 0,06 A. R_ges = U / I = 24 V / 0,06 A = 400 Ω. R₂ = 400 Ω − 100 Ω − 100 Ω = 200 Ω.'},
@@ -14543,6 +14657,30 @@ Object.assign(EIN,{
  {d:9,t:'Merke: Jede Wandlungsstufe kostet. Gesamtwirkungsgrad gleich Produkt der Einzelwirkungsgrade. Wärmekraftwerke liegen um 40 %, Wasser und Wind um 90 %.',
   s:'Merke: Jede Wandlungsstufe kostet. Gesamtwirkungsgrad gleich Produkt der Einzelwirkungsgrade. Wärmekraftwerke liegen um 40 Prozent, Wasser und Wind um 90 Prozent.',
   f:(k,t)=>EMRK(k,t,`<g transform="translate(-120 0)">`+EKET(1,[['Kohle'],['…'],['Strom','','var(--ok)']],120,64,6)+`</g>`,ESB('η','ges')+' = η₁ · η₂ · η₃','weniger Stufen = besser')}
+],
+'Elektromotor (Gleichstrom)':[
+ {d:11,t:'Akkuschrauber, Lüfter, Elektrostapler: Überall dreht ein Elektromotor. Er macht aus Strom eine Drehung. Dafür braucht er zwei Dinge: einen Magneten und eine Spule, durch die Strom fließt.',
+  s:'Akkuschrauber, Lüfter, Elektrostapler: Überall dreht ein Elektromotor. Er macht aus Strom eine Drehung. Dafür braucht er zwei Dinge: einen Magneten und eine Spule, durch die Strom fließt.',
+  f:(k,t)=>ESIM(EMN,{v:0,I:5,nl:1},t,'0 56 340 250',0,0,300,270)+EFT(310,90,'Magnet','ein1')+EFT(310,122,'+ Spule','ein1')+EFT(310,154,'+ Strom','ein1')+EFT(310,200,'→ Drehung','ein2')},
+ {d:10,t:'Zwischen Nordpol und Südpol verläuft das Magnetfeld B, die lila Linien. Ohne Strom passiert nichts: Die Spule bleibt stehen.',
+  s:'Zwischen Nordpol und Südpol verläuft das Magnetfeld B, die lila Linien. Ohne Strom passiert nichts: Die Spule bleibt stehen.',
+  f:(k,t)=>ESIM(EMN,{v:0,I:0,nl:1},t,'0 56 340 250',0,0,300,270)+EFT(310,100,'Feld B: N → S','ein2')+EFT(310,140,'ohne Strom:','ein2')+EFT(310,170,'keine Kraft','ein1')},
+ {d:12,t:'Jetzt fließt Strom. Auf jede Leiterseite im Magnetfeld wirkt eine Kraft F: rechts nach oben, links nach unten. Zusammen drehen die beiden Kräfte die Spule.',
+  s:'Jetzt fließt Strom. Auf jede Leiterseite im Magnetfeld wirkt eine Kraft F: rechts nach oben, links nach unten. Zusammen drehen die beiden Kräfte die Spule.',
+  f:(k,t)=>ESIM(EMN,{v:0,I:5,nl:1},t,'0 56 340 250',0,0,300,270)+EFT(310,100,'Strom im Feld','ein2')+EFT(310,140,'→ Kraft F','ein1')+EFT(310,180,'zwei Kräfte','ein2')+EFT(310,206,'→ Drehung','ein2')},
+ {d:12,t:'Steht die Spule quer, drücken die Kräfte nur noch nach außen. Genau dann polt der Kommutator den Strom um. Der Schwung trägt die Spule weiter, und die Kräfte drehen wieder in dieselbe Richtung.',
+  s:'Steht die Spule quer, drücken die Kräfte nur noch nach außen. Genau dann polt der Kommutator den Strom um. Der Schwung trägt die Spule weiter, und die Kräfte drehen wieder in dieselbe Richtung.',
+  f:(k,t)=>ESIM(EMN,{v:0,I:5},t,'0 56 340 250',0,0,300,270)+EFT(310,100,'Kommutator','ein1')+EFT(310,134,'polt jede halbe','ein2')+EFT(310,160,'Umdrehung um','ein2')},
+ {d:13,t:'So groß ist die Kraft: F = N · B · I · l. Mit 50 Windungen, 0,4 T, 5 A und 4 cm: F = 4 N. Mal Spulenbreite 3 cm ergibt das Drehmoment M = 0,12 N·m. Doppelt so viele Windungen, doppelt so starker Magnet oder doppelter Strom: doppeltes Drehmoment.',
+  s:'So groß ist die Kraft: F gleich N mal B mal I mal l. Mit 50 Windungen, 0,4 Tesla, 5 Ampere und 4 Zentimetern: F gleich 4 Newton. Mal Spulenbreite 3 Zentimeter ergibt das Drehmoment M gleich 0,12 Newtonmeter. Doppelt so viele Windungen, doppelt so starker Magnet oder doppelter Strom: doppeltes Drehmoment.',
+  f:k=>EFX(k,[['F = N · B · I · l','h'],['F = 50 · 0,4 T · 5 A · 0,04 m = 4 N','m'],['M = F · d = 4 N · 0,03 m = 0,12 N·m','m'],['2 · N, 2 · B oder 2 · I → 2 · M','r']],['N, B, I: die drei Stellschrauben'])},
+ {d:13,t:'Im Vergleich: Der Elektromotor bringt rund 90 % der Energie an die Welle, der Verbrennungsmotor nur 30 bis 40 %. Der Rest geht als Wärme und Abgas verloren. Dafür ist ein Tank viel schneller gefüllt als ein Akku geladen.',
+  s:'Im Vergleich: Der Elektromotor bringt rund 90 Prozent der Energie an die Welle, der Verbrennungsmotor nur 30 bis 40 Prozent. Der Rest geht als Wärme und Abgas verloren. Dafür ist ein Tank viel schneller gefüllt als ein Akku geladen.',
+  f:(k,t)=>{const o=EINQ(k/.6),B=(y,lab,eta,c)=>EFT(30,y-10,lab,'ein2')+`<rect x="30" y="${y}" width="${f2(420*eta*o)}" height="34" rx="6" fill="var(--ok)" stroke="var(--ink)" stroke-width="1.2"/><rect x="${f2(30+420*eta*o)}" y="${y}" width="${f2(420*(1-eta)*o)}" height="34" rx="6" fill="${c}" stroke="var(--ink)" stroke-width="1.2" opacity=".85"/>`+(o>.6?`<text x="42" y="${y+24}" style="font-size:19px;font-weight:800;fill:#fff">${Math.round(eta*100)} %</text>`:'');
+   return B(60,'Elektromotor: Strom → Welle',.9,'#f59e0b')+B(150,'Verbrennungsmotor: Kraftstoff → Welle',.35,'#f97316')+EFT(240,232,'grün: an der Welle, orange: Wärme und Abgas','ein2','middle')}},
+ {d:9,t:'Merke: Strom in der Spule plus Magnetfeld ergibt Kraft und Drehung. F = N · B · I · l. Der Kommutator polt um, damit sich die Spule weiterdreht.',
+  s:'Merke: Strom in der Spule plus Magnetfeld ergibt Kraft und Drehung. F gleich N mal B mal I mal l. Der Kommutator polt um, damit sich die Spule weiterdreht.',
+  f:(k,t)=>EMRK(k,t,ESIM(EMN,{v:0,I:5,nl:1},t,'0 56 340 250',0,20,230,230),'F = N · B · I · l','M = F · d')}
 ],
 'Verbrennungsmotor (Viertakt)':[
  {d:11,t:'Das Notstromaggregat läuft mit einem Dieselmotor. Im Zylinder wird Kraftstoff verbrannt, der Druck schiebt den Kolben, die Kurbelwelle macht daraus Drehung. Ein Arbeitsspiel hat vier Takte.',
@@ -17852,6 +17990,7 @@ const GRZ={
 'Geothermie':[['@z','Bohrtiefe','m','So tief reicht die Bohrung in die Erde.'],['@g','geothermischer Gradient','K/100 m','So viel wärmer wird es je 100 m Tiefe. In Deutschland im Mittel ca. 3 K.'],['@m','Massenstrom','kg/s','So viel Thermalwasser wird in jeder Sekunde gefördert.'],['@R','Rücklauftemperatur','°C','Temperatur des abgekühlten Wassers, das zurück in die Tiefe gepumpt wird.'],['@e','elektrischer Wirkungsgrad','%','Anteil der geförderten Wärme, der als Strom herauskommt. Strom gibt es erst ab ca. 100 °C.'],['#','Im Rechenweg'],['ϑ₀','Temperatur an der Oberfläche','°C','ϑ₀ = 10 °C.'],['ϑ','Temperatur in der Tiefe','°C','So heiß ist das Gestein in der Bohrtiefe.'],['c','spezifische Wärmekapazität','kJ/(kg·K)','Wasser: c = 4,19 kJ/(kg·K).'],['ΔT','Temperaturdifferenz','K','Temperatur in der Tiefe minus Rücklauftemperatur.'],['P_th','Wärmeleistung','kW','Wärme, die das Wasser je Sekunde nach oben bringt.'],['P_el','elektrische Leistung','kW','Strom aus der Wärme: P_el = η · P_th.']],
 'Brennstoffzelle (Wasserstoff)':[['@v','Ansicht','','Zelle im Schnitt: Platten mit Gaskanal, Kohlefaser-Lage, Platin-Katalysator und Membran, links die Wasserstoffflasche, rechts das Luftgebläse, oben die Lampe. Teilchen-Lupe: stark vergrößerter Blick auf Katalysator und Membran.'],['@n','Zahl der Zellen','-','So viele Zellen sind im Stack in Reihe geschaltet. Ihre Spannungen addieren sich.'],['@I','Stromstärke','A','Strom, der durch jede Zelle und den ganzen Stack fließt.'],['@U','Zellspannung','V','Spannung einer einzelnen Zelle im Betrieb, meist 0,6 bis 0,8 V.'],['#','Im Rechenweg'],['P','elektrische Leistung','W','Leistung des ganzen Stacks: P = n · U · I.'],['η','Wirkungsgrad','%','Zellspannung im Vergleich zur theoretischen Spannung von 1,23 V.'],['ṅ(H₂)','Wasserstoffverbrauch','mol/s','Stoffmenge Wasserstoff, die je Sekunde umgesetzt wird.'],['F','Faraday-Konstante','C/mol','Ladung von 1 mol Elektronen: F = 96485 C/mol. Je H₂-Molekül fließen 2 Elektronen.']],
 'Biogasanlage mit BHKW':[['@s','Substrat','','Futter für die Biogasanlage. Jedes Substrat hat eine eigene Gasausbeute und einen eigenen Methananteil.'],['@t','Substratmenge','t/Tag','So viel Substrat kommt jeden Tag in den Fermenter.'],['@ee','elektrischer Wirkungsgrad','%','Anteil der Methanenergie, den das BHKW als Strom abgibt.'],['@et','thermischer Wirkungsgrad','%','Anteil der Methanenergie, den das BHKW als nutzbare Wärme abgibt.'],['#','Im Rechenweg'],['Gasausbeute','Biogas je Tonne Substrat','m³/t','Gülle ca. 25 m³/t, Mais ca. 200 m³/t.'],['V_Biogas','Biogasmenge','m³/d','Biogas, das pro Tag entsteht.'],['V_CH₄','Methanmenge','m³/d','Methananteil im Biogas, nur er liefert Energie.'],['H_i','Heizwert von Methan','kWh/m³','H_i ≈ 9,97 kWh/m³.'],['E','Energie pro Tag','kWh/d','Energieinhalt des Methans eines Tages.'],['P_el','elektrische Leistung','kW','Strom aus dem BHKW: P_el = η_el · E / 24 h.']],
+'Elektromotor (Gleichstrom)':[['@v','Ansicht','','Motor im Schnitt oder Vergleich mit dem Verbrennungsmotor.'],['@N','Windungszahl','','So oft ist der Draht um die Spule gewickelt. Auf jede Windung wirkt eine Kraft.'],['@B','magnetische Flussdichte','T','Stärke des Magnetfelds zwischen den Polen, Dauermagnet etwa 0,3 T bis 1 T.'],['@I','Stromstärke','A','Strom durch die Spule.'],['#','Im Rechenweg'],['F','Kraft je Leiterseite','N','F = N · B · I · l'],['l','Leiterlänge im Feld','m','hier 4 cm = 0,04 m'],['d','Spulenbreite','m','Abstand der beiden Leiterseiten, hier 3 cm = 0,03 m'],['M','Drehmoment','N·m','Drehende Wirkung an der Welle, am größten, wenn die Spule waagerecht liegt.']],
 'Verbrennungsmotor (Viertakt)':[['@a','Motorart','','Otto- oder Dieselmotor. Davon hängen Dichte und Heizwert des Kraftstoffs ab.'],['@n','Drehzahl','1/min','Umdrehungen der Kurbelwelle je Minute. Im Rechenweg in 1/s: 3000 1/min = 50 1/s.'],['@M','Drehmoment','N·m','Drehende Wirkung an der Kurbelwelle.'],['@V','Kraftstoffverbrauch','l/h','So viel Liter Kraftstoff verbraucht der Motor in einer Stunde.'],['#','Im Rechenweg'],['P','Leistung an der Welle','W','Mechanische Leistung: P = M · 2 · π · n.'],['ṁ','Kraftstoff-Massenstrom','kg/s','Verbrauch mal Dichte, z. B. Benzin 0,74 kg/l.'],['H_i','Heizwert','MJ/kg','Wärme, die 1 kg Kraftstoff beim Verbrennen abgibt.'],['P_zu','zugeführte Leistung','W','Wärmeleistung des Kraftstoffs: P_zu = ṁ · H_i.'],['η','Wirkungsgrad','%','Anteil der Kraftstoffenergie, der als Arbeit an der Welle ankommt.']]};
 Object.assign(GRZ,{
 'Wärmedämmung':[['@v','Ansicht','','Wand: Schnitt durch die Außenwand mit Temperaturverlauf. Wärmebild: die Fassade, wie eine Wärmebildkamera sie von außen sieht.'],['@w','Mauerwerk','','Ziegel, Kalksandstein oder Beton. Jedes hat seine Dicke d_M und seine Wärmeleitfähigkeit λ_M.'],['@s','Dämmstoff','','Mineralwolle, EPS, Holzfaser oder PUR. Je kleiner λ_D, desto besser dämmt der Stoff.'],['@d','Dämmstärke','cm','Dicke der Dämmschicht. Im Rechenweg in Meter: 14 cm = 0,14 m.'],['@ta','Außentemperatur','°C','Temperatur der Luft draußen. Innen sind es immer 20 °C.'],
