@@ -9,6 +9,7 @@ if(!appv||appv!==swv)bad(`APPV ${appv} passt nicht zu sw.js v${swv}`);
 // 2) Dozentenversion muss baubar sein
 if(html.split('const DOZENT=false;').length!==2)bad('const DOZENT=false; fehlt oder doppelt');
 if(html.split('<title>Lernlabor</title>').length!==2)bad('<title>Lernlabor</title> fehlt oder doppelt');
+if(!/html\{-webkit-text-size-adjust:100%;text-size-adjust:100%\}/.test(html))bad('html{-webkit-text-size-adjust:100%} fehlt (iOS vergrößert sonst Text in Kästen)');
 // 3) Alle referenzierten Dateien vorhanden
 for(const f of sw.match(/'([^']+\.(?:html|png|woff2|webmanifest))'/g).map(s=>s.slice(1,-1)))if(!fs.existsSync(path.join(ROOT,f)))bad('Datei fehlt: '+f);
 // 3b) Regler-Einheiten ohne Trenner (v345: L₀ zeigte „m|L“ statt „m“)

@@ -14,6 +14,8 @@
 <script>/* Einmalig: Themen „Steuerung oder Regelung (Heizung/Ampel)“ heißen jetzt „Heizung“ und „Ampel“, gespeicherten Lernstand mitnehmen */try{if(!localStorage.getItem('ll_mig_sr1')){var R=[['Steuerung oder Regelung (Heizung)','Heizung'],['Steuerung oder Regelung (Ampel)','Ampel'],['Ampelschaltung (Steuerung)','Ampel'],['steuerung-oder-regelung-heizung','heizung'],['steuerung-oder-regelung-ampel','ampel'],['ampelschaltung-steuerung','ampel']];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||k.indexOf('ll_')!==0)continue;var v=localStorage.getItem(k),n=v;R.forEach(function(r){n=n.split(r[0]).join(r[1])});if(n!==v)localStorage.setItem(k,n)}localStorage.setItem('ll_mig_sr1','1')}}catch(e){}</script>
 <script>/* Darstellung vor dem ersten Zeichnen setzen, sonst kurz dunkel auf Geräten im Dunkelmodus */try{var v=JSON.parse(localStorage.getItem('ll_view')),m=v&&typeof v.mode==='string'?v.mode:'white',r=document.documentElement;if(m){r.setAttribute('data-theme',m==='dark'?'dark':'light');if(m==='white'||m==='plain')r.classList.add(m)}}catch(e){document.documentElement.setAttribute('data-theme','light');document.documentElement.classList.add('white')}</script>
 <style>
+/* v381: iOS-Safari vergrößert sonst Fließtext in aufgeklappten Kästen eigenmächtig (Text-Autosizing); 100 % statt none, damit Zoomen per Fingern erlaubt bleibt */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/schibsted-grotesk-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Schibsted Grotesk";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/schibsted-grotesk-latin-800-normal.woff2) format("woff2")}
@@ -20336,9 +20338,10 @@ function mcMemHTML(){const a=mcAll();if(!(a['1']&&a['1'].r))return`<div class="p
    APPN  = Versionsname für Lernende: kleine Änderungen (Korrekturen, neue Aufgaben) 1.1, 1.2, 1.3 …,
            große Neuerungen (neues Fach, englische Fassung, neuer Aufbau) 2.0, dann 2.1 …
    Angezeigt wird überall VNAME, z. B. „Version 1.1 (362)“. Im CHL-Eintrag steht APPN als 4. Wert. */
-const APPV=380,APPN='1.6',VNAME='Version '+APPN+' ('+APPV+')',NEWS='Alle Hausaufgaben-Themen überarbeitet: Bilder am Handy besser lesbar, Erklärkästen ergänzt, zwei neue Aufträge.';
+const APPV=381,APPN='1.6',VNAME='Version '+APPN+' ('+APPV+')',NEWS='Schrift in aufgeklappten Kästen am iPhone nicht mehr übergroß.';
 /* Änderungsliste für Dozenten: fachliche Korrekturen mit Datum, neueste zuerst. Bei jeder fachlichen Korrektur ergänzen. */
 const CHL=[
+ ['10.12.2026',381,['iPhone: Fließtext in aufgeklappten Kästen (z. B. „Verstehen und typische Fehler“) wird nicht mehr übergroß angezeigt.'],'1.6'],
  ['03.12.2026',380,['Alle Themen, zu denen es Hausaufgaben gibt: Beschriftungen in den Bildern am Handy größer, ohne Überlappungen.','Erklärkästen um das ergänzt, was die Hausaufgaben brauchen (z. B. Dichteanomalie, Verzinkt/Verzinnt, Bremsweg, Eingriffsgrenzen).','Neue Aufträge bei Wasserkraftwerke und Qualitätsregelkarte.','Hausaufgabe 1.3 c führt jetzt zu Zug-/Druckspannung.'],'1.6'],
  ['03.12.2026',379,['Säuren & Basen, Neutralisation & Titration und Wasserhärte: Schrift im Bild am Handy größer, pH auf zwei Stellen gerundet, Wasserhärte zusätzlich in °dH mit Grenzen weich/mittel/hart.','Alle Hausaufgaben haben jetzt einen Link „Thema in der App“.'],'1.6'],
  ['02.12.2026',378,['Erklärvideos Seilkräfte und Schwingung: Die Last ist jetzt das orange Wägestück.'],'1.6'],
