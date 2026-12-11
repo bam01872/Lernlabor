@@ -2559,15 +2559,62 @@ fm(FP,HP,'Druck','Hydrostatischer Druck (Schweredruck): p = ρ · g · h. Den Ko
   (gw<110?TH(dx-6,Math.max(36,(ys+yd)/2+5),'h = '+nf(s.h)+' m','t1','end'):TH(150,lv<36?gy-ry0-6:(ys+yd)/2+5,'h = '+nf(s.h)+' m','t1','middle'))+TH(150,292,'A = '+nf(s.A)+' cm²','t2','middle'),
  pl:[x=>r*G*x/1e5,xm,r*G*xm/1e5,s.h,'Tiefe h in m','p in bar'],res:[[nf(ph/1e5)+' bar','Schweredruck'],[nf(pg/1e5)+' bar','mit Luftdruck'],[fmt(ph*s.A/1e4,'N'),'Kraft auf A durch die Flüssigkeit']],rows:[['ρ',nf(r)+' kg/m³'],['p = ρ·g·h',fmt(ph,'Pa')],['Kraft mit Luftdruck p_ges · A',fmt(pg*s.A/1e4,'N')+' (nur einseitig, z. B. wenn hinter A Vakuum ist)']],st:[['p = ρ · g · h',`${nf(r)} kg/m³ · 9,81 m/s² · ${nf(s.h)} m = ${fmt(ph,'Pa')}`],['F = p · A',`${fmt(ph,'Pa')} · ${nf(s.A)} cm² = ${fmt(ph*s.A/1e4,'N')}`],['F mit Luftdruck',`(${fmt(ph,'Pa')} + 101,3 kPa) · ${nf(s.A)} cm² = ${fmt(pg*s.A/1e4,'N')}. Drückt die Luft auch von der anderen Seite, hebt sich dieser Anteil auf.`],['Kolbendruck','p = F / A, überall gleich (Pascal)']]}});
 fm(FP,HP,'Gasgesetze','Boyle-Mariotte: p · V = konstant bei gleicher Temperatur. Allgemein: p₁ · V₁ / T₁ = p₂ · V₂ / T₂ (T in Kelvin).',
- [['p1','p₁',.1,10,.1,'bar',1],['V1','V₁',.5,10,.1,'l',2],['T1','T₁',-50,300,1,'°C',20],['V2','V₂',.5,10,.1,'l',1],['T2','T₂',-50,500,1,'°C',20]],
+ [['p1','p₁',.1,10,.1,'bar',1],['V1','V₁',.5,10,.1,'l',2],['T1','T₁',-50,300,1,'°C',20],['V2','V₂',.5,10,.1,'l',1],['T2','T₂',-273,500,1,'°C',20],['dg','Diagramm','sel',['p-V (Boyle-Mariotte)','p-ϑ (Gasthermometer)'],0]],
  (s,t)=>{const a=s.T1+273.15,b=s.T2+273.15,p2=s.p1*s.V1*b/(a*s.V2),n=s.p1*1e5*s.V1/1000/(8.314*a);
- /* Oben Zustand 1, unten Zustand 2: dieselben 14 Teilchen, Behälterbreite ~ V, Tempo ~ √T, Farbe ~ T */
- const box=(y,V,C,lab)=>{const K=C+273.15,w=V*24,hu=Math.max(0,Math.min(1,K/600)),v=Math.sqrt(K/293),tri=u=>{u=((u%2)+2)%2;return u<1?u:2-u};/* Lehrbuchstil: Glaszylinder mit Kolben, Manometer links zeigt den Druck */
-  const X=66,pm=LNICE(Math.max(s.p1,p2)*1.15),pv=y<100?s.p1:p2;let h=`<rect x="${X}" y="${y}" width="${w+6}" height="88" rx="6" fill="url(#g-lgl)"/><rect x="${X+4}" y="${y+6}" width="${Math.max(2,w*.04)}" height="76" fill="#fff" opacity=".5"/><path d="M${X+6} ${y}H${X+w+6}M${X+6} ${y+88}H${X+w+6}M${X+6} ${y}Q${X} ${y} ${X} ${y+6}V${y+82}Q${X} ${y+88} ${X+6} ${y+88}" fill="none" stroke="var(--ink)" stroke-width="1.6"/><rect x="${X+w}" y="${y+2}" width="12" height="84" rx="2" fill="#9aa4ae" stroke="var(--ink)" stroke-width="1.4"/><rect x="${X+w}" y="${y+2}" width="12" height="84" rx="2" fill="url(#g-lgw)"/><rect x="${X+w+12}" y="${y+40}" width="22" height="8" fill="#b9c2cb" stroke="var(--ink)" stroke-width="1.2"/><path d="M30 ${y+70}V${y+80}H${X}" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M30 ${y+70}V${y+80}H${X}" fill="none" stroke="#b9c2cb" stroke-width="2"/>`+LMAN(30,y+34,22,pv,pm);
-  for(let i=0;i<14;i++)h+=`<circle cx="${X+6+(w-12)*tri(i*.37+t*v*(.5+(i%5)*.12)*60/Math.max(w,12))}" cy="${y+6+76*tri(i*.61+t*v*(.4+(i%4)*.13)*.8)}" r="5" fill="hsl(${220-220*hu},80%,50%)"/>`;
-  return h+T(14,y-10,lab,'t2')};
- return{d:box(36,s.V1,s.T1,'1: p₁ = '+nf(s.p1)+' bar, V₁ = '+nf(s.V1)+' L, T₁ = '+nf(s.T1)+' °C')+box(180,s.V2,s.T2,'2: p₂ = '+nf(p2,3)+' bar, V₂ = '+nf(s.V2)+' L, T₂ = '+nf(s.T2)+' °C'),
- pl:[x=>s.p1*s.V1*b/(a*Math.max(x,.3)),10,Math.max(p2*1.3,1),s.V2,'V in L','p in bar'],res:[[nf(p2)+' bar','Druck p₂'],[nf(n)+' mol','Stoffmenge n'],[nf(s.p1*s.V1/s.V2)+' bar','p₂ nach Boyle']],rows:[['T₁',nf(a)+' K'],['T₂',nf(b)+' K'],['p₁ · V₁',nf(s.p1*s.V1)+' bar·L']],st:[['p₂ = p₁ · V₁ · T₂ / (T₁ · V₂)',nf(p2)+' bar'],['Boyle-Mariotte (T₁ = T₂)','p₁ · V₁ = p₂ · V₂'],['Zustandsgleichung','p · V = n · R · T']]}},'',1);
+ /* Zwei stehende Zylinder im Schnitt (vordere Wandhälfte weggeschnitten): Zustand 1 links, Zustand 2 rechts.
+    Dieselben 60 Kugelteilchen (gleiche Stoffmenge), Gassäule maßstäblich zu V (17 px je Liter), Tempo ~ √T, Farbe ~ T,
+    Stöße am Kolben leuchten auf; Stoßrate je Teilchen ~ Tempo / Höhe. Unten gemeinsame Temperaturskala. */
+ const KH=c=>`hsl(${(220-220*Math.max(0,Math.min(1,(c+50)/550))).toFixed(0)},80%,50%)`,tri=u=>{u=((u%2)+2)%2;return u<1?u:2-u},F=LF1,pm=LNICE(Math.max(s.p1,p2)*1.15);
+ const kol=(cx,V,C,pv,n,ga)=>{const K=C+273.15,v=Math.sqrt(K/293),R=46,ry=12,yF=252,yT=62,hg=Math.max(9,V*17),yPb=yF-hg,yPt=yPb-14,
+  arc=(y,up)=>`A${R} ${ry} 0 0 ${up?1:0} `,front=(y)=>`M${cx-R} ${y}A${R} ${ry} 0 0 0 ${cx+R} ${y}`;
+  let h=`<ellipse cx="${cx+4}" cy="${yF+14}" rx="${R+14}" ry="${ry}" fill="url(#g-shad)"/>`+
+  /* Rückwand innen (Halbschale) bis zum Rand oben */
+  `<path d="M${cx-R} ${yT}A${R} ${ry} 0 0 1 ${cx+R} ${yT}V${yF}A${R} ${ry} 0 0 0 ${cx-R} ${yF}Z" fill="#a9b2bb"/><path d="M${cx-R} ${yT}A${R} ${ry} 0 0 1 ${cx+R} ${yT}V${yF}A${R} ${ry} 0 0 0 ${cx-R} ${yF}Z" fill="url(#g-cyl)" opacity=".9"/>`+
+  /* Boden (Bodenplatte mit Seitenband) */
+  `<path d="M${cx-R-6} ${yF}V${yF+8}A${R+6} ${ry+1.5} 0 0 0 ${cx+R+6} ${yF+8}V${yF}Z" fill="#8f99a3"/><path d="M${cx-R-6} ${yF}V${yF+8}A${R+6} ${ry+1.5} 0 0 0 ${cx+R+6} ${yF+8}V${yF}Z" fill="url(#g-cyl)" stroke="var(--ink)" stroke-width="1.3"/>`+
+  `<ellipse cx="${cx}" cy="${yF}" rx="${R+6}" ry="${ry+1.5}" fill="#c3cad1" stroke="var(--ink)" stroke-width="1.3"/><ellipse cx="${cx}" cy="${yF}" rx="${R}" ry="${ry}" fill="#9aa4ae"/>`+
+  /* Gasraum leicht getönt nach Temperatur */
+  `<path d="M${cx-R} ${yPb}V${yF}A${R} ${ry} 0 0 0 ${cx+R} ${yF}V${yPb}Z" fill="${KH(C)}" opacity=".1"/>`;
+  /* Teilchen: Würfel-Bahnen in x, Tiefe z, Höhe y; hinten zuerst zeichnen */
+  const P=[];for(let i=0;i<n;i++){const s1=(i*.618)%1,s2=(i*.371+.2)%1,s3=(i*.5437+.1)%1,sp=60*v*(.7+(i%7)*.09);
+   const fx=.55+((i*.4142)%1)*.7,fz=.45+((i*.7321)%1)*.6,fy=.6+((i*.2361)%1)*.8,Z=2*tri(s2*2+t*sp*fz/(2*R))-1,X=(2*tri(s1*2+t*sp*fx/(2*R))-1)*Math.sqrt(1-.85*Z*Z),u=tri(s3*2+.3+t*sp*fy/(hg-8)),rr=2.9-.5*Z;
+   P.push({x:cx+(R-5)*X,y:yF-4-(hg-8)*u-Z*(ry-3),z:Z,r:rr,hit:u>1-5/(hg-8)})}
+  P.sort((a,b)=>b.z-a.z).forEach(q=>{if(q.hit)h+=`<circle cx="${F(q.x)}" cy="${F(q.y)}" r="${F(q.r+4)}" fill="var(--amber)" opacity=".5"/>`;h+=BALL(F(q.x),F(q.y),F(q.r),KH(C),.5)});
+  /* Kolben: Seitenband + Deckfläche + Schrauben + Nabe + Stange */
+  h+=`<path d="M${cx-R} ${yPt}V${yPb}A${R} ${ry} 0 0 0 ${cx+R} ${yPb}V${yPt}Z" fill="#8f99a3"/><path d="M${cx-R} ${yPt}V${yPb}A${R} ${ry} 0 0 0 ${cx+R} ${yPb}V${yPt}Z" fill="url(#g-cyl)" stroke="var(--ink)" stroke-width="1.4"/>`+
+  `<path d="M${cx-R+1} ${yPb-3}A${R-1} ${ry} 0 0 0 ${cx+R-1} ${yPb-3}" fill="none" stroke="#5f6a75" stroke-width="1.2" opacity=".7"/>`+
+  `<ellipse cx="${cx}" cy="${yPt}" rx="${R}" ry="${ry}" fill="#d4dae0" stroke="var(--ink)" stroke-width="1.4"/><ellipse cx="${cx-8}" cy="${yPt-2}" rx="${R*.6}" ry="${ry*.45}" fill="#fff" opacity=".35"/>`;
+  for(let k=0;k<8;k++){const a=k*PI/4+PI/8,bx=cx+R*.72*Math.cos(a),by=yPt+ry*.72*Math.sin(a);h+=BALL(F(bx),F(by-1),2.2,'#b9c2cb',.7)}
+  const yr=50;h+=`<path d="M${cx-11} ${yPt}V${yPt-7}A11 3.5 0 0 1 ${cx+11} ${yPt-7}V${yPt}A11 3.5 0 0 1 ${cx-11} ${yPt}Z" fill="#b9c2cb"/><path d="M${cx-11} ${yPt}V${yPt-7}A11 3.5 0 0 1 ${cx+11} ${yPt-7}V${yPt}A11 3.5 0 0 1 ${cx-11} ${yPt}Z" fill="url(#g-cyl)" stroke="var(--ink)" stroke-width="1.1"/>`+
+  `<rect x="${cx-3.5}" y="${yr}" width="7" height="${F(yPt-7-yr)}" fill="#c7ced6"/><rect x="${cx-3.5}" y="${yr}" width="7" height="${F(yPt-7-yr)}" fill="url(#g-cyl)" stroke="var(--ink)" stroke-width="1"/><ellipse cx="${cx}" cy="${yPt-7}" rx="11" ry="3.5" fill="#dfe4e9" stroke="var(--ink)" stroke-width="1"/>`;
+  /* Schnittkanten der Wand links/rechts (vordere Hälfte weggeschnitten) und Rand oben hinten */
+  h+=`<path d="M${cx-R-6} ${yT}A${R+6} ${ry+1.5} 0 0 1 ${cx+R+6} ${yT}" fill="none" stroke="var(--ink)" stroke-width="1.3"/><path d="M${cx-R} ${yT}A${R} ${ry} 0 0 1 ${cx+R} ${yT}" fill="none" stroke="var(--ink)" stroke-width=".9" opacity=".6"/>`+
+  [cx-R-6,cx+R].map(x=>`<rect x="${x}" y="${yT}" width="6" height="${yF-yT}" fill="#c9d0d7" stroke="var(--ink)" stroke-width="1.3"/><rect x="${x+1.5}" y="${yT+2}" width="1.6" height="${yF-yT-4}" fill="#fff" opacity=".55"/>`).join('');
+  /* Manometer am Boden */
+  const mx=ga,my=yF-22,wx=mx<cx?cx-R-6:cx+R+6;h+=`<path d="M${mx} ${my+16}V${yF+2}H${wx}" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M${mx} ${my+16}V${yF+2}H${wx}" fill="none" stroke="#b9c2cb" stroke-width="2"/>`+LMAN(mx,my,15,pv,pm);
+  return h};
+ const g1='<linearGradient id="g-gast" x1="0" x2="1">'+[0,.2,.4,.6,.8,1].map(f=>`<stop offset="${f}" stop-color="${KH(-273+f*773)}"/>`).join('')+'</linearGradient>',
+  bx=c=>52+230*(Math.max(-273,Math.min(500,c))+273)/773,
+  tb=`<defs>${g1}</defs><rect x="52" y="279" width="230" height="7" rx="3.5" fill="url(#g-gast)" stroke="var(--ink)" stroke-width="1"/>`+T(52,300,'−273 °C','t3','start')+T(282,300,'500 °C','t3','end')+T(167,300,'Temperatur','t3','middle'),
+  x1=bx(s.T1),x2=bx(s.T2),dd=Math.abs(x1-x2)<16?(x1<=x2?-1:1)*(8-Math.abs(x1-x2)/2):0,
+  mk=(x,l,o)=>`<path d="M${F(x-6)} 269H${F(x+6)}L${F(x)} 278Z" fill="var(--ink)"/>`+TH(F(x+o),266,l,'t3','middle'),
+  l1=[mk(x1,'1',dd),mk(x2,'2',-dd)];
+ /* p-ϑ-Diagramm (Gasthermometer, Volumen bleibt V₂): Messpunkte 0 °C und 100 °C, Gerade gestrichelt bis p = 0 bei −273,15 °C */
+ const PT=()=>{const x0=330,y0=270,w=280,h=200,c0=-300,c1=500,X=c=>x0+w*(c-c0)/(c1-c0),pf=c=>s.p1*s.V1*(c+273.15)/(a*s.V2),ym=LNICE(pf(500)*1.08),Y=v=>y0-h*Math.min(v/ym,1.05);
+  let g=TICKS(ym).map(v=>`<line x1="${x0+1}" x2="${x0+w}" y1="${F(Y(v))}" y2="${F(Y(v))}" stroke="var(--wire)" stroke-opacity=".25"/>`+T(x0-6,F(Y(v)+4),nf(v),'t2 tk','end')).join('');
+  g+=[[-273.15,'−273'],[0,'0'],[100,'100'],[300,'300'],[500,'500']].map(([c,l])=>`<line x1="${F(X(c))}" x2="${F(X(c))}" y1="${y0}" y2="${y0+5}" stroke="var(--wire)"/>`+(c<500?T(F(X(c)),y0+17,l,'t2 tk','middle'):'')).join('');
+  g+=`<line x1="${x0}" x2="${x0+w}" y1="${y0}" y2="${y0}" stroke="var(--wire)"/><line x1="${F(X(0))}" x2="${F(X(0))}" y1="${y0-h}" y2="${y0}" stroke="var(--wire)"/>`+
+   `<path d="M${F(X(-273.15))} ${y0}L${F(X(-50))} ${F(Y(pf(-50)))}" stroke="var(--flow)" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M${F(X(-50))} ${F(Y(pf(-50)))}L${F(X(500))} ${F(Y(pf(500)))}" stroke="var(--flow)" stroke-width="3"/>`+
+   [0,100].map(c=>`<rect x="${F(X(c)-5)}" y="${F(Y(pf(c))-5)}" width="10" height="10" fill="var(--card)" stroke="var(--flow)" stroke-width="2.2"/>`).join('')+
+   `<circle cx="${F(X(-273.15))}" cy="${y0}" r="6" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/>`+`<path d="M${F(X(-273.15))} 112V${y0-8}" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="2 3"/>`+TH(F(X(-273.15)-4),94,'absoluter','t3','start')+TH(F(X(-273.15)-4),108,'Nullpunkt','t3','start')+
+   `<line x1="${F(X(s.T2))}" x2="${F(X(s.T2))}" y1="${y0}" y2="${F(Y(p2))}" stroke="var(--mute)" stroke-dasharray="4 5"/><circle cx="${F(X(s.T2))}" cy="${F(Y(p2))}" r="6" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.5"/>`+
+   T(x0+w,296,'ϑ in °C','t2','end')+T(F(X(0)+6),56,'p in bar','t2')+TH(x0+w,74,'□ gemessen, - - - verlängert','t3','end');
+  return g};
+ const NT=60;
+ return{d:kol(92,s.V1,s.T1,s.p1,NT,22)+kol(248,s.V2,s.T2,p2,NT,170)+tb+l1.join('')+
+  TH(92,12,'1: p₁ = '+nf(s.p1)+' bar','t3','middle')+TH(92,26,'V₁ = '+nf(s.V1)+' L','t3','middle')+TH(92,40,'T₁ = '+nf(s.T1)+' °C','t3','middle')+
+  TH(248,12,'2: p₂ = '+nf(p2,3)+' bar','t3','middle')+TH(248,26,'V₂ = '+nf(s.V2)+' L','t3','middle')+TH(248,40,'T₂ = '+nf(s.T2)+' °C','t3','middle')+(s.dg==1?PT():''),
+ vb:'0 0 640 304',pl:s.dg==1?0:[x=>s.p1*s.V1*b/(a*Math.max(x,.3)),10,Math.max(p2*1.3,1),s.V2,'V in L','p in bar'],res:[[nf(p2)+' bar','Druck p₂'],[nf(n)+' mol','Stoffmenge n'],[nf(s.p1*s.V1/s.V2)+' bar','p₂ nach Boyle']],rows:[['T₁',nf(a)+' K'],['T₂',nf(b)+' K'],['p₁ · V₁',nf(s.p1*s.V1)+' bar·L']],st:[['p₂ = p₁ · V₁ · T₂ / (T₁ · V₂)',nf(p2)+' bar'],['Gasthermometer (V bleibt gleich)','Je 1 °C ändert sich p um 1/273 des Drucks bei 0 °C. Verlängert man die Gerade, wird p = 0 bei −273,15 °C (absoluter Nullpunkt). Echte Gase werden vorher flüssig.'],['Boyle-Mariotte (T₁ = T₂)','p₁ · V₁ = p₂ · V₂'],['Zustandsgleichung','p · V = n · R · T']]}},'',1);
 /* Reglerbereich ρ_K je Flüssigkeit: 10 % bis 200 % der Flüssigkeitsdichte, Schweben in der Mitte; höchstens 22600 kg/m³ (Osmium, dichtester Stoff) */
 const ARK=i=>{const r=FL[i][1],a=Math.round(r/100)*10,b=Math.min(22600,2*r);return['rk','ρ_K',a,b,10,'kg/m³',Math.min(b,Math.max(a,700))]};
 /* Messanzeige rechts neben dem Becherglas: eingetaucht in %, F_G, F_A und Zustand (live) */
