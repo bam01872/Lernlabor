@@ -3706,13 +3706,43 @@ fm(FP,MF,'Kräftezerlegung (Seilkräfte)','Eine Last hängt an zwei gleich lange
  'Zeichnerisch: Kräfteparallelogramm mit F_G als Diagonale. Rechnerisch: Jedes Seil bzw. jeder Arm trägt die halbe Last senkrecht (F_y = F_G / 2).');
 Object.assign(M[M.length-1],{knb:'v',vis:s=>s.v==1?['mk','b']:['m','a']});
 /* Hydraulik & Pneumatik */
+/* Liegender Zylinder im Schnitt (vordere Hälfte weggeschnitten) im Stil der Gasgesetze: Rückwand innen, Schnittkanten oben/unten,
+   Kolben mit Seitenband und Kolbenfläche A (amber umrandet), Stange. o.med: 'oil' = Öl als dicht gepackte Kugeln + Zulauf mit wandernden Kugeln, 'air' = lose Luftkugeln.
+   o: x0,x1,cy,H,xp,t,sp(Zulauf px/s),na(Luftkugeln),air2(Luft auch rechts),rod(Stangenlänge),spring */
+const KZY=o=>{const F=LF1,{x0,x1,cy,H,xp,t}=o,yt=cy-H/2,yb=cy+H/2,rx=Math.max(4,H*.16),bw=14,xf=xp-bw,hr=Math.max(6,Math.min(H*.32,22)),
+ band=(a,b,f)=>`<path d="M${F(a)} ${F(yt)}H${F(b)}A${F(rx)} ${F(H/2)} 0 0 1 ${F(b)} ${F(yb)}H${F(a)}Z" fill="${f}"/>`;
+ let s=`<ellipse cx="${F((x0+x1)/2+6)}" cy="${F(yb+9)}" rx="${F((x1-x0)/2+20)}" ry="6" fill="url(#g-shad)"/>`+
+ `<rect x="${x0}" y="${F(yt)}" width="${x1-x0}" height="${F(H)}" fill="#a9b2bb"/><rect x="${x0}" y="${F(yt)}" width="${x1-x0}" height="${F(H)}" fill="url(#g-rodh)" opacity=".85"/>`;
+ if(o.med=='oil'){const g=Math.max(6.5,H/8),r=g*.38,rows=Math.max(1,Math.floor((H-4)/g)),y1=cy-(rows-1)*g/2;
+  s+=`<rect x="${x0}" y="${F(yt)}" width="${F(Math.max(0,xf-x0))}" height="${F(H)}" fill="var(--flow)" opacity=".28"/>`;
+  for(let c=0;x0+4+c*g<xf-r;c++)for(let k=0;k<rows;k++){const j=Math.sin(t*5+c*1.7+k*2.3)*.6;s+=BALL(F(x0+4+r+c*g+j),F(y1+k*g+(c%2?g*.25:-g*.25)*(rows>1?1:0)+Math.cos(t*4+c+k)*.5),F(r),'var(--flow)',.4)}
+  /* Zulauf: Rohr links, Kugeln wandern mit dem Volumenstrom hinein */
+  const px=18,pe=x0-10,ph=10,sp=o.sp||0,d=9,off=(t*sp)%d;s+=`<rect x="${px}" y="${cy-ph/2}" width="${pe-px+10}" height="${ph}" fill="var(--flow)" opacity=".25" stroke="var(--ink)" stroke-width="1.3"/>`;
+  for(let x=px+3+off;x<pe+6;x+=d)s+=BALL(F(x),cy,3,'var(--flow)',.4)}
+ else{const N=o.na||10,v=o.vv||1,rr=3,fill=(a,b,n,sd)=>{let h='';if(b-a<10)return h;for(let i=0;i<n;i++){const tri=u=>{u=((u%2)+2)%2;return u<1?u:2-u},X=a+rr+2+(b-a-2*rr-4)*tri(((i*.618+sd)%1)*2+t*v*(.5+(i%5)*.15)*60/Math.max(b-a,12)),Y=yt+rr+2+(H-2*rr-4)*tri(((i*.371+sd)%1)*2+t*v*(.45+(i%4)*.13)*60/H);h+=BALL(F(X),F(Y),rr,'var(--flow)',.4)}return h};
+  s+=`<rect x="${x0}" y="${F(yt)}" width="${F(Math.max(0,xf-x0))}" height="${F(H)}" fill="var(--flow)" opacity="${o.on1?.14:.05}"/>`+fill(x0,xf,o.on1?N:3,0);
+  if(o.air2)s+=`<rect x="${xp}" y="${F(yt)}" width="${F(Math.max(0,x1-xp))}" height="${F(H)}" fill="var(--flow)" opacity="${o.on2?.14:.05}"/>`+fill(xp+rx,x1,o.on2?N:3,.5);
+}
+ /* Endplatten: links Deckel, rechts Deckel mit Bohrung für die Stange */
+ s+=band(x0-10,x0,'#8f99a3')+band(x0-10,x0,'url(#g-rodh)')+`<ellipse cx="${x0-10}" cy="${cy}" rx="${F(rx)}" ry="${F(H/2+5)}" fill="#c3cad1" stroke="var(--ink)" stroke-width="1.3"/>`+
+  `<rect x="${x1}" y="${F(yt-5)}" width="10" height="${F(H+10)}" fill="#8f99a3"/><rect x="${x1}" y="${F(yt-5)}" width="10" height="${F(H+10)}" fill="url(#g-rodh)" stroke="var(--ink)" stroke-width="1.3"/>`;
+ /* Stange */
+ s+=`<rect x="${F(xp)}" y="${F(cy-hr/2)}" width="${o.rod}" height="${F(hr)}" fill="#c7ced6"/><rect x="${F(xp)}" y="${F(cy-hr/2)}" width="${o.rod}" height="${F(hr)}" fill="url(#g-rodh)" stroke="var(--ink)" stroke-width="1.2"/>`;
+ if(o.spring)s+=`<path d="M${F(xp+rx+2)} ${cy}${Array.from({length:10},(_,i)=>`L${F(xp+rx+2+(i+.5)*(x1-xp-rx-2)/10)} ${F(cy+(i%2?-1:1)*H*.36)}`).join('')}L${x1} ${cy}" fill="none" stroke="#5f6a75" stroke-width="2.4" stroke-linejoin="round"/>`;
+ /* Kolben: Seitenband + Kolbenfläche A + Dichtringe */
+ s+=band(xf,xp,'#8f99a3')+band(xf,xp,'url(#g-rodh)')+`<path d="M${F(xf)} ${F(yt)}H${F(xp)}A${F(rx)} ${F(H/2)} 0 0 1 ${F(xp)} ${F(yb)}H${F(xf)}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`+
+  [.33,.66].map(f=>`<path d="M${F(xf+bw*f)} ${F(yt+.5)}V${F(yb-.5)}" stroke="#2d3540" stroke-width="1.6" opacity=".55"/>`).join('')+
+  `<ellipse cx="${F(xf)}" cy="${cy}" rx="${F(rx)}" ry="${F(H/2)}" fill="#d4dae0" stroke="var(--amber)" stroke-width="2.6"/><ellipse cx="${F(xf-rx*.2)}" cy="${F(cy-H*.18)}" rx="${F(rx*.45)}" ry="${F(H*.2)}" fill="#fff" opacity=".4"/>`;
+ /* Schnittkanten der Wand oben und unten */
+ s+=[yt-5,yb].map(y=>`<rect x="${x0}" y="${F(y)}" width="${x1-x0}" height="5" fill="#c9d0d7" stroke="var(--ink)" stroke-width="1.3"/><rect x="${x0+2}" y="${F(y+1.5)}" width="${x1-x0-4}" height="1.4" fill="#fff" opacity=".55"/>`).join('');
+ return s};
 fm(FP,HP,'Hydraulische Leistung & Volumenstrom','Die Pumpe liefert den Volumenstrom Q bei Druck p, also die hydraulische Leistung P_hyd = Q · p. Am Zylinder kommen P = Q · p · η, F = A · p · η und v = Q / A an. Probe: P = F · v.',
  [['p','p',5,300,1,'bar',60],['Q','Q',.5,60,.5,'l/min',2],['d','d_Kolben',10,100,1,'mm',40],['e','η',50,100,1,'%',96]],
  (s,t)=>{const A=PI*s.d*s.d/400,e=s.e/100,P=s.Q/60000*s.p*1e5*e,F=A*s.p*10*e,v=A>0?s.Q*1000/60/A/100:0,Ph=P/e;
- /* Zylinder leicht räumlich: Höhe ~ d, Kolbenfläche als Ellipse, Kolben fährt mit Tempo ~ v aus (gedeckelt) */
- const H=12+s.d*.86,y0=135-H/2,rx=H*.16,sp=Math.min(400,1500*v),L=220,xp=80+((t*sp)%L),ell=(x,f,o)=>`<ellipse cx="${x}" cy="135" rx="${rx}" ry="${H/2}" fill="${f}" opacity="${o}" stroke="var(--ink)" stroke-width="1.5"/>`;
- return{d:`<rect x="60" y="${y0}" width="${xp-60}" height="${H}" fill="var(--flow)" opacity=".35"/>`+ell(60,'var(--flow)',.5)+`<path d="M60 ${y0}H340M60 ${y0+H}H340" stroke="var(--ink)" stroke-width="2.5"/><path d="M340 ${y0}A${rx} ${H/2} 0 0 1 340 ${y0+H}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="${xp}" x2="${xp+290}" y1="135" y2="135" stroke="var(--ink)" stroke-width="8"/>`+ell(xp,'var(--flow)',1)+`<path d="M60 ${y0}A${rx} ${H/2} 0 0 0 60 ${y0+H}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+AR(xp+290,135,FLOG(F,10,16,110),0,'var(--red)','F')+`<line x1="30" x2="${60-rx}" y1="135" y2="135" stroke="var(--flow)" stroke-width="6"/>`+T(18,128,'Q','t2')+T(70,y0-8,'A = '+nf(A)+' cm² (d = '+nf(s.d)+' mm)','t2')+
- [['P hydraulisch',Ph,'var(--flow)'],['P mechanisch',P,'var(--ok)']].map((q,i)=>T(60,215+i*34,q[0],'t2')+BAR3(190,200+i*34,Math.max(3,q[1]/Ph*330),20,q[2],7)).join('')+T(330,188,'Verlust = '+nf(Ph-P)+' W','t2'),
+ /* Zylinder im Schnitt (KZY): Höhe ~ d, Öl als Kugeln, Kolben fährt mit Tempo ~ v aus (gedeckelt), Zulauf-Kugeln wandern mit Q */
+ const H=12+s.d*.86,y0=128-H/2,sp=Math.min(400,1500*v),L=220,xp=88+((t*sp)%L);
+ return{d:KZY({x0:60,x1:340,cy:128,H,xp,t,med:'oil',sp:Math.min(520,sp*Math.max(1,Math.floor((H-4)/Math.max(6.5,H/8)))*.8+20),rod:290})+AR(xp+290,128,FLOG(F,10,16,110),0,'var(--red)','F')+T(18,115,'Q','t2')+T(70,y0-12,'A = '+nf(A)+' cm² (d = '+nf(s.d)+' mm)','t2')+
+ [['P hydraulisch',Ph,'var(--flow)'],['P mechanisch',P,'var(--ok)']].map((q,i)=>T(60,215+i*34,q[0],'t2')+BAR3(190,200+i*34,Math.max(3,q[1]/Ph*330),20,q[2],7)).join('')+T(190,288,'Verlust = '+nf(Ph-P)+' W','t2'),
  res:[[nf(P)+' W','mechanische Leistung P'],[nf(F/1000)+' kN','Kolbenkraft F'],[nf(v)+' m/s','Geschwindigkeit v']],rows:[['Kolbenfläche A',nf(A)+' cm²'],['v in km/h',nf(v*3.6)],['P = F · v (Probe)',nf(F*v)+' W']],st:[['A = π · d² / 4',nf(A)+' cm²'],['P = Q · p · η',`${s.Q} l/min · ${s.p} bar · ${nf(e)} = ${nf(P)} W`],['F = A · p · η',`${nf(A)} cm² · ${s.p*10} N/cm² · ${nf(e)} = ${nf(F)} N`],['v = P / F',nf(v)+' m/s']]}},
  'Umrechnung: 1 bar = 10 N/cm² = 10⁵ Pa; 1 l/min = 1/60000 m³/s. η ist hier der Wirkungsgrad des Zylinders (Reibung), Leckverluste sind nicht berücksichtigt. Die Pumpe braucht als Antrieb mehr als Q · p: P_an = Q · p / η_Pumpe.',1);
 fm(FP,HP,'Pneumatik: Luftverbrauch','Ein Pneumatikzylinder verbraucht Luft, die vom Betriebsdruck auf Umgebungsdruck umgerechnet wird: Q = k · A · s · n · (p_e + p_amb) / p_amb. Dabei ist k = 1 (einfach wirkend) oder 2 (doppelt wirkend).',
@@ -3721,9 +3751,9 @@ fm(FP,HP,'Pneumatik: Luftverbrauch','Ein Pneumatikzylinder verbraucht Luft, die 
  /* Zylinder wie bei Volumenstrom: Höhe ~ d, Kolbenfläche als Ellipse; Kolben fährt Hub s mit n Hüben je Minute, Luftpunkte ~ p_e */
  const H=12+s.d*.86,y0=142-H/2,rx=H*.16,L=20+s.hub*.42,f=Math.min(s.n/60,2),ph=2*PI*f*t,xp=80+L*(.5-.5*Math.cos(ph)),out=Math.sin(ph)>=0,ell=(x,c,o)=>`<ellipse cx="${x}" cy="142" rx="${rx}" ry="${H/2}" fill="${c}" opacity="${o}" stroke="var(--ink)" stroke-width="1.5"/>`;
  const air=(x1,x2)=>Array.from({length:Math.round(4+s.pe*2)},(_,i)=>`<circle cx="${x1+4+((i*53)%97)/97*Math.max(2,x2-x1-8)}" cy="${y0+5+((i*37)%61)/61*(H-10)}" r="3" fill="var(--flow)" opacity=".6"/>`).join('');
- let d=`<rect x="60" y="${y0}" width="${xp-60}" height="${H}" fill="var(--flow)" opacity="${out||k==2?.12:.05}"/>`+ell(60,'var(--flow)',.35)+`<path d="M60 ${y0}H380M60 ${y0+H}H380" stroke="var(--ink)" stroke-width="2.5"/><path d="M380 ${y0}A${rx} ${H/2} 0 0 1 380 ${y0+H}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
- d+=(out?air(60,xp):k==2?air(xp,380):'')+(k==1?`<path d="M${xp+6} 142${Array.from({length:10},(_,i)=>`L${xp+6+(i+.5)*(380-xp-6)/10} ${142+(i%2?-1:1)*H*.3}`).join('')}L380 142" fill="none" stroke="var(--mute)" stroke-width="2"/>`:'');
- d+=`<line x1="${xp}" x2="${xp+290}" y1="142" y2="142" stroke="var(--ink)" stroke-width="7"/>`+ell(xp,'var(--flow)',1)+`<path d="M60 ${y0}A${rx} ${H/2} 0 0 0 60 ${y0+H}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><line x1="30" x2="${60-rx}" y1="142" y2="142" stroke="var(--flow)" stroke-width="5"/>`+(k==2?`<line x1="380" x2="380" y1="${y0+H}" y2="${y0+H+14}" stroke="var(--flow)" stroke-width="5"/>`:'')+T(70,y0-8,'p_e = '+s.pe+' bar, d = '+s.d+' mm','t2');
+ /* Darstellung wie Gasgesetze/Volumenstrom: Zylinder im Schnitt (KZY), Luft als lose Kugeln, Anzahl ~ p_e */
+ let d=`<rect x="22" y="137" width="30" height="10" fill="var(--flow)" opacity=".25" stroke="var(--ink)" stroke-width="1.3"/>`+(k==2?`<rect x="372" y="${LF1(y0+H+5)}" width="10" height="14" fill="var(--flow)" opacity=".25" stroke="var(--ink)" stroke-width="1.3"/>`:'')+
+  KZY({x0:60,x1:380,cy:142,H,xp,t,med:'air',na:Math.round(4+s.pe*2),vv:1,on1:out||k==2,on2:k==2&&!out,air2:k==2,spring:k==1,rod:290})+T(70,y0-12,'p_e = '+s.pe+' bar, d = '+s.d+' mm','t2');
  return{d:d+BAR3(60,214,Math.max(3,Qn/Q*300),18,'var(--mute)',6)+T(72+Math.max(3,Qn/Q*300),228,'Hubvolumen '+nf(Qn)+' l/min','t2')+BAR3(60,240,300,18,'var(--flow)',6)+T(372,254,'Luftverbrauch '+nf(Q)+' l/min','t2'),
  res:[[nf(Q)+' l/min','Luftverbrauch Q'],[nf(A)+' cm²','Kolbenfläche A'],['× '+nf((s.pe+pa)/pa),'Verdichtungsverhältnis']],rows:[['Hubvolumen je Minute',nf(Qn)+' l/min'],['Faktor k',k+(k==2?' (beide Seiten)':'')],['p_amb',pa+' bar']],st:[['A = π · d² / 4',nf(A)+' cm²'],['Q = k · A · s · n · (p_e + p_amb) / p_amb',`${k} · ${nf(A)} cm² · ${nf(s.hub/10)} cm · ${s.n} 1/min · (${nf(s.pe)} bar + ${nf(pa)} bar) / ${nf(pa)} bar = ${nf(Q)} l/min`]]}},
  'Druck immer als Absolutdruck: p_abs = p_e + p_amb. Beim doppelt wirkenden Zylinder (vereinfacht) werden beide Hubrichtungen mit der Kolbenfläche gerechnet.',1);
