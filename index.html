@@ -18564,7 +18564,91 @@ const EXQ={
  {at:2,f:'Wie rechnest Du den Anhalteweg?',a:['Reaktionsweg + Bremsweg','Nur der Bremsweg','Bremsweg − Reaktionsweg'],r:0,h:'Erst reagiert der Fahrer, dann bremst er.',ok:'s_A = s_R + s_B.'}],
 'Berufsverkehr am Morgen: Auto, Fahrrad oder E-Scooter?':()=>[
  {at:1,f:'Wie rechnest Du die Fahrzeit?',a:['t = s / v','t = s · v','t = v / s'],r:0,h:'km durch km/h ergibt h.',ok:'t = s / v, mal 60 ergibt Minuten.'},
- {at:7,f:'Wie rechnest Du die Durchschnittsgeschwindigkeit?',a:['v = s_ges / t_ges','Mittelwert der Tempos','v = t_ges / s_ges'],r:0,h:'Wartezeiten zählen mit.',ok:'Gesamtweg durch Gesamtzeit.'}]};
+ {at:7,f:'Wie rechnest Du die Durchschnittsgeschwindigkeit?',a:['v = s_ges / t_ges','Mittelwert der Tempos','v = t_ges / s_ges'],r:0,h:'Wartezeiten zählen mit.',ok:'Gesamtweg durch Gesamtzeit.'}],
+'Verschneite Passstraße: Rutschen mit Sommerreifen, Halt mit Winterreifen':()=>[
+ {at:1,f:'Wie rechnest Du aus der Steigung in Prozent den Winkel?',a:['tan α = Steigung / 100','sin α = Steigung / 100','α = Steigung · 0,9°'],r:0,h:'Steigung ist Höhe durch waagerechte Strecke.',ok:'tan α = Steigung / 100, dann arctan.'},
+ {at:4,f:'Die Verzögerung beim Rutschen ist bekannt. Wie schnell ist das Auto nach s Metern aus dem Stand?',a:['v = √(2 · a · s)','v = 2 · a · s','v = a · s'],r:0,h:'Ohne Zeitangabe: v² = 2 · a · s.',ok:'v = √(2 · a · s).'}],
+'Anfahren auf Schnee: Frontantrieb oder Allrad':()=>[
+ {at:2,f:'Wie rechnest Du den Rollwiderstand?',a:['F_R = μ_Roll · F_N','F_R = μ_Roll / F_N','F_R = F_N − μ_Roll'],r:0,h:'Reibung hängt von der Normalkraft ab.',ok:'F_R = μ_Roll · F_N.'},
+ {at:6,f:'Mit Allrad: Welche Normalkraft zählt für die Haftreibung?',a:['Die ganze Normalkraft','Nur die der Vorderachse','Nur die der Hinterachse'],r:0,h:'Jetzt treiben alle Räder.',ok:'Die ganze Normalkraft.'}],
+'LKW mit Betonrohren: Bremsen und Ladung sichern':()=>[
+ {at:1,f:'Wie rechnest Du den Außendurchmesser des Rohrs?',a:['Innen + 2 · Wanddicke','Innen + Wanddicke','Innen − 2 · Wanddicke'],r:0,h:'Die Wand ist auf beiden Seiten.',ok:'D = d + 2 · s.'},
+ {at:4,f:'Beim Bremsen will das Rohr weiterfahren. Wie groß ist diese Trägheitskraft?',a:['F = m · a','F = m · g','F = m · v'],r:0,h:'Sie hängt von der Verzögerung ab.',ok:'F = m · a.'}],
+'Traktor mit Anhänger am Feldweg: Zugkraft und Motorleistung':()=>[
+ {at:3,f:'Wie rechnest Du den Hangabtrieb?',a:['F_H = F_G · sin α','F_H = F_G · cos α','F_H = F_G · tan α'],r:0,h:'Der Anteil entlang des Wegs liegt dem Winkel gegenüber.',ok:'F_H = F_G · sin α.'},
+ {at:5,f:'Die Zugkraft ist bekannt. Wie rechnest Du die Leistung?',a:['P = F · v, v in m/s','P = F / v','P = F · v, v in km/h'],r:0,h:'N mal m/s ergibt W.',ok:'P = F · v mit v in m/s.'}],
+'Transporter beladen: Federrate, Zuladung und Anfahren':()=>[
+ {at:2,f:'Vier gleiche Federn tragen parallel. Wie groß ist die Gesamtfederrate?',a:['4 · R','R / 4','R'],r:0,h:'Jede Feder trägt mit.',ok:'Parallel addieren sich die Federraten: 4 · R.'},
+ {at:4,f:'Es gibt zwei Grenzen für die Zuladung. Welche gilt?',a:['Die kleinere','Die größere','Der Mittelwert'],r:0,h:'Beide müssen eingehalten werden.',ok:'Die kleinere Grenze.'}],
+'Anhängerkupplung: Stützlast, Querbolzen und Einfedern':()=>[
+ {at:1,f:'Um welchen Punkt rechnest Du die Momente für die Stützlast?',a:['Um die Anhängerachse','Um die Kupplung','Um den Schwerpunkt der Ladung'],r:0,h:'Die Achskraft soll herausfallen.',ok:'Um die Anhängerachse.'},
+ {at:3,f:'Der Querbolzen ist zweischnittig. Wie viele Querschnitte tragen die Kraft?',a:['2','1','4'],r:0,h:'Er wird an zwei Stellen abgeschert.',ok:'Zwei Querschnitte.'}],
+'Seilwinde am Geländewagen: Bergen aus dem Graben':()=>[
+ {at:3,f:'Hangabtrieb und Rollwiderstand sind bekannt. Wie rechnest Du die nötige Zugkraft?',a:['F = F_H + F_R','F = F_H − F_R','F = F_H'],r:0,h:'Beide wirken gegen das Hochziehen.',ok:'F = F_H + F_R.'},
+ {at:5,f:'In der vierten Seillage ist der Wickelradius größer. Was passiert mit der Zugkraft?',a:['Sie wird kleiner','Sie wird größer','Sie bleibt gleich'],r:0,h:'Das Moment der Winde bleibt gleich: M = F · r.',ok:'Kleiner: F = M / r.'}],
+'Drohne mit schrägem Gegenwind: Vorhaltewinkel und Flugzeit':()=>[
+ {at:1,f:'Mit welcher Winkelfunktion rechnest Du den Windanteil längs zum Kurs?',a:['Kosinus','Sinus','Tangens'],r:0,h:'Der Längsanteil liegt am Winkel an.',ok:'Kosinus.'},
+ {at:5,f:'Die Geschwindigkeit über Grund ist bekannt. Wie rechnest Du die Flugzeit?',a:['t = s / v_Grund','t = s · v_Grund','t = s / v_Eigen'],r:0,h:'Für die Strecke zählt, wie schnell die Drohne über den Boden kommt.',ok:'t = s / v_Grund.'}],
+'Brücke mit LKW: Achslasten, Auflagerkräfte und Lager':()=>[
+ {at:3,f:'Du willst die Last auf der Doppelachse. Wo legst Du den Drehpunkt hin?',a:['In die Vorderachse','In die Doppelachse','In den Schwerpunkt'],r:0,h:'F₁ an der Vorderachse soll herausfallen.',ok:'In die Vorderachse.'},
+ {at:9,f:'F_B ist bekannt. Wie bekommst Du F_A?',a:['Alle Lasten minus F_B','F_B minus alle Lasten','F_A = F_B'],r:0,h:'Beide Auflager tragen zusammen alle Lasten.',ok:'F_A = ΣF − F_B.'}],
+'Schweißroboter im Karosseriebau: Gewicht, Moment, Antrieb, Reibung':()=>[
+ {at:2,f:'Der Arm steht schräg. Welcher Hebelarm zählt für die Gewichtskraft?',a:['Der waagerechte Abstand zum Gelenk','Die ganze Armlänge','Der senkrechte Abstand zum Gelenk'],r:0,h:'Die Gewichtskraft zeigt senkrecht nach unten.',ok:'Der waagerechte Abstand.'},
+ {at:5,f:'In welcher Stellung ist das Moment am größten?',a:['Arm waagerecht','Arm senkrecht','Arm unter 45°'],r:0,h:'Dann ist der waagerechte Abstand am größten.',ok:'Waagerecht.'}],
+'Minibagger hebt ein Betonrohr seitlich: zulässige Last':()=>[
+ {at:1,f:'Von wo aus misst Du die Hebelarme?',a:['Von der Kippkante','Von der Drehmitte','Von der Schaufel'],r:0,h:'Gekippt wird über die Außenkante der Kette.',ok:'Von der Kippkante.'},
+ {at:5,f:'Im Hebezeugbetrieb sind 75 % der Kipplast erlaubt. Wie rechnest Du?',a:['0,75 · m_K','m_K / 0,75','m_K − 0,75'],r:0,h:'Ein Anteil der Kipplast.',ok:'m_zul = 0,75 · m_K.'}],
+'Plattenwender mit Winkelhebel: Gewichtskraft, Zylinderkraft und Winkel':()=>[
+ {at:3,f:'Bei 0° stehen beide Kräfte senkrecht auf ihren Armen. Wie findest Du die Zylinderkraft?',a:['Linksdrehend = rechtsdrehend um den Drehpunkt','Zylinderkraft = Gewichtskraft','Gewichtskraft · 2'],r:0,h:'Am Hebel zählen Kraft mal Hebelarm.',ok:'Momentengleichgewicht.'},
+ {at:5,f:'Die Platte wird aufgerichtet. Was passiert mit dem wirksamen Hebelarm der Last?',a:['Er wird kürzer','Er wird länger','Er bleibt gleich'],r:0,h:'Die Gewichtskraft zeigt immer senkrecht nach unten.',ok:'Kürzer: l · cos α.'}],
+'Wandteppich an der Gardinenstange: Konsole, Dübel und Einbindetiefe':()=>[
+ {at:3,f:'Welche Momentengleichung gilt um die Kippkante?',a:['F_Z · b = F · a','F_Z · a = F · b','F_Z = F'],r:0,h:'Die Last zieht mit dem langen Hebel a.',ok:'F_Z · b = F · a.'},
+ {at:6,f:'Gefordert ist Sicherheit drei. Wie rechnest Du die nötige Haltekraft?',a:['3 · F_Z','F_Z / 3','F_Z + 3'],r:0,h:'Der Dübel muss dreimal so viel halten.',ok:'F_erf = 3 · F_Z.'}],
+'Betonieren im 3. Stock: Fahrmischer und Betonpumpe':()=>[
+ {at:3,f:'Wie rechnest Du die Dichte der Betonmischung?',a:['ρ = m_ges / V_ges','Mittelwert der Dichten','ρ = V_ges / m_ges'],r:0,h:'Die Stoffe haben verschiedene Anteile.',ok:'Gesamtmasse durch Gesamtvolumen.'},
+ {at:7,f:'Welchen Druck muss die Pumpe aufbringen?',a:['Schweredruck + Reibung in der Leitung','Nur den Schweredruck','Reibung minus Schweredruck'],r:0,h:'Hochdrücken und durch die lange Leitung schieben.',ok:'Höhe plus Reibung.'}],
+'Sechser-Sesselbahn: Einfahrt, Antrieb und Stahlseil':()=>[
+ {at:1,f:'Wie rechnest Du die Masse eines vollen Sessels?',a:['Leergewicht + 6 · Fahrgast','6 · Leergewicht','Leergewicht + Fahrgast'],r:0,h:'Sechs Plätze.',ok:'Leergewicht plus sechsmal ein Fahrgast.'},
+ {at:7,f:'Die Antriebsleistung ist bekannt. Wie rechnest Du den Drehstrom?',a:['I = P / (1,732 · U · cos φ)','I = P · 1,732 · U · cos φ','I = P / U'],r:0,h:'Drehstrom: √3 ≈ 1,732.',ok:'I = P / (√3 · U · cos φ).'}],
+'Pyramidenbau: Steinblock ziehen, hochziehen und anheben':()=>[
+ {at:1,f:'Wie rechnest Du das Volumen der Pyramide?',a:['V = ⅓ · a² · h','V = a² · h','V = ½ · a² · h'],r:0,h:'Eine Pyramide ist ein Drittel des Quaders.',ok:'V = ⅓ · a² · h.'},
+ {at:5,f:'Reibkraft durch die Kraft eines Arbeiters. Wie rundest Du die Zahl der Arbeiter?',a:['Aufrunden','Abrunden','Kaufmännisch runden'],r:0,h:'Die Kraft muss reichen.',ok:'Aufrunden: Ein angefangener Arbeiter zählt ganz.'}],
+'Gepäckförderanlage am Flughafen: Haften, Kurve, Steigung und Antrieb':()=>[
+ {at:1,f:'Es ist keine Zeit gegeben. Welche Formel hilft beim Beschleunigen?',a:['v² − v₀² = 2 · a · s','v = a · t','s = v · t'],r:0,h:'Gegeben sind Geschwindigkeiten und Weg.',ok:'v² − v₀² = 2 · a · s.'},
+ {at:5,f:'Wann rutscht ein Koffer auf dem Steigband zurück?',a:['tan α > μ₀','tan α < μ₀','sin α = μ₀'],r:0,h:'Vergleiche Hangabtrieb und Haftreibung, die Masse kürzt sich.',ok:'Wenn tan α größer als μ₀ ist.'}],
+'Deckentransport in der Chipfabrik: FOUP heben und Kurve fahren':()=>[
+ {at:3,f:'Der FOUP wird mit a nach oben beschleunigt. Welche Kraft tragen die Bänder?',a:['m · (g + a)','m · g','m · (g − a)'],r:0,h:'Gewichtskraft plus Beschleunigungskraft.',ok:'F = m · (g + a).'},
+ {at:6,f:'Wie stellst Du a_Z = v² / r nach v um?',a:['v = √(a_Z · r)','v = a_Z · r','v = √(a_Z / r)'],r:0,h:'Mal r, dann die Wurzel.',ok:'v = √(a_Z · r).'}],
+'Riesenrutsche: Reibungsverlust und Abbremsen im Becken':()=>[
+ {at:3,f:'Unten ist die Bewegungsenergie kleiner als die Lageenergie oben. Wo ist der Rest?',a:['Als Wärme durch Reibung','Verschwunden','Noch in der Lageenergie'],r:0,h:'Energie geht nicht verloren.',ok:'Reibungswärme.'},
+ {at:5,f:'Die Reibungsarbeit ist bekannt. Wie rechnest Du die Reibungskraft?',a:['F_R = W_R / s','F_R = W_R · s','F_R = s / W_R'],r:0,h:'W = F · s.',ok:'F_R = W_R / s.'}],
+'Pumpspeicherkraftwerk: Wie schnell trifft das Wasser die Turbine?':()=>[
+ {at:3,f:'Ohne Reibung: Wie rechnest Du die Geschwindigkeit des Wassers unten?',a:['v = √(2 · g · h)','v = 2 · g · h','v = √(g · h)'],r:0,h:'m · g · h = ½ · m · v², die Masse kürzt sich.',ok:'v = √(2 · g · h).'},
+ {at:5,f:'In der Leitung geht ein Teil der Energie verloren. Um wie viel wird v ungefähr kleiner?',a:['Um etwa die Hälfte des Prozentsatzes','Um den vollen Prozentsatz','Um das Doppelte des Prozentsatzes'],r:0,h:'v wächst mit der Wurzel der Energie.',ok:'Etwa die Hälfte des Prozentsatzes.'}],
+'Gleis und Brücke im Sommer und Winter: Längenänderung und Dehnungsfugen':()=>[
+ {at:1,f:'Wie rechnest Du die Längenänderung?',a:['Δl = l₀ · α · ΔT','Δl = l₀ / (α · ΔT)','Δl = α · ΔT'],r:0,h:'Länger und wärmer: beides macht Δl größer.',ok:'Δl = l₀ · α · ΔT.'},
+ {at:6,f:'Je Fuge sind höchstens 80 mm möglich. Wie rechnest Du die Zahl der Spalte?',a:['Δl / 80 mm, dann aufrunden','Δl / 80 mm, dann abrunden','80 mm / Δl'],r:0,h:'Keine Fuge darf überlastet werden.',ok:'Teilen und aufrunden.'}],
+'Spülbad aus Stahl aufheizen: Wasserstand, Ausdehnung und Schrumpfen':()=>[
+ {at:4,f:'Für Stahl ist nur α_L bekannt. Wie rechnest Du α_V?',a:['α_V = 3 · α_L','α_V = α_L','α_V = α_L³'],r:0,h:'Drei Richtungen dehnen sich.',ok:'α_V ≈ 3 · α_L.'},
+ {at:6,f:'Wasser und Behälter dehnen sich aus. Wie viel steigt der Wasserstand?',a:['Δh = (ΔV_W − ΔV_St) / A','Δh = ΔV_W / A','Δh = (ΔV_W + ΔV_St) / A'],r:0,h:'Ein Teil des Mehrvolumens passt in den gewachsenen Behälter.',ok:'Nur der Überschuss steigt hoch.'}],
+'Arbeitsboot im Salzwasser: Opferanode, Motorleistung und Abdrift':()=>[
+ {at:1,f:'Welches Metall eignet sich als Opferanode für den Stahlrumpf?',a:['Zink','Kupfer','Edelstahl'],r:0,h:'Die Anode muss unedler sein als Eisen.',ok:'Zink löst sich statt des Rumpfs auf.'},
+ {at:4,f:'Das Boot fährt gleichmäßig. Wie rechnest Du die Leistung aus Kraft und Geschwindigkeit?',a:['P = F · v','P = F / v','P = v / F'],r:0,h:'N mal m/s ergibt W.',ok:'P = F · v.'}],
+'Badeinsel im Freibad, im Meer und im Toten Meer: Eintauchtiefe und Tragfähigkeit':()=>[
+ {at:2,f:'m = ρ · A · t. Wie stellst Du nach der Eintauchtiefe t um?',a:['t = m / (ρ · A)','t = m · ρ · A','t = ρ · A / m'],r:0,h:'Teile durch alles, was neben t steht.',ok:'t = m / (ρ · A).'},
+ {at:4,f:'Im Toten Meer ist das Wasser viel dichter. Wie taucht die Insel ein?',a:['Weniger tief','Tiefer','Gleich tief'],r:0,h:'Dichteres Wasser trägt mit weniger Volumen.',ok:'Weniger tief.'}],
+'Tauchgang im Meer: Luftvorrat der Pressluftflasche':()=>[
+ {at:1,f:'Wie rechnest Du den Druck in der Tiefe?',a:['Luftdruck + Wasserdruck','Nur der Wasserdruck','Wasserdruck − Luftdruck'],r:0,h:'Über dem Wasser liegt noch die Luft.',ok:'Absoluter Druck = Luftdruck + Wasserdruck.'},
+ {at:4,f:'Vorrat V und Verbrauch Q in der Tiefe sind bekannt. Wie rechnest Du die Zeit?',a:['t = V / Q','t = V · Q','t = Q / V'],r:0,h:'Liter durch Liter pro Minute.',ok:'t = V / Q.'}],
+'Eiskunstläuferin, Teil 5: Im Bogen über das Eis':()=>[
+ {at:1,f:'Wie rechnest Du die Zeit für einen ganzen Kreis?',a:['t = 2 · π · r / v','t = π · r / v','t = v / (2 · π · r)'],r:0,h:'Kreisumfang durch Geschwindigkeit.',ok:'t = 2 · π · r / v.'},
+ {at:4,f:'F_Z und F_G stehen rechtwinklig. Wie rechnest Du die Neigung α?',a:['tan α = F_Z / F_G','tan α = F_G / F_Z','sin α = F_Z / F_G'],r:0,h:'F_Z liegt gegenüber, F_G liegt an.',ok:'tan α = F_Z / F_G.'}],
+'Leuchte in der Werkshalle, Teil 6: Spannungsfall auf der Zuleitung':()=>[
+ {at:1,f:'Welche Leiterlänge setzt Du für den Widerstand ein?',a:['Die doppelte Leitungslänge','Die einfache Leitungslänge','Die halbe Leitungslänge'],r:0,h:'Der Strom fließt hin und zurück.',ok:'Doppelte Länge.'},
+ {at:3,f:'ΔU ist bekannt. Wie rechnest Du den Spannungsfall in Prozent?',a:['ΔU / U · 100 %','U / ΔU · 100 %','ΔU · U · 100 %'],r:0,h:'Bezogen auf die Netzspannung.',ok:'ΔU / U · 100 %.'}],
+'Fabrikauftrag, Teil 1: Montageplatten stanzen':()=>[
+ {at:3,f:'Die Schnittlänge l ist bekannt. Wie rechnest Du die Schneidkraft?',a:['F = l · s · τ_B','F = l · τ_B','F = l / s · τ_B'],r:0,h:'Scherfläche ist Schnittlänge mal Blechdicke.',ok:'F = l · s · τ_B.'},
+ {at:4,f:'Die Presse darf nur zu 80 % ausgelastet sein. Wie groß muss ihre Nennkraft sein?',a:['F / 0,8','F · 0,8','F + 0,8'],r:0,h:'Die Schneidkraft darf nur 80 % der Nennkraft sein.',ok:'F_N = F / 0,8.'}]};
 /* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
