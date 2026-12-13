@@ -17885,7 +17885,64 @@ const EXQ={
  {at:2,f:'Stahl auf Eis hat μ ≈ 0,015. Wie weit gleitet sie mit 6 m/s ungefähr?',a:['Rund 12 m','Rund 120 m','Rund 1200 m'],r:1,h:'Die Reibung ist sehr klein, aber nicht null.',ok:'s = v² / (2 · μ · g) ≈ 122 m.'}],
 'Zugversuch':()=>[
  {at:2,f:'Am Anfang wird die Probe nur wenig gedehnt. Was passiert, wenn man sie dann loslässt?',a:['Sie bleibt länger','Sie geht auf ihre alte Länge zurück','Sie reißt'],r:1,h:'Am Anfang verhält sich Stahl wie eine Feder.',ok:'Im elastischen Bereich federt der Stab ganz zurück.'},
- {at:5,f:'Nach R_m schnürt sich der Stab an einer Stelle ein. Was passiert mit der Kraft?',a:['Sie steigt weiter','Sie sinkt bis zum Bruch','Sie bleibt gleich'],r:1,h:'R_m ist die höchste Spannung im ganzen Versuch.',ok:'Die Kraft sinkt, bis die Probe reißt.'}]};
+ {at:5,f:'Nach R_m schnürt sich der Stab an einer Stelle ein. Was passiert mit der Kraft?',a:['Sie steigt weiter','Sie sinkt bis zum Bruch','Sie bleibt gleich'],r:1,h:'R_m ist die höchste Spannung im ganzen Versuch.',ok:'Die Kraft sinkt, bis die Probe reißt.'}],
+'Reihe':()=>[
+ {at:2,f:'R₁ = 10 Ω und R₂ = 20 Ω liegen in Reihe an 12 V. An welchem Widerstand fällt mehr Spannung ab?',a:['An R₁ (10 Ω)','An R₂ (20 Ω)','An beiden gleich viel'],r:1,h:'Der Strom ist überall gleich. Wo ist dann U = R · I größer?',ok:'Am größeren Widerstand: U₂ = 8 V, U₁ = 4 V.'},
+ {at:3,f:'Wie berechnest Du den Gesamtwiderstand der Reihenschaltung?',a:['R_ges = R₁ + R₂','1 / R_ges = 1 / R₁ + 1 / R₂','R_ges = R₁ · R₂'],r:0,h:'Der Strom muss nacheinander durch beide Widerstände.',ok:'In Reihe addieren sich die Widerstände: R_ges = 10 Ω + 20 Ω = 30 Ω.'}],
+'Parallel':()=>[
+ {at:2,f:'20 Ω und 30 Ω liegen parallel an 12 V. Durch welchen Zweig fließt der größere Strom?',a:['Durch den 20-Ω-Zweig','Durch den 30-Ω-Zweig','Durch beide gleich viel'],r:0,h:'Beide Zweige haben dieselbe Spannung. I = U / R',ok:'Kleinerer Widerstand, größerer Strom: 0,6 A gegen 0,4 A.'},
+ {at:3,f:'Wie groß ist der Gesamtwiderstand von 20 Ω und 30 Ω parallel?',a:['50 Ω','25 Ω','12 Ω'],r:2,h:'Parallel ist der Gesamtwiderstand kleiner als der kleinste Zweig.',ok:'1 / R_ges = 1 / 20 Ω + 1 / 30 Ω, also R_ges = 12 Ω.'}],
+'Gemischt R₁+(R₂∥R₃)':()=>[
+ {at:1,f:'Womit fängst Du bei dieser Schaltung an?',a:['R₁ und R₂ addieren','R₂ ∥ R₃ zu einem Widerstand zusammenfassen','I = U / R₁ rechnen'],r:1,h:'Fasse zuerst den Teil zusammen, der nebeneinander liegt.',ok:'Zuerst den Parallelteil: R₂₃ = 20 Ω · 30 Ω / 50 Ω = 12 Ω.'},
+ {at:2,f:'R₂₃ = 12 Ω liegt jetzt in Reihe mit R₁ = 8 Ω. Was ist Dein nächster Rechenschritt?',a:['R_ges = R₁ + R₂₃','R_ges = R₁ · R₂₃ / (R₁ + R₂₃)','R_ges = R₂₃ − R₁'],r:0,h:'Nach dem Zusammenfassen bleibt eine reine Reihenschaltung übrig.',ok:'In Reihe addieren: R_ges = 8 Ω + 12 Ω = 20 Ω.'}],
+'Gemischt (R₁+R₂)∥R₃':()=>[
+ {at:1,f:'Womit fängst Du bei dieser Schaltung an?',a:['R₁ + R₂ im Zweig addieren','R₂ und R₃ parallel zusammenfassen','I = U / R₃ rechnen'],r:0,h:'R₁ und R₂ liegen hintereinander im selben Zweig.',ok:'Zuerst den Reihenzweig: R₁₂ = 100 Ω + 200 Ω = 300 Ω.'},
+ {at:3,f:'Beide Zweige haben 300 Ω und liegen an 12 V. Welcher Strom fließt in jedem Zweig?',a:['0,08 A','0,04 A','0,02 A'],r:1,h:'Jeder Zweig liegt an der vollen Spannung: I = U / R',ok:'I = 12 V / 300 Ω = 0,04 A je Zweig, zusammen 0,08 A.'}],
+'Gemischt R₁+(R₂∥R₃)+R₄':()=>[
+ {at:1,f:'Was fasst Du zuerst zusammen?',a:['R₁ und R₄','R₂ und R₃ (den Parallelblock)','R₃ und R₄'],r:1,h:'Nur der Block in der Mitte liegt nebeneinander.',ok:'Den Parallelblock: R₂₃ = 200 Ω · 300 Ω / 500 Ω = 120 Ω.'},
+ {at:2,f:'R₂₃ = 120 Ω. Was ist Dein nächster Rechenschritt?',a:['R_ges = 100 Ω + 120 Ω + 400 Ω','R_ges = 100 Ω + 200 Ω + 300 Ω + 400 Ω','R_ges = 120 Ω · 400 Ω / 520 Ω'],r:0,h:'R₁, R₂₃ und R₄ liegen jetzt hintereinander.',ok:'Alles in Reihe addieren: R_ges = 620 Ω.'}],
+'Gemischt (R₁+R₂)∥(R₃+R₄)':()=>[
+ {at:1,f:'Womit beginnst Du?',a:['Jeden Zweig addieren: R_A und R_B','R₂ und R₃ parallel zusammenfassen','Alle vier Widerstände addieren'],r:0,h:'In jedem Zweig liegen zwei Widerstände hintereinander.',ok:'R_A = 100 Ω + 200 Ω = 300 Ω, R_B = 300 Ω + 400 Ω = 700 Ω.'},
+ {at:2,f:'Zweig A hat 300 Ω und liegt an 12 V. Welcher Strom fließt dort?',a:['40 mA','17,1 mA','57,1 mA'],r:0,h:'Jeder Zweig liegt an der vollen Spannung: I = U / R',ok:'I_A = 12 V / 300 Ω = 0,04 A = 40 mA.'}],
+'Grundlagen: Stromkreis':()=>[
+ {at:2,f:'Bevor man die Elektronen kannte, hat man eine Stromrichtung festgelegt: die technische Stromrichtung. Wie verläuft sie?',a:['Von − nach +','Von + nach −','Sie wechselt ständig'],r:1,h:'Sie ist genau umgekehrt zum Elektronenfluss.',ok:'Technisch: von + nach −. Die Elektronen laufen von − nach +.'},
+ {at:4,f:'6 V liegen an einer Lampe mit 12 Ω. Welcher Strom fließt?',a:['72 A','0,5 A','2 A'],r:1,h:'I = U / R',ok:'I = 6 V / 12 Ω = 0,5 A.'}],
+'Ohmsches Gesetz':()=>[
+ {at:2,f:'Bei 12 V und 12 Ω fließt 1 A. Jetzt wird R auf 24 Ω verdoppelt, U bleibt. Welcher Strom fließt?',a:['2 A','1 A','0,5 A'],r:2,h:'Mehr Widerstand bremst den Strom.',ok:'Doppelter Widerstand, halber Strom: I = 12 V / 24 Ω = 0,5 A.'},
+ {at:4,f:'U = R · I. Wie stellst Du nach I um?',a:['I = U · R','I = U / R','I = R / U'],r:1,h:'Teile beide Seiten durch R.',ok:'U = R · I | : R ergibt I = U / R.'}],
+'Leitungswiderstand':()=>[
+ {at:2,f:'Das Kabel wird doppelt so lang, der Querschnitt bleibt. Was passiert mit dem Widerstand?',a:['Er halbiert sich','Er bleibt gleich','Er verdoppelt sich'],r:2,h:'In R = ρ · l / A steht die Länge l im Zähler.',ok:'Doppelte Länge, doppelter Widerstand.'},
+ {at:4,f:'Die Leitung hat R_L = 0,71 Ω, es fließen 10 A. Wie groß ist der Spannungsfall?',a:['7,1 V','0,071 V','71 V'],r:0,h:'ΔU = I · R_L',ok:'ΔU = 10 A · 0,71 Ω = 7,1 V.'}],
+'Elektrische Arbeit & Leistung':()=>[
+ {at:1,f:'Wie berechnest Du die Leistung aus Spannung und Strom?',a:['P = U / I','P = U · I','P = U + I'],r:1,h:'Mehr Spannung und mehr Strom bedeuten beide mehr Leistung.',ok:'P = U · I = 230 V · 8,7 A = 2000 W = 2 kW.'},
+ {at:2,f:'Der Wasserkocher (2 kW) läuft insgesamt 3 h. Wie viel Energie zählt der Zähler?',a:['6 kWh','0,67 kWh','2000 kWh'],r:0,h:'W = P · t, Leistung in kW, Zeit in h.',ok:'W = 2 kW · 3 h = 6 kWh.'}],
+'Drehstrom (Stern & Dreieck)':()=>[
+ {at:1,f:'Im Stern liegt jeder Strang zwischen Außenleiter und Sternpunkt N. Wie groß ist die Strangspannung?',a:['400 V','231 V','133 V'],r:1,h:'U_Str = U_L / √3',ok:'U_Str = 400 V / 1,732 = 231 V.'},
+ {at:3,f:'Gleicher Motor: Im Dreieck liegt √3-mal mehr Spannung am Strang. Wie viel mal größer ist die Leistung als im Stern?',a:['√3-mal','2-mal','3-mal'],r:2,h:'Je Strang wachsen Spannung und Strom beide um √3.',ok:'√3 · √3 = 3: Im Dreieck dreimal so viel Leistung.'}],
+'Gleich- & Wechselstrom':()=>[
+ {at:2,f:'Das Netz hat f = 50 Hz. Wie lange dauert eine Periode?',a:['50 s','20 ms','2 ms'],r:1,h:'T = 1 / f',ok:'T = 1 / 50 Hz = 0,02 s = 20 ms.'},
+ {at:3,f:'Auf der Steckdose stehen 230 V, der Scheitelwert ist 325 V. Was für ein Wert sind die 230 V?',a:['Der Scheitelwert','Der Effektivwert','Der Mittelwert'],r:1,h:'Er heizt genauso stark wie dieselbe Gleichspannung.',ok:'230 V ist der Effektivwert, der Scheitelwert ist √2-mal größer.'}],
+'Hydraulik':()=>[
+ {at:2,f:'Die große Fläche A₂ ist 50-mal so groß wie A₁. Wie groß wird F₂?',a:['F₂ = F₁ / 50','F₂ = F₁','F₂ = 50 · F₁'],r:2,h:'Derselbe Druck wirkt auf eine 50-mal größere Fläche.',ok:'F = p · A: 50-mal Fläche, 50-mal Kraft.'},
+ {at:3,f:'Der große Kolben soll 1 cm steigen. Wie weit musst Du den kleinen drücken?',a:['1 cm','50 cm','0,02 cm'],r:1,h:'Das verdrängte Ölvolumen ist auf beiden Seiten gleich.',ok:'s₁ = 50 · s₂ = 50 cm. Mehr Kraft kostet Weg.'}],
+'Druck':()=>[
+ {at:2,f:'Ein schmales und ein breites Gefäß, beide 1 m hoch mit Wasser gefüllt. Wo ist der Druck am Boden größer?',a:['Im breiten Gefäß','Im schmalen Gefäß','In beiden gleich'],r:2,h:'Der Druck kommt vom Gewicht der Säule direkt darüber.',ok:'p = ρ · g · h: Nur die Tiefe zählt, nicht die Form.'},
+ {at:3,f:'Wie viel Druck kommt je 10 m Wassertiefe ungefähr dazu?',a:['0,1 bar','1 bar','10 bar'],r:1,h:'1000 kg/m³ · 9,81 m/s² · 10 m sind rund 100 000 Pa.',ok:'Rund 1 bar je 10 m Wassertiefe.'}],
+'Gasgesetze':()=>[
+ {at:2,f:'Das Gas wird bei festem Volumen erwärmt. Was passiert mit dem Druck?',a:['Er steigt','Er sinkt','Er bleibt gleich'],r:0,h:'Wärmere Teilchen sind schneller.',ok:'Er steigt: p / T = konstant, T in Kelvin.'},
+ {at:4,f:'2 l bei 1 bar werden auf 1 l zusammengedrückt, T bleibt gleich. Wie stellst Du p₁ · V₁ = p₂ · V₂ nach p₂ um?',a:['p₂ = p₁ · V₁ / V₂','p₂ = p₁ · V₂ / V₁','p₂ = p₁ + V₁ − V₂'],r:0,h:'Teile beide Seiten durch V₂.',ok:'p₂ = 1 bar · 2 l / 1 l = 2 bar.'}],
+'Auftrieb und Dichte':()=>[
+ {at:3,f:'Holz hat ρ = 0,6 kg/dm³, Wasser 1,0 kg/dm³. Was macht das Holz?',a:['Es schwimmt','Es schwebt','Es sinkt'],r:0,h:'Vergleiche die Dichte mit der von Wasser.',ok:'Leichter als Wasser: Holz schwimmt.'},
+ {at:4,f:'Ein Körper mit 10 dm³ taucht ganz in Wasser ein. Wie groß ist der Auftrieb ungefähr?',a:['9,81 N','98,1 N','981 N'],r:1,h:'1 dm³ Wasser hat eine Gewichtskraft von 9,81 N.',ok:'F_A = 10 · 9,81 N = 98,1 N.'}],
+'Hydraulische Leistung & Volumenstrom':()=>[
+ {at:2,f:'Wie berechnest Du die hydraulische Leistung aus Volumenstrom Q und Druck p?',a:['P_hyd = Q / p','P_hyd = Q · p','P_hyd = p / Q'],r:1,h:'Mehr Öl je Sekunde und mehr Druck bedeuten beide mehr Leistung.',ok:'P_hyd = Q · p = 200 W.'},
+ {at:3,f:'Wie berechnest Du die Kraft am Kolben aus Druck p und Fläche A?',a:['F = p · A','F = p / A','F = A / p'],r:0,h:'Druck ist Kraft pro Fläche: p = F / A',ok:'F = p · A, mit Reibung noch mal η.'}],
+'Pneumatik: Luftverbrauch':()=>[
+ {at:2,f:'Im Zylinder stehen 6 bar Überdruck. Das Wievielfache an Normluft muss der Kompressor ansaugen?',a:['6-fache','7-fache','1-fache'],r:1,h:'Rechne mit dem Absolutdruck: Überdruck + 1 bar.',ok:'6 bar + 1 bar = 7 bar absolut, also das 7-fache.'},
+ {at:3,f:'Der Zylinder ist doppelt wirkend. Was ändert sich beim Luftverbrauch?',a:['Er halbiert sich','Er verdoppelt sich','Nichts'],r:1,h:'Bei doppelt wirkend wird auch die zweite Seite gefüllt.',ok:'k = 2: doppelter Luftverbrauch.'}],
+'Gasdichte (Normzustand → Betrieb)':()=>[
+ {at:2,f:'Bei gleichem Druck wird das Gas erwärmt. Was passiert mit seiner Dichte?',a:['Sie steigt','Sie sinkt','Sie bleibt gleich'],r:1,h:'Wärme dehnt das Gas aus, die Masse bleibt.',ok:'Sie sinkt: ρ ~ 1 / T.'},
+ {at:4,f:'Nächster Rechenschritt: Wie setzt Du 15 °C in die Formel ein?',a:['T₂ = 15 K','T₂ = 15 °C + 273 K = 288 K','T₂ = 273 K − 15 K = 258 K'],r:1,h:'Temperaturen immer in Kelvin: T = ϑ + 273',ok:'T₂ = 288 K.'}]};
 /* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
