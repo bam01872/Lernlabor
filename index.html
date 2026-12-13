@@ -18003,7 +18003,121 @@ const EXQ={
  {at:4,f:'Eine 12-V-Batterie hat 60 Ah. Wie viel Energie speichert sie?',a:['5 Wh','72 Wh','720 Wh'],r:2,h:'W = Q · U',ok:'W = 60 Ah · 12 V = 720 Wh.'}],
 'Wasserhärte':()=>[
  {at:2,f:'Hartes Wasser wird im Kessel gekocht. Was fällt aus?',a:['Kalk (CaCO₃)','Kochsalz','Rost'],r:0,h:'Die weiße Kruste im Wasserkocher.',ok:'Kalk: Ca(HCO₃)₂ → CaCO₃ + CO₂ + H₂O.'},
- {at:4,f:'Das Wasser hat 80 mg/l Ca²⁺, 1 °dH entspricht 7,14 mg/l. Was ist Dein nächster Rechenschritt?',a:['Härte in °dH = 80 / 7,14','Härte in °dH = 80 · 7,14','Härte in °dH = 7,14 / 80'],r:0,h:'Wie oft passen 7,14 mg/l in 80 mg/l?',ok:'80 / 7,14 = 11,2 °dH aus Calcium.'}]};
+ {at:4,f:'Das Wasser hat 80 mg/l Ca²⁺, 1 °dH entspricht 7,14 mg/l. Was ist Dein nächster Rechenschritt?',a:['Härte in °dH = 80 / 7,14','Härte in °dH = 80 · 7,14','Härte in °dH = 7,14 / 80'],r:0,h:'Wie oft passen 7,14 mg/l in 80 mg/l?',ok:'80 / 7,14 = 11,2 °dH aus Calcium.'}],
+'Kraftwerke im Überblick':()=>[
+ {at:2,f:'Kessel 90 %, Dampfprozess 45 %, Generator 98 %. Wie rechnest Du den Gesamtwirkungsgrad?',a:['η_ges = 0,90 · 0,45 · 0,98','η_ges = 0,90 + 0,45 + 0,98','η_ges = (0,90 + 0,45 + 0,98) / 3'],r:0,h:'Jede Stufe gibt nur ihren Anteil an die nächste weiter.',ok:'Die Stufen werden multipliziert: η_ges = 0,40.'},
+ {at:3,f:'Welches Kraftwerk springt bei Spitzenlast in wenigen Minuten ein?',a:['Laufwasserkraftwerk','Pumpspeicherkraftwerk','Kernkraftwerk'],r:1,h:'Es muss Energie auf Vorrat haben und schnell starten.',ok:'Pumpspeicher und Gasturbinen decken die Spitzenlast.'}],
+'Dampfkraftwerk (Wärmekraftwerk)':()=>[
+ {at:2,f:'Es werden 10 kg/s Kohle mit H_i = 30 MJ/kg verbrannt. Wie groß ist die zugeführte Leistung?',a:['3 MW','300 MW','40 MW'],r:1,h:'P_zu = ṁ · H_i, und MJ/s sind MW.',ok:'P_zu = 10 kg/s · 30 MJ/kg = 300 MW.'},
+ {at:3,f:'P_zu = 300 MW, η = 0,40. Wie viel Strom liefert das Kraftwerk?',a:['120 MW','180 MW','750 MW'],r:0,h:'P_el = η · P_zu',ok:'P_el = 0,40 · 300 MW = 120 MW, der Rest ist Abwärme.'}],
+'Kernkraftwerk (Druckwasserreaktor)':()=>[
+ {at:2,f:'Woher kommt die Energie bei der Kernspaltung?',a:['Aus einem winzigen Verlust an Masse','Aus dem Verbrennen von Uran','Aus dem hohen Druck im Reaktor'],r:0,h:'Einstein: E = Δm · c²',ok:'Ein winziger Teil der Masse wird zu Energie: E = Δm · c².'},
+ {at:3,f:'Der Block liefert 1300 MW Strom bei η = 0,33. Was ist Dein nächster Rechenschritt?',a:['P_th = P_el / η','P_th = P_el · η','P_th = η / P_el'],r:0,h:'Die Wärmeleistung muss größer sein als die Stromleistung.',ok:'P_th = 1300 MW / 0,33 = 3940 MW.'}],
+'Verbrennungsmotor (Viertakt)':()=>[
+ {at:2,f:'Wie viele Kurbelwellenumdrehungen braucht ein Arbeitsspiel mit vier Takten?',a:['1 Umdrehung','2 Umdrehungen','4 Umdrehungen'],r:1,h:'Jeder Takt ist ein Hub des Kolbens: einmal runter oder einmal rauf.',ok:'Vier Takte sind zwei Umdrehungen.'},
+ {at:3,f:'M = 200 N·m, n = 3000 1/min. Was musst Du vor P = M · 2 · π · n zuerst tun?',a:['n in 1/s umrechnen: 3000 / 60 = 50','M in kN·m umrechnen','n mit 60 malnehmen'],r:0,h:'Watt heißt N·m je Sekunde.',ok:'n = 50 1/s, dann P = 62,8 kW.'}],
+'Wasserkraftwerke':()=>[
+ {at:2,f:'Die Fallhöhe H wird verdoppelt, alles andere bleibt. Was passiert mit der Leistung?',a:['Sie verdoppelt sich','Sie vervierfacht sich','Sie bleibt gleich'],r:0,h:'In P = ρ · g · H · Q · η steht H einfach als Faktor.',ok:'Doppelte Höhe, doppelte Leistung.'},
+ {at:3,f:'Pumpe 85 %, Turbine 88 %. Wie rechnest Du, was hin und zurück übrig bleibt?',a:['η = 0,85 · 0,88','η = 0,85 + 0,88','η = 0,88 − 0,85'],r:0,h:'Zwei Stufen nacheinander.',ok:'η = 0,85 · 0,88 ≈ 0,75, also rund 75 %.'}],
+'Photovoltaik':()=>[
+ {at:2,f:'Wie berechnest Du die Leistung der Module aus Fläche A, Einstrahlung G und Wirkungsgrad η?',a:['P = A · G · η','P = A · G / η','P = G / (A · η)'],r:0,h:'Mehr Fläche, mehr Sonne, besserer Wirkungsgrad: alles mehr Leistung.',ok:'P = 600 m² · 1000 W/m² · 0,20 = 120 kW.'},
+ {at:3,f:'Übers Jahr kommen 1000 kWh je m². Was ist Dein Rechenschritt für den Jahresertrag?',a:['E = 600 m² · 1000 kWh/m² · 0,20','E = 600 m² · 1000 kWh/m² / 0,20','E = 1000 kWh/m² / 600 m²'],r:0,h:'Wie bei der Leistung, nur mit der Jahreseinstrahlung.',ok:'E = 120 000 kWh im Jahr.'}],
+'Solarthermie':()=>[
+ {at:2,f:'300 kg Wasser sollen von 20 auf 40 °C erwärmt werden. Mit welcher Gleichung rechnest Du die Wärme?',a:['Q = m · c · ΔT','Q = A · G · η','Q = m · g · h'],r:0,h:'Es geht um Erwärmen von Wasser.',ok:'Q = 300 kg · 4,19 kJ/(kg·K) · 20 K = 25140 kJ.'},
+ {at:3,f:'Q = 25140 kJ, der Kollektor liefert 9,6 kW. Was ist Dein nächster Rechenschritt für die Zeit?',a:['t = Q / P','t = Q · P','t = P / Q'],r:0,h:'Leistung ist Energie pro Zeit.',ok:'t = 25140 kJ / 9,6 kW = 2619 s ≈ 44 min.'}],
+'Geothermie':()=>[
+ {at:2,f:'50 kg/s heißes Wasser kühlen um 40 K ab. Wie rechnest Du die Wärmeleistung?',a:['P_th = ṁ · c · ΔT','P_th = ṁ · g · h','P_th = ṁ / (c · ΔT)'],r:0,h:'Wie Q = m · c · ΔT, nur je Sekunde.',ok:'P_th = 50 kg/s · 4,19 kJ/(kg·K) · 40 K ≈ 8,4 MW.'},
+ {at:3,f:'Oberflächennah ist die Erde nur 10 bis 15 °C warm. Was braucht man, um damit zu heizen?',a:['Eine Wärmepumpe','Einen Kühlturm','Nichts, das reicht'],r:0,h:'Die Temperatur muss angehoben werden.',ok:'Eine Wärmepumpe hebt die Temperatur mit Strom an.'}],
+'Wärmedämmung':()=>[
+ {at:2,f:'Warum dämmt Mineralwolle so gut?',a:['Sie sperrt ruhende Luft ein','Sie ist besonders schwer','Sie spiegelt die Wärme zurück'],r:0,h:'Welcher Stoff leitet Wärme sehr schlecht, wenn er nicht strömen kann?',ok:'Ruhende Luft leitet kaum Wärme: λ ≈ 0,026 W/(m·K).'},
+ {at:4,f:'Die Ziegelwand bekommt 14 cm Dämmung. Was passiert mit der Wandtemperatur innen?',a:['Sie steigt','Sie sinkt','Sie bleibt gleich'],r:0,h:'Die Temperatur fällt nun vor allem in der Dämmschicht ab.',ok:'Sie steigt von 16,1 °C auf 19,2 °C.'}],
+'Wärmepumpe':()=>[
+ {at:2,f:'Der Verdichter presst das Gas zusammen. Was passiert dabei?',a:['Es wird heiß','Es wird kalt','Es wird flüssig'],r:0,h:'Denk an die Fahrradpumpe.',ok:'Es wird heiß, wie bei der Fahrradpumpe.'},
+ {at:6,f:'Die Heizung braucht 55 °C Vorlauf statt 35 °C. Was passiert mit der Leistungszahl ε?',a:['Sie steigt','Sie sinkt','Sie bleibt gleich'],r:1,h:'Die Wärmepumpe muss die Temperatur weiter anheben.',ok:'Sie sinkt von 4,7 auf 3,1: mehr Strom je kWh Wärme.'}],
+'Brennstoffzelle (Wasserstoff)':()=>[
+ {at:2,f:'Eine Zelle liefert nur 0,7 V. Wie bekommst Du mehr Spannung?',a:['Viele Zellen in Reihe stapeln','Mehr Wasserstoff in eine Zelle','Die Zelle größer bauen'],r:0,h:'Wie bei Batterien: Spannungen in Reihe addieren sich.',ok:'Viele Zellen in Reihe, ein Stack.'},
+ {at:3,f:'Was ist Dein nächster Rechenschritt für den Wirkungsgrad?',a:['η ≈ 0,7 V / 1,23 V','η ≈ 1,23 V / 0,7 V','η ≈ 1,23 V − 0,7 V'],r:0,h:'Tatsächliche Spannung im Verhältnis zur theoretischen.',ok:'η ≈ 0,7 V / 1,23 V = 0,57 = 57 %.'}],
+'Biogasanlage mit BHKW':()=>[
+ {at:2,f:'110 000 m³ Methan, Heizwert 9,97 kWh/m³. Wie rechnest Du die Energie?',a:['E = V · H_i','E = V / H_i','E = H_i / V'],r:0,h:'Heizwert ist Energie je m³.',ok:'E = 110 000 m³ · 9,97 kWh/m³ ≈ 1,1 Millionen kWh.'},
+ {at:3,f:'Im BHKW: η_el = 38 %, η_th = 45 %. Wie viel der Energie wird insgesamt genutzt?',a:['38 %','83 %','17 %'],r:1,h:'Strom und Wärme werden beide genutzt.',ok:'η_ges = η_el + η_th = 83 %.'}],
+'Gefährdungsbeurteilung':()=>[
+ {at:2,f:'Die Presse ohne Schutz: W = 3, S = 4. Wie groß ist das Risiko?',a:['R = 7','R = 12','R = 1'],r:1,h:'R = W · S',ok:'R = 3 · 4 = 12: rot, so darf nicht gearbeitet werden.'},
+ {at:3,f:'Ein Lichtvorhang senkt die Wahrscheinlichkeit auf W = 1. Was passiert mit der Schwere S?',a:['S sinkt auch','S bleibt bei 4','S steigt'],r:1,h:'Wenn doch etwas passiert, wären die Folgen anders?',ok:'S bleibt 4, aber R = 1 · 4 = 4 ist tragbar.'}],
+'STOP-Prinzip':()=>[
+ {at:1,f:'Was kommt in der Rangfolge der Schutzmaßnahmen zuerst?',a:['Atemschutzmasken verteilen','Die Gefahr beseitigen','Eine Betriebsanweisung schreiben'],r:1,h:'Am besten ist, wenn die Gefahr gar nicht erst da ist.',ok:'S wie Substitution: Gefahr beseitigen, PSA ganz zuletzt.'},
+ {at:2,f:'Das Lösemittel wird durch einen wässrigen Reiniger ersetzt. Welche Stufe ist das?',a:['S: Substitution','T: Technik','O: Organisation'],r:0,h:'Die Gefahr ist danach ganz weg.',ok:'S: Die Gefahr wird beseitigt.'}],
+'Sicherheitszeichen':()=>[
+ {at:2,f:'Ein runder, ganz blauer Kreis mit weißem Symbol. Was bedeutet er?',a:['Ein Verbot','Ein Gebot: Das musst Du tun','Eine Warnung'],r:1,h:'Rot rund verbietet. Blau ist das Gegenstück.',ok:'Gebotszeichen, z. B. Augenschutz benutzen.'},
+ {at:3,f:'Ein gelbes Dreieck mit schwarzem Rand. Was bedeutet es?',a:['Warnung vor einer Gefahr','Rettungsweg','Feuerlöscher'],r:0,h:'Die Form kennst Du aus dem Straßenverkehr.',ok:'Warnzeichen, z. B. Warnung vor elektrischer Spannung.'}],
+'Strom durch den Körper':()=>[
+ {at:2,f:'Ab welchem Strom verkrampfen die Muskeln, sodass man nicht mehr loslassen kann?',a:['Ab etwa 0,5 mA','Ab etwa 10 mA','Ab etwa 1 A'],r:1,h:'0,5 mA spürt man gerade als Kribbeln.',ok:'Ab etwa 10 mA verkrampfen die Muskeln.'},
+ {at:3,f:'Mit Schuhen kommen R_Ü = 10 000 Ω zu R_K = 1000 Ω dazu. Was ist Dein nächster Rechenschritt?',a:['I_K = 230 V / (1000 Ω + 10 000 Ω)','I_K = 230 V / 10 000 Ω','I_K = 230 V · 11 000 Ω'],r:0,h:'Beide Widerstände liegen in Reihe.',ok:'I_K = 230 V / 11 000 Ω = 21 mA.'}],
+'Schutzmaßnahmen & Schutzklassen':()=>[
+ {at:3,f:'Ein Gerät trägt das Zeichen Quadrat im Quadrat. Welche Schutzklasse ist das?',a:['I (Schutzleiter)','II (schutzisoliert)','III (Schutzkleinspannung)'],r:1,h:'Zwei Quadrate: doppelte Isolierung.',ok:'Schutzklasse II: schutzisoliert, ohne Schutzleiter.'},
+ {at:4,f:'Was sagt die zweite Ziffer im IP-Code, z. B. die 4 in IP54?',a:['Schutz gegen Wasser','Schutz gegen Staub','Die Schutzklasse'],r:0,h:'Die erste Ziffer steht für Staub und Berühren.',ok:'Die zweite Ziffer ist der Wasserschutz: 4 = Spritzwasser.'}],
+'Schutzleiter & RCD':()=>[
+ {at:1,f:'Die Fehlerschleife hat Z_s = 0,5 Ω. Wie groß ist der Fehlerstrom bei 230 V?',a:['115 A','460 A','46 A'],r:1,h:'I_k = U_0 / Z_s',ok:'I_k = 230 V / 0,5 Ω = 460 A: Die Sicherung fällt.'},
+ {at:2,f:'Ab welcher Differenz zwischen L und N schaltet ein RCD ab?',a:['30 mA','16 A','80 A'],r:0,h:'Er soll Menschen schützen, nicht Leitungen.',ok:'Ab 30 mA, spätestens nach 0,3 s.'}],
+'Fünf Sicherheitsregeln':()=>[
+ {at:2,f:'Der Hauptschalter steht auf AUS und ist gesichert. Darfst Du jetzt die Klemmen anfassen?',a:['Ja, der Schalter ist aus','Nein, erst Spannungsfreiheit messen','Ja, wenn das Schild hängt'],r:1,h:'Glaube nie dem Schalter.',ok:'Erst zweipolig messen: Regel 3.'},
+ {at:4,f:'Die Arbeit ist fertig. Welche Regel hebst Du zuerst auf?',a:['Regel 1: Freischalten','Regel 5: Abdeckung entfernen','Regel 3: Messen'],r:1,h:'Aufheben geht in umgekehrter Reihenfolge.',ok:'Rückwärts: Regel 5 zuerst, Regel 1 zuletzt.'}],
+'GHS-Gefahrenpiktogramme':()=>[
+ {at:1,f:'Auf dem Etikett steht „Achtung“. Was bedeutet das im Vergleich zu „Gefahr“?',a:['Eine geringere Gefahr','Eine schwerere Gefahr','Dasselbe'],r:0,h:'Es gibt zwei Stufen.',ok:'„Achtung“ für geringere, „Gefahr“ für schwere Gefahren.'},
+ {at:3,f:'Was beschreibt ein P-Satz wie P280?',a:['Die Gefahr','Wie man sich schützt','Den Hersteller'],r:1,h:'P steht für Precaution.',ok:'P-Sätze sagen, wie man sich schützt: Handschuhe und Augenschutz.'}],
+'Laborregeln':()=>[
+ {at:2,f:'Konzentrierte Säure soll verdünnt werden. Was kommt zuerst ins Gefäß?',a:['Die Säure','Das Wasser','Egal'],r:1,h:'Wenig Säure in viel Wasser verteilt die Mischungswärme.',ok:'Erst das Wasser, dann die Säure, nie umgekehrt.'},
+ {at:3,f:'Beim Arbeiten entstehen Dämpfe. Wo arbeitest Du?',a:['Am offenen Tisch','Im Abzug','Am offenen Fenster'],r:1,h:'Die Dämpfe sollen abgesaugt werden.',ok:'Im Abzug mit Frontschieber.'}],
+'Branddreieck':()=>[
+ {at:1,f:'Was braucht ein Feuer gleichzeitig?',a:['Brennstoff, Sauerstoff und Wärme','Nur Brennstoff','Brennstoff und Wind'],r:0,h:'Drei Seiten eines Dreiecks.',ok:'Brennstoff, Sauerstoff und Wärme über der Zündtemperatur.'},
+ {at:3,f:'Eine Löschdecke wird über die Wanne gelegt. Welche Seite fehlt dann?',a:['Die Wärme','Der Sauerstoff','Der Brennstoff'],r:1,h:'Die Decke schließt die Flammen von der Luft ab.',ok:'Der Sauerstoff: Das Feuer erstickt.'}],
+'Brandklassen & Löschmittel':()=>[
+ {at:1,f:'Benzin brennt. Welche Brandklasse ist das?',a:['A','B','D'],r:1,h:'A sind feste Stoffe mit Glut, D sind Metalle.',ok:'Klasse B: brennbare Flüssigkeiten wie Benzin, Öl, Lack.'},
+ {at:4,f:'Im Serverraum brennt es. Welcher Löscher hinterlässt keine Rückstände?',a:['ABC-Pulver','CO₂-Löscher','Wasser'],r:1,h:'Das Löschmittel soll einfach verfliegen.',ok:'CO₂: rückstandsfrei und für elektrische Anlagen geeignet.'}],
+'Brand löschen':()=>[
+ {at:1,f:'In der Werkstatt brennt ein Abfallbehälter. Was tust Du zuerst?',a:['Sofort zum Feuerlöscher rennen','Ruhe bewahren und den Brand melden','Ein Fenster öffnen'],r:1,h:'Erst Menschen, dann Sachen.',ok:'Ruhe bewahren, melden, in Sicherheit bringen, dann löschen.'},
+ {at:3,f:'Wie setzt Du den Feuerlöscher richtig ein?',a:['Wind im Rücken, von vorn und unten','Gegen den Wind, von oben','In die Flammenspitzen zielen'],r:0,h:'Rauch und Hitze sollen von Dir weg ziehen.',ok:'Wind im Rücken, von vorn nach hinten, von unten nach oben.'}],
+'Länge ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Fläche ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Volumen ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Masse ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Dichte ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Zeit ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Geschwindigkeit ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Kraft ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Druck ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Energie ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Leistung ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Temperatur ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Winkel ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Währung ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}]};
 /* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
