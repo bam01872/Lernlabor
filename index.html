@@ -18276,7 +18276,103 @@ const EXQ={
  {at:4,f:'Für den Luftverbrauch: Mit welchem Druck rechnest Du?',a:['Absolut: p_e + 1 bar','Nur der Überdruck p_e','Nur 1 bar'],r:0,h:'Angesaugt wird Luft bei Umgebungsdruck.',ok:'Faktor (p_e + p_amb) / p_amb.'}],
 'Förderband für Schüttgut: Volumenstrom und Masse':()=>[
  {at:2,f:'Wie rechnest Du den Volumenstrom des Bandes?',a:['Q = v · A','Q = v / A','Q = A / v'],r:0,h:'Pro Sekunde wandert ein Stück Querschnitt der Länge v vorbei.',ok:'Q = v · A.'},
- {at:4,f:'Der Volumenstrom sinkt um 5 %. Wie rechnest Du den neuen Massenstrom?',a:['Mal 0,95','Mal 1,05','Minus 5 t/h'],r:0,h:'Es bleiben 95 % übrig.',ok:'ṁ_neu = ṁ · 0,95.'}]};
+ {at:4,f:'Der Volumenstrom sinkt um 5 %. Wie rechnest Du den neuen Massenstrom?',a:['Mal 0,95','Mal 1,05','Minus 5 t/h'],r:0,h:'Es bleiben 95 % übrig.',ok:'ṁ_neu = ṁ · 0,95.'}],
+'Hochbehälter befüllen: Pumpe und Motor':()=>[
+ {at:2,f:'Die Pumpe hat η_P = 65 %. Wie rechnest Du die Leistung an der Pumpenwelle?',a:['P_Pumpe = P_Hub / η_P','P_Pumpe = P_Hub · η_P','P_Pumpe = P_Hub − η_P'],r:0,h:'In die Pumpe muss mehr hinein, als im Wasser ankommt.',ok:'Nutzen durch Wirkungsgrad ergibt den Aufwand.'},
+ {at:5,f:'Der Motor läuft 3 h. Wie rechnest Du die elektrische Energie?',a:['W = P_el · t','W = P_el / t','W = t / P_el'],r:0,h:'Je länger er läuft, desto mehr Energie.',ok:'W = P_el · t, kW mal h ergibt kWh.'}],
+'Hydraulikpresse: Leistung, Kraft, Geschwindigkeit':()=>[
+ {at:1,f:'Womit rechnest Du die Leistung der Hydraulik?',a:['P = Q · p · η','P = p / Q · η','P = Q / p · η'],r:0,h:'Mehr Öl pro Sekunde und mehr Druck: beides erhöht die Leistung.',ok:'P = Q · p · η, Volumenstrom mal Druck mal Wirkungsgrad.'},
+ {at:4,f:'Wie stellst Du P = F · v nach v um?',a:['v = P / F','v = F / P','v = P · F'],r:0,h:'Teile beide Seiten durch F.',ok:'v = P / F, Watt durch Newton ergibt m/s.'}],
+'Anhänger beladen: Masse der Rolle und Schwerpunkt':()=>[
+ {at:1,f:'Die Rolle ist innen hohl. Wie rechnest Du ihr Volumen?',a:['V = (D² − d²) · π / 4 · h','V = D² · π / 4 · h','V = (D − d)² · π / 4 · h'],r:0,h:'Großer Kreis minus das Loch, mal Höhe.',ok:'Hohlzylinder: (D² − d²) · π / 4 · h.'},
+ {at:6,f:'Wie stellst Du die Momentengleichung nach dem Abstand l um?',a:['l = Σ(F · l) / F_ges','l = F_ges / Σ(F · l)','l = Σ(F · l) · F_ges'],r:0,h:'Links steht F_ges · l. Teile durch F_ges.',ok:'l = Σ(F · l) / F_ges.'}],
+'Brückenkran mit Blechrolle: Seilspannung und Auflagerkräfte':()=>[
+ {at:3,f:'Du willst F_B berechnen. Wo legst Du den Drehpunkt hin?',a:['In Auflager A','In Auflager B','In die Mitte des Trägers'],r:0,h:'Die unbekannte Kraft, die Du nicht brauchst, soll aus der Rechnung fallen.',ok:'In A: Dann hat F_A keinen Hebelarm.'},
+ {at:5,f:'F_B ist bekannt. Was ist Dein nächster Schritt für F_A?',a:['Alle Lasten nach unten minus F_B','F_A = F_B','F_B minus alle Lasten'],r:0,h:'Beide Auflager tragen zusammen alle Lasten.',ok:'F_A = ΣF − F_B.'}],
+'Notstromaggregat: Wirkungsgrad':()=>[
+ {at:1,f:'Wie rechnest Du aus dem Dieselverbrauch die zugeführte Leistung?',a:['P_zu = ṁ · H_i','P_zu = ṁ / H_i','P_zu = H_i / ṁ'],r:0,h:'Mehr Diesel pro Stunde und mehr Energie pro kg: beides erhöht P_zu.',ok:'Massenstrom mal Heizwert.'},
+ {at:2,f:'Wie rechnest Du den Wirkungsgrad?',a:['η = P_el / P_zu','η = P_zu / P_el','η = P_zu − P_el'],r:0,h:'Nutzen durch Aufwand. η ist immer kleiner als 1.',ok:'η = P_el / P_zu.'}],
+'Notstromdiesel im Probelauf: Wirkungsgrad':()=>[
+ {at:3,f:'Die Energie ist bekannt. Was ist Dein nächster Rechenschritt?',a:['P_zu = Q / t mit t = 600 s','P_zu = Q · t mit t = 600 s','P_zu = Q / t mit t = 10'],r:0,h:'Leistung ist Energie pro Zeit, die Zeit in Sekunden.',ok:'P_zu = Q / t, 10 min = 600 s.'},
+ {at:5,f:'η ist etwa 0,34. Welcher Teil der Energie geht als Wärme verloren?',a:['Etwa zwei Drittel','Etwa ein Drittel','Etwa ein Zehntel'],r:0,h:'Verlust = 1 − η.',ok:'Etwa zwei Drittel, 1 − 0,34 = 0,66.'}],
+'Energiespeicher: Wirkungsgradkette':()=>[
+ {at:1,f:'Lader, Akku und Wechselrichter liegen hintereinander. Wie rechnest Du den Gesamtwirkungsgrad?',a:['η₁ · η₂ · η₃','η₁ + η₂ + η₃','Mittelwert der drei'],r:0,h:'Jede Stufe gibt nur ihren Anteil vom Anteil weiter.',ok:'Multiplizieren: η_ges = η₁ · η₂ · η₃.'},
+ {at:5,f:'Der Motor braucht 8 kW. Wie rechnest Du die Laufzeit?',a:['t = E_nutz / P','t = P / E_nutz','t = E_nutz · P'],r:0,h:'kWh durch kW ergibt Stunden.',ok:'t = E_nutz / P.'}],
+'Hebebühne mit Drehstromantrieb: Stromaufnahme':()=>[
+ {at:2,f:'Die Hubarbeit ist bekannt. Was ist Dein nächster Rechenschritt?',a:['P_ab = W / t','P_ab = W · t','P_ab = t / W'],r:0,h:'Leistung ist Arbeit pro Zeit.',ok:'P_ab = W / t, J/s sind Watt.'},
+ {at:4,f:'Wie stellst Du P = √3 · U · I · cos φ nach I um?',a:['I = P / (1,732 · U · cos φ)','I = P · 1,732 · U · cos φ','I = 1,732 · U · cos φ / P'],r:0,h:'Teile durch alles, was neben I steht. √3 ≈ 1,732.',ok:'I = P / (√3 · U · cos φ), mit √3 ≈ 1,732.'}],
+'Seilwinde im Lager: Hubleistung und Energie':()=>[
+ {at:3,f:'Die Winde hat η = 75 %. Was ist Dein nächster Rechenschritt?',a:['P_zu = P_ab / η','P_zu = P_ab · η','P_zu = P_ab − η'],r:0,h:'Wegen der Verluste muss mehr hinein, als herauskommt.',ok:'Durch η teilen.'},
+ {at:4,f:'Wie rechnest Du die Energie für 60 Hübe zu je 15 s?',a:['W = P_zu · t · n','W = P_zu · n / t','W = P_zu · t'],r:0,h:'Energie pro Hub, dann mal Anzahl.',ok:'W = P_zu · t · n.'}],
+'Elektrokarren auf der Rampe: Steigung, Hubarbeit, Energie':()=>[
+ {at:1,f:'Wie rechnest Du die Steigung der Rampe?',a:['h / l · 100 %','l / h · 100 %','h · l'],r:0,h:'Steigung: Höhe bezogen auf die waagerechte Länge.',ok:'Steigung = h / l · 100 %.'},
+ {at:3,f:'Welche Strecke setzt Du für die Hubarbeit ein?',a:['Die Höhe h = 2 m','Die Rampenlänge 18 m','Beide zusammen, 20 m'],r:0,h:'Gegen die Schwerkraft zählt nur, wie weit es nach oben geht.',ok:'Nur die Höhe: W = F_ges · h.'}],
+'Kohlekraftwerk: Brennstoffbedarf und Verluste':()=>[
+ {at:1,f:'η = 0,36. Wie rechnest Du die zugeführte Leistung?',a:['P_zu = P_el / η','P_zu = P_el · η','P_zu = η / P_el'],r:0,h:'Der Aufwand ist größer als der Nutzen.',ok:'P_zu = P_el / η.'},
+ {at:2,f:'Wie stellst Du P_zu = ṁ · H_i nach ṁ um?',a:['ṁ = P_zu / H_i','ṁ = P_zu · H_i','ṁ = H_i / P_zu'],r:0,h:'Teile beide Seiten durch H_i.',ok:'ṁ = P_zu / H_i.'}],
+'Biogas-BHKW: Strom und Wärme aus Substrat':()=>[
+ {at:2,f:'Die Methanmenge ist bekannt. Wie rechnest Du die Energie darin?',a:['E = V_CH4 · H_i','E = V_CH4 / H_i','E = H_i / V_CH4'],r:0,h:'m³ mal kWh pro m³ ergibt kWh.',ok:'E = V_CH4 · H_i.'},
+ {at:4,f:'Wie rechnest Du die nutzbare Wärme?',a:['W_th = E · η_th','W_th = W_el · η_th','W_th = E − W_el'],r:0,h:'Der Wärmewirkungsgrad bezieht sich auf die Methanenergie.',ok:'W_th = E · η_th.'}],
+'Kernkraftwerk: Brennstoffumsatz und Massendefekt':()=>[
+ {at:1,f:'η = 0,32. Welche Wärmeleistung muss der Reaktor liefern?',a:['P_th = P_el / η','P_th = P_el · η','P_th = P_el − η'],r:0,h:'Der Reaktor liefert mehr, als als Strom herauskommt.',ok:'P_th = P_el / η.'},
+ {at:4,f:'Wie stellst Du E = Δm · c² nach Δm um?',a:['Δm = E / c²','Δm = E · c²','Δm = c² / E'],r:0,h:'Teile beide Seiten durch c².',ok:'Δm = E / c².'}],
+'Windkraftanlage: Leistung und Windverhältnisse':()=>[
+ {at:2,f:'Mit welcher Formel rechnest Du die Rotorfläche?',a:['A = π · D² / 4','A = π · D','A = π · D²'],r:0,h:'Der Rotor überstreicht eine Kreisfläche.',ok:'A = π · D² / 4.'},
+ {at:5,f:'Der Wind weht doppelt so schnell. Wie viel Leistung steckt dann rechnerisch darin?',a:['8-mal so viel','2-mal so viel','4-mal so viel'],r:0,h:'v steht hoch drei in der Formel.',ok:'2³ = 8.'}],
+'Tagesspeicherbecken: Energieinhalt und Laufzeit':()=>[
+ {at:2,f:'Der Wirkungsgrad ist 0,78. Was ist Dein nächster Rechenschritt?',a:['E_el = η · E','E_el = E / η','E_el = E − η'],r:0,h:'Nutzbar ist nur ein Anteil der Lageenergie.',ok:'E_el = η · E.'},
+ {at:5,f:'Ein Haushalt braucht 9 kWh am Tag. Wie rechnest Du die Zahl der Haushalte?',a:['E_el / 9 kWh, dann abrunden','E_el / 9 kWh, dann aufrunden','E_el · 9 kWh'],r:0,h:'Nur volle Tagesmengen zählen.',ok:'E_el / 9 kWh und abrunden.'}],
+'Treibgasflasche: Heizwert und Nutzenergie':()=>[
+ {at:2,f:'Wie rechnest Du MJ in kWh um?',a:['Durch 3,6','Mal 3,6','Durch 3600'],r:0,h:'1 kWh = 3,6 MJ.',ok:'Durch 3,6.'},
+ {at:5,f:'Der Motor nutzt 22 %. Wie rechnest Du die Nutzarbeit?',a:['W = η · Q','W = Q / η','W = Q − η'],r:0,h:'Nutzbar ist nur ein Anteil der Brennstoffenergie.',ok:'W = η · Q.'}],
+'LED-Meldeleuchte am Schaltschrank: Vorwiderstand':()=>[
+ {at:1,f:'Die LED braucht 2 V. Welche Spannung bleibt für den Vorwiderstand?',a:['U_R = U − U_F','U_R = U + U_F','U_R = U_F'],r:0,h:'In Reihe teilt sich die Spannung auf.',ok:'U_R = U − U_F.'},
+ {at:3,f:'Was ist Dein nächster Rechenschritt für R?',a:['R = U_R / I mit I = 0,01 A','R = U_R / I mit I = 10 A','R = U_R · I'],r:0,h:'Ohmsches Gesetz, Strom in Ampere.',ok:'R = U_R / I, 10 mA = 0,01 A.'}],
+'Kupferdrahtspule: Widerstand und Heizleistung':()=>[
+ {at:1,f:'Welche Querschnittsfläche hat der runde Draht?',a:['A = π · d² / 4','A = π · d','A = d²'],r:0,h:'Der Querschnitt ist ein Kreis.',ok:'A = π · d² / 4.'},
+ {at:3,f:'Wie rechnest Du den Drahtwiderstand?',a:['R = ρ · l / A','R = ρ · A / l','R = A / (ρ · l)'],r:0,h:'Länger und dünner heißt mehr Widerstand.',ok:'R = ρ · l / A.'}],
+'Heizlüfter mit zwei Stufen: Leistung und Strom':()=>[
+ {at:2,f:'In Stufe 1 liegt nur R₁ an 230 V. Wie rechnest Du den Strom?',a:['I₁ = U / R₁','I₁ = U · R₁','I₁ = R₁ / U'],r:0,h:'Ohmsches Gesetz.',ok:'I₁ = U / R₁.'},
+ {at:3,f:'In Stufe 2 liegen R₁ und R₂ parallel. Wie rechnest Du R_ges?',a:['R₁ · R₂ / (R₁ + R₂)','R₁ + R₂','R₁ · R₂'],r:0,h:'Parallel wird der Gesamtwiderstand kleiner.',ok:'Produkt durch Summe.'}],
+'Mehrfachsteckdose: Strom und Sicherung':()=>[
+ {at:2,f:'Alle drei Geräte laufen gleichzeitig. Wie rechnest Du die Gesamtleistung?',a:['Alle Leistungen addieren','Mittelwert bilden','Die größte Leistung nehmen'],r:0,h:'Jedes Gerät braucht seine Leistung zusätzlich.',ok:'P_ges = P₁ + P₂ + P₃.'},
+ {at:4,f:'Die Sicherung hat 16 A. Wie rechnest Du die höchste erlaubte Leistung?',a:['230 V · 16 A','230 V / 16 A','16 A / 230 V'],r:0,h:'P = U · I.',ok:'P_max = 230 V · 16 A.'}],
+'Heizstab am Netz: Effektivwert und Scheitelwert':()=>[
+ {at:1,f:'Wie stellst Du P = U² / R nach R um?',a:['R = U² / P','R = P / U²','R = U² · P'],r:0,h:'Mal R, dann durch P.',ok:'R = U² / P.'},
+ {at:3,f:'230 V ist der Effektivwert. Wie rechnest Du den Scheitelwert û?',a:['û = U_eff · √2','û = U_eff / √2','û = U_eff · 2'],r:0,h:'Die Spitze ist höher als der Effektivwert, aber nicht doppelt so hoch.',ok:'û = U_eff · √2.'}],
+'Gabelstapler-Batterie laden: Energie und Kosten':()=>[
+ {at:1,f:'Wie rechnest Du aus 24 V und 300 Ah die Energie im Akku?',a:['E = U · C','E = C / U','E = U / C'],r:0,h:'V mal Ah ergibt Wh.',ok:'E = U · C.'},
+ {at:2,f:'Der Lader hat η = 82 %. Wie viel Energie muss aus dem Netz kommen?',a:['E_Netz = E / η','E_Netz = E · η','E_Netz = E − η'],r:0,h:'Aus dem Netz muss mehr kommen, als im Akku landet.',ok:'E_Netz = E / η.'}],
+'Heizpatronen im Salzbad: Stern- und Dreieckschaltung':()=>[
+ {at:1,f:'Im Stern: Welche Spannung liegt an einer Patrone?',a:['400 V / √3','400 V','400 V · √3'],r:0,h:'Im Stern liegt die Patrone zwischen Außenleiter und Sternpunkt.',ok:'U_Str = 400 V / √3.'},
+ {at:5,f:'Im Dreieck liegt jede Patrone an 400 V. Wie ändert sich die Leistung gegenüber dem Stern?',a:['Dreimal so groß','Gleich groß','√3-mal so groß'],r:0,h:'P = U² / R, und die Spannung ist √3-mal größer.',ok:'(√3)² = 3: dreimal so groß.'}],
+'Verlängerungskabel am Heizlüfter: Spannungsfall':()=>[
+ {at:2,f:'Das Kabel ist 25 m lang. Welche Länge setzt Du für den Leitungswiderstand ein?',a:['50 m','25 m','12,5 m'],r:0,h:'Der Strom fließt hin und wieder zurück.',ok:'Hin- und Rückleiter: 2 · 25 m = 50 m.'},
+ {at:4,f:'R_L ist bekannt. Was ist Dein nächster Rechenschritt?',a:['ΔU = R_L · I','ΔU = R_L / I','ΔU = I / R_L'],r:0,h:'Ohmsches Gesetz an der Leitung.',ok:'ΔU = R_L · I.'}],
+'NTC-Fühler im Spannungsteiler':()=>[
+ {at:2,f:'NTC und R₂ liegen in Reihe. Wie rechnest Du R_ges?',a:['R₁ + R₂','R₁ · R₂ / (R₁ + R₂)','R₁ − R₂'],r:0,h:'In Reihe addieren sich die Widerstände.',ok:'R_ges = R₁ + R₂.'},
+ {at:4,f:'Der Strom ist bekannt. Wie rechnest Du die Spannung an R₂?',a:['U₂ = I · R₂','U₂ = I / R₂','U₂ = R₂ / I'],r:0,h:'Ohmsches Gesetz an R₂.',ok:'U₂ = I · R₂.'}],
+'Zwei Heizstäbe parallel: Stromaufteilung':()=>[
+ {at:1,f:'Was ist Dein erster Rechenschritt?',a:['R_ges = U / I_ges','R_ges = U · I_ges','R_ges = I_ges / U'],r:0,h:'Ohmsches Gesetz mit Gesamtspannung und Gesamtstrom.',ok:'R_ges = U / I_ges.'},
+ {at:3,f:'Jeder Stab liegt an 24 V. Wie rechnest Du P₁?',a:['P₁ = U² / R₁','P₁ = U · R₁','P₁ = R₁ / U²'],r:0,h:'Spannung und Widerstand sind bekannt.',ok:'P₁ = U² / R₁.'}],
+'Wechselstromzähler am Trockenofen: Leistung und Widerstände':()=>[
+ {at:1,f:'Wie rechnest Du aus den Umdrehungen die Energie?',a:['W = n / c','W = n · c','W = c / n'],r:0,h:'c Umdrehungen sind eine kWh.',ok:'W = n / c.'},
+ {at:4,f:'Drei gleiche Widerstände parallel ergeben R. Wie groß ist einer?',a:['R₁ = 3 · R','R₁ = R / 3','R₁ = R'],r:0,h:'Parallel ist der Gesamtwiderstand kleiner als jeder einzelne.',ok:'R₁ = 3 · R.'}],
+'Hallenbeleuchtung: LED statt Halogen':()=>[
+ {at:1,f:'Wie rechnest Du die Energie aller Halogenstrahler pro Jahr?',a:['30 · 250 W · 3000 h','250 W · 3000 h','30 · 250 W / 3000 h'],r:0,h:'Alle Strahler zusammen, mal Brenndauer.',ok:'W = n · P · t.'},
+ {at:7,f:'Die Umrüstung kostet 30 · 110 €. Die Ersparnis pro Jahr ist bekannt. Wie rechnest Du die Amortisationszeit?',a:['Investition / Ersparnis','Ersparnis / Investition','Investition · Ersparnis'],r:0,h:'Wie viele Jahre Ersparnis braucht es, bis die Kosten bezahlt sind?',ok:'Investition / Ersparnis ergibt die Jahre.'}],
+'Steuertransformator: Windungen, Ströme, Leistung':()=>[
+ {at:1,f:'Wie rechnest Du das Übersetzungsverhältnis ü?',a:['ü = U₁ / U₂','ü = U₂ / U₁','ü = U₁ · U₂'],r:0,h:'Eingang durch Ausgang.',ok:'ü = U₁ / U₂.'},
+ {at:5,f:'Der Trafo hat η = 90 %. Wie rechnest Du die aufgenommene Leistung?',a:['P_zu = P_ab / η','P_zu = P_ab · η','P_zu = P_ab − η'],r:0,h:'Er nimmt mehr auf, als er abgibt.',ok:'P_zu = P_ab / η.'}],
+'Trockenschrank mit drei Heizstäben':()=>[
+ {at:1,f:'Was fasst Du zuerst zusammen?',a:['R₂ und R₃, den Parallelblock','R₁ und R₂','Alle drei einfach addieren'],r:0,h:'Erst den Block ersetzen, dann bleibt eine Reihe.',ok:'Zuerst den Parallelblock R₂₃.'},
+ {at:6,f:'Der Strom ist bekannt. Wie rechnest Du die Spannung am Parallelblock?',a:['U₂₃ = I · R₂₃','U₂₃ = I · R_ges','U₂₃ = U / R₂₃'],r:0,h:'Der ganze Strom fließt durch den Block.',ok:'U₂₃ = I · R₂₃.'}],
+'Lastkreis mit vier Widerständen':()=>[
+ {at:3,f:'R₂₃ ist bekannt. Wie rechnest Du jetzt den Gesamtwiderstand?',a:['R₁ + R₂₃ + R₄','R₁ + R₂ + R₃ + R₄','R₂₃ · R₄'],r:0,h:'Jetzt liegt alles in Reihe.',ok:'R_ges = R₁ + R₂₃ + R₄.'},
+ {at:7,f:'U₂₃ ist bekannt. Was ist Dein nächster Rechenschritt für I₂?',a:['I₂ = U₂₃ / R₂','I₂ = U / R₂','I₂ = I · R₂'],r:0,h:'An R₂ liegt nur die Spannung des Blocks.',ok:'I₂ = U₂₃ / R₂.'}],
+'Gruppenschaltung mit vier Widerständen':()=>[
+ {at:1,f:'Was rechnest Du zuerst?',a:['R₁ + R₂ in Zweig A','R₁ · R₂ / (R₁ + R₂)','R₁ + R₃'],r:0,h:'In jedem Zweig liegen zwei Widerstände in Reihe.',ok:'Zweig A: R₁₂ = R₁ + R₂.'},
+ {at:7,f:'Welche Spannung liegt an Zweig A?',a:['Die vollen 12 V','6 V','Gar keine'],r:0,h:'Die Zweige liegen parallel an der Quelle.',ok:'Volle 12 V.'}]};
 /* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
