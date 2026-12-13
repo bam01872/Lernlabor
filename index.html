@@ -18117,7 +18117,70 @@ const EXQ={
  {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
 'Währung ⇄':()=>[
  {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
- {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}]};
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Prozentrechnung':()=>[
+ {at:2,f:'Wie viel sind 12 % von 250 €? Was ist Dein nächster Rechenschritt?',a:['W = 250 € · 12 / 100','W = 250 € / 12 · 100','W = 250 € · 12'],r:0,h:'Prozent heißt „von hundert“.',ok:'W = 250 € · 12 / 100 = 30 €.'},
+ {at:3,f:'Mit welchem Faktor kommst Du direkt zum Preis nach 12 % Rabatt?',a:['250 € · 0,12','250 € · 0,88','250 € · 1,12'],r:1,h:'Du zahlst 100 % − 12 %.',ok:'250 € · 0,88 = 220 €.'}],
+'Dreisatz (proportional & umgekehrt)':()=>[
+ {at:1,f:'3 Paletten kosten 240 €. Was ist Dein erster Rechenschritt für 7 Paletten?',a:['Auf 1 Palette schließen: 240 € / 3','240 € · 7','240 € / 7'],r:0,h:'Immer erst auf die Einheit schließen.',ok:'1 Palette kostet 80 €.'},
+ {at:3,f:'4 Pumpen leeren ein Becken in 6 h. Wie lange brauchen 3 Pumpen?',a:['4,5 h','8 h','6 h'],r:1,h:'Weniger Pumpen, mehr Zeit. 1 Pumpe bräuchte 4 · 6 h.',ok:'24 h / 3 = 8 h: umgekehrt proportional.'}],
+'Grundrechenregeln':()=>[
+ {at:1,f:'20 + 6 · 24: Wie viele Schrauben sind es richtig?',a:['624','164','150'],r:1,h:'Punkt vor Strich.',ok:'Erst 6 · 24 = 144, dann 20 + 144 = 164.'},
+ {at:2,f:'Was ergibt 2 · 3²?',a:['36','18','12'],r:1,h:'Potenz vor Punkt.',ok:'2 · 9 = 18, nicht (2 · 3)² = 36.'}],
+'Bruchrechnung':()=>[
+ {at:2,f:'1 / 2 + 1 / 3: Was ist Dein nächster Rechenschritt?',a:['Oben und unten addieren: 2 / 5','Auf Sechstel erweitern: 3 / 6 + 2 / 6','Die Nenner malnehmen: 1 / 6'],r:1,h:'Addieren geht nur mit gleichem Nenner.',ok:'3 / 6 + 2 / 6 = 5 / 6.'},
+ {at:3,f:'Was ergibt 2 / 3 · 3 / 4?',a:['6 / 12 = 1 / 2','5 / 7','8 / 9'],r:0,h:'Zähler mal Zähler, Nenner mal Nenner.',ok:'2 · 3 / (3 · 4) = 6 / 12 = 1 / 2.'}],
+'Negative Zahlen':()=>[
+ {at:1,f:'Von −5 °C auf +3 °C: Um wie viel ist es wärmer geworden?',a:['2 K','8 K','−2 K'],r:1,h:'Zähle die Schritte auf dem Zahlenstrahl, über die Null hinweg.',ok:'3 − (−5) = 3 + 5 = 8 K.'},
+ {at:2,f:'Was ergibt (−3) · (−4)?',a:['−12','12','−7'],r:1,h:'Gleiche Vorzeichen beim Malnehmen.',ok:'Minus mal Minus gibt Plus: 12.'}],
+'Runden und Überschlag':()=>[
+ {at:1,f:'13,5648 auf eine Nachkommastelle runden. Was kommt heraus?',a:['13,5','13,6','14,0'],r:1,h:'Schau auf die erste Ziffer, die wegfällt.',ok:'Die nächste Ziffer ist 6, also aufrunden: 13,6.'},
+ {at:3,f:'Überschlag: 38 · 21 ist ungefähr …',a:['80','800','8000'],r:1,h:'Runde auf 40 · 20.',ok:'40 · 20 = 800. Der Rechner zeigt 798, passt.'}],
+'Diagramme lesen':()=>[
+ {at:2,f:'Q1 hatte 48 MWh, das ganze Jahr 156 MWh. Was ist Dein Rechenschritt für den Anteil von Q1?',a:['48 / 156 · 100 %','156 / 48 · 100 %','48 · 156 / 100 %'],r:0,h:'Anteil = Teil durch Ganzes.',ok:'48 / 156 · 100 % = 30,8 %.'},
+ {at:3,f:'Die y-Achse beginnt bei 40 statt bei 0. Was passiert?',a:['Unterschiede wirken größer','Unterschiede wirken kleiner','Nichts ändert sich'],r:0,h:'Von den Balken wird unten ein großes Stück abgeschnitten.',ok:'Kleine Unterschiede sehen riesig aus.'}],
+'Funktionen: Gerade & Parabel':()=>[
+ {at:2,f:'Bei 10 Teilen 105 €, bei 40 Teilen 180 €. Was ist Dein Rechenschritt für die Steigung?',a:['m = (180 − 105) / (40 − 10)','m = (40 − 10) / (180 − 105)','m = 180 / 40'],r:0,h:'Steigung = Δy / Δx',ok:'m = 75 € / 30 = 2,50 € je Teil.'},
+ {at:3,f:'Bei y = a · x² verdoppelt sich x. Was passiert mit y?',a:['Es verdoppelt sich','Es vervierfacht sich','Es halbiert sich'],r:1,h:'2² = ?',ok:'y wird viermal so groß.'}],
+'Flächen und Körper':()=>[
+ {at:2,f:'Ring mit D = 60 mm und d = 50 mm. Was ist Dein nächster Rechenschritt?',a:['A = π / 4 · (60² − 50²) mm²','A = π / 4 · (60 − 50)² mm²','A = π / 4 · (60² + 50²) mm²'],r:0,h:'Großer Kreis minus kleiner Kreis.',ok:'Erst quadrieren, dann subtrahieren: A = 863,9 mm².'},
+ {at:3,f:'A = 863,9 mm², L = 2 m. Was musst Du vor V = A · L tun?',a:['Die Länge in mm umrechnen: 2 m = 2000 mm','Die Fläche quadrieren','Durch 4 teilen'],r:0,h:'Die Einheiten müssen zusammenpassen.',ok:'V = 863,9 mm² · 2000 mm = 1,728 dm³.'}],
+'Messreihe auswerten':()=>[
+ {at:1,f:'Die Messpunkte liegen nicht genau auf einer Linie. Wie zeichnest Du?',a:['Punkt für Punkt verbinden','Eine Ausgleichsgerade durch die Mitte der Punktwolke','Nur den ersten und letzten Punkt verbinden'],r:1,h:'Messwerte streuen zufällig.',ok:'Ausgleichsgerade: Punkte gleichmäßig darüber und darunter.'},
+ {at:3,f:'Drei Messungen: 19,9 N, 20,1 N und 20,0 N. Wie groß ist der Mittelwert?',a:['20,0 N','60,0 N','0,2 N'],r:0,h:'Summe durch Anzahl.',ok:'60,0 N / 3 = 20,0 N.'}],
+'Formeln umstellen (Formeldreieck)':()=>[
+ {at:2,f:'U = R · I. Wie stellst Du nach R um?',a:['R = U · I','R = U / I','R = I / U'],r:1,h:'Im Dreieck steht U oben. R abdecken.',ok:'R = U / I = 12 V / 0,5 A = 24 Ω.'},
+ {at:3,f:'F = p · π · d² / 4 soll nach d umgestellt werden. Was ist Dein erster Schritt?',a:['Beide Seiten mal 4','Die Wurzel ziehen','Beide Seiten durch d teilen'],r:0,h:'Rückwärts zur Rechenreihenfolge: Das Teilen durch 4 kam zuletzt.',ok:'Erst · 4, dann : (p · π), zuletzt die Wurzel.'}],
+'Lineare Gleichungen lösen':()=>[
+ {at:1,f:'2,5 · x + 80 = 330. Was ist Dein erster Schritt?',a:['Auf beiden Seiten − 80','Auf beiden Seiten : 2,5','Nur links − 80'],r:0,h:'Erst die Zahl ohne x wegschaffen, und zwar auf beiden Seiten.',ok:'2,5 · x = 250, dann : 2,5 ergibt x = 100.'},
+ {at:3,f:'5x − 2 = 2x + 7. Wie bringst Du die x auf eine Seite?',a:['Beide Seiten − 2x','Beide Seiten + 2x','Beide Seiten : x'],r:0,h:'Rechts soll das 2x verschwinden.',ok:'3x − 2 = 7, also 3x = 9 und x = 3.'}],
+'Ausmultiplizieren & Ausklammern':()=>[
+ {at:1,f:'Wie viele Teilprodukte entstehen bei (x + 3) · (x + 2)?',a:['2','3','4'],r:2,h:'Jeder Summand der ersten Klammer mal jeden der zweiten.',ok:'Vier: x · x, x · 3, 2 · x und 2 · 3.'},
+ {at:2,f:'12x² + 8x: Welchen Faktor klammerst Du aus?',a:['4x','12x','8x'],r:0,h:'Was steckt in beiden Gliedern? Größte gemeinsame Zahl und x.',ok:'12x² + 8x = 4x · (3x + 2).'}],
+'Spannweite, Varianz & Standardabweichung':()=>[
+ {at:1,f:'Die Werte: 20,02, 19,98, 20,02, 20,06, 19,97 mm. Was ist Dein Rechenschritt für die Spannweite?',a:['R = 20,06 mm − 19,97 mm','R = 20,06 mm − 20,01 mm','R = 20,02 mm − 19,98 mm'],r:0,h:'Größter minus kleinster Wert.',ok:'R = 0,09 mm.'},
+ {at:3,f:'Die Varianz ist s² = 0,0013 mm². Wie kommst Du zur Standardabweichung?',a:['Die Wurzel ziehen','Quadrieren','Durch n teilen'],r:0,h:'Die Einheit soll wieder mm sein.',ok:'s = √(0,0013 mm²) = 0,036 mm.'}],
+'Normalverteilung':()=>[
+ {at:2,f:'Was gibt die Fläche unter der Glockenkurve an?',a:['Die Wahrscheinlichkeit','Den Mittelwert','Die Streuung'],r:0,h:'Die ganze Fläche ist 100 %.',ok:'Die Fläche zwischen zwei Grenzen ist der Anteil der Werte dort.'},
+ {at:3,f:'μ = 20,00 mm, σ = 0,03 mm. Was ist Dein Rechenschritt für den z-Wert von 20,06 mm?',a:['z = (20,06 − 20,00) / 0,03','z = 20,06 / 0,03','z = (20,06 − 0,03) / 20,00'],r:0,h:'Wie viele σ ist der Wert von der Mitte entfernt?',ok:'z = 0,06 / 0,03 = 2.'}],
+'σ-Bereiche':()=>[
+ {at:1,f:'Wie viel Prozent aller Werte liegen in μ ± 1σ?',a:['50 %','68,3 %','95,4 %'],r:1,h:'Etwa zwei Drittel.',ok:'68,3 %, also rund 683 von 1000 Bolzen.'},
+ {at:3,f:'In μ ± 2σ liegen 95,4 %. Wie viel Prozent liegen über μ + 2σ?',a:['4,6 %','2,28 %','95,4 %'],r:1,h:'Der Rest teilt sich auf beide Seiten auf.',ok:'(100 % − 95,4 %) / 2 = 2,28 %.'}],
+'Von der Glocke zum Netz':()=>[
+ {at:1,f:'Wie viel Prozent aller Werte liegen unterhalb von μ?',a:['50 %','68,3 %','100 %'],r:0,h:'Die Glocke ist symmetrisch.',ok:'Genau die Hälfte: 50 %.'},
+ {at:2,f:'Was macht das Wahrscheinlichkeitsnetz aus der S-Kurve?',a:['Eine Gerade','Eine Glocke','Einen Kreis'],r:0,h:'Die Prozentachse wird an den Rändern gedehnt.',ok:'Aus dem S wird eine Gerade, zwei Punkte genügen.'}],
+'Wahrscheinlichkeitsnetz':()=>[
+ {at:1,f:'Bei welchem Prozentwert liest Du den Mittelwert μ ab?',a:['15,9 %','50 %','84,1 %'],r:1,h:'Die Hälfte liegt darunter.',ok:'Bei 50 %: μ = 20,00 mm.'},
+ {at:3,f:'Toleranz 19,90 bis 20,10 mm, μ = 20,00 mm, σ = 0,03 mm. Wie viele σ Platz sind das je Seite?',a:['Etwa 1,7σ','Etwa 3,3σ','Etwa 10σ'],r:1,h:'0,10 mm / 0,03 mm',ok:'Rund 3,3σ je Seite: nur etwa 0,1 % Ausschuss.'}],
+'Prozess- & Maschinenfähigkeit':()=>[
+ {at:1,f:'Toleranz 0,20 mm, σ = 0,03 mm. Was ist Dein Rechenschritt für c_p?',a:['c_p = 0,20 mm / (6 · 0,03 mm)','c_p = 0,20 mm / (3 · 0,03 mm)','c_p = 0,03 mm / 0,20 mm'],r:0,h:'c_p vergleicht die Toleranz mit der ganzen Streubreite 6σ.',ok:'c_p = 0,20 mm / 0,18 mm = 1,11.'},
+ {at:2,f:'Für c_pk: Oben sind 0,08 mm Platz, unten 0,12 mm. Welchen Abstand nimmst Du?',a:['Den kleineren: 0,08 mm','Den größeren: 0,12 mm','Den Mittelwert: 0,10 mm'],r:0,h:'Ausschuss entsteht zuerst an der näheren Grenze.',ok:'c_pk = 0,08 mm / (3 · 0,03 mm) = 0,89.'}],
+'Qualitätsregelkarte (x̄-Karte)':()=>[
+ {at:1,f:'Es werden Mittelwerte aus n = 4 Teilen eingetragen. Mit welcher Streuung rechnest Du die Grenzen?',a:['σ / √n = 0,015 mm','σ · n = 0,12 mm','σ = 0,03 mm'],r:0,h:'Mittelwerte streuen weniger als Einzelwerte.',ok:'σ / √4 = 0,015 mm, Grenzen bei μ ± 3 · 0,015 mm.'},
+ {at:3,f:'Alle Punkte liegen in den Grenzen, aber sieben in Folge über μ. Was tust Du?',a:['Nichts, alles ist in den Grenzen','Eingreifen, das ist eine Verschiebung','Die Grenzen weiter machen'],r:1,h:'Wäre das noch Zufall?',ok:'Eingreifen: sieben in Folge auf einer Seite zeigen eine Verschiebung.'}],
+'Histogramm':()=>[
+ {at:1,f:'50 Messwerte. Was ist Dein Rechenschritt für die Klassenzahl nach Sturges?',a:['k ≈ 1 + 3,32 · lg 50','k ≈ 50 / 2','k ≈ 3,32 · 50'],r:0,h:'Die Klassenzahl wächst nur langsam mit n.',ok:'k ≈ 1 + 3,32 · 1,70 = 6,6, also 7 Klassen.'},
+ {at:3,f:'Ein Histogramm hat zwei Gipfel. Was steckt meist dahinter?',a:['Zwei Maschinen oder Chargen gemischt','Ein besonders stabiler Prozess','Zu wenige Messwerte'],r:0,h:'Zwei Gipfel, zwei Mittelwerte.',ok:'Zwei Quellen gemischt, z. B. zwei Maschinen.'}]};
 /* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
