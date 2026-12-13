@@ -14907,8 +14907,8 @@ function pvUpd(){const w=$('#pvid');if(!w)return;const c=PS.cur,nm=c&&(c.xp||c.n
  const A0=G?G(c.ev):[],L=Math.max(0,...A0.filter(x=>x.st<99).map(x=>x.st)),last=!!G&&(c.i>L||c.done&&c.i>=L),show=!!G&&(!ps.hidden||!!c.done)&&(last||!PVEND&&A0.some(x=>x.st===c.i)),key=show?nm+'|'+c.i+'|'+(last?1:0):'';
  if(w.previousElementSibling!==ps)ps.after(w);if(w.dataset.k===key)return;if(PVP){PVP.stop();PVP=null}w.innerHTML='';w.hidden=!show;w.dataset.k=key;if(!show)return;
  const N=c.steps.length,S=A0.filter(x=>x.st<=c.i||last&&x.st>=99),i0=last?0:Math.max(0,S.findIndex(x=>x.st===c.i)),tot=S.slice(i0).reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
- const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML=`<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> ${last?'Ganze Lösung als Video':N>1?'Schritt '+(c.i+1)+' als Video':'Lösung als Video'} <span class="einz">${mm(tot)} min</span>`;w.appendChild(b);
- b.onclick=()=>{b.remove();PVP=einPlay(w,S,nm,{h:'Lösung erklärt',i0,x:()=>{PVP=null;w.dataset.k='';pvUpd()}})}}
+ const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML=`<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> ${last?'Ganze Lösung als Video':N>1?'Schritt '+(c.i+1)+' als Video':'Lösung als Video'}${EXQ[nm]?' <span class="einqz">❓ Mitmachen</span>':''} <span class="einz">${mm(tot)} min</span>`;w.appendChild(b);
+ b.onclick=()=>{b.remove();PVP=einPlay(w,S,nm,{h:'Lösung erklärt',ev:c.ev,i0,x:()=>{PVP=null;w.dataset.k='';pvUpd()}})}}
 /* EXV-END */
 /* EXV-P1-START */
 /* Lösung als Video, Paket 1: Wärme, Ausdehnung und Gase (12 Aufgaben) */
@@ -17795,9 +17795,44 @@ HXV.k4e=()=>[
  XS(2,10,`Schritt 3: Nur eine zufällige Stichprobe steht für alle Teile. Wer nur schöne Teile misst, bekommt verzerrte Werte.`,k=>HLST(k,'Zufallsstichprobe',['steht für die Grundgesamtheit','nur erste oder schöne Teile: verzerrt','das ist ein systematischer Fehler'])),
  XS(99,9,`Merke: Der Median ist robust. Ausreißer prüfen, nicht einfach löschen.`,(k,t)=>XMRK(k,t,H4D({aus:1,lines:[[20,'Median','var(--ok)',60,'end'],[H4M,'Mittelwert','var(--red)',96,'start']]}),'Median ist robust','Ausreißer prüfen, nicht löschen'),'Merke')];
 /* HXV-H4-END */
+/* EXQ-START Mitmach-Fragen (Entwurf 13.12.2026): höchstens 2 je Video, je 3 Antworten.
+   EXQ[Thema bzw. Aufgabenname] = ev => [{at: Szene, vor der gefragt wird, f: Frage, a: [3 Antworten], r: richtige (0-basiert), h: Tipp nach falscher Antwort, ok: Satz nach der Auflösung}].
+   Die Frage kommt am Ende der Szene davor; deren Bild und Untertitel dürfen die Antwort nicht verraten. */
+const EXQ={
+'Hebel':()=>[
+ {at:2,f:'Wann ist der Hebel im Gleichgewicht?',a:['Wenn beide Kräfte gleich groß sind','Wenn beide Drehmomente gleich groß sind','Wenn beide Hebelarme gleich lang sind'],r:1,h:'Es kommt auf Kraft und Hebelarm zusammen an.',ok:'Das linksdrehende und das rechtsdrehende Moment sind gleich groß.'},
+ {at:3,f:'Du drückst weiter außen, also mit einem längeren Hebelarm. Wie viel Kraft brauchst Du jetzt?',a:['Mehr Kraft','Weniger Kraft','Gleich viel Kraft'],r:1,h:'Das Drehmoment M = F · l muss gleich bleiben. Was passiert mit F, wenn l größer wird?',ok:'Für dasselbe Drehmoment reicht bei längerem Arm eine kleinere Kraft.'}],
+'Säuren & Basen':()=>[
+ {at:1,f:'Seifenlauge hat pH 10. Wie nennt man eine solche Lösung?',a:['Sauer','Neutral','Alkalisch'],r:2,h:'Wasser mit pH 7 ist neutral. Seifenlauge liegt auf der anderen Seite als Zitronensaft.',ok:'Über pH 7 ist eine Lösung alkalisch, unter pH 7 sauer.'},
+ {at:3,f:'Eine Lösung hat pH 3, eine andere pH 4. Wie viel saurer ist die Lösung mit pH 3?',a:['Doppelt so sauer','Zehnmal so sauer','Hundertmal so sauer'],r:1,h:'Die pH-Skala ist eine Zehnerskala. Zwischen pH 3 und pH 4 liegt genau ein Schritt.',ok:'Jeder pH-Schritt bedeutet Faktor 10.'}],
+'Windkraftanlage':()=>[
+ {at:2,f:'Der Wind weht doppelt so schnell. Wie viel Leistung steckt dann im Wind?',a:['Doppelt so viel','Viermal so viel','Achtmal so viel'],r:2,h:'Schau in die Formel: v steht hoch drei.',ok:'Mit v³ gilt 2 · 2 · 2 = 8, also die achtfache Leistung.'},
+ {at:3,f:'Welchen Anteil der Windleistung kann ein Rotor höchstens nutzen?',a:['Rund 59 %','Rund 90 %','100 %'],r:0,h:'Hinter dem Rotor muss die Luft weiterströmen können, sonst staut sie sich.',ok:'Die Betz-Grenze liegt bei 16 / 27, also 59,3 %.'}],
+'Pythagoras & rechtwinkliges Dreieck':()=>[
+ {at:1,f:'Leiter, Wand und Boden bilden ein rechtwinkliges Dreieck. Welche Seite ist die Hypotenuse?',a:['Die Wand','Der Boden','Die Leiter'],r:2,h:'Die Hypotenuse liegt dem rechten Winkel gegenüber.',ok:'Die Leiter liegt dem rechten Winkel gegenüber und ist die längste Seite.'},
+ {at:2,f:'Gesucht ist die Höhe a an der Wand. Wie stellst Du a² + b² = c² richtig um?',a:['a² = c² + b²','a² = c² − b²','a² = b² − c²'],r:1,h:'Bring b² auf die andere Seite. Aus + wird dabei −.',ok:'Auf beiden Seiten b² abziehen: a² = c² − b².'}],
+'Mittelwert, Median & Modalwert':()=>[
+ {at:2,f:'Der Median ist der Wert in der Mitte der sortierten Reihe. Welcher ist es hier?',a:['19,98 mm','20,01 mm','20,02 mm'],r:2,h:'Sortiere: 19,97; 19,98; 20,02; 20,02; 20,06. Bei fünf Werten steht der dritte in der Mitte.',ok:'Sortiert ist der dritte von fünf Werten die Mitte: 20,02 mm.'},
+ {at:3,f:'Ein Messfehler: Aus 20,06 mm wird 20,46 mm. Welcher Kennwert verschiebt sich deutlich?',a:['Der Mittelwert','Der Median','Keiner von beiden'],r:0,h:'Welcher Kennwert addiert jeden einzelnen Wert?',ok:'Der Mittelwert springt auf 20,09 mm, der Median bleibt bei 20,02 mm.'}],
+'Hydraulische Spannvorrichtung: Handpumpe und Spannkraft':v=>[
+ {at:2,f:'Am Hebel der Handpumpe sind die Drehmomente gleich groß. Welche Gleichung gilt?',a:['F_K · l_H = F_H · l_K','F_K · l_K = F_H · l_H','F_K = F_H'],r:1,h:'Jede Kraft wird mit ihrem eigenen Hebelarm malgenommen.',ok:'Kraft mal eigener Hebelarm: F_K · l_K = F_H · l_H.'},
+ {at:5,f:'Der gleiche Öldruck p drückt im Spannzylinder auf die viel größere Fläche A_S. Was passiert mit der Kraft?',a:['Sie wird kleiner','Sie bleibt gleich','Sie wird größer'],r:2,h:'Es gilt F = p · A. Was passiert mit F, wenn A größer wird?',ok:'Gleicher Druck, größere Fläche: F_S = p · A_S wird größer.'}],
+'Last an zwei Seilen: Kräftezerlegung':v=>[
+ {at:2,f:'Beide Seile ziehen gleich steil nach oben. Welchen Anteil der Gewichtskraft hält ein Seil senkrecht?',a:['Die ganze Gewichtskraft','Die Hälfte','Ein Viertel'],r:1,h:'Zwei gleiche Seile teilen sich die Last.',ok:`Jedes Seil hält senkrecht die Hälfte: F_y = F_G / 2 = ${nf(v.Fy)} N.`},
+ {at:4,f:'F_y liegt dem Winkel α gegenüber, die Seilkraft F_S ist die Hypotenuse. Welche Winkelfunktion brauchst Du?',a:['sin α','cos α','tan α'],r:0,h:'Gesucht ist Gegenkathete durch Hypotenuse.',ok:'Gegenkathete durch Hypotenuse ist der Sinus: sin α = F_y / F_S.'}],
+'Durchlauferhitzer: Strom und Erwärmung':v=>[
+ {at:1,f:'Der Durchlauferhitzer hängt am Drehstromnetz, cos φ = 1. Welche Formel gilt für seine Leistung?',a:['P = U · I','P = √3 · U · I','P = 3 · U · I'],r:1,h:'Beim Drehstrom verteilt sich die Leistung auf drei Außenleiter, U ist die Spannung zwischen zwei Außenleitern.',ok:'Beim Drehstrom steht √3 in der Formel: P = √3 · U · I · cos φ.'},
+ {at:5,f:`Du drehst den Hahn weiter auf, statt ${v.Q} l fließen mehr Liter pro Minute durch. Was passiert mit dem Wasser?`,a:['Es wird wärmer','Es wird weniger warm','Die Temperatur bleibt gleich'],r:1,h:'Die Heizleistung bleibt gleich. Sie verteilt sich dann auf mehr Wasser pro Sekunde.',ok:'Gleiche Leistung für mehr Wasser: Die Erwärmung ΔT wird kleiner.'}],
+'Salzsäure titrieren: Verbrauch an Natronlauge':v=>[
+ {at:3,f:`Die Konzentration steht in mol/l, das Volumen der Säure in ml. Was machst Du mit den ${v.VS} ml, bevor Du die Stoffmenge ausrechnest?`,a:['In Liter umrechnen','So lassen, ml passt','Durch 100 teilen'],r:0,h:'Damit sich die Einheit kürzt, muss das Volumen in derselben Einheit stehen wie in mol/l.',ok:`${v.VS} ml = ${nf(v.VS/1000)} l. Dann kürzt sich l weg und es bleibt mol.`},
+ {at:4,f:'Laut Reaktionsgleichung reagiert 1 HCl mit 1 NaOH. Was ist am Neutralpunkt bei Säure und Lauge gleich?',a:['Das Volumen','Die Konzentration','Die Stoffmenge'],r:2,h:'Die Reaktionsgleichung zählt Teilchen, also Mol.',ok:'Gleich viele Teilchen haben reagiert: n(NaOH) = n(HCl).'}],
+'Pumpspeicherwerk: Speichern und Zurückgewinnen':v=>[
+ {at:3,f:`Die Pumpe hat den Wirkungsgrad η_P = ${nf(v.ep*100)} %. Wie viel Strom W_zu muss sie aufnehmen, damit oben die Lage\u00adenergie E im Wasser steckt?`,a:['W_zu = E · η_P','W_zu = E / η_P','W_zu = E − η_P'],r:1,h:'Die Pumpe muss mehr Strom aufnehmen, als im Wasser ankommt. Welche Rechnung macht E größer?',ok:'Vom Nutzen zurück zum Aufwand: durch η_P teilen. Das macht den Wert größer.'},
+ {at:7,f:'Wie berechnest Du den Gesamtwirkungsgrad aus η_P und η_T am schnellsten?',a:['η_ges = η_P + η_T','η_ges = η_P · η_T','η_ges = η_T / η_P'],r:1,h:'Die beiden Verluste kommen nacheinander, erst beim Pumpen, dann beim Ablassen.',ok:'Stufen nacheinander werden multipliziert: η_ges = η_P · η_T.'}]};
+/* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
- const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML='<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> Kurz erklärt <span class="einz">'+mm(tot)+' min</span>';w.appendChild(b);
+ const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML='<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> Kurz erklärt'+(EXQ[n]?' <span class="einqz">❓ Mitmachen</span>':'')+' <span class="einz">'+mm(tot)+' min</span>';w.appendChild(b);
  b.onclick=()=>{b.remove();einP=einPlay(w,S,n)}}
 // Untertitel: erst Brüche/Wurzeln wie überall, dann Einheiten wie „m/s²“ als kleiner Bruch (v231)
 function einU(c){subify(c);
@@ -17818,26 +17853,41 @@ function einPlay(w,S,n,o={}){const RM=matchMedia('(prefers-reduced-motion:reduce
  p.innerHTML=`<div class="einh"><b${o.h?' class="einnw"':''}><span aria-hidden="true">🎬</span> ${o.h||'Kurz erklärt: '+n}</b><span class="einn nofr"></span><button type="button" class="einx" aria-label="Schließen">✕</button></div><svg class="einsv" viewBox="0 0 480 270" role="img" aria-label="${o.h?o.h+': '+n:'Erklärbild zu '+n}"></svg><div class="einbar">${S.map(()=>'<i><b></b></i>').join('')}</div><p class="einc" aria-live="polite"></p><div class="einctl"><button type="button" data-a="v" aria-label="Zurück">⏮</button><button type="button" class="einpp" data-a="p">⏸ Pause</button><button type="button" data-a="w" aria-label="Weiter">⏭</button>${SPK?'<button type="button" data-a="s" aria-pressed="false">🔇 Ton aus</button>':''}<button type="button" class="eingo" data-a="g" hidden>Selbst ausprobieren ↓</button></div>`;
  w.appendChild(p);const sv=p.querySelector('.einsv'),cap=p.querySelector('.einc'),num=p.querySelector('.einn'),seg=[...p.querySelectorAll('.einbar b')],pp=p.querySelector('[data-a=p]'),go=p.querySelector('[data-a=g]');
  if(o.h&&XFE[n])S=S.map(x=>x.st===99?XFEW(x,XFE[n]):x);
+ const QL=EXQ[n]?EXQ[n](o.ev||{}):[];S=S.map((x,j)=>{const q=QL.find(z=>z.at===j);return q?{...x,q,qn:QL.indexOf(q)+1,qt:QL.length}:x});
+ S.forEach((x,j)=>{if(x.q&&seg[j])seg[j].parentNode.classList.add('q')});
+ const qa=new Set();let qo=-1,qtry=0,qtm=0;
+ const qgo=()=>{clearTimeout(qtm);const j=qo;qo=-1;if(j<0)return;qa.add(j);to(j);run=true;btn();loop()};
+ const ask=j=>{const q=S[j].q;qo=j;qtry=0;run=false;el=S[i].d;hush();
+  cap.innerHTML=`<span class="einq"><span class="einqh">❓ Mitmachen ${S[j].qn} / ${S[j].qt}</span><span class="einqf"></span><span class="einqa">${q.a.map((x,k)=>`<button type="button" data-q="${k}"></button>`).join('')}</span><span class="einqr" hidden></span></span>`;
+  cap.querySelector('.einqf').textContent=q.f;cap.querySelectorAll('[data-q]').forEach((b,k)=>{b.textContent=q.a[k];einU(b)});einU(cap.querySelector('.einqf'));
+  if(snd)try{const u=new SpeechSynthesisUtterance(XSAY(q.f));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  btn()};
+ const nx=()=>{const j=i+1;if(j>=S.length)return;if(S[j].q&&!qa.has(j))ask(j);else to(j)};
+ cap.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||qo<0||b.disabled)return;const q=S[qo].q,k=+b.dataset.q,r=cap.querySelector('.einqr'),B=[...cap.querySelectorAll('[data-q]')];
+  const fin=(t,c)=>{B.forEach(x=>x.disabled=true);B[q.r].classList.add('ok');r.className='einqr '+c;r.hidden=false;r.textContent=t;einU(r);const g=document.createElement('button');g.type='button';g.className='einqw';g.textContent='▶ Weiter';g.onclick=qgo;r.append(' ',g);if(snd)try{hush();const u=new SpeechSynthesisUtterance(XSAY(t));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
+  if(k===q.r){fin('✓ Richtig! '+q.ok,'ok');if(!RM)qtm=setTimeout(()=>{if(qo>=0&&p.isConnected&&!(snd&&SPK&&speechSynthesis.speaking))qgo();else if(qo>=0)qtm=setTimeout(()=>qo>=0&&qgo(),2500)},3200)}
+  else{b.disabled=true;b.classList.add('no');qtry++;if(qtry<2){r.className='einqr no';r.hidden=false;r.textContent='✗ Noch nicht. Tipp: '+q.h;einU(r);if(snd)try{hush();const u=new SpeechSynthesisUtterance(XSAY('Noch nicht. Tipp: '+q.h));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+   else fin('Richtig ist: '+q.a[q.r]+'. '+q.ok,'rv')}});
  let i=0,el=0,run=!RM,snd=false,last=0,raf=0,end=false,kr=-1,rsD=false,rsOn=false;
  const RSB='<g><rect x="60" y="232" width="360" height="32" rx="10" fill="var(--card)" stroke="var(--amber)" stroke-width="2.5"/><text x="240" y="254" text-anchor="middle" style="font-size:16px;font-weight:700;fill:var(--ink)">✏️ Rechne selbst, dann ▶ Weiter</text></g>';
  const hush=()=>{if(SPK)try{speechSynthesis.cancel()}catch(e){}};
  const say=()=>{hush();if(!snd)return;try{const u=new SpeechSynthesisUtterance(S[i].s||S[i].t);u.lang='de-DE';const v=speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
- const btn=()=>{pp.textContent=end?'↻ Nochmal':run?'⏸ Pause':'▶ Weiter';go.hidden=!end||!!o.x};
+ const btn=()=>{pp.textContent=qo>=0?'❓ Frage':end?'↻ Nochmal':run?'⏸ Pause':'▶ Weiter';go.hidden=!end||!!o.x;pp.disabled=qo>=0;p.querySelector('[data-a=w]').disabled=qo>=0;p.classList.toggle('einqo',qo>=0)};
  const draw=()=>{const k=RM?1:Math.min(1,el/S[i].d);sv.innerHTML=o.h?S[i].f(k,performance.now()/1000).replace(/>([^<]+)</g,(m,x)=>'>'+XNUMG(x)+'<')+(rsOn?RSB:''):S[i].f(k,performance.now()/1000);seg.forEach((s,j)=>s.style.width=(j<i?100:j>i?0:k*100)+'%')};
- const to=j=>{i=Math.max(0,Math.min(S.length-1,j));el=0;end=false;rsD=false;rsOn=false;kr=-1;if(o.h&&!RM){XFXR=-1;try{S[i].f(1,0)}catch(e){}kr=XFXR>=0?XFXR*.2:-1}cap.textContent=o.h?XNUMG(S[i].t):S[i].t;einU(cap);num.textContent=S[i].nn?S[i].nn+' · ':'';{const c=document.createElement('span');c.className='einnc';c.textContent=(i+1)+'\u202f/\u202f'+S.length;num.append(c)};say();btn();draw()};
+ const to=j=>{clearTimeout(qtm);qo=-1;i=Math.max(0,Math.min(S.length-1,j));el=0;end=false;rsD=false;rsOn=false;kr=-1;if(o.h&&!RM){XFXR=-1;try{S[i].f(1,0)}catch(e){}kr=XFXR>=0?XFXR*.2:-1}cap.textContent=o.h?XNUMG(S[i].t):S[i].t;einU(cap);num.textContent=S[i].nn?S[i].nn+' · ':'';{const c=document.createElement('span');c.className='einnc';c.textContent=(i+1)+'\u202f/\u202f'+S.length;num.append(c)};say();btn();draw()};
  const tick=ts=>{raf=0;if(!p.isConnected)return;if(!p.offsetParent){run=false;hush();btn();return}
   const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;
-  if(run){el+=dt;if(kr>=0&&!rsD&&el>=kr*S[i].d){el=kr*S[i].d;if(!(snd&&SPK&&speechSynthesis.speaking)){run=false;rsD=true;rsOn=true;btn();if(snd)try{const u=new SpeechSynthesisUtterance('Rechne selbst, dann tippe auf Weiter.');u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}}else if(el>=S[i].d&&!(snd&&SPK&&speechSynthesis.speaking)){if(i<S.length-1)to(i+1);else{el=S[i].d;run=false;end=true;btn()}}}
+  if(run){el+=dt;if(kr>=0&&!rsD&&el>=kr*S[i].d){el=kr*S[i].d;if(!(snd&&SPK&&speechSynthesis.speaking)){run=false;rsD=true;rsOn=true;btn();if(snd)try{const u=new SpeechSynthesisUtterance('Rechne selbst, dann tippe auf Weiter.');u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}}else if(el>=S[i].d&&!(snd&&SPK&&speechSynthesis.speaking)){if(i<S.length-1)nx();else{el=S[i].d;run=false;end=true;btn()}}}
   draw();if(run||!RM)loop()};
  const loop=()=>{if(!raf){raf=requestAnimationFrame(tick)}};
  p.querySelector('.einx').onclick=()=>{stop();if(o.x)o.x();else einShow(n)};
  p.querySelector('.einctl').onclick=e=>{const a=e.target.closest('button');if(!a)return;const c=a.dataset.a;last=0;
-  if(c==='v')to(i-(el<1.5?1:0));else if(c==='w'){if(i<S.length-1)to(i+1)}
-  else if(c==='p'){if(end){to(0);run=true}else{run=!run;if(run)rsOn=false;if(!run)hush();else if(snd&&!(SPK&&speechSynthesis.speaking))say()}}
+  if(c==='v')to(qo>=0?i:i-(el<1.5?1:0));else if(c==='w'){if(qo<0&&i<S.length-1)nx()}
+  else if(c==='p'){if(qo>=0)return;if(end){qa.clear();to(0);run=true}else{run=!run;if(run)rsOn=false;if(!run)hush();else if(snd&&!(SPK&&speechSynthesis.speaking))say()}}
   else if(c==='s'){snd=!snd;a.setAttribute('aria-pressed',snd);a.textContent=snd?'🔊 Ton an':'🔇 Ton aus';if(snd)say();else hush()}
   else if(c==='g'){const t=$('#svg');stop();einShow(n);if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});return}
   btn();loop()};
- function stop(){if(raf)cancelAnimationFrame(raf);raf=0;run=false;hush()}
+ function stop(){clearTimeout(qtm);if(raf)cancelAnimationFrame(raf);raf=0;run=false;hush()}
  to(o.i0||0);loop();return{stop}}
 /* Größen erklärt (v265): kurze Legende unter den Reglern, eingeklappt. Einträge [Zeichen, Name, Einheit, Erklärung]; Zeichen mit @ = Reglerschlüssel (Name und Einheit vom Regler), '#' = Zwischenüberschrift. Bisher nur Fach Energie. */
 const GRZ={
@@ -22002,6 +22052,19 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='pin')save()});
 .einsv{background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .einbar{display:flex;gap:4px;margin:8px 0 2px}.einbar i{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.einbar b{display:block;height:100%;width:0;background:var(--acc)}
 .einc{min-height:4.2em;margin:6px 0 8px;font-weight:600;line-height:1.4}
+.einbar i.q{position:relative;overflow:visible}.einbar i.q::after{content:'?';position:absolute;left:-7px;top:-6px;width:14px;height:14px;border-radius:50%;background:var(--amber);color:#fff;font:800 10px/14px system-ui,sans-serif;text-align:center}
+.einqz{font-size:.85em;font-weight:700;color:var(--amber)}
+.einq{display:block;border:2px solid var(--amber);border-radius:12px;padding:8px 10px 10px;background:var(--card)}
+.einqh{display:block;font-size:13px;font-weight:800;color:var(--amber);letter-spacing:.02em}
+.einqf{display:block;margin:2px 0 8px;font-weight:700;text-align:left}
+.einqa{display:flex;flex-direction:column;gap:6px}
+.einqa button{font:inherit;font-size:.92em;font-weight:600;text-align:left;min-height:42px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.einqa button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.einqa button.no{border-color:var(--red);color:var(--mute);text-decoration:line-through}
+.einqa button:disabled{cursor:default;opacity:1}
+.einqr{display:block;margin-top:8px;font-size:.92em;text-align:left;hyphens:manual}.einqr.ok{color:var(--ok)}.einqr.no{color:var(--red)}.einqr.rv{color:var(--ink)}
+.einqw{display:block;font:inherit;font-weight:700;margin-top:8px;min-height:40px;padding:4px 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.einqo .einctl [data-a=w]{opacity:.4}.einqo .einctl [data-a=p]{background:var(--card);color:var(--mute);border-color:var(--line)}
 .einctl{display:flex;flex-wrap:wrap;gap:8px}.einctl button{font:inherit;font-weight:600;min-width:44px;min-height:42px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #pvid,.hxv{margin-top:12px}#pvid .einp,.hxv .einp{margin:0}#pvid .einb,.hxv .einb{white-space:nowrap;max-width:100%;box-sizing:border-box;font-size:clamp(13px,3.9vw,16px);gap:8px;padding-right:14px}#pvid .einz,.hxv .einz{font-size:.88em}
 .einctl .einpp,.einctl .eingo{background:var(--acc);color:#fff;border-color:transparent}
