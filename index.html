@@ -18468,7 +18468,103 @@ const EXQ={
  {at:2,f:'Welcher Druck bleibt am Strahlrohr?',a:['8 bar − Höhendruck − Reibung','8 bar + Höhendruck − Reibung','8 bar − Reibung'],r:0,h:'Höhe und Reibung kosten beide Druck.',ok:'Vom Pumpendruck gehen Höhe und Reibung ab.'}],
 'Offshore-Ölplattform: Förderung und Pipeline an Land':()=>[
  {at:2,f:'Die Querschnittsfläche ist bekannt. Wie rechnest Du die Fließgeschwindigkeit?',a:['v = Q / A','v = Q · A','v = A / Q'],r:0,h:'m³/s durch m² ergibt m/s.',ok:'v = Q / A.'},
- {at:5,f:'Jede Station schafft höchstens 80 bar. Wie viele Stationen brauchst Du?',a:['Δp / 80 bar, dann aufrunden','Δp / 80 bar, dann abrunden','80 bar / Δp'],r:0,h:'Keine Station darf überlastet werden.',ok:'Teilen und aufrunden.'}]};
+ {at:5,f:'Jede Station schafft höchstens 80 bar. Wie viele Stationen brauchst Du?',a:['Δp / 80 bar, dann aufrunden','Δp / 80 bar, dann abrunden','80 bar / Δp'],r:0,h:'Keine Station darf überlastet werden.',ok:'Teilen und aufrunden.'}],
+'Offshore-Windpark, Teil 1: Leistung und Jahresertrag einer Turbine':()=>[
+ {at:2,f:'Wie hängt die Leistung im Wind von der Windgeschwindigkeit v ab?',a:['Mit v³','Mit v²','Mit v'],r:0,h:'Mehr Luft pro Sekunde, und jede Portion hat mehr Bewegungsenergie.',ok:'P_Wind = ½ · ρ · A · v³.'},
+ {at:6,f:'Wie rechnest Du die Jahresenergie der Turbine?',a:['Nennleistung · Volllaststunden','Nennleistung / Volllaststunden','Nennleistung · 8760 h · c_P'],r:0,h:'Volllaststunden sagen, wie lange sie rechnerisch voll läuft.',ok:'W = P_N · t_Voll.'}],
+'Galvanisches Element: Spannung und Strom':()=>[
+ {at:1,f:'Welches Metall wird zum Pluspol?',a:['Kupfer, es ist edler','Eisen, es ist unedler','Beide abwechselnd'],r:0,h:'Schau in die Spannungsreihe.',ok:'Das edlere Metall Cu ist der Pluspol.'},
+ {at:3,f:'Die Zellspannung ist bekannt. Wie rechnest Du den Strom?',a:['I = U / R','I = U · R','I = R / U'],r:0,h:'Ohmsches Gesetz.',ok:'I = U / R.'}],
+'Verkupfern: Ladung und Schichtdicke':()=>[
+ {at:1,f:'Wie rechnest Du die Ladung?',a:['Q = I · t','Q = I / t','Q = t / I'],r:0,h:'Mehr Strom und mehr Zeit bringen mehr Ladung.',ok:'Q = I · t, die Zeit in Stunden.'},
+ {at:4,f:'Das Volumen der Schicht ist bekannt. Wie rechnest Du die Dicke?',a:['d = V / A','d = V · A','d = A / V'],r:0,h:'Die Schicht ist eine dünne Platte.',ok:'d = V / A.'}],
+'Wasserwerk meldet Härte: Einstufung und Kalk':()=>[
+ {at:1,f:'Wie rechnest Du 1,8 Millimol pro Liter in °dH um?',a:['Mal 5,6','Durch 5,6','Plus 5,6'],r:0,h:'1 Millimol pro Liter entspricht 5,6 °dH.',ok:'Mal 5,6.'},
+ {at:4,f:'Die Stoffmenge Kalk ist bekannt. Wie rechnest Du die Masse?',a:['m = n · M','m = n / M','m = M / n'],r:0,h:'Mol mal Gramm pro Mol ergibt Gramm.',ok:'m = n · M.'}],
+'Offshore-Windpark, Teil 2: Opferanoden gegen Meerwasser-Korrosion':()=>[
+ {at:1,f:'Welche Fläche des Stahlrohrs musst Du schützen?',a:['Mantelfläche: π · d · l','Kreisfläche: π · d² / 4','Oberfläche einer Kugel'],r:0,h:'Das Meerwasser umspült das Rohr außen.',ok:'Mantelfläche, Umfang mal Länge.'},
+ {at:3,f:'Der Schutzstrom ist bekannt. Wie rechnest Du die Ladung für ein Jahr?',a:['Q = I · 8760 h','Q = I / 8760 h','Q = I · 365 h'],r:0,h:'Ein Jahr hat 365 · 24 Stunden.',ok:'Q = I · 8760 h.'}],
+'Aluminium verbrennen: Stoffmengen und Sauerstoff':()=>[
+ {at:1,f:'Wie rechnest Du die Stoffmenge von 30 g Aluminium?',a:['n = m / M','n = m · M','n = M / m'],r:0,h:'Gramm durch Gramm pro Mol ergibt Mol.',ok:'n = m / M.'},
+ {at:2,f:'Auf 4 Al kommen 3 O₂. Wie viel O₂ brauchst Du im Verhältnis zum Aluminium?',a:['Drei Viertel','Vier Drittel','Gleich viel'],r:0,h:'Lies das Verhältnis aus der Gleichung ab.',ok:'n(O₂) = ¾ · n(Al).'}],
+'Verdünnen: pH-Wert von Säure und Lauge':()=>[
+ {at:2,f:'Die Säure wird 10-fach verdünnt. Was passiert mit der Konzentration?',a:['Sie sinkt auf ein Zehntel','Sie steigt auf das 10-fache','Sie bleibt gleich'],r:0,h:'Gleiche Menge Säure in zehnmal so viel Wasser.',ok:'c sinkt auf ein Zehntel.'},
+ {at:4,f:'Bei der Lauge ist c(OH⁻) bekannt. Was ist Dein nächster Schritt?',a:['Erst pOH, dann pH = 14 − pOH','pH = −lg c(OH⁻)','Erst pOH, dann pH = 14 + pOH'],r:0,h:'Die Hydroxid-Konzentration gibt nicht direkt den pH.',ok:'pOH = −lg c(OH⁻), pH = 14 − pOH.'}],
+'Wasserhärte: Kalk im Warmwasserspeicher':()=>[
+ {at:1,f:'Wie rechnest Du Milligramm Calcium pro Liter in Millimol pro Liter um?',a:['Durch die molare Masse teilen','Mit der molaren Masse malnehmen','Mal 5,6'],r:0,h:'Milligramm durch Milligramm pro Millimol.',ok:'Durch die molare Masse teilen.'},
+ {at:3,f:'Calcium und Magnesium sind in Millimol pro Liter bekannt. Wie rechnest Du die Gesamthärte in °dH?',a:['(c_Ca + c_Mg) · 5,6','c_Ca · 5,6','(c_Ca + c_Mg) / 5,6'],r:0,h:'Beide zählen zur Gesamthärte.',ok:'Summe mal 5,6.'}],
+'Fabrikauftrag, Teil 3: Montageplatten galvanisch verzinken':()=>[
+ {at:1,f:'Wie rechnest Du die zu verzinkende Fläche einer Platte?',a:['(Platte − 4 Löcher) · 2','Platte · 2','Platte − 4 Löcher'],r:0,h:'Löcher haben keine Fläche, und beide Seiten werden verzinkt.',ok:'Ohne Löcher, mal 2 für beide Seiten.'},
+ {at:4,f:'Die Fläche ist bekannt. Wie rechnest Du den Strom?',a:['I = Stromdichte · Fläche','I = Stromdichte / Fläche','I = Fläche / Stromdichte'],r:0,h:'Stromdichte ist Strom pro Fläche.',ok:'I = J · A.'}],
+'Fabrikauftrag, Teil 2: Beizen mit Salzsäure und Abwasser neutralisieren':()=>[
+ {at:1,f:'Wie rechnest Du die Stoffmenge des Rosts?',a:['n = m / M, m in g','n = m / M, m in kg','n = m · M, m in g'],r:0,h:'Die molare Masse steht in Gramm pro Mol.',ok:'Erst in Gramm, dann n = m / M.'},
+ {at:2,f:'Ein Eisenoxid reagiert laut Gleichung mit sechs HCl. Wie viel Mol HCl brauchst Du?',a:['6 · n(Eisenoxid)','n(Eisenoxid) / 6','n(Eisenoxid)'],r:0,h:'Für jedes Eisenoxid sechs HCl.',ok:'n(HCl) = 6 · n(Eisenoxid).'}],
+'Galvanik im Betrieb: Ventilgehäuse vernickeln':()=>[
+ {at:1,f:'In welcher Reihenfolge laufen die Teile durch die Bäder?',a:['Entfetten, Beizen, Vernickeln','Beizen, Entfetten, Vernickeln','Vernickeln, Beizen, Entfetten'],r:0,h:'Auf Öl greift die Beize nicht an.',ok:'Entfetten, Beizen, Vernickeln, dazwischen spülen.'},
+ {at:4,f:'An welchen Pol kommt das Gestell mit den Teilen?',a:['An den Minuspol','An den Pluspol','Egal'],r:0,h:'Nickel-Ionen sind positiv geladen.',ok:'Minuspol: Dort scheidet sich Nickel ab.'}],
+'Ölplattform im Meer: Korrosionsschutz und Förderpumpe':()=>[
+ {at:1,f:'Wo greift die Korrosion an der Plattform am stärksten an?',a:['In der Spritzwasserzone','Tief unter Wasser','Oben an Deck'],r:0,h:'Wo kommen Wasser, Salz und Sauerstoff zusammen?',ok:'Spritzwasserzone.'},
+ {at:8,f:'Die Hubarbeit pro Stunde ist bekannt. Wie rechnest Du die Leistung?',a:['P = W / 3600 s','P = W · 3600 s','P = W / 60 s'],r:0,h:'Leistung ist Arbeit pro Sekunde.',ok:'P = W / t, eine Stunde = 3600 s.'}],
+'Ausschuss je Schicht: Kennwerte aus Strichliste':()=>[
+ {at:3,f:'Was musst Du vor Spannweite und Median tun?',a:['Die Werte sortieren','Die Werte mitteln','Die Werte quadrieren'],r:0,h:'Größter, kleinster und mittlerer Wert.',ok:'Erst sortieren.'},
+ {at:7,f:'Wie rechnest Du den Ausschussanteil in Prozent?',a:['Ausschuss / (20 · 500) · 100 %','Ausschuss / 500 · 100 %','Ausschuss · 500 / 100 %'],r:0,h:'Bezogen auf alle gefertigten Teile aus 20 Schichten.',ok:'Ausschuss durch alle gefertigten Teile mal 100 %.'}],
+'Stichprobenkontrolle: Fehler je Stichprobe':()=>[
+ {at:5,f:'Die mittlere Fehlerzahl x̄ ist bekannt. Wie rechnest Du den Fehleranteil?',a:['x̄ / 100','x̄ · 100','100 / x̄'],r:0,h:'Jede Stichprobe hat 100 Teile.',ok:'Fehleranteil = x̄ / Stichprobenumfang.'},
+ {at:6,f:'Wie viele Fehler erwartest Du bei 700 Teilen am Tag?',a:['Fehleranteil · 700, dann runden','700 / Fehleranteil','Fehleranteil + 700'],r:0,h:'Anteil mal Menge.',ok:'Fehleranteil · 700, auf ganze Fehler runden.'}],
+'Aufzug-Belastung: Massen von zehn Personen':()=>[
+ {at:3,f:'Es ist eine Stichprobe. Wodurch teilst Du die Summe der Abweichungsquadrate?',a:['n − 1','n','n + 1'],r:0,h:'Bei einer Stichprobe einen weniger.',ok:'Durch n − 1 = 9.'},
+ {at:4,f:'Zwischen welchen Grenzen liegen 99,7 % der Werte?',a:['x̄ ± 3 · s','x̄ ± s','x̄ ± 2 · s'],r:0,h:'68,3 % bei ±s, 95,4 % bei ±2 s.',ok:'x̄ ± 3 · s.'}],
+'Wahrscheinlichkeitsnetz: Kennwerte und Ausschuss':()=>[
+ {at:4,f:'Zwei Punkte der Geraden sind bekannt. Wie rechnest Du σ?',a:['σ = Δx / Δz','σ = Δz / Δx','σ = Δx · Δz'],r:0,h:'Die Gerade steigt um σ je z-Einheit.',ok:'Wertunterschied durch z-Unterschied.'},
+ {at:7,f:'Was zählt zum Ausschuss?',a:['Fläche unter USG plus Fläche über OSG','Nur die Fläche über OSG','Die Fläche zwischen USG und OSG'],r:0,h:'Ausschuss liegt außerhalb der Grenzen, auf beiden Seiten.',ok:'Unter USG plus über OSG.'}],
+'Wahrscheinlichkeitsnetz: Kennwerte und Prozessfähigkeit':()=>[
+ {at:7,f:'μ und σ sind bekannt. Wie rechnest Du c_p?',a:['c_p = T / (6 · σ)','c_p = T / (3 · σ)','c_p = 6 · σ / T'],r:0,h:'Toleranz im Vergleich zur Streubreite.',ok:'c_p = T / (6 · σ).'},
+ {at:10,f:'c_pk liegt unter 1. Ist der Prozess fähig?',a:['Nein','Ja','Ja, gerade so'],r:0,h:'Gefordert ist meist mindestens 1,67.',ok:'Nein: Streuung verkleinern oder zentrieren.'}],
+'Maschinenfähigkeitsuntersuchung: Strichliste auswerten':()=>[
+ {at:3,f:'Wie rechnest Du den Mittelwert aus der Strichliste?',a:['Σ(Anzahl · Wert) / n','Σ(Wert) / n','Σ(Anzahl) / n'],r:0,h:'Jeder Wert zählt so oft, wie er Striche hat.',ok:'Gewichtet mit der Anzahl.'},
+ {at:7,f:'Die Toleranz ist bekannt. Wie rechnest Du c_m?',a:['c_m = T / (6 · s)','c_m = T / (3 · s)','c_m = 6 · s / T'],r:0,h:'Toleranz im Vergleich zur Streubreite.',ok:'c_m = T / (6 · s).'}],
+'Arbeitsplatte am Montageportal: Masse, Zugspannung, Auflagerkräfte':()=>[
+ {at:1,f:'Die Dichte ist in kg pro dm³ gegeben. In welcher Einheit setzt Du die Maße ein?',a:['dm','m','mm'],r:0,h:'Die Einheiten sollen zur Dichte passen.',ok:'In Dezimeter, dann kommt dm³ heraus.'},
+ {at:6,f:'Du willst F_B berechnen. Wo legst Du den Drehpunkt hin?',a:['In Bock A','In Bock B','In die Mitte des Trägers'],r:0,h:'Die Kraft, die Du nicht suchst, soll herausfallen.',ok:'In A: F_A hat dann keinen Hebelarm.'}],
+'Riemenspanner am Kompressor: Trumkräfte, Moment und Federweg':()=>[
+ {at:2,f:'F_R wirkt schräg zur Schwinge. Welcher Hebelarm zählt für das Moment?',a:['Der senkrechte Abstand zur Wirkungslinie','Die ganze Schwingenlänge','Der Abstand entlang der Kraft'],r:0,h:'Nur der Anteil senkrecht zum Hebel dreht.',ok:'Der wirksame Hebelarm.'},
+ {at:6,f:'Die Federkraft ist bekannt. Wie stellst Du F = c · s nach s um?',a:['s = F / c','s = F · c','s = c / F'],r:0,h:'Teile beide Seiten durch c.',ok:'s = F / c.'}],
+'Werkzeugschrank mit Schubladen: Kippen und Wandbefestigung':()=>[
+ {at:1,f:'Um welche Kante kippt der Schrank?',a:['Die vordere untere Kante','Die hintere untere Kante','Die obere vordere Kante'],r:0,h:'Die Schubladen ziehen nach vorn.',ok:'Vordere Kippkante. Alle Hebelarme ab dort messen.'},
+ {at:6,f:'Wie oft passt ΔM in das Standmoment? Wie rundest Du die Zahl der Schubladen?',a:['Abrunden','Aufrunden','Kaufmännisch runden'],r:0,h:'Eine Lade mehr kippt den Schrank.',ok:'Abrunden.'}],
+'Werkstattkran: Zylinderkraft und Öldruck':()=>[
+ {at:3,f:'Der Zylinder drückt schräg. Welcher Hebelarm zählt für ihn?',a:['l_Z · sin β','l_Z','l_Z / sin β'],r:0,h:'Nur der wirksame Anteil dreht.',ok:'l_Z · sin β.'},
+ {at:6,f:'Die Kolbenfläche ist bekannt. Wie rechnest Du den Öldruck?',a:['p = F / A','p = F · A','p = A / F'],r:0,h:'Druck ist Kraft pro Fläche.',ok:'p = F / A.'}],
+'Umzug mit Klavier, Teil 3: Kräfte am Dachausleger':()=>[
+ {at:2,f:'Du willst die Ankerkraft F_B berechnen. Wo legst Du den Drehpunkt hin?',a:['An die Dachkante A','Ans Trägerende E','An den Anker B'],r:0,h:'Die Auflagerkraft in A soll herausfallen.',ok:'An die Dachkante A.'},
+ {at:5,f:'F_B ist bekannt. Was trägt die Dachkante A?',a:['Alle Kräfte nach unten, auch die Ankerkraft','Nur die Last','Last minus Ankerkraft'],r:0,h:'Der Anker zieht den Träger hinten nach unten.',ok:'F_A = F_E + F_Träger + F_B.'}],
+'Leuchte in der Werkshalle, Teil 2: Unsymmetrisch am Hallenträger':()=>[
+ {at:2,f:'Was gilt im Aufhängering für die waagerechten Anteile der beiden Kettenkräfte?',a:['Sie sind gleich groß und heben sich auf','Sie tragen die Gewichtskraft','Sie sind beide null'],r:0,h:'Der Ring bewegt sich nicht zur Seite.',ok:'Waagerecht heben sie sich auf.'},
+ {at:4,f:'F₁ ist bekannt. Welche Gleichung liefert Dir F₂?',a:['F₁ · cos\u00a0α₁ = F₂ · cos\u00a0α₂','F₁ · sin\u00a0α₁ = F₂ · cos\u00a0α₂','F₁ + F₂ = F_G'],r:0,h:'Die waagerechten Anteile heben sich auf.',ok:'Waagerecht: F₁ · cos\u00a0α₁ = F₂ · cos\u00a0α₂.'}],
+'Schnellmontagekran: Standsicherheit und größte Ausladung':()=>[
+ {at:2,f:'Über welche Kante kippt der Kran?',a:['Über die vordere Abstützung','Über die Turmmitte','Über die hintere Abstützung'],r:0,h:'Die Last zieht nach vorn.',ok:'Vordere Abstützung: Hebelarme ab dort.'},
+ {at:6,f:'Stand- und Kippmoment sind bekannt. Wie rechnest Du die Standsicherheit?',a:['S = M_S / M_K','S = M_K / M_S','S = M_S − M_K'],r:0,h:'S größer als 1 heißt: steht.',ok:'S = M_S / M_K.'}],
+'Spannpratze mit Pneumatikzylinder: Hebel und Kolbendurchmesser':()=>[
+ {at:4,f:'Der Zylinder hat einen Wirkungsgrad unter 1. Wird die nötige Kolbenfläche größer oder kleiner?',a:['Größer','Kleiner','Gleich'],r:0,h:'Ein Teil der Kraft geht durch Reibung verloren.',ok:'Größer: durch η teilen.'},
+ {at:6,f:'Der berechnete Durchmesser ist kein Normmaß. Welchen nimmst Du?',a:['Den nächstgrößeren','Den nächstkleineren','Den nächstliegenden'],r:0,h:'Die Spannkraft muss reichen.',ok:'Immer aufrunden.'}],
+'Werbeschild am Wandausleger: Seilkraft und Wandkraft':()=>[
+ {at:3,f:'Wo legst Du den Drehpunkt hin?',a:['In das Wandgelenk','An das Seilende','In die Schildmitte'],r:0,h:'Die unbekannte Gelenkkraft soll herausfallen.',ok:'Ins Wandgelenk.'},
+ {at:6,f:'Welche Komponente der Seilkraft dreht um das Gelenk?',a:['Die senkrechte','Die waagerechte','Beide gleich'],r:0,h:'Die waagerechte zeigt genau auf das Gelenk.',ok:'Die senkrechte, mit der ganzen Auslegerlänge.'}],
+'Traktor mit Palettengabel: Hinterachse, Zwillingsreifen und Kippgrenze':()=>[
+ {at:2,f:'Du willst die Hinterachslast F_H. Wo legst Du den Drehpunkt hin?',a:['In die Vorderachse','In die Hinterachse','In die Last'],r:0,h:'Die Vorderachskraft soll herausfallen.',ok:'In die Vorderachse.'},
+ {at:6,f:'An der Kippgrenze: Wie groß ist die Hinterachslast?',a:['Null','Halb so groß wie vorher','So groß wie die Last'],r:0,h:'Das Heck hebt gerade ab.',ok:'Null.'}],
+'Motorrad überholt Pkw: Überholweg und freie Sichtweite':()=>[
+ {at:2,f:'Wie rechnest Du die Zeit zum Beschleunigen um Δv?',a:['t = Δv / a, Δv in m/s','t = Δv · a','t = a / Δv'],r:0,h:'Beschleunigung ist Geschwindigkeitsänderung pro Zeit.',ok:'t = Δv / a.'},
+ {at:6,f:'Was muss beim Überholen frei einsehbar sein?',a:['Überholweg plus Weg des Gegenverkehrs','Nur der Überholweg','Nur der Vorsprung'],r:0,h:'Der Gegenverkehr kommt in derselben Zeit näher.',ok:'Beide Wege zusammen.'}],
+'Motorrad in der Kurve: Schräglage und Grenzgeschwindigkeit':()=>[
+ {at:1,f:'Wie rechnest Du die Zentripetalbeschleunigung?',a:['a = v² / r','a = v / r','a = v · r'],r:0,h:'v in m/s einsetzen.',ok:'a = v² / r.'},
+ {at:4,f:'Wann ist die Grenzgeschwindigkeit erreicht?',a:['F_Z = μ₀ · F_G','F_Z = F_G','F_Z = 0'],r:0,h:'Die Reifen können nur eine begrenzte Haftreibung übertragen.',ok:'F_Z = μ₀ · F_G.'}],
+'Ampel schaltet auf Gelb: anhalten oder durchfahren?':()=>[
+ {at:1,f:'Wie rechnest Du 65 km/h in m/s um?',a:['Durch 3,6','Mal 3,6','Durch 60'],r:0,h:'1 m/s = 3,6 km/h.',ok:'Durch 3,6.'},
+ {at:2,f:'Wie rechnest Du den Anhalteweg?',a:['Reaktionsweg + Bremsweg','Nur der Bremsweg','Bremsweg − Reaktionsweg'],r:0,h:'Erst reagiert der Fahrer, dann bremst er.',ok:'s_A = s_R + s_B.'}],
+'Berufsverkehr am Morgen: Auto, Fahrrad oder E-Scooter?':()=>[
+ {at:1,f:'Wie rechnest Du die Fahrzeit?',a:['t = s / v','t = s · v','t = v / s'],r:0,h:'km durch km/h ergibt h.',ok:'t = s / v, mal 60 ergibt Minuten.'},
+ {at:7,f:'Wie rechnest Du die Durchschnittsgeschwindigkeit?',a:['v = s_ges / t_ges','Mittelwert der Tempos','v = t_ges / s_ges'],r:0,h:'Wartezeiten zählen mit.',ok:'Gesamtweg durch Gesamtzeit.'}]};
 /* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
