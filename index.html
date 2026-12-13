@@ -17828,7 +17828,64 @@ const EXQ={
  {at:4,f:'Laut Reaktionsgleichung reagiert 1 HCl mit 1 NaOH. Was ist am Neutralpunkt bei Säure und Lauge gleich?',a:['Das Volumen','Die Konzentration','Die Stoffmenge'],r:2,h:'Die Reaktionsgleichung zählt Teilchen, also Mol.',ok:'Gleich viele Teilchen haben reagiert: n(NaOH) = n(HCl).'}],
 'Pumpspeicherwerk: Speichern und Zurückgewinnen':v=>[
  {at:3,f:`Die Pumpe hat den Wirkungsgrad η_P = ${nf(v.ep*100)} %. Wie viel Strom W_zu muss sie aufnehmen, damit oben die Lage\u00adenergie E im Wasser steckt?`,a:['W_zu = E · η_P','W_zu = E / η_P','W_zu = E − η_P'],r:1,h:'Die Pumpe muss mehr Strom aufnehmen, als im Wasser ankommt. Welche Rechnung macht E größer?',ok:'Vom Nutzen zurück zum Aufwand: durch η_P teilen. Das macht den Wert größer.'},
- {at:7,f:'Wie berechnest Du den Gesamtwirkungsgrad aus η_P und η_T am schnellsten?',a:['η_ges = η_P + η_T','η_ges = η_P · η_T','η_ges = η_T / η_P'],r:1,h:'Die beiden Verluste kommen nacheinander, erst beim Pumpen, dann beim Ablassen.',ok:'Stufen nacheinander werden multipliziert: η_ges = η_P · η_T.'}]};
+ {at:7,f:'Wie berechnest Du den Gesamtwirkungsgrad aus η_P und η_T am schnellsten?',a:['η_ges = η_P + η_T','η_ges = η_P · η_T','η_ges = η_T / η_P'],r:1,h:'Die beiden Verluste kommen nacheinander, erst beim Pumpen, dann beim Ablassen.',ok:'Stufen nacheinander werden multipliziert: η_ges = η_P · η_T.'}],
+'Rolle & Flaschenzug':()=>[
+ {at:2,f:'Die Last (490 N) hängt an einer losen Rolle, zwei Seilstücke tragen sie. Wie viel Kraft brauchst Du?',a:['490 N','245 N','980 N'],r:1,h:'Zwei Seilstücke teilen sich die Last.',ok:'Jedes Seilstück trägt die Hälfte: F = F_G / 2 = 245 N.'},
+ {at:3,f:'Vier Seilstücke tragen die Last, sie soll 1 m hoch. Wie viel Seil musst Du ziehen?',a:['1 m','2 m','4 m'],r:2,h:'Jedes tragende Seilstück muss um die Hubhöhe kürzer werden.',ok:'Seilweg s = n · h = 4 · 1 m = 4 m. Weniger Kraft, mehr Weg.'}],
+'Reibung (schiefe Ebene)':()=>[
+ {at:1,f:'Welcher Teil der Gewichtskraft zieht die Kiste die Rampe hinunter?',a:['F_G · sin α','F_G · cos α','F_G · tan α'],r:0,h:'Bei α = 0° (flacher Boden) darf nichts hangabwärts ziehen. Welche Funktion ist bei 0° null?',ok:'Der Hangabtrieb ist F_H = F_G · sin α.'},
+ {at:2,f:'Der Hangabtrieb ist 83 N. Die Haftreibung kann höchstens 89 N halten. Was passiert?',a:['Die Kiste rutscht','Die Kiste bleibt liegen','Die Kiste kippt um'],r:1,h:'Vergleiche: Ist die ziehende Kraft größer als die haltende?',ok:'89 N > 83 N: Die Haftreibung hält, die Kiste bleibt liegen.'}],
+'Drehmoment':()=>[
+ {at:1,f:'Wie berechnest Du das Drehmoment aus Kraft F und Hebelarm r?',a:['M = F / r','M = F · r','M = F + r'],r:1,h:'Längerer Hebel, mehr Wirkung: M muss mit r wachsen.',ok:'M = F · r, also 100 N · 0,3 m = 30 N·m.'},
+ {at:3,f:'Du verlängerst den Schlüssel von 0,3 m auf 0,6 m und drückst gleich stark. Was passiert mit dem Drehmoment?',a:['Es halbiert sich','Es bleibt gleich','Es verdoppelt sich'],r:2,h:'In M = F · r wird r doppelt so groß.',ok:'Doppelter Hebelarm, doppeltes Drehmoment: 60 N·m.'}],
+'Gleit-, Haft- & Rollreibung':()=>[
+ {at:1,f:'Wovon hängt die Reibungskraft ab?',a:['Von der Größe der Auflagefläche','Von der Normalkraft','Von der Farbe der Fläche'],r:1,h:'Je fester der Körper auf die Fläche drückt, desto stärker die Reibung.',ok:'F_R = μ · F_N. Die Auflagefläche spielt keine Rolle.'},
+ {at:2,f:'Haften, Gleiten oder Rollen: Wo ist die Reibung am kleinsten?',a:['Beim Haften','Beim Gleiten','Beim Rollen'],r:2,h:'Warum hat ein Schrank zum Verschieben oft Rollen?',ok:'Rollreibung ist winzig, Haftreibung am größten.'}],
+'Schiefe Ebene':()=>[
+ {at:2,f:'Über die Rampe brauchst Du nur 245 N statt 981 N. Was passiert mit der Arbeit?',a:['Sie wird kleiner','Sie bleibt gleich','Sie wird größer'],r:1,h:'Weniger Kraft, aber dafür 4 m statt 1 m Weg.',ok:'245 N · 4 m = 981 N · 1 m = 981 J. Die Arbeit bleibt gleich.'},
+ {at:3,f:'Die Rampe wird steiler. Was passiert mit dem Hangabtrieb F_H?',a:['Er wird kleiner','Er bleibt gleich','Er wird größer'],r:2,h:'Denk an die Extreme: flacher Boden und senkrechte Wand.',ok:'F_H = F_G · sin α wächst mit dem Winkel.'}],
+'Gesetz von Hooke':()=>[
+ {at:1,f:'Du hängst doppelt so viel Gewicht an die Feder. Wie weit dehnt sie sich?',a:['Gleich weit','Doppelt so weit','Viermal so weit'],r:1,h:'Bei der Kofferwaage ist die Skala gleichmäßig eingeteilt.',ok:'Kraft und Dehnung sind proportional: F = R · Δl.'},
+ {at:3,f:'Du dehnst die Feder doppelt so weit. Wie viel Energie steckt dann in ihr?',a:['Doppelt so viel','Viermal so viel','Gleich viel'],r:1,h:'Es wird nicht nur der Weg, sondern auch die Kraft doppelt so groß.',ok:'E = ½ · R · Δl²: doppelte Dehnung, vierfache Energie.'}],
+'Zug-/Druckspannung & Sicherheit':()=>[
+ {at:1,f:'Wie berechnest Du die Spannung in der Zugstange?',a:['σ = F · S','σ = F / S','σ = S / F'],r:1,h:'Spannung ist Kraft je Fläche.',ok:'σ = F / S in N/mm².'},
+ {at:2,f:'Gleiche Kraft, aber ein dickerer Stab. Was passiert mit der Spannung?',a:['Sie wird größer','Sie bleibt gleich','Sie wird kleiner'],r:2,h:'Die Kraft verteilt sich auf mehr Querschnitt.',ok:'Größerer Querschnitt S, kleinere Spannung σ = F / S.'}],
+'Scherung & Flächenpressung':()=>[
+ {at:1,f:'Mit welcher Fläche rechnest Du beim Abscheren des Bolzens?',a:['Mit dem Bolzenquerschnitt π · d² / 4','Mit d · t','Mit der Blechfläche'],r:0,h:'Abgeschert wird quer durch den Bolzen.',ok:'Die Scherfläche ist der Bolzenquerschnitt S = π · d² / 4.'},
+ {at:3,f:'Der Bolzen trägt zweischnittig, also an zwei Schnittflächen. Was passiert mit der Scherspannung?',a:['Sie halbiert sich','Sie bleibt gleich','Sie verdoppelt sich'],r:0,h:'Die gleiche Kraft verteilt sich auf doppelt so viel Fläche.',ok:'Zwei Schnittflächen, halbe Scherspannung.'}],
+'Kräfteparallelogramm':()=>[
+ {at:2,f:'Wie findest Du zeichnerisch die Resultierende von F₁ und F₂?',a:['Pfeillängen einfach addieren','Zum Parallelogramm ergänzen und die Diagonale nehmen','Die längere Kraft nehmen'],r:1,h:'Die Kräfte zeigen in verschiedene Richtungen.',ok:'Die Diagonale des Parallelogramms ist die Resultierende.'},
+ {at:4,f:'F_x = 275 N und F_y = 130 N stehen senkrecht aufeinander. Wie groß ist F_Res ungefähr?',a:['405 N','304 N','145 N'],r:1,h:'Senkrechte Anteile setzt man mit Pythagoras zusammen, nicht durch Addieren.',ok:'√(275² + 130²) N = 304 N.'}],
+'Kräftezerlegung (Seilkräfte)':()=>[
+ {at:2,f:'Senkrecht muss jedes Seil 2453 N halten. Das Seil zieht aber schräg. Wie groß ist die Seilkraft F_S?',a:['Kleiner als 2453 N','Genau 2453 N','Größer als 2453 N'],r:2,h:'Nur ein Teil der Seilkraft zeigt nach oben.',ok:'F_S = F_G / (2 · sin α), und sin α < 1 macht F_S größer.'},
+ {at:3,f:'Die Seile werden flacher gespannt. Was passiert mit der Seilkraft?',a:['Sie wird kleiner','Sie bleibt gleich','Sie wird größer'],r:2,h:'Bei flachem Seil wird sin α sehr klein.',ok:'Je flacher das Seil, desto größer die Seilkraft.'}],
+'Beschleunigung & Bremsen':()=>[
+ {at:1,f:'Das Auto fährt 10 m/s und bremst mit 2 m/s². Wie lange dauert es bis zum Stand?',a:['2 s','5 s','20 s'],r:1,h:'Jede Sekunde verliert es 2 m/s.',ok:'t = v₀ / a = 10 m/s / 2 m/s² = 5 s.'},
+ {at:3,f:'Das Auto fährt doppelt so schnell. Wie ändert sich der Bremsweg?',a:['Er verdoppelt sich','Er vervierfacht sich','Er bleibt gleich'],r:1,h:'Doppelt so schnell heißt: doppelte Bremszeit und doppelte mittlere Geschwindigkeit.',ok:'Im Bremsweg steckt v²: doppeltes Tempo, vierfacher Weg.'}],
+'Kreisbewegung':()=>[
+ {at:1,f:'Welchen Weg legt der Sitz bei einem Umlauf zurück?',a:['r','2 · π · r','π · r²'],r:1,h:'Gesucht ist der Umfang des Kreises, nicht die Fläche.',ok:'Der Kreisumfang 2 · π · r, bei r = 4 m rund 25 m.'},
+ {at:2,f:'Die Kette reißt. In welche Richtung fliegt der Sitz weg?',a:['Nach außen, weg von der Achse','Geradeaus, tangential zur Bahn','Zur Mitte'],r:1,h:'Ohne Kraft bewegt sich ein Körper geradeaus weiter.',ok:'Ohne Zentripetalkraft fliegt der Sitz tangential geradeaus.'}],
+'Sinus & Kosinus':()=>[
+ {at:1,f:'Die Leiter ist die Hypotenuse c. Wie berechnest Du die Höhe a, die dem Winkel α gegenüberliegt?',a:['a = c · sin α','a = c · cos α','a = c / sin α'],r:0,h:'Gegenkathete durch Hypotenuse ist …',ok:'sin α = a / c, also a = c · sin α.'},
+ {at:2,f:'Zwischen welchen Werten liegen sin α und cos α?',a:['Zwischen 0 und 1','Zwischen −1 und +1','Zwischen 0° und 90°'],r:1,h:'Am Einheitskreis kann der Punkt auch links oder unten liegen.',ok:'Sinus und Kosinus liegen immer zwischen −1 und +1.'}],
+'Schwingung':()=>[
+ {at:1,f:'Die Masse braucht 1,41 s für ein volles Hin und Her. Wie heißt diese Zeit?',a:['Amplitude','Periodendauer','Frequenz'],r:1,h:'Die Amplitude ist ein Weg, die Frequenz zählt Schwingungen je Sekunde.',ok:'Das ist die Periodendauer T, die Frequenz ist f = 1 / T.'},
+ {at:3,f:'An dieselbe Feder kommt eine schwerere Masse. Wie schwingt sie?',a:['Schneller','Langsamer','Gleich schnell'],r:1,h:'Eine schwere Masse ist träger.',ok:'ω = √(R / m): mehr Masse, langsamere Schwingung.'}],
+'Gleichförmige Bewegung':()=>[
+ {at:2,f:'Wie sieht eine gleichförmige Bewegung im Zeit-Weg-Diagramm aus?',a:['Als Gerade','Als Parabel','Als waagerechte Linie'],r:0,h:'In jeder Sekunde kommt der gleiche Weg dazu.',ok:'Eine Gerade, ihre Steigung ist die Geschwindigkeit.'},
+ {at:3,f:'A hat 50 m Vorsprung, B ist 5 m/s schneller. Nach wie vielen Sekunden holt B ein?',a:['5 s','10 s','50 s'],r:1,h:'B macht in jeder Sekunde 5 m Vorsprung gut.',ok:'50 m / 5 m/s = 10 s.'}],
+'Freier Fall (mit Luftwiderstand)':()=>[
+ {at:1,f:'Im Vakuum: Wie hängt die Fallgeschwindigkeit von der Fallzeit ab?',a:['v = g · t','v = g / t','v = ½ · g · t²'],r:0,h:'Die Geschwindigkeit wächst jede Sekunde um g.',ok:'v = g · t, pro Sekunde 9,81 m/s mehr.'},
+ {at:2,f:'In Luft fällt ein Körper doppelt so schnell. Wie ändert sich der Luftwiderstand?',a:['Er verdoppelt sich','Er vervierfacht sich','Er bleibt gleich'],r:1,h:'Der Luftwiderstand hängt vom Quadrat der Geschwindigkeit ab.',ok:'F_W ~ v²: doppelt so schnell, viermal so stark.'}],
+'Kraftgesetz F = m · a':()=>[
+ {at:1,f:'Du schiebst denselben Wagen mit doppelter Kraft. Was passiert mit der Beschleunigung?',a:['Sie halbiert sich','Sie bleibt gleich','Sie verdoppelt sich'],r:2,h:'Mehr Kraft, mehr Beschleunigung.',ok:'a wächst proportional mit F.'},
+ {at:3,f:'Du ziehst mit 200 N, die Reibung bremst mit 50 N. Welche Kraft beschleunigt den Wagen?',a:['250 N','200 N','150 N'],r:2,h:'Die Reibung wirkt gegen die Zugkraft.',ok:'F_netto = 200 N − 50 N = 150 N.'}],
+'Eiskunstlauf: Drehen & Gleiten':()=>[
+ {at:1,f:'Bei der Pirouette zieht die Läuferin die Arme an. Was passiert mit der Drehung?',a:['Sie wird langsamer','Sie wird schneller','Sie bleibt gleich'],r:1,h:'Der Drehimpuls bleibt gleich, der Radius wird kleiner.',ok:'Kleiner Radius, hohe Drehzahl.'},
+ {at:2,f:'Stahl auf Eis hat μ ≈ 0,015. Wie weit gleitet sie mit 6 m/s ungefähr?',a:['Rund 12 m','Rund 120 m','Rund 1200 m'],r:1,h:'Die Reibung ist sehr klein, aber nicht null.',ok:'s = v² / (2 · μ · g) ≈ 122 m.'}],
+'Zugversuch':()=>[
+ {at:2,f:'Am Anfang wird die Probe nur wenig gedehnt. Was passiert, wenn man sie dann loslässt?',a:['Sie bleibt länger','Sie geht auf ihre alte Länge zurück','Sie reißt'],r:1,h:'Am Anfang verhält sich Stahl wie eine Feder.',ok:'Im elastischen Bereich federt der Stab ganz zurück.'},
+ {at:5,f:'Nach R_m schnürt sich der Stab an einer Stelle ein. Was passiert mit der Kraft?',a:['Sie steigt weiter','Sie sinkt bis zum Bruch','Sie bleibt gleich'],r:1,h:'R_m ist die höchste Spannung im ganzen Versuch.',ok:'Die Kraft sinkt, bis die Probe reißt.'}]};
 /* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
