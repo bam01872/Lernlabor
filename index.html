@@ -17942,7 +17942,68 @@ const EXQ={
  {at:3,f:'Der Zylinder ist doppelt wirkend. Was ändert sich beim Luftverbrauch?',a:['Er halbiert sich','Er verdoppelt sich','Nichts'],r:1,h:'Bei doppelt wirkend wird auch die zweite Seite gefüllt.',ok:'k = 2: doppelter Luftverbrauch.'}],
 'Gasdichte (Normzustand → Betrieb)':()=>[
  {at:2,f:'Bei gleichem Druck wird das Gas erwärmt. Was passiert mit seiner Dichte?',a:['Sie steigt','Sie sinkt','Sie bleibt gleich'],r:1,h:'Wärme dehnt das Gas aus, die Masse bleibt.',ok:'Sie sinkt: ρ ~ 1 / T.'},
- {at:4,f:'Nächster Rechenschritt: Wie setzt Du 15 °C in die Formel ein?',a:['T₂ = 15 K','T₂ = 15 °C + 273 K = 288 K','T₂ = 273 K − 15 K = 258 K'],r:1,h:'Temperaturen immer in Kelvin: T = ϑ + 273',ok:'T₂ = 288 K.'}]};
+ {at:4,f:'Nächster Rechenschritt: Wie setzt Du 15 °C in die Formel ein?',a:['T₂ = 15 K','T₂ = 15 °C + 273 K = 288 K','T₂ = 273 K − 15 K = 258 K'],r:1,h:'Temperaturen immer in Kelvin: T = ϑ + 273',ok:'T₂ = 288 K.'}],
+'Aggregatzustand':()=>[
+ {at:2,f:'Eis wird gleichmäßig erwärmt und beginnt zu schmelzen. Was macht die Temperatur, solange es schmilzt?',a:['Sie steigt weiter','Sie bleibt bei 0 °C','Sie sinkt kurz ab'],r:1,h:'Die Energie wird zum Lösen der Bindungen gebraucht.',ok:'Sie bleibt bei 0 °C, bis alles geschmolzen ist.'},
+ {at:4,f:'Wie viel Wärme braucht 1 kg Wasser von 0 °C auf 100 °C? (c = 4,19 kJ/(kg·K))',a:['41,9 kJ','419 kJ','4190 kJ'],r:1,h:'Q = m · c · ΔT mit ΔT = 100 K',ok:'Q = 1 kg · 4,19 kJ/(kg·K) · 100 K = 419 kJ.'}],
+'Wärmeausdehnung':()=>[
+ {at:2,f:'Gleich lange Stäbe aus Stahl und Aluminium werden gleich stark erwärmt. Welcher wird länger?',a:['Der Stahlstab','Der Aluminiumstab','Beide gleich'],r:1,h:'Es hängt vom Stoff ab. Leichtmetall reagiert stärker auf Wärme.',ok:'Aluminium: α_L ist fast doppelt so groß wie bei Stahl.'},
+ {at:4,f:'10 m Stahl werden 50 K wärmer. Mit welcher Gleichung rechnest Du die Verlängerung?',a:['ΔL = L₀ · α_L · ΔT','ΔL = L₀ / (α_L · ΔT)','ΔL = α_L · ΔT / L₀'],r:0,h:'Länger, wärmer und größeres α_L: alles macht ΔL größer.',ok:'ΔL = 10 m · 12 · 10⁻⁶ 1/K · 50 K = 6 mm.'}],
+'Wärmekapazität':()=>[
+ {at:2,f:'1 kg Wasser braucht für 50 K 209,5 kJ. Wie viel brauchen 2 kg Wasser für dieselben 50 K?',a:['209,5 kJ','419 kJ','104,75 kJ'],r:1,h:'Doppelt so viel Wasser muss erwärmt werden.',ok:'Doppelte Masse, doppelte Wärme: 419 kJ.'},
+ {at:3,f:'Welcher Stoff braucht für 1 kg und 1 K die meiste Wärme?',a:['Eisen','Kupfer','Wasser'],r:2,h:'Denk an den Anfang: Was wurde auf der Herdplatte langsamer heiß?',ok:'Wasser: c = 4,19 kJ/(kg·K), Eisen nur 0,45.'}],
+'Schmelz- & Verdampfungswärme':()=>[
+ {at:2,f:'Aufheizen von 1 kg Wasser von 0 °C auf 100 °C braucht 419 kJ. Wie viel braucht das Verdampfen bei 100 °C?',a:['Etwa gleich viel','Etwa doppelt so viel','Mehr als fünfmal so viel'],r:2,h:'Denk an den Wasserkocher: Kochen 3 min, leer kochen 19 min.',ok:'Verdampfen braucht 2257 kJ, mehr als fünfmal so viel.'},
+ {at:4,f:'Insgesamt braucht es 3071 kJ, die Platte hat 2 kW. Was ist Dein nächster Rechenschritt?',a:['t = Q · P','t = Q / P','t = P / Q'],r:1,h:'Leistung ist Energie pro Zeit: P = Q / t',ok:'t = 3071 kJ / 2 kW = 1536 s ≈ 26 min.'}],
+'Mischungstemperatur':()=>[
+ {at:1,f:'Das warme Wasser gibt Wärme ab, das kalte nimmt sie auf. Was gilt, wenn nichts verloren geht?',a:['Abgegebene Wärme = aufgenommene Wärme','Das warme gibt mehr ab, als das kalte aufnimmt','Die Temperaturen addieren sich'],r:0,h:'Ohne Verluste geht keine Wärme verloren.',ok:'Q_ab = Q_auf: die Richmannsche Mischungsregel.'},
+ {at:4,f:'1 kg mit 80 °C und 2 kg mit 20 °C. Wie setzt Du in die Mischungsformel ein?',a:['T_m = (1 kg · 80 °C + 2 kg · 20 °C) / 3 kg','T_m = (80 °C + 20 °C) / 2','T_m = (1 kg · 20 °C + 2 kg · 80 °C) / 3 kg'],r:0,h:'Jede Temperatur gehört zu ihrer eigenen Masse.',ok:'T_m = 120 kg·°C / 3 kg = 40 °C.'}],
+'Arbeit & Leistung':()=>[
+ {at:1,f:'Du schiebst die Kiste mit 200 N über 10 m. Wie viel Arbeit verrichtest Du?',a:['20 J','210 J','2000 J'],r:2,h:'W = F · s',ok:'W = 200 N · 10 m = 2000 J.'},
+ {at:3,f:'Du schaffst die 2000 J in 10 s. Welche Leistung ist das?',a:['200 W','20000 W','0,005 W'],r:0,h:'P = W / t',ok:'P = 2000 J / 10 s = 200 W.'}],
+'Energieformen & Erhaltung':()=>[
+ {at:2,f:'Die Kugel wird doppelt so schnell. Wie ändert sich ihre Bewegungsenergie?',a:['Sie verdoppelt sich','Sie vervierfacht sich','Sie bleibt gleich'],r:1,h:'In E_kin = ½ · m · v² steht v im Quadrat.',ok:'2² = 4: vierfache Bewegungsenergie.'},
+ {at:4,f:'Unten steckt alles in E_kin. Wie stellst Du m · g · h = ½ · m · v² nach v um?',a:['v = √(2 · g · h)','v = 2 · g · h','v = √(g · h / 2)'],r:0,h:'m kürzt sich, dann mal 2 und die Wurzel ziehen.',ok:'v = √(2 · 9,81 m/s² · 10 m) = 14 m/s.'}],
+'Wirkungsgrad':()=>[
+ {at:2,f:'Der Motor nimmt 1000 W auf und gibt 900 W ab. Wie berechnest Du den Wirkungsgrad?',a:['η = Nutzen / Aufwand','η = Aufwand / Nutzen','η = Aufwand − Nutzen'],r:0,h:'Der Wirkungsgrad ist ein Anteil, immer kleiner als 1.',ok:'η = 900 W / 1000 W = 0,9 = 90 %.'},
+ {at:3,f:'Welches Gerät hat den schlechtesten Wirkungsgrad?',a:['Elektromotor','Benzinmotor','Glühlampe'],r:2,h:'Welches Gerät wird vor allem warm?',ok:'Die Glühlampe: nur rund 5 % werden Licht.'}],
+'Arbeit, Energie & Leistung (Übersicht)':()=>[
+ {at:2,f:'A und B tragen dieselben 15 kg gleich hoch, A langsam, B schnell. Wer verrichtet mehr Arbeit?',a:['A, weil er länger trägt','B, weil er schneller ist','Beide gleich viel'],r:2,h:'Arbeit beim Heben: W = m · g · h. Kommt die Zeit darin vor?',ok:'Beide gleich: W = 441 J. B ist nur schneller, er leistet mehr.'}],
+'Heizung':()=>[
+ {at:1,f:'Die Sonne scheint ins Zimmer, 900 W zusätzlich. Was macht die Steuerung?',a:['Sie drosselt die Heizung','Sie heizt weiter wie vorher','Sie schaltet ganz ab'],r:1,h:'Die Steuerung misst nur draußen, nicht im Raum.',ok:'Sie merkt nichts und heizt weiter: Das Zimmer wird zu warm.'},
+ {at:3,f:'Jetzt ist das Fenster gekippt, 900 W gehen verloren. Was macht die Regelung?',a:['Sie öffnet das Ventil weiter','Sie merkt nichts','Sie schließt das Ventil'],r:0,h:'Das Thermostat misst die Raumluft und vergleicht mit dem Sollwert.',ok:'Sie merkt, dass es zu kalt wird, und heizt stärker.'}],
+'Neutralisation & Titration':()=>[
+ {at:1,f:'Salzsäure und Natronlauge reagieren miteinander. Was entsteht?',a:['Salz und Wasser','Wasserstoff und Sauerstoff','Eine stärkere Säure'],r:0,h:'H₃O⁺ und OH⁻ vereinigen sich.',ok:'Säure + Base → Salz + Wasser: HCl + NaOH → NaCl + H₂O.'},
+ {at:4,f:'Am Äquivalenzpunkt gilt c_a · V_a = c_b · V_b. Wie stellst Du nach c_a um?',a:['c_a = c_b · V_b / V_a','c_a = c_b · V_a / V_b','c_a = V_a / (c_b · V_b)'],r:0,h:'Teile beide Seiten durch V_a.',ok:'c_a = 0,1 mol/l · 25 ml / 25 ml = 0,1 mol/l.'}],
+'Korrosion':()=>[
+ {at:3,f:'Eisen berührt Kupfer unter einem Wasserfilm. Welches Metall löst sich auf?',a:['Das Eisen','Das Kupfer','Keines von beiden'],r:0,h:'Das unedlere Metall gibt Elektronen ab.',ok:'Eisen ist unedler: Es wird zur Anode und löst sich auf.'},
+ {at:4,f:'Verzinkter Stahl hat einen Kratzer. Was löst sich dort auf?',a:['Der Stahl','Das Zink','Gar nichts'],r:1,h:'Zink ist unedler als Eisen.',ok:'Das Zink opfert sich, der Stahl bleibt geschützt.'}],
+'Oxidationszahlen':()=>[
+ {at:2,f:'H₂SO₄: H hat +I, O hat −II. Welche Oxidationszahl hat Schwefel?',a:['+II','+IV','+VI'],r:2,h:'Die Summe im Molekül ist null: 2 · (+1) + x + 4 · (−2) = 0',ok:'x = +6: S hat +VI.'},
+ {at:3,f:'Magnesium geht von 0 auf +II. Wie nennt man das?',a:['Oxidation','Reduktion','Keine Redoxreaktion'],r:0,h:'Steigt die Zahl, werden Elektronen abgegeben.',ok:'Oxidation: Die Zahl steigt, Mg gibt 2 Elektronen ab.'}],
+'Atommodell':()=>[
+ {at:2,f:'Die 1. Schale fasst 2, die 2. Schale 8 Elektronen. Wie verteilen sich die 11 Elektronen von Natrium?',a:['2 – 8 – 1','2 – 9','8 – 3'],r:0,h:'Fülle von innen nach außen auf.',ok:'Natrium: 2 – 8 – 1.'},
+ {at:3,f:'Natrium hat außen nur 1 Elektron. Was macht es damit am liebsten?',a:['Es gibt es ab','Es nimmt 7 dazu','Es behält es'],r:0,h:'Was ist leichter: 1 abgeben oder 7 aufnehmen?',ok:'Es gibt es ab und wird zu Na⁺ mit voller Achterschale.'}],
+'Periodensystem':()=>[
+ {at:1,f:'Natrium steht in Periode 3. Was sagt Dir das?',a:['Es hat 3 Valenzelektronen','Es hat 3 Schalen','Es hat 3 Protonen'],r:1,h:'Die Zeilen sagen etwas über den Aufbau der Hülle.',ok:'Periode = Zahl der Schalen: Natrium hat 3.'},
+ {at:2,f:'Chlor steht in Hauptgruppe 7. Wie viele Valenzelektronen hat es?',a:['1','7','17'],r:1,h:'Die Spalten sagen etwas über die äußerste Schale.',ok:'Hauptgruppe = Zahl der Valenzelektronen: 7.'}],
+'Bindungstypen':()=>[
+ {at:2,f:'Zwei Nichtmetalle wie H und O verbinden sich. Was passiert mit den Elektronen?',a:['Sie werden übertragen','Sie werden geteilt','Sie werden frei beweglich'],r:1,h:'Keiner der beiden gibt gern ab.',ok:'Atombindung: gemeinsame Elektronenpaare, z. B. H₂O.'},
+ {at:3,f:'Warum leitet ein Kupferdraht den Strom?',a:['Er hat frei bewegliche Elektronen','Er enthält gelöste Ionen','Er teilt Elektronenpaare'],r:0,h:'Strom heißt: Ladungen müssen wandern können.',ok:'Metallbindung: Das Elektronengas ist frei beweglich.'}],
+'Reaktionsgleichungen & Mol':()=>[
+ {at:2,f:'Wie schwer ist 1 mol Wasser H₂O? (M(H) = 1 g/mol, M(O) = 16 g/mol)',a:['17 g','18 g','34 g'],r:1,h:'Zwei H-Atome und ein O-Atom.',ok:'M(H₂O) = 2 · 1 + 16 = 18 g/mol.'},
+ {at:3,f:'Wie viel Mol sind 36 g Wasser?',a:['0,5 mol','2 mol','18 mol'],r:1,h:'n = m / M mit M = 18 g/mol',ok:'n = 36 g / 18 g/mol = 2 mol.'}],
+'Galvanische Zelle & Spannungsreihe':()=>[
+ {at:4,f:'E°(Cu) = +0,34 V, E°(Zn) = −0,76 V. Was ist Dein nächster Rechenschritt für die Zellspannung?',a:['U = 0,34 V − (−0,76 V)','U = 0,34 V + (−0,76 V)','U = −0,76 V − 0,34 V'],r:0,h:'Edel minus unedel ergibt eine positive Spannung.',ok:'U = 0,34 V + 0,76 V = 1,10 V.'}],
+'Elektrolyse':()=>[
+ {at:2,f:'An der Kathode (−) nehmen Cu²⁺-Ionen Elektronen auf. Wie heißt das?',a:['Oxidation','Reduktion','Neutralisation'],r:1,h:'Elektronenaufnahme senkt die Ladung.',ok:'Reduktion: Cu²⁺ + 2 e⁻ → Cu.'},
+ {at:4,f:'I = 2 A, t = 30 min. Was ist Dein nächster Rechenschritt?',a:['Q = 2 A · 0,5 h = 1 Ah','Q = 2 A · 30 h = 60 Ah','Q = 2 A / 0,5 h = 4 Ah'],r:0,h:'Q = I · t, Minuten in Stunden umrechnen.',ok:'Q = 1 Ah, also 1,19 g Kupfer.'}],
+'Blei-Batterie (Akkumulator)':()=>[
+ {at:2,f:'Beim Entladen wird Schwefelsäure verbraucht. Was zeigt das Aräometer?',a:['Die Dichte steigt','Die Dichte sinkt','Die Dichte bleibt gleich'],r:1,h:'Statt Säure entsteht Wasser.',ok:'Die Säure wird dünner: von 1,28 auf 1,10 g/cm³.'},
+ {at:4,f:'Eine 12-V-Batterie hat 60 Ah. Wie viel Energie speichert sie?',a:['5 Wh','72 Wh','720 Wh'],r:2,h:'W = Q · U',ok:'W = 60 Ah · 12 V = 720 Wh.'}],
+'Wasserhärte':()=>[
+ {at:2,f:'Hartes Wasser wird im Kessel gekocht. Was fällt aus?',a:['Kalk (CaCO₃)','Kochsalz','Rost'],r:0,h:'Die weiße Kruste im Wasserkocher.',ok:'Kalk: Ca(HCO₃)₂ → CaCO₃ + CO₂ + H₂O.'},
+ {at:4,f:'Das Wasser hat 80 mg/l Ca²⁺, 1 °dH entspricht 7,14 mg/l. Was ist Dein nächster Rechenschritt?',a:['Härte in °dH = 80 / 7,14','Härte in °dH = 80 · 7,14','Härte in °dH = 7,14 / 80'],r:0,h:'Wie oft passen 7,14 mg/l in 80 mg/l?',ok:'80 / 7,14 = 11,2 °dH aus Calcium.'}]};
 /* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
