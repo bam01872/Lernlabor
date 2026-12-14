@@ -11582,7 +11582,7 @@ function hwView(){const box=$('#hw');if(!box)return;hxvStop();const s=hwGet();
     {const hb=p.querySelector('.hwhl'),tb=p.querySelector('.hwtp'),L=[ '💡 Tipp: '+denkTip(c.u)].concat(c.sol&&c.sol.length>1?['✏️ Ansatz: '+UMFX(c.sol[0])]:[]);tb.onclick=()=>{if(hl>=L.length){tb.hidden=true;p.querySelector('.hwsl').click();return}hl++;hb.hidden=false;hb.innerHTML=L.slice(0,hl).map(x=>'<p>'+x+'</p>').join('');tb.textContent=hl<L.length?'💡 Mehr Hilfe':'📖 Lösungsweg zeigen'}}
     if(tn)p.querySelector('.hwtn').onclick=()=>{const i=byName(tn);if(i>=0)go(i)};
     const inp=p.querySelector('.hwin'),fb=p.querySelector('.hwfb'),sol=p.querySelector('.hwsol');
-    const showSol=()=>{sol.hidden=false;sol.innerHTML='<b>Ergebnis: '+hf(c.a,c.d)+' '+c.u+sciTxt(c.a,c.u)+'</b>'+c.sol.map(l=>UMF(l,'div')).join('');hxvBtn(sol,t.id,c)};
+    const showSol=()=>{sol.hidden=false;sol.innerHTML='<b>Ergebnis: '+hf(c.a,c.d)+' '+c.u+sciTxt(c.a,c.u)+'</b>'+TRLW(c.sol,'div');hxvBtn(sol,t.id,c)};
     p.querySelector('.hwck').onclick=()=>{const x=pnumFor(inp.value,c.a);if(pAmb(inp.value)){fb.textContent=pAmbTxt(inp.value);fb.className='hwfb hint';return}if(!isFinite(x)){fb.textContent='Bitte eine Zahl eingeben.';fb.className='hwfb bad';return}
      const ok=Math.abs(x-c.a)<=(c.tol.abs!=null?c.tol.abs:Math.abs(c.a)*c.tol.rel)+1e-9;fb.textContent=ok?'Richtig! Ergebnis: '+hf(c.a,c.d)+' '+c.u+sciTxt(c.a,c.u):'Noch nicht. '+(errHint(x,c.a,{n:tn||'',u:c.u})||'Prüfe Formel, Einheiten und Rechenweg.');fb.className='hwfb '+(ok?'ok':'bad');{const tp=p.querySelector('.hwtp');if(tp)tp.classList.toggle('uihl',!ok&&!tp.hidden)}
      if(!tried&&!shown){tried=true;if(tn){memRec(tn,ok,ok?null:errKind(x,c.a),'hw');lvAdd(tn,2,ok);if(!ok&&window.llFehlerAdd)window.llFehlerAdd({n:tn,q:String(c.q).replace(/<[^>]+>/g,''),a:c.a,u:c.u,s:c.sol,t:c.tol})}}
@@ -19454,7 +19454,7 @@ function keys(n){const K=x=>'['+x+']';switch(n.t){
   const a=n.o==='*'&&isB(n.a,'+-')?w(n.a):keys(n.a),b=(n.o==='*'||n.o==='-')&&isB(n.b,'+-')?w(n.b):keys(n.b);return[...a,K({'+':'+','-':'−','*':'×'}[n.o]),...b]}}return[]}
 const keyFin=a=>{a=a.slice();while(a.length&&a[a.length-1]==='[▶]')a.pop();return[...a,'[=]']};
 /* ---------- Merkmale ---------- */
-function feats(n,F={inv:0,trig:0,sq:0,sqC:0,frC:0,numS:0,pw:0,pwC:0,sci:0,sciN:0,pi:0,ops:0,par:0,fr:0},up){switch(n.t){
+function feats(n,F={inv:0,trig:0,sq:0,sqC:0,sqFr:0,frC:0,numS:0,pw:0,pwC:0,sci:0,sciN:0,pi:0,ops:0,par:0,fr:0},up){switch(n.t){
  case'sci':F.sci++;if(n.e<0)F.sciN++;break;case'pi':F.pi++;break;case'neg':feats(n.a,F);break;
  case'pw':F.pw++;if(n.a.t==='b')F.pwC++;feats(n.a,F);if(typeof n.e!=='number')feats(n.e,F);break;
  case'sq':F.sq++;if(n.a.t==='b'||n.a.t==='pw')F.sqC++;if(find(n.a,x=>x.t==='b'&&x.o==='/'))F.sqFr++;feats(n.a,F);break;
@@ -19546,7 +19546,7 @@ function plan(lines){const B=lines.map(()=>[]);let best=null;
  if(best)B[best.at].push(best.o);
  let conv=null;lines.forEach((L,i)=>{if(conv||typeof L!=='string'||L.trimStart().startsWith('<'))return;try{const c=convBox(L);if(c)conv={o:c.o,at:i}}catch(e){}});
  if(conv)B[conv.at].push(conv.o);return B}
-const TRLW=lines=>{const B=plan(lines);return lines.map((x,i)=>UMF(x)+B[i].map(box).join('')).join('')};
+const TRLW=(lines,tg,at)=>{const B=plan(lines);return lines.map((x,i)=>UMF(x,tg,at)+B[i].map(box).join('')).join('')};
 TRLW.plan=plan;TRLW.box=box;TRLW.parse=parse;TRLW.lin=lin;
 return TRLW})();
 {const st=document.createElement('style');st.textContent=`
