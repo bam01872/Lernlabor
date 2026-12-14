@@ -12776,6 +12776,13 @@ const ERMP=(x0,y0,L,al,o={})=>{const r=al*PI/180,x1=x0+L*Math.cos(r),y1=y0-L*Mat
   if(o.FR)h+=AR(cx,cy-18,o.FR*Math.cos(r),-o.FR*Math.sin(r),'var(--red)')+EFT(cx+o.FR*Math.cos(r)+6,cy-o.FR*Math.sin(r)-6,ESB('F','R'),'ein1')}
  if(o.ang)h+=`<path d="M${x0+40} ${y0}A40 40 0 0 0 ${(x0+40*Math.cos(r)).toFixed(1)} ${(y0-40*Math.sin(r)).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+EFT(x0+48,y0-8,'α = '+al+'°','ein2');
  if(o.hl)h+=`<path d="M${(x1+14).toFixed(1)} ${y0}V${y1.toFixed(1)}" stroke="var(--red)" stroke-width="2"/>`+EFT(x1+20,(y0+y1)/2+6,'h = '+o.hl,'ein1')+EFT((x0+x1)/2,y0+24,'Weg l = '+o.ll,'ein1','middle');return h};
+const EOSE=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
+const EFZ4=(xA,yU,yL,r,yC,yP,o={})=>{const c=xA+2*r,b=xA+4*r,d=xA+6*r,ox=(xA+b)/2,hx=(c+d)/2,K='stroke="var(--ink)" stroke-width="2.5" fill="none"';
+ let h=EOSE(xA,yC+8)+EOSE(b,yC+8)+`<path d="M${xA} ${yC+13}V${yU}M${b} ${yC+13}V${yU}" ${K}/>`+EOSE(d+r,yC+8)+`<path d="M${c} ${yL}L${hx} ${yL+r+6}L${d} ${yL}" ${K}/>`;
+ h+=EROL(xA,yU,r)+EROL(b,yU,r)+EROL(c,yL,r)+EROL(d,yL,r);
+ h+=`<path d="M${xA-r} ${yP}V${yU}A${r} ${r} 0 0 1 ${xA+r} ${yU}V${yL}A${r} ${r} 0 0 0 ${c+r} ${yL}V${yU}A${r} ${r} 0 0 1 ${b+r} ${yU}V${yL}A${r} ${r} 0 0 0 ${d+r} ${yL}V${yC+13}" stroke="var(--ok)" stroke-width="${o.sw||3.5}" fill="none" stroke-linejoin="round"/>`;
+ if(o.num)[xA+r,c+r,b+r,d+r].forEach((x,i)=>h+=`<text x="${x+5}" y="${((yU+yL)/2+5).toFixed(0)}" style="font-size:13px;font-weight:800;fill:var(--ok)">${i+1}</text>`);
+ return {s:h,hx,hy:yL+r+5}};
 const EROL=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--wire)" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="4" fill="var(--ink)"/>`;
 const EBOL=(x,y,o={})=>{let h=BAR3(x,y,150,20,'#8a96a1',8)+BAR3(x+10,y+28,150,20,'#8a96a1',8)+`<rect x="${x+70}" y="${y-14}" width="14" height="76" rx="3" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`;
  if(o.F)h+=AR(x-10-o.F,y+10,o.F,0,'var(--red)')+EFT(x-16-o.F,y+16,'F','ein1','end')+AR(x+170+o.F,y+38,-o.F,0,'var(--red)')+EFT(x+176+o.F,y+44,'F','ein1');return h};
@@ -12945,26 +12952,25 @@ Object.assign(EIN,{
 'Rolle & Flaschenzug':[
  {d:11,t:'Am Kran hängt eine Last von 50 kg an mehreren Seilsträngen. Der Haken zieht mit viel weniger Kraft, als die Last wiegt.',
   s:'Am Kran hängt eine Last von 50 Kilogramm an mehreren Seilsträngen. Der Haken zieht mit viel weniger Kraft, als die Last wiegt.',
-  f:k=>{const a=EINQ(k/.8);let h=`<path d="M60 30H420" stroke="var(--ink)" stroke-width="6"/>`;[150,190].forEach(x=>h+=EROL(x,56,16));const y=200-40*a;[150,190].forEach(x=>h+=EROL(x,y,16));
-   h+=`<path d="M134 56V${y}M166 56V${y}M174 56V${y}M206 56V${y}M206 56Q230 56 230 80V210" stroke="var(--ink)" stroke-width="2.5" fill="none"/>`+`<path d="M150 ${y}L170 ${y+20}L190 ${y}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+EGW(170,y+19,60,'50 kg');
-   return h+AR(230,210,0,40*a,'var(--red)')+EFT(240,236,'F = 123 N','ein1')+EFT(360,120,'4 Stränge','ein1','middle')+EFT(360,150,'tragen die Last','ein2','middle')}},
+  f:k=>{const a=EINQ(k/.8),y=200-40*a,Z=EFZ4(140,60,y,16,30,215,{num:1});
+   return `<path d="M60 30H300" stroke="var(--ink)" stroke-width="6"/>`+Z.s+EGW(Z.hx,Z.hy,60,'50 kg')+AR(124,215,0,30*a,'var(--red)')+EFT(114,243,'F = 123 N','ein1','end')+EFT(370,120,'4 Stränge','ein1','middle')+EFT(370,150,'tragen die Last','ein2','middle')}},
  {d:11,t:'Die feste Rolle ändert nur die Richtung: Du ziehst nach unten, die Last geht nach oben. Die Kraft bleibt F_G = 490 N.',
   s:'Die feste Rolle ändert nur die Richtung. Du ziehst nach unten, die Last geht nach oben. Die Kraft bleibt F G gleich 490 Newton.',
-  f:k=>{const a=EINQ(k/.8);let h=`<path d="M100 30H260" stroke="var(--ink)" stroke-width="6"/>`+EROL(180,60,22);const y=170-50*a;h+=`<path d="M158 60V${y}M202 60V${220-50*(1-a)}" stroke="var(--ink)" stroke-width="2.5"/>`+EGW(158,y,60,'50 kg');
+  f:k=>{const a=EINQ(k/.8);let h=`<path d="M100 30H260" stroke="var(--ink)" stroke-width="6"/>`+EOSE(180,38)+`<path d="M180 43V68" stroke="var(--ink)" stroke-width="2.5" fill="none"/>`+EROL(180,68,22);const y=170-50*a;h+=`<path d="M158 68V${y}M202 68V${220-50*(1-a)}" stroke="var(--ink)" stroke-width="2.5"/>`+EGW(158,y,60,'50 kg');
    h+=AR(202,220-50*(1-a),0,30,'var(--red)')+EFT(214,245-50*(1-a),'F = 490 N','ein1');return h+EFT(360,100,'n = 1','ein1','middle')+EFT(360,130,'F = '+ESB('F','G'),'ein1','middle')+EFT(360,160,'Weg = Hubhöhe','ein2','middle')}},
  {d:11,t:'Die lose Rolle hängt an der Last: Zwei Seilstücke tragen, jedes trägt die Hälfte. F = F_G / 2, dafür ziehst Du doppelt so viel Seil.',
   s:'Die lose Rolle hängt an der Last. Zwei Seilstücke tragen, jedes trägt die Hälfte. F gleich F G durch 2, dafür ziehst Du doppelt so viel Seil.',
-  f:k=>{const a=EINQ(k/.8);let h=`<path d="M100 30H260" stroke="var(--ink)" stroke-width="6"/>`;const y=180-40*a;h+=EROL(160,y,22)+`<path d="M138 30V${y}M182 ${y}V30" stroke="var(--ink)" stroke-width="2.5"/><path d="M182 30Q210 30 210 60V${140+80*a}" stroke="var(--ink)" stroke-width="2.5" fill="none"/><path d="M160 ${y+22}V${y+29}" stroke="var(--ink)" stroke-width="2.5"/>`+EGW(160,y+28,60,'50 kg');
-   h+=AR(210,140+80*a,0,30,'var(--red)')+EFT(222,165+80*a,'F = 245 N','ein1');return h+EFT(400,100,'n = 2','ein1','middle')+EFT(400,130,'F = '+ESB('F','G')+' / 2','ein1','middle')+EFT(400,160,'Seilweg = 2 · h','ein2','middle')}},
+  f:k=>{const a=EINQ(k/.8);let h=`<path d="M100 30H260" stroke="var(--ink)" stroke-width="6"/>`;const y=180-40*a;h+=EROL(160,y,22)+``+EOSE(138,38)+`<path d="M138 43V${y}" stroke="var(--ink)" stroke-width="2.5"/>`+EOSE(196,50,15)+`<path d="M182 ${y}V50A14 14 0 0 1 210 50V${140+80*a}" stroke="var(--ink)" stroke-width="2.5" fill="none"/><path d="M160 ${y+22}V${y+29}" stroke="var(--ink)" stroke-width="2.5"/>`+EGW(160,y+28,60,'50 kg');
+   h+=AR(210,140+80*a,0,30,'var(--red)')+EFT(222,165+80*a,'F = 245 N','ein1');return h+EFT(400,84,'n = 2','ein1','middle')+EFT(400,134,'F = '+ESB('F','G')+' / 2','ein1','middle')+EFT(400,180,'Seilweg = 2 · h','ein2','middle')}},
  {d:11,t:'Allgemein: n tragende Seilstücke teilen die Last, F = F_G / n, der Seilweg wird s = n · h. Kraft mal Weg bleibt gleich.',
   s:'Allgemein: n tragende Seilstücke teilen die Last, F gleich F G durch n, der Seilweg wird s gleich n mal h. Kraft mal Weg bleibt gleich.',
-  f:k=>[[1,490],[2,245],[4,123]].map(([n,F],i)=>{const g=EINQ((k-i*.15)/.45),y=50+i*66;return EFT(20,y+20,'n = '+n,'ein1')+BAR3(90,y,F*.38*g,26,'var(--amber)',8,{s:0})+(g>.9?EFT(104+F*.38,y+19,'F = '+F+' N','ein1'):'')+EFT(468,y+19,'s = '+n+' m','ein2','end')}).join('')+EFT(20,250,'Last 50 kg, Hub h = 1 m','ein2')},
+  f:k=>[[1,490],[2,245],[4,123]].map(([n,F],i)=>{const g=EINQ((k-i*.15)/.45),y=50+i*66;return EFT(20,y+20,'n = '+n,'ein1')+BAR3(90,y,F*.38*g,26,'var(--amber)',8)+(g>.9?EFT(104+F*.38,y+19,'F = '+F+' N','ein1'):'')+EFT(468,y+19,'s = '+n+' m','ein2','end')}).join('')+EFT(20,250,'Last 50 kg, Hub h = 1 m','ein2')},
  {d:13,t:'Alles zusammen: F_G = 50 kg · 9,81 m/s² = 490 N. Mit n = 4: F = 490 N / 4 = 123 N, Seilweg s = 4 · 1 m = 4 m. Mit Reibung (η = 90 %): F = 136 N.',
   s:'Alles zusammen: F G gleich 490 Newton. Mit n gleich 4: F gleich 490 Newton durch 4 gleich 123 Newton, Seilweg 4 Meter. Mit Reibung bei 90 Prozent: F gleich 136 Newton.',
   f:k=>EFX(k,[[ESB('F','G')+' = 50 kg · 9,81 m/s² = 490 N','m'],['F = '+ESB('F','G')+' / n = 490 N / 4 = 123 N','m'],['s = n · h = 4 · 1 m = 4 m','m'],['mit η = 0,9: F = 123 N / 0,9 = 136 N','r']],['Arbeit: 490 N · 1 m = 123 N · 4 m = 490 J'])},
  {d:9,t:'Merke: n tragende Seile, ein n-tel der Kraft, n-facher Weg. Die Arbeit bleibt gleich.',
   s:'Merke: n tragende Seile, ein n-tel der Kraft, n-facher Weg. Die Arbeit bleibt gleich.',
-  f:(k,t)=>EMRK(k,t,`<path d="M40 30H200" stroke="var(--ink)" stroke-width="5"/>`+EROL(100,56,14)+EROL(140,56,14)+EROL(100,150,14)+EROL(140,150,14)+`<path d="M86 56V150M114 56V150M126 56V150M154 56V150M154 56Q180 56 180 80V200" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M100 150L120 166L140 150" fill="none" stroke="var(--ink)" stroke-width="2"/>`+EGW(120,165,50),'F = '+ESB('F','G')+' / n','s = n · h')}
+  f:(k,t)=>EMRK(k,t,`<path d="M40 30H190" stroke="var(--ink)" stroke-width="5"/>`+(Z=>Z.s+EGW(Z.hx,Z.hy,50))(EFZ4(64,56,150,12,30,200,{sw:3})),'F = '+ESB('F','G')+' / n','s = n · h')}
 ],
 'Zug-/Druckspannung & Sicherheit':[
  {d:11,t:'Eine Zugstange am Kran trägt 60 kN. Hält sie? Dafür schaut man nicht auf die Kraft allein, sondern auf die Kraft je Querschnitt.',
@@ -14970,8 +14976,8 @@ function pvUpd(){const w=$('#pvid');if(!w)return;const c=PS.cur,nm=c&&(c.xp||c.n
  const A0=G?G(c.ev):[],L=Math.max(0,...A0.filter(x=>x.st<99).map(x=>x.st)),last=!!G&&(c.i>L||c.done&&c.i>=L),show=!!G&&(!ps.hidden||!!c.done)&&(last||!PVEND&&A0.some(x=>x.st===c.i)),key=show?nm+'|'+c.i+'|'+(last?1:0):'';
  if(w.previousElementSibling!==ps)ps.after(w);if(w.dataset.k===key)return;if(PVP){PVP.stop();PVP=null}w.innerHTML='';w.hidden=!show;w.dataset.k=key;if(!show)return;
  const N=c.steps.length,S=A0.filter(x=>x.st<=c.i||last&&x.st>=99),i0=last?0:Math.max(0,S.findIndex(x=>x.st===c.i)),tot=S.slice(i0).reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
- const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML=`<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> ${last?'Ganze Lösung als Video':N>1?'Schritt '+(c.i+1)+' als Video':'Lösung als Video'} <span class="einz">${mm(tot)} min</span>`;w.appendChild(b);
- b.onclick=()=>{b.remove();PVP=einPlay(w,S,nm,{h:'Lösung erklärt',i0,x:()=>{PVP=null;w.dataset.k='';pvUpd()}})}}
+ const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML=`<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> ${last?'Ganze Lösung als Video':N>1?'Schritt '+(c.i+1)+' als Video':'Lösung als Video'}${EXQ[nm]?' <span class="einqz">❓ Mitmachen</span>':''} <span class="einz">${mm(tot)} min</span>`;w.appendChild(b);
+ b.onclick=()=>{b.remove();PVP=einPlay(w,S,nm,{h:'Lösung erklärt',ev:c.ev,i0,x:()=>{PVP=null;w.dataset.k='';pvUpd()}})}}
 /* EXV-END */
 /* EXV-P1-START */
 /* Lösung als Video, Paket 1: Wärme, Ausdehnung und Gase (12 Aufgaben) */
@@ -17354,8 +17360,8 @@ function hxvStop(){if(window.HXP){try{window.HXP.stop()}catch(e){}window.HXP=nul
 function hxvBtn(after,id,c){const G=HXV[id];let w=after.nextElementSibling;if(w&&w.classList.contains('hxv')){hxvStop();w.remove()}if(!G)return;
  w=document.createElement('div');w.className='hxv';after.after(w);
  const S=G(c&&c.ev||{}),tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
- const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML=`<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> Lösung als Video <span class="einz">${mm(tot)} min</span>`;w.appendChild(b);
- b.onclick=()=>{b.remove();hxvStop();window.HXP=einPlay(w,S,id,{h:'Lösung erklärt',i0:0,x:()=>{window.HXP=null;hxvBtn(after,id,c)}})}}
+ const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML=`<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> Lösung als Video${typeof EXQ!=='undefined'&&EXQ[id]?' <span class="einqz">❓ Mitmachen</span>':''} <span class="einz">${mm(tot)} min</span>`;w.appendChild(b);
+ b.onclick=()=>{b.remove();hxvStop();window.HXP=einPlay(w,S,id,{h:'Lösung erklärt',ev:c&&c.ev||{},i0:0,x:()=>{window.HXP=null;hxvBtn(after,id,c)}})}}
 /* Zahlen wie im Lösungsweg (hf), Tausender-Abstand als normales Leerzeichen, damit er im Video sichtbar bleibt */
 const hh=(v,d)=>hf(v,d).replace(/\u202f/g,' ').replace(/(,\d*?)0+$/,'$1').replace(/,$/,'');
 /* Angaben-Liste in normaler Schriftgröße */
@@ -17873,9 +17879,993 @@ HXV.k4e=()=>[
  XS(2,10,`Schritt 3: Nur eine zufällige Stichprobe steht für alle Teile. Wer nur schöne Teile misst, bekommt verzerrte Werte.`,k=>HLST(k,'Zufallsstichprobe',['steht für die Grundgesamtheit','nur erste oder schöne Teile: verzerrt','das ist ein systematischer Fehler'])),
  XS(99,9,`Merke: Der Median ist robust. Ausreißer prüfen, nicht einfach löschen.`,(k,t)=>XMRK(k,t,H4D({aus:1,lines:[[20,'Median','var(--ok)',60,'end'],[H4M,'Mittelwert','var(--red)',96,'start']]}),'Median ist robust','Ausreißer prüfen, nicht löschen'),'Merke')];
 /* HXV-H4-END */
+/* EXQ-START Mitmach-Fragen (Entwurf 13.12.2026): höchstens 2 je Video, je 3 Antworten.
+   EXQ[Thema bzw. Aufgabenname] = ev => [{at: Szene, vor der gefragt wird, f: Frage, a: [3 Antworten], r: richtige (0-basiert), h: Tipp nach falscher Antwort, ok: Satz nach der Auflösung}].
+   Die Frage kommt am Ende der Szene davor; deren Bild und Untertitel dürfen die Antwort nicht verraten. */
+const EXQ={
+'Hebel':()=>[
+ {at:2,f:'Wann ist der Hebel im Gleichgewicht?',a:['Wenn beide Kräfte gleich groß sind','Wenn beide Drehmomente gleich groß sind','Wenn beide Hebelarme gleich lang sind'],r:1,h:'Es kommt auf Kraft und Hebelarm zusammen an.',ok:'Das linksdrehende und das rechtsdrehende Moment sind gleich groß.'},
+ {at:3,f:'Du drückst weiter außen, also mit einem längeren Hebelarm. Wie viel Kraft brauchst Du jetzt?',a:['Mehr Kraft','Weniger Kraft','Gleich viel Kraft'],r:1,h:'Das Drehmoment M = F · l muss gleich bleiben. Was passiert mit F, wenn l größer wird?',ok:'Für dasselbe Drehmoment reicht bei längerem Arm eine kleinere Kraft.'}],
+'Säuren & Basen':()=>[
+ {at:1,f:'Seifenlauge hat pH 10. Wie nennt man eine solche Lösung?',a:['Sauer','Neutral','Alkalisch'],r:2,h:'Wasser mit pH 7 ist neutral. Seifenlauge liegt auf der anderen Seite als Zitronensaft.',ok:'Über pH 7 ist eine Lösung alkalisch, unter pH 7 sauer.'},
+ {at:3,f:'Eine Lösung hat pH 3, eine andere pH 4. Wie viel saurer ist die Lösung mit pH 3?',a:['Doppelt so sauer','Zehnmal so sauer','Hundertmal so sauer'],r:1,h:'Die pH-Skala ist eine Zehnerskala. Zwischen pH 3 und pH 4 liegt genau ein Schritt.',ok:'Jeder pH-Schritt bedeutet Faktor 10.'}],
+'Windkraftanlage':()=>[
+ {at:2,f:'Der Wind weht doppelt so schnell. Wie viel Leistung steckt dann im Wind?',a:['Doppelt so viel','Viermal so viel','Achtmal so viel'],r:2,h:'Schau in die Formel: v steht hoch drei.',ok:'Mit v³ gilt 2 · 2 · 2 = 8, also die achtfache Leistung.'},
+ {at:3,f:'Welchen Anteil der Windleistung kann ein Rotor höchstens nutzen?',a:['Rund 59 %','Rund 90 %','100 %'],r:0,h:'Hinter dem Rotor muss die Luft weiterströmen können, sonst staut sie sich.',ok:'Die Betz-Grenze liegt bei 16 / 27, also 59,3 %.'}],
+'Pythagoras & rechtwinkliges Dreieck':()=>[
+ {at:1,f:'Leiter, Wand und Boden bilden ein rechtwinkliges Dreieck. Welche Seite ist die Hypotenuse?',a:['Die Wand','Der Boden','Die Leiter'],r:2,h:'Die Hypotenuse liegt dem rechten Winkel gegenüber.',ok:'Die Leiter liegt dem rechten Winkel gegenüber und ist die längste Seite.'},
+ {at:2,f:'Gesucht ist die Höhe a an der Wand. Wie stellst Du a² + b² = c² richtig um?',a:['a² = c² + b²','a² = c² − b²','a² = b² − c²'],r:1,h:'Bring b² auf die andere Seite. Aus + wird dabei −.',ok:'Auf beiden Seiten b² abziehen: a² = c² − b².'}],
+'Mittelwert, Median & Modalwert':()=>[
+ {at:2,f:'Der Median ist der Wert in der Mitte der sortierten Reihe. Welcher ist es hier?',a:['19,98 mm','20,01 mm','20,02 mm'],r:2,h:'Sortiere: 19,97; 19,98; 20,02; 20,02; 20,06. Bei fünf Werten steht der dritte in der Mitte.',ok:'Sortiert ist der dritte von fünf Werten die Mitte: 20,02 mm.'},
+ {at:3,f:'Ein Messfehler: Aus 20,06 mm wird 20,46 mm. Welcher Kennwert verschiebt sich deutlich?',a:['Der Mittelwert','Der Median','Keiner von beiden'],r:0,h:'Welcher Kennwert addiert jeden einzelnen Wert?',ok:'Der Mittelwert springt auf 20,09 mm, der Median bleibt bei 20,02 mm.'}],
+'Hydraulische Spannvorrichtung: Handpumpe und Spannkraft':v=>[
+ {at:2,f:'Am Hebel der Handpumpe sind die Drehmomente gleich groß. Welche Gleichung gilt?',a:['F_K · l_H = F_H · l_K','F_K · l_K = F_H · l_H','F_K = F_H'],r:1,h:'Jede Kraft wird mit ihrem eigenen Hebelarm malgenommen.',ok:'Kraft mal eigener Hebelarm: F_K · l_K = F_H · l_H.'},
+ {at:5,f:'Der gleiche Öldruck p drückt im Spannzylinder auf die viel größere Fläche A_S. Was passiert mit der Kraft?',a:['Sie wird kleiner','Sie bleibt gleich','Sie wird größer'],r:2,h:'Es gilt F = p · A. Was passiert mit F, wenn A größer wird?',ok:'Gleicher Druck, größere Fläche: F_S = p · A_S wird größer.'}],
+'Last an zwei Seilen: Kräftezerlegung':v=>[
+ {at:2,f:'Beide Seile ziehen gleich steil nach oben. Welchen Anteil der Gewichtskraft hält ein Seil senkrecht?',a:['Die ganze Gewichtskraft','Die Hälfte','Ein Viertel'],r:1,h:'Zwei gleiche Seile teilen sich die Last.',ok:`Jedes Seil hält senkrecht die Hälfte: F_y = F_G / 2 = ${nf(v.Fy)} N.`},
+ {at:4,f:'F_y liegt dem Winkel α gegenüber, die Seilkraft F_S ist die Hypotenuse. Welche Winkelfunktion brauchst Du?',a:['sin α','cos α','tan α'],r:0,h:'Gesucht ist Gegenkathete durch Hypotenuse.',ok:'Gegenkathete durch Hypotenuse ist der Sinus: sin α = F_y / F_S.'}],
+'Durchlauferhitzer: Strom und Erwärmung':v=>[
+ {at:1,f:'Der Durchlauferhitzer hängt am Drehstromnetz, cos φ = 1. Welche Formel gilt für seine Leistung?',a:['P = U · I','P = √3 · U · I','P = 3 · U · I'],r:1,h:'Beim Drehstrom verteilt sich die Leistung auf drei Außenleiter, U ist die Spannung zwischen zwei Außenleitern.',ok:'Beim Drehstrom steht √3 in der Formel: P = √3 · U · I · cos φ.'},
+ {at:5,f:`Du drehst den Hahn weiter auf, statt ${v.Q} l fließen mehr Liter pro Minute durch. Was passiert mit dem Wasser?`,a:['Es wird wärmer','Es wird weniger warm','Die Temperatur bleibt gleich'],r:1,h:'Die Heizleistung bleibt gleich. Sie verteilt sich dann auf mehr Wasser pro Sekunde.',ok:'Gleiche Leistung für mehr Wasser: Die Erwärmung ΔT wird kleiner.'}],
+'Salzsäure titrieren: Verbrauch an Natronlauge':v=>[
+ {at:3,f:`Die Konzentration steht in mol/l, das Volumen der Säure in ml. Was machst Du mit den ${v.VS} ml, bevor Du die Stoffmenge ausrechnest?`,a:['In Liter umrechnen','So lassen, ml passt','Durch 100 teilen'],r:0,h:'Damit sich die Einheit kürzt, muss das Volumen in derselben Einheit stehen wie in mol/l.',ok:`${v.VS} ml = ${nf(v.VS/1000)} l. Dann kürzt sich l weg und es bleibt mol.`},
+ {at:4,f:'Laut Reaktionsgleichung reagiert 1 HCl mit 1 NaOH. Was ist am Neutralpunkt bei Säure und Lauge gleich?',a:['Das Volumen','Die Konzentration','Die Stoffmenge'],r:2,h:'Die Reaktionsgleichung zählt Teilchen, also Mol.',ok:'Gleich viele Teilchen haben reagiert: n(NaOH) = n(HCl).'}],
+'Pumpspeicherwerk: Speichern und Zurückgewinnen':v=>[
+ {at:3,f:`Die Pumpe hat den Wirkungsgrad η_P = ${nf(v.ep*100)} %. Wie viel Strom W_zu muss sie aufnehmen, damit oben die Lage\u00adenergie E im Wasser steckt?`,a:['W_zu = E · η_P','W_zu = E / η_P','W_zu = E − η_P'],r:1,h:'Die Pumpe muss mehr Strom aufnehmen, als im Wasser ankommt. Welche Rechnung macht E größer?',ok:'Vom Nutzen zurück zum Aufwand: durch η_P teilen. Das macht den Wert größer.'},
+ {at:7,f:'Wie berechnest Du den Gesamtwirkungsgrad aus η_P und η_T am schnellsten?',a:['η_ges = η_P + η_T','η_ges = η_P · η_T','η_ges = η_T / η_P'],r:1,h:'Die beiden Verluste kommen nacheinander, erst beim Pumpen, dann beim Ablassen.',ok:'Stufen nacheinander werden multipliziert: η_ges = η_P · η_T.'}],
+'Rolle & Flaschenzug':()=>[
+ {at:2,f:'Gleich hängt die Last (490 N) an einer losen Rolle, dann tragen sie zwei Seilstücke. Wie viel Kraft brauchst Du dann?',a:['490 N','245 N','980 N'],r:1,h:'Zwei Seilstücke teilen sich die Last.',ok:'Jedes Seilstück trägt die Hälfte: F = F_G / 2 = 245 N.'},
+ {at:3,f:'Zwei Seilstücke tragen die lose Rolle. Die Last soll 1 m hoch. Wie viel Seil musst Du ziehen?',a:['1 m','2 m','4 m'],r:1,h:'Jedes tragende Seilstück muss um die Hubhöhe kürzer werden.',ok:'Seilweg s = n · h = 2 · 1 m = 2 m. Halbe Kraft, doppelter Weg.'}],
+'Reibung (schiefe Ebene)':()=>[
+ {at:1,f:'Welcher Teil der Gewichtskraft zieht die Kiste die Rampe hinunter?',a:['F_G · sin α','F_G · cos α','F_G · tan α'],r:0,h:'Bei α = 0° (flacher Boden) darf nichts hangabwärts ziehen. Welche Funktion ist bei 0° null?',ok:'Der Hangabtrieb ist F_H = F_G · sin α.'},
+ {at:2,f:'Der Hangabtrieb ist 83 N. Die Haftreibung kann höchstens 89 N halten. Was passiert?',a:['Die Kiste rutscht','Die Kiste bleibt liegen','Die Kiste kippt um'],r:1,h:'Vergleiche: Ist die ziehende Kraft größer als die haltende?',ok:'89 N > 83 N: Die Haftreibung hält, die Kiste bleibt liegen.'}],
+'Drehmoment':()=>[
+ {at:1,f:'Wie berechnest Du das Drehmoment aus Kraft F und Hebelarm r?',a:['M = F / r','M = F · r','M = F + r'],r:1,h:'Längerer Hebel, mehr Wirkung: M muss mit r wachsen.',ok:'M = F · r, also 100 N · 0,3 m = 30 N·m.'},
+ {at:3,f:'Du verlängerst den Schlüssel von 0,3 m auf 0,6 m und drückst gleich stark. Was passiert mit dem Drehmoment?',a:['Es halbiert sich','Es bleibt gleich','Es verdoppelt sich'],r:2,h:'In M = F · r wird r doppelt so groß.',ok:'Doppelter Hebelarm, doppeltes Drehmoment: 60 N·m.'}],
+'Gleit-, Haft- & Rollreibung':()=>[
+ {at:1,f:'Wovon hängt die Reibungskraft ab?',a:['Von der Größe der Auflagefläche','Von der Normalkraft','Von der Farbe der Fläche'],r:1,h:'Je fester der Körper auf die Fläche drückt, desto stärker die Reibung.',ok:'F_R = μ · F_N. Die Auflagefläche spielt keine Rolle.'},
+ {at:2,f:'Haften, Gleiten oder Rollen: Wo ist die Reibung am kleinsten?',a:['Beim Haften','Beim Gleiten','Beim Rollen'],r:2,h:'Warum hat ein Schrank zum Verschieben oft Rollen?',ok:'Rollreibung ist winzig, Haftreibung am größten.'}],
+'Schiefe Ebene':()=>[
+ {at:2,f:'Über die Rampe brauchst Du nur 245 N statt 981 N. Was passiert mit der Arbeit?',a:['Sie wird kleiner','Sie bleibt gleich','Sie wird größer'],r:1,h:'Weniger Kraft, aber dafür 4 m statt 1 m Weg.',ok:'245 N · 4 m = 981 N · 1 m = 981 J. Die Arbeit bleibt gleich.'},
+ {at:3,f:'Die Rampe wird steiler. Was passiert mit dem Hangabtrieb F_H?',a:['Er wird kleiner','Er bleibt gleich','Er wird größer'],r:2,h:'Denk an die Extreme: flacher Boden und senkrechte Wand.',ok:'F_H = F_G · sin α wächst mit dem Winkel.'}],
+'Gesetz von Hooke':()=>[
+ {at:1,f:'Du hängst doppelt so viel Gewicht an die Feder. Wie weit dehnt sie sich?',a:['Gleich weit','Doppelt so weit','Viermal so weit'],r:1,h:'Bei der Kofferwaage ist die Skala gleichmäßig eingeteilt.',ok:'Kraft und Dehnung sind proportional: F = R · Δl.'},
+ {at:3,f:'Du dehnst die Feder doppelt so weit. Wie viel Energie steckt dann in ihr?',a:['Doppelt so viel','Viermal so viel','Gleich viel'],r:1,h:'Es wird nicht nur der Weg, sondern auch die Kraft doppelt so groß.',ok:'E = ½ · R · Δl²: doppelte Dehnung, vierfache Energie.'}],
+'Zug-/Druckspannung & Sicherheit':()=>[
+ {at:1,f:'Wie berechnest Du die Spannung in der Zugstange?',a:['σ = F · S','σ = F / S','σ = S / F'],r:1,h:'Spannung ist Kraft je Fläche.',ok:'σ = F / S in N/mm².'},
+ {at:2,f:'Gleiche Kraft, aber ein dickerer Stab. Was passiert mit der Spannung?',a:['Sie wird größer','Sie bleibt gleich','Sie wird kleiner'],r:2,h:'Die Kraft verteilt sich auf mehr Querschnitt.',ok:'Größerer Querschnitt S, kleinere Spannung σ = F / S.'}],
+'Scherung & Flächenpressung':()=>[
+ {at:1,f:'Mit welcher Fläche rechnest Du beim Abscheren des Bolzens?',a:['Mit dem Bolzenquerschnitt π · d² / 4','Mit d · t','Mit der Blechfläche'],r:0,h:'Abgeschert wird quer durch den Bolzen.',ok:'Die Scherfläche ist der Bolzenquerschnitt S = π · d² / 4.'},
+ {at:3,f:'Der Bolzen trägt zweischnittig, also an zwei Schnittflächen. Was passiert mit der Scherspannung?',a:['Sie halbiert sich','Sie bleibt gleich','Sie verdoppelt sich'],r:0,h:'Die gleiche Kraft verteilt sich auf doppelt so viel Fläche.',ok:'Zwei Schnittflächen, halbe Scherspannung.'}],
+'Kräfteparallelogramm':()=>[
+ {at:2,f:'Wie findest Du zeichnerisch die Resultierende von F₁ und F₂?',a:['Pfeillängen einfach addieren','Zum Parallelogramm ergänzen und die Diagonale nehmen','Die längere Kraft nehmen'],r:1,h:'Die Kräfte zeigen in verschiedene Richtungen.',ok:'Die Diagonale des Parallelogramms ist die Resultierende.'},
+ {at:4,f:'F_x = 275 N und F_y = 130 N stehen senkrecht aufeinander. Wie groß ist F_Res ungefähr?',a:['405 N','304 N','145 N'],r:1,h:'Senkrechte Anteile setzt man mit Pythagoras zusammen, nicht durch Addieren.',ok:'√(275² + 130²) N = 304 N.'}],
+'Kräftezerlegung (Seilkräfte)':()=>[
+ {at:2,f:'Senkrecht muss jedes Seil 2453 N halten. Das Seil zieht aber schräg. Wie groß ist die Seilkraft F_S?',a:['Kleiner als 2453 N','Genau 2453 N','Größer als 2453 N'],r:2,h:'Nur ein Teil der Seilkraft zeigt nach oben.',ok:'F_S = F_G / (2 · sin α), und sin α < 1 macht F_S größer.'},
+ {at:3,f:'Die Seile werden flacher gespannt. Was passiert mit der Seilkraft?',a:['Sie wird kleiner','Sie bleibt gleich','Sie wird größer'],r:2,h:'Bei flachem Seil wird sin α sehr klein.',ok:'Je flacher das Seil, desto größer die Seilkraft.'}],
+'Beschleunigung & Bremsen':()=>[
+ {at:1,f:'Das Auto fährt 10 m/s und bremst mit 2 m/s². Wie lange dauert es bis zum Stand?',a:['2 s','5 s','20 s'],r:1,h:'Jede Sekunde verliert es 2 m/s.',ok:'t = v₀ / a = 10 m/s / 2 m/s² = 5 s.'},
+ {at:3,f:'Das Auto fährt doppelt so schnell. Wie ändert sich der Bremsweg?',a:['Er verdoppelt sich','Er vervierfacht sich','Er bleibt gleich'],r:1,h:'Doppelt so schnell heißt: doppelte Bremszeit und doppelte mittlere Geschwindigkeit.',ok:'Im Bremsweg steckt v²: doppeltes Tempo, vierfacher Weg.'}],
+'Kreisbewegung':()=>[
+ {at:1,f:'Welchen Weg legt der Sitz bei einem Umlauf zurück?',a:['r','2 · π · r','π · r²'],r:1,h:'Gesucht ist der Umfang des Kreises, nicht die Fläche.',ok:'Der Kreisumfang 2 · π · r, bei r = 4 m rund 25 m.'},
+ {at:2,f:'Die Kette reißt. In welche Richtung fliegt der Sitz weg?',a:['Nach außen, weg von der Achse','Geradeaus, tangential zur Bahn','Zur Mitte'],r:1,h:'Ohne Kraft bewegt sich ein Körper geradeaus weiter.',ok:'Ohne Zentripetalkraft fliegt der Sitz tangential geradeaus.'}],
+'Sinus & Kosinus':()=>[
+ {at:1,f:'Die Leiter ist die Hypotenuse c. Wie berechnest Du die Höhe a, die dem Winkel α gegenüberliegt?',a:['a = c · sin α','a = c · cos α','a = c / sin α'],r:0,h:'Gegenkathete durch Hypotenuse ist …',ok:'sin α = a / c, also a = c · sin α.'},
+ {at:2,f:'Zwischen welchen Werten liegen sin α und cos α?',a:['Zwischen 0 und 1','Zwischen −1 und +1','Zwischen 0° und 90°'],r:1,h:'Am Einheitskreis kann der Punkt auch links oder unten liegen.',ok:'Sinus und Kosinus liegen immer zwischen −1 und +1.'}],
+'Schwingung':()=>[
+ {at:1,f:'Die Masse braucht 1,41 s für ein volles Hin und Her. Wie heißt diese Zeit?',a:['Amplitude','Periodendauer','Frequenz'],r:1,h:'Die Amplitude ist ein Weg, die Frequenz zählt Schwingungen je Sekunde.',ok:'Das ist die Periodendauer T, die Frequenz ist f = 1 / T.'},
+ {at:3,f:'An dieselbe Feder kommt eine schwerere Masse. Wie schwingt sie?',a:['Schneller','Langsamer','Gleich schnell'],r:1,h:'Eine schwere Masse ist träger.',ok:'ω = √(R / m): mehr Masse, langsamere Schwingung.'}],
+'Gleichförmige Bewegung':()=>[
+ {at:2,f:'Wie sieht eine gleichförmige Bewegung im Zeit-Weg-Diagramm aus?',a:['Als Gerade','Als Parabel','Als waagerechte Linie'],r:0,h:'In jeder Sekunde kommt der gleiche Weg dazu.',ok:'Eine Gerade, ihre Steigung ist die Geschwindigkeit.'},
+ {at:3,f:'A hat 50 m Vorsprung, B ist 5 m/s schneller. Nach wie vielen Sekunden holt B ein?',a:['5 s','10 s','50 s'],r:1,h:'B macht in jeder Sekunde 5 m Vorsprung gut.',ok:'50 m / 5 m/s = 10 s.'}],
+'Freier Fall (mit Luftwiderstand)':()=>[
+ {at:1,f:'Im Vakuum: Wie hängt die Fallgeschwindigkeit von der Fallzeit ab?',a:['v = g · t','v = g / t','v = ½ · g · t²'],r:0,h:'Die Geschwindigkeit wächst jede Sekunde um g.',ok:'v = g · t, pro Sekunde 9,81 m/s mehr.'},
+ {at:2,f:'In Luft fällt ein Körper doppelt so schnell. Wie ändert sich der Luftwiderstand?',a:['Er verdoppelt sich','Er vervierfacht sich','Er bleibt gleich'],r:1,h:'Der Luftwiderstand hängt vom Quadrat der Geschwindigkeit ab.',ok:'F_W ~ v²: doppelt so schnell, viermal so stark.'}],
+'Kraftgesetz F = m · a':()=>[
+ {at:1,f:'Du schiebst denselben Wagen mit doppelter Kraft. Was passiert mit der Beschleunigung?',a:['Sie halbiert sich','Sie bleibt gleich','Sie verdoppelt sich'],r:2,h:'Mehr Kraft, mehr Beschleunigung.',ok:'a wächst proportional mit F.'},
+ {at:3,f:'Du ziehst mit 200 N, die Reibung bremst mit 50 N. Welche Kraft beschleunigt den Wagen?',a:['250 N','200 N','150 N'],r:2,h:'Die Reibung wirkt gegen die Zugkraft.',ok:'F_netto = 200 N − 50 N = 150 N.'}],
+'Eiskunstlauf: Drehen & Gleiten':()=>[
+ {at:1,f:'Bei der Pirouette zieht die Läuferin die Arme an. Was passiert mit der Drehung?',a:['Sie wird langsamer','Sie wird schneller','Sie bleibt gleich'],r:1,h:'Der Drehimpuls bleibt gleich, der Radius wird kleiner.',ok:'Kleiner Radius, hohe Drehzahl.'},
+ {at:2,f:'Stahl auf Eis hat μ ≈ 0,015. Wie weit gleitet sie mit 6 m/s ungefähr?',a:['Rund 12 m','Rund 120 m','Rund 1200 m'],r:1,h:'Die Reibung ist sehr klein, aber nicht null.',ok:'s = v² / (2 · μ · g) ≈ 122 m.'}],
+'Zugversuch':()=>[
+ {at:2,f:'Am Anfang wird die Probe nur wenig gedehnt. Was passiert, wenn man sie dann loslässt?',a:['Sie bleibt länger','Sie geht auf ihre alte Länge zurück','Sie reißt'],r:1,h:'Am Anfang verhält sich Stahl wie eine Feder.',ok:'Im elastischen Bereich federt der Stab ganz zurück.'},
+ {at:5,f:'Nach R_m schnürt sich der Stab an einer Stelle ein. Was passiert mit der Kraft?',a:['Sie steigt weiter','Sie sinkt bis zum Bruch','Sie bleibt gleich'],r:1,h:'R_m ist die höchste Spannung im ganzen Versuch.',ok:'Die Kraft sinkt, bis die Probe reißt.'}],
+'Reihe':()=>[
+ {at:2,f:'R₁ = 10 Ω und R₂ = 20 Ω liegen in Reihe an 12 V. An welchem Widerstand fällt mehr Spannung ab?',a:['An R₁ (10 Ω)','An R₂ (20 Ω)','An beiden gleich viel'],r:1,h:'Der Strom ist überall gleich. Wo ist dann U = R · I größer?',ok:'Am größeren Widerstand: U₂ = 8 V, U₁ = 4 V.'},
+ {at:3,f:'Wie berechnest Du den Gesamtwiderstand der Reihenschaltung?',a:['R_ges = R₁ + R₂','1 / R_ges = 1 / R₁ + 1 / R₂','R_ges = R₁ · R₂'],r:0,h:'Der Strom muss nacheinander durch beide Widerstände.',ok:'In Reihe addieren sich die Widerstände: R_ges = 10 Ω + 20 Ω = 30 Ω.'}],
+'Parallel':()=>[
+ {at:2,f:'20 Ω und 30 Ω liegen parallel an 12 V. Durch welchen Zweig fließt der größere Strom?',a:['Durch den 20-Ω-Zweig','Durch den 30-Ω-Zweig','Durch beide gleich viel'],r:0,h:'Beide Zweige haben dieselbe Spannung. I = U / R',ok:'Kleinerer Widerstand, größerer Strom: 0,6 A gegen 0,4 A.'},
+ {at:3,f:'Wie groß ist der Gesamtwiderstand von 20 Ω und 30 Ω parallel?',a:['50 Ω','25 Ω','12 Ω'],r:2,h:'Parallel ist der Gesamtwiderstand kleiner als der kleinste Zweig.',ok:'1 / R_ges = 1 / 20 Ω + 1 / 30 Ω, also R_ges = 12 Ω.'}],
+'Gemischt R₁+(R₂∥R₃)':()=>[
+ {at:1,f:'Womit fängst Du bei dieser Schaltung an?',a:['R₁ und R₂ addieren','R₂ ∥ R₃ zu einem Widerstand zusammenfassen','I = U / R₁ rechnen'],r:1,h:'Fasse zuerst den Teil zusammen, der nebeneinander liegt.',ok:'Zuerst den Parallelteil: R₂₃ = 20 Ω · 30 Ω / 50 Ω = 12 Ω.'},
+ {at:2,f:'R₂₃ = 12 Ω liegt jetzt in Reihe mit R₁ = 8 Ω. Was ist Dein nächster Rechenschritt?',a:['R_ges = R₁ + R₂₃','R_ges = R₁ · R₂₃ / (R₁ + R₂₃)','R_ges = R₂₃ − R₁'],r:0,h:'Nach dem Zusammenfassen bleibt eine reine Reihenschaltung übrig.',ok:'In Reihe addieren: R_ges = 8 Ω + 12 Ω = 20 Ω.'}],
+'Gemischt (R₁+R₂)∥R₃':()=>[
+ {at:1,f:'Womit fängst Du bei dieser Schaltung an?',a:['R₁ + R₂ im Zweig addieren','R₂ und R₃ parallel zusammenfassen','I = U / R₃ rechnen'],r:0,h:'R₁ und R₂ liegen hintereinander im selben Zweig.',ok:'Zuerst den Reihenzweig: R₁₂ = 100 Ω + 200 Ω = 300 Ω.'},
+ {at:3,f:'Beide Zweige haben 300 Ω und liegen an 12 V. Welcher Strom fließt in jedem Zweig?',a:['0,08 A','0,04 A','0,02 A'],r:1,h:'Jeder Zweig liegt an der vollen Spannung: I = U / R',ok:'I = 12 V / 300 Ω = 0,04 A je Zweig, zusammen 0,08 A.'}],
+'Gemischt R₁+(R₂∥R₃)+R₄':()=>[
+ {at:1,f:'Was fasst Du zuerst zusammen?',a:['R₁ und R₄','R₂ und R₃ (den Parallelblock)','R₃ und R₄'],r:1,h:'Nur der Block in der Mitte liegt nebeneinander.',ok:'Den Parallelblock: R₂₃ = 200 Ω · 300 Ω / 500 Ω = 120 Ω.'},
+ {at:2,f:'R₂₃ = 120 Ω. Was ist Dein nächster Rechenschritt?',a:['R_ges = 100 Ω + 120 Ω + 400 Ω','R_ges = 100 Ω + 200 Ω + 300 Ω + 400 Ω','R_ges = 120 Ω · 400 Ω / 520 Ω'],r:0,h:'R₁, R₂₃ und R₄ liegen jetzt hintereinander.',ok:'Alles in Reihe addieren: R_ges = 620 Ω.'}],
+'Gemischt (R₁+R₂)∥(R₃+R₄)':()=>[
+ {at:1,f:'Womit beginnst Du?',a:['Jeden Zweig addieren: R_A und R_B','R₂ und R₃ parallel zusammenfassen','Alle vier Widerstände addieren'],r:0,h:'In jedem Zweig liegen zwei Widerstände hintereinander.',ok:'R_A = 100 Ω + 200 Ω = 300 Ω, R_B = 300 Ω + 400 Ω = 700 Ω.'},
+ {at:2,f:'Zweig A hat 300 Ω und liegt an 12 V. Welcher Strom fließt dort?',a:['40 mA','17,1 mA','57,1 mA'],r:0,h:'Jeder Zweig liegt an der vollen Spannung: I = U / R',ok:'I_A = 12 V / 300 Ω = 0,04 A = 40 mA.'}],
+'Grundlagen: Stromkreis':()=>[
+ {at:2,f:'Bevor man die Elektronen kannte, hat man eine Stromrichtung festgelegt: die technische Stromrichtung. Wie verläuft sie?',a:['Von − nach +','Von + nach −','Sie wechselt ständig'],r:1,h:'Sie ist genau umgekehrt zum Elektronenfluss.',ok:'Technisch: von + nach −. Die Elektronen laufen von − nach +.'},
+ {at:4,f:'Jetzt wird der Schalter geschlossen. 6 V liegen an einer Lampe mit 12 Ω. Welcher Strom fließt?',a:['72 A','0,5 A','2 A'],r:1,h:'I = U / R',ok:'I = 6 V / 12 Ω = 0,5 A.'}],
+'Ohmsches Gesetz':()=>[
+ {at:2,f:'Bei 12 V und 12 Ω fließt 1 A. Jetzt wird R auf 24 Ω verdoppelt, U bleibt. Welcher Strom fließt?',a:['2 A','1 A','0,5 A'],r:2,h:'Mehr Widerstand bremst den Strom.',ok:'Doppelter Widerstand, halber Strom: I = 12 V / 24 Ω = 0,5 A.'},
+ {at:4,f:'U = R · I. Wie stellst Du nach I um?',a:['I = U · R','I = U / R','I = R / U'],r:1,h:'Teile beide Seiten durch R.',ok:'U = R · I | : R ergibt I = U / R.'}],
+'Leitungswiderstand':()=>[
+ {at:2,f:'Das Kabel wird doppelt so lang, der Querschnitt bleibt. Was passiert mit dem Widerstand?',a:['Er halbiert sich','Er bleibt gleich','Er verdoppelt sich'],r:2,h:'In R = ρ · l / A steht die Länge l im Zähler.',ok:'Doppelte Länge, doppelter Widerstand.'},
+ {at:4,f:'Die Leitung hat R_L = 0,71 Ω, es fließen 10 A. Wie groß ist der Spannungsfall?',a:['7,1 V','0,071 V','71 V'],r:0,h:'ΔU = I · R_L',ok:'ΔU = 10 A · 0,71 Ω = 7,1 V.'}],
+'Elektrische Arbeit & Leistung':()=>[
+ {at:1,f:'Wie berechnest Du die Leistung aus Spannung und Strom?',a:['P = U / I','P = U · I','P = U + I'],r:1,h:'Mehr Spannung und mehr Strom bedeuten beide mehr Leistung.',ok:'P = U · I = 230 V · 8,7 A = 2000 W = 2 kW.'},
+ {at:2,f:'Der Wasserkocher (2 kW) läuft insgesamt 3 h. Wie viel Energie zählt der Zähler?',a:['6 kWh','0,67 kWh','2000 kWh'],r:0,h:'W = P · t, Leistung in kW, Zeit in h.',ok:'W = 2 kW · 3 h = 6 kWh.'}],
+'Drehstrom (Stern & Dreieck)':()=>[
+ {at:1,f:'Im Stern liegt jeder Strang zwischen Außenleiter und Sternpunkt N. Wie groß ist die Strangspannung?',a:['400 V','231 V','133 V'],r:1,h:'U_Str = U_L / √3',ok:'U_Str = 400 V / 1,732 = 231 V.'},
+ {at:3,f:'Gleicher Motor: Im Dreieck liegt √3-mal mehr Spannung am Strang. Wie viel mal größer ist die Leistung als im Stern?',a:['√3-mal','2-mal','3-mal'],r:2,h:'Je Strang wachsen Spannung und Strom beide um √3.',ok:'√3 · √3 = 3: Im Dreieck dreimal so viel Leistung.'}],
+'Gleich- & Wechselstrom':()=>[
+ {at:2,f:'Das Netz hat f = 50 Hz. Wie lange dauert eine Periode?',a:['50 s','20 ms','2 ms'],r:1,h:'T = 1 / f',ok:'T = 1 / 50 Hz = 0,02 s = 20 ms.'},
+ {at:3,f:'Auf der Steckdose stehen 230 V, der Scheitelwert ist 325 V. Was für ein Wert sind die 230 V?',a:['Der Scheitelwert','Der Effektivwert','Der Mittelwert'],r:1,h:'Er heizt genauso stark wie dieselbe Gleichspannung.',ok:'230 V ist der Effektivwert, der Scheitelwert ist √2-mal größer.'}],
+'Hydraulik':()=>[
+ {at:2,f:'Die große Fläche A₂ ist 50-mal so groß wie A₁. Wie groß wird F₂?',a:['F₂ = F₁ / 50','F₂ = F₁','F₂ = 50 · F₁'],r:2,h:'Derselbe Druck wirkt auf eine 50-mal größere Fläche.',ok:'F = p · A: 50-mal Fläche, 50-mal Kraft.'},
+ {at:3,f:'Der große Kolben soll 1 cm steigen. Wie weit musst Du den kleinen drücken?',a:['1 cm','50 cm','0,02 cm'],r:1,h:'Das verdrängte Ölvolumen ist auf beiden Seiten gleich.',ok:'s₁ = 50 · s₂ = 50 cm. Mehr Kraft kostet Weg.'}],
+'Druck':()=>[
+ {at:2,f:'Ein schmales und ein breites Gefäß, beide 1 m hoch mit Wasser gefüllt. Wo ist der Druck am Boden größer?',a:['Im breiten Gefäß','Im schmalen Gefäß','In beiden gleich'],r:2,h:'Der Druck kommt vom Gewicht der Säule direkt darüber.',ok:'p = ρ · g · h: Nur die Tiefe zählt, nicht die Form.'},
+ {at:3,f:'Wie viel Druck kommt je 10 m Wassertiefe ungefähr dazu?',a:['0,1 bar','1 bar','10 bar'],r:1,h:'1000 kg/m³ · 9,81 m/s² · 10 m sind rund 100 000 Pa.',ok:'Rund 1 bar je 10 m Wassertiefe.'}],
+'Gasgesetze':()=>[
+ {at:2,f:'Das Gas wird bei festem Volumen erwärmt. Was passiert mit dem Druck?',a:['Er steigt','Er sinkt','Er bleibt gleich'],r:0,h:'Wärmere Teilchen sind schneller.',ok:'Er steigt: p / T = konstant, T in Kelvin.'},
+ {at:4,f:'2 l bei 1 bar werden auf 1 l zusammengedrückt, T bleibt gleich. Wie stellst Du p₁ · V₁ = p₂ · V₂ nach p₂ um?',a:['p₂ = p₁ · V₁ / V₂','p₂ = p₁ · V₂ / V₁','p₂ = p₁ + V₁ − V₂'],r:0,h:'Teile beide Seiten durch V₂.',ok:'p₂ = 1 bar · 2 l / 1 l = 2 bar.'}],
+'Auftrieb und Dichte':()=>[
+ {at:3,f:'Holz hat ρ = 0,6 kg/dm³, Wasser 1,0 kg/dm³. Was macht das Holz?',a:['Es schwimmt','Es schwebt','Es sinkt'],r:0,h:'Vergleiche die Dichte mit der von Wasser.',ok:'Leichter als Wasser: Holz schwimmt.'},
+ {at:4,f:'Ein Körper mit 10 dm³ taucht ganz in Wasser ein. Wie groß ist der Auftrieb ungefähr?',a:['9,81 N','98,1 N','981 N'],r:1,h:'1 dm³ Wasser hat eine Gewichtskraft von 9,81 N.',ok:'F_A = 10 · 9,81 N = 98,1 N.'}],
+'Hydraulische Leistung & Volumenstrom':()=>[
+ {at:2,f:'Wie berechnest Du die hydraulische Leistung aus Volumenstrom Q und Druck p?',a:['P_hyd = Q / p','P_hyd = Q · p','P_hyd = p / Q'],r:1,h:'Mehr Öl je Sekunde und mehr Druck bedeuten beide mehr Leistung.',ok:'P_hyd = Q · p = 200 W.'},
+ {at:3,f:'Wie berechnest Du die Kraft am Kolben aus Druck p und Fläche A?',a:['F = p · A','F = p / A','F = A / p'],r:0,h:'Druck ist Kraft pro Fläche: p = F / A',ok:'F = p · A, mit Reibung noch mal η.'}],
+'Pneumatik: Luftverbrauch':()=>[
+ {at:2,f:'Im Zylinder stehen 6 bar Überdruck. Das Wievielfache an Normluft muss der Kompressor ansaugen?',a:['6-fache','7-fache','1-fache'],r:1,h:'Rechne mit dem Absolutdruck: Überdruck + 1 bar.',ok:'6 bar + 1 bar = 7 bar absolut, also das 7-fache.'},
+ {at:3,f:'Der Zylinder ist doppelt wirkend. Was ändert sich beim Luftverbrauch?',a:['Er halbiert sich','Er verdoppelt sich','Nichts'],r:1,h:'Bei doppelt wirkend wird auch die zweite Seite gefüllt.',ok:'k = 2: doppelter Luftverbrauch.'}],
+'Gasdichte (Normzustand → Betrieb)':()=>[
+ {at:2,f:'Bei gleichem Druck wird das Gas erwärmt. Was passiert mit seiner Dichte?',a:['Sie steigt','Sie sinkt','Sie bleibt gleich'],r:1,h:'Wärme dehnt das Gas aus, die Masse bleibt.',ok:'Sie sinkt: ρ ~ 1 / T.'},
+ {at:4,f:'Nächster Rechenschritt: Wie setzt Du 15 °C in die Formel ein?',a:['T₂ = 15 K','T₂ = 15 °C + 273 K = 288 K','T₂ = 273 K − 15 K = 258 K'],r:1,h:'Temperaturen immer in Kelvin: T = ϑ + 273',ok:'T₂ = 288 K.'}],
+'Aggregatzustand':()=>[
+ {at:2,f:'Eis wird gleichmäßig erwärmt und beginnt zu schmelzen. Was macht die Temperatur, solange es schmilzt?',a:['Sie steigt weiter','Sie bleibt bei 0 °C','Sie sinkt kurz ab'],r:1,h:'Die Energie wird zum Lösen der Bindungen gebraucht.',ok:'Sie bleibt bei 0 °C, bis alles geschmolzen ist.'},
+ {at:4,f:'Wie viel Wärme braucht 1 kg Wasser von 0 °C auf 100 °C? (c = 4,19 kJ/(kg·K))',a:['41,9 kJ','419 kJ','4190 kJ'],r:1,h:'Q = m · c · ΔT mit ΔT = 100 K',ok:'Q = 1 kg · 4,19 kJ/(kg·K) · 100 K = 419 kJ.'}],
+'Wärmeausdehnung':()=>[
+ {at:2,f:'Gleich lange Stäbe aus Stahl und Aluminium werden gleich stark erwärmt. Welcher wird länger?',a:['Der Stahlstab','Der Aluminiumstab','Beide gleich'],r:1,h:'Es hängt vom Stoff ab. Leichtmetall reagiert stärker auf Wärme.',ok:'Aluminium: α_L ist fast doppelt so groß wie bei Stahl.'},
+ {at:4,f:'10 m Stahl werden 50 K wärmer. Mit welcher Gleichung rechnest Du die Verlängerung?',a:['ΔL = L₀ · α_L · ΔT','ΔL = L₀ / (α_L · ΔT)','ΔL = α_L · ΔT / L₀'],r:0,h:'Länger, wärmer und größeres α_L: alles macht ΔL größer.',ok:'ΔL = 10 m · 12 · 10⁻⁶ 1/K · 50 K = 6 mm.'}],
+'Wärmekapazität':()=>[
+ {at:2,f:'1 kg Wasser braucht für 50 K 209,5 kJ. Wie viel brauchen 2 kg Wasser für dieselben 50 K?',a:['209,5 kJ','419 kJ','104,75 kJ'],r:1,h:'Doppelt so viel Wasser muss erwärmt werden.',ok:'Doppelte Masse, doppelte Wärme: 419 kJ.'},
+ {at:3,f:'Welcher Stoff braucht für 1 kg und 1 K die meiste Wärme?',a:['Eisen','Kupfer','Wasser'],r:2,h:'Denk an den Anfang: Was wurde auf der Herdplatte langsamer heiß?',ok:'Wasser: c = 4,19 kJ/(kg·K), Eisen nur 0,45.'}],
+'Schmelz- & Verdampfungswärme':()=>[
+ {at:2,f:'Aufheizen von 1 kg Wasser von 0 °C auf 100 °C braucht 419 kJ. Wie viel braucht das Verdampfen bei 100 °C?',a:['Etwa gleich viel','Etwa doppelt so viel','Mehr als fünfmal so viel'],r:2,h:'Denk an den Wasserkocher: Kochen 3 min, leer kochen 19 min.',ok:'Verdampfen braucht 2257 kJ, mehr als fünfmal so viel.'},
+ {at:4,f:'Insgesamt braucht es 3071 kJ, die Platte hat 2 kW. Was ist Dein nächster Rechenschritt?',a:['t = Q · P','t = Q / P','t = P / Q'],r:1,h:'Leistung ist Energie pro Zeit: P = Q / t',ok:'t = 3071 kJ / 2 kW = 1536 s ≈ 26 min.'}],
+'Mischungstemperatur':()=>[
+ {at:1,f:'Das warme Wasser gibt Wärme ab, das kalte nimmt sie auf. Was gilt, wenn nichts verloren geht?',a:['Abgegebene Wärme = aufgenommene Wärme','Das warme gibt mehr ab, als das kalte aufnimmt','Die Temperaturen addieren sich'],r:0,h:'Ohne Verluste geht keine Wärme verloren.',ok:'Q_ab = Q_auf: die Richmannsche Mischungsregel.'},
+ {at:4,f:'1 kg mit 80 °C und 2 kg mit 20 °C. Wie setzt Du in die Mischungsformel ein?',a:['T_m = (1 kg · 80 °C + 2 kg · 20 °C) / 3 kg','T_m = (80 °C + 20 °C) / 2','T_m = (1 kg · 20 °C + 2 kg · 80 °C) / 3 kg'],r:0,h:'Jede Temperatur gehört zu ihrer eigenen Masse.',ok:'T_m = 120 kg·°C / 3 kg = 40 °C.'}],
+'Arbeit & Leistung':()=>[
+ {at:1,f:'Du schiebst die Kiste mit 200 N über 10 m. Wie viel Arbeit verrichtest Du?',a:['20 J','210 J','2000 J'],r:2,h:'W = F · s',ok:'W = 200 N · 10 m = 2000 J.'},
+ {at:3,f:'Du schaffst die 2000 J in 10 s. Welche Leistung ist das?',a:['200 W','20000 W','0,005 W'],r:0,h:'P = W / t',ok:'P = 2000 J / 10 s = 200 W.'}],
+'Energieformen & Erhaltung':()=>[
+ {at:2,f:'Die Kugel wird doppelt so schnell. Wie ändert sich ihre Bewegungsenergie?',a:['Sie verdoppelt sich','Sie vervierfacht sich','Sie bleibt gleich'],r:1,h:'In E_kin = ½ · m · v² steht v im Quadrat.',ok:'2² = 4: vierfache Bewegungsenergie.'},
+ {at:4,f:'Unten steckt alles in E_kin. Wie stellst Du m · g · h = ½ · m · v² nach v um?',a:['v = √(2 · g · h)','v = 2 · g · h','v = √(g · h / 2)'],r:0,h:'m kürzt sich, dann mal 2 und die Wurzel ziehen.',ok:'v = √(2 · 9,81 m/s² · 10 m) = 14 m/s.'}],
+'Wirkungsgrad':()=>[
+ {at:2,f:'Der Motor nimmt 1000 W auf und gibt 900 W ab. Wie berechnest Du den Wirkungsgrad?',a:['η = Nutzen / Aufwand','η = Aufwand / Nutzen','η = Aufwand − Nutzen'],r:0,h:'Der Wirkungsgrad ist ein Anteil, immer kleiner als 1.',ok:'η = 900 W / 1000 W = 0,9 = 90 %.'},
+ {at:3,f:'Welches Gerät hat den schlechtesten Wirkungsgrad?',a:['Elektromotor','Benzinmotor','Glühlampe'],r:2,h:'Welches Gerät wird vor allem warm?',ok:'Die Glühlampe: nur rund 5 % werden Licht.'}],
+'Arbeit, Energie & Leistung (Übersicht)':()=>[
+ {at:2,f:'A und B tragen dieselben 15 kg gleich hoch, A langsam, B schnell. Wer verrichtet mehr Arbeit?',a:['A, weil er länger trägt','B, weil er schneller ist','Beide gleich viel'],r:2,h:'Arbeit beim Heben: W = m · g · h. Kommt die Zeit darin vor?',ok:'Beide gleich: W = 441 J. B ist nur schneller, er leistet mehr.'}],
+'Heizung':()=>[
+ {at:1,f:'Die Sonne scheint ins Zimmer, 900 W zusätzlich. Was macht die Steuerung?',a:['Sie drosselt die Heizung','Sie heizt weiter wie vorher','Sie schaltet ganz ab'],r:1,h:'Die Steuerung misst nur draußen, nicht im Raum.',ok:'Sie merkt nichts und heizt weiter: Das Zimmer wird zu warm.'},
+ {at:3,f:'Jetzt ist das Fenster gekippt, 900 W gehen verloren. Was macht die Regelung?',a:['Sie öffnet das Ventil weiter','Sie merkt nichts','Sie schließt das Ventil'],r:0,h:'Das Thermostat misst die Raumluft und vergleicht mit dem Sollwert.',ok:'Sie merkt, dass es zu kalt wird, und heizt stärker.'}],
+'Neutralisation & Titration':()=>[
+ {at:1,f:'Salzsäure und Natronlauge reagieren miteinander. Was entsteht?',a:['Salz und Wasser','Wasserstoff und Sauerstoff','Eine stärkere Säure'],r:0,h:'H₃O⁺ und OH⁻ vereinigen sich.',ok:'Säure + Base → Salz + Wasser: HCl + NaOH → NaCl + H₂O.'},
+ {at:4,f:'Am Äquivalenzpunkt gilt c_a · V_a = c_b · V_b. Wie stellst Du nach c_a um?',a:['c_a = c_b · V_b / V_a','c_a = c_b · V_a / V_b','c_a = V_a / (c_b · V_b)'],r:0,h:'Teile beide Seiten durch V_a.',ok:'c_a = 0,1 mol/l · 25 ml / 25 ml = 0,1 mol/l.'}],
+'Korrosion':()=>[
+ {at:3,f:'Eisen berührt Kupfer unter einem Wasserfilm. Welches Metall löst sich auf?',a:['Das Eisen','Das Kupfer','Keines von beiden'],r:0,h:'Das unedlere Metall gibt Elektronen ab.',ok:'Eisen ist unedler: Es wird zur Anode und löst sich auf.'},
+ {at:4,f:'Verzinkter Stahl hat einen Kratzer. Was löst sich dort auf?',a:['Der Stahl','Das Zink','Gar nichts'],r:1,h:'Zink ist unedler als Eisen.',ok:'Das Zink opfert sich, der Stahl bleibt geschützt.'}],
+'Oxidationszahlen':()=>[
+ {at:2,f:'H₂SO₄: H hat +I, O hat −II. Welche Oxidationszahl hat Schwefel?',a:['+II','+IV','+VI'],r:2,h:'Die Summe im Molekül ist null: 2 · (+1) + x + 4 · (−2) = 0',ok:'x = +6: S hat +VI.'},
+ {at:3,f:'Magnesium geht von 0 auf +II. Wie nennt man das?',a:['Oxidation','Reduktion','Keine Redoxreaktion'],r:0,h:'Steigt die Zahl, werden Elektronen abgegeben.',ok:'Oxidation: Die Zahl steigt, Mg gibt 2 Elektronen ab.'}],
+'Atommodell':()=>[
+ {at:2,f:'Die 1. Schale fasst 2, die 2. Schale 8 Elektronen. Wie verteilen sich die 11 Elektronen von Natrium?',a:['2 – 8 – 1','2 – 9','8 – 3'],r:0,h:'Fülle von innen nach außen auf.',ok:'Natrium: 2 – 8 – 1.'},
+ {at:3,f:'Natrium hat außen nur 1 Elektron. Was macht es damit am liebsten?',a:['Es gibt es ab','Es nimmt 7 dazu','Es behält es'],r:0,h:'Was ist leichter: 1 abgeben oder 7 aufnehmen?',ok:'Es gibt es ab und wird zu Na⁺ mit voller Achterschale.'}],
+'Periodensystem':()=>[
+ {at:1,f:'Natrium steht in Periode 3. Was sagt Dir das?',a:['Es hat 3 Valenzelektronen','Es hat 3 Schalen','Es hat 3 Protonen'],r:1,h:'Die Zeilen sagen etwas über den Aufbau der Hülle.',ok:'Periode = Zahl der Schalen: Natrium hat 3.'},
+ {at:2,f:'Chlor steht in Hauptgruppe 7. Wie viele Valenzelektronen hat es?',a:['1','7','17'],r:1,h:'Die Spalten sagen etwas über die äußerste Schale.',ok:'Hauptgruppe = Zahl der Valenzelektronen: 7.'}],
+'Bindungstypen':()=>[
+ {at:2,f:'Zwei Nichtmetalle wie H und O verbinden sich. Was passiert mit den Elektronen?',a:['Sie werden übertragen','Sie werden geteilt','Sie werden frei beweglich'],r:1,h:'Keiner der beiden gibt gern ab.',ok:'Atombindung: gemeinsame Elektronenpaare, z. B. H₂O.'},
+ {at:3,f:'Warum leitet ein Kupferdraht den Strom?',a:['Er hat frei bewegliche Elektronen','Er enthält gelöste Ionen','Er teilt Elektronenpaare'],r:0,h:'Strom heißt: Ladungen müssen wandern können.',ok:'Metallbindung: Das Elektronengas ist frei beweglich.'}],
+'Reaktionsgleichungen & Mol':()=>[
+ {at:2,f:'Wie schwer ist 1 mol Wasser H₂O? (M(H) = 1 g/mol, M(O) = 16 g/mol)',a:['17 g','18 g','34 g'],r:1,h:'Zwei H-Atome und ein O-Atom.',ok:'M(H₂O) = 2 · 1 + 16 = 18 g/mol.'},
+ {at:3,f:'Wie viel Mol sind 36 g Wasser?',a:['0,5 mol','2 mol','18 mol'],r:1,h:'n = m / M mit M = 18 g/mol',ok:'n = 36 g / 18 g/mol = 2 mol.'}],
+'Galvanische Zelle & Spannungsreihe':()=>[
+ {at:4,f:'E°(Cu) = +0,34 V, E°(Zn) = −0,76 V. Was ist Dein nächster Rechenschritt für die Zellspannung?',a:['U = 0,34 V − (−0,76 V)','U = 0,34 V + (−0,76 V)','U = −0,76 V − 0,34 V'],r:0,h:'Edel minus unedel ergibt eine positive Spannung.',ok:'U = 0,34 V + 0,76 V = 1,10 V.'}],
+'Elektrolyse':()=>[
+ {at:2,f:'An der Kathode (−) nehmen Cu²⁺-Ionen Elektronen auf. Wie heißt das?',a:['Oxidation','Reduktion','Neutralisation'],r:1,h:'Elektronenaufnahme senkt die Ladung.',ok:'Reduktion: Cu²⁺ + 2 e⁻ → Cu.'},
+ {at:4,f:'I = 2 A, t = 30 min. Was ist Dein nächster Rechenschritt?',a:['Q = 2 A · 0,5 h = 1 Ah','Q = 2 A · 30 h = 60 Ah','Q = 2 A / 0,5 h = 4 Ah'],r:0,h:'Q = I · t, Minuten in Stunden umrechnen.',ok:'Q = 1 Ah, also 1,19 g Kupfer.'}],
+'Blei-Batterie (Akkumulator)':()=>[
+ {at:2,f:'Beim Entladen wird Schwefelsäure verbraucht. Was zeigt das Aräometer?',a:['Die Dichte steigt','Die Dichte sinkt','Die Dichte bleibt gleich'],r:1,h:'Statt Säure entsteht Wasser.',ok:'Die Säure wird dünner: von 1,28 auf 1,10 g/cm³.'},
+ {at:4,f:'Eine 12-V-Batterie hat 60 Ah. Wie viel Energie speichert sie?',a:['5 Wh','72 Wh','720 Wh'],r:2,h:'W = Q · U',ok:'W = 60 Ah · 12 V = 720 Wh.'}],
+'Wasserhärte':()=>[
+ {at:2,f:'Hartes Wasser wird im Kessel gekocht. Was fällt aus?',a:['Kalk (CaCO₃)','Kochsalz','Rost'],r:0,h:'Die weiße Kruste im Wasserkocher.',ok:'Kalk: Ca(HCO₃)₂ → CaCO₃ + CO₂ + H₂O.'},
+ {at:4,f:'Das Wasser hat 80 mg/l Ca²⁺, 1 °dH entspricht 7,14 mg/l. Was ist Dein nächster Rechenschritt?',a:['Härte in °dH = 80 / 7,14','Härte in °dH = 80 · 7,14','Härte in °dH = 7,14 / 80'],r:0,h:'Wie oft passen 7,14 mg/l in 80 mg/l?',ok:'80 / 7,14 = 11,2 °dH aus Calcium.'}],
+'Kraftwerke im Überblick':()=>[
+ {at:2,f:'Kessel 90 %, Dampfprozess 45 %, Generator 98 %. Wie rechnest Du den Gesamtwirkungsgrad?',a:['η_ges = 0,90 · 0,45 · 0,98','η_ges = 0,90 + 0,45 + 0,98','η_ges = (0,90 + 0,45 + 0,98) / 3'],r:0,h:'Jede Stufe gibt nur ihren Anteil an die nächste weiter.',ok:'Die Stufen werden multipliziert: η_ges = 0,40.'},
+ {at:3,f:'Welches Kraftwerk springt bei Spitzenlast in wenigen Minuten ein?',a:['Laufwasserkraftwerk','Pumpspeicherkraftwerk','Kernkraftwerk'],r:1,h:'Es muss Energie auf Vorrat haben und schnell starten.',ok:'Pumpspeicher und Gasturbinen decken die Spitzenlast.'}],
+'Dampfkraftwerk (Wärmekraftwerk)':()=>[
+ {at:2,f:'Es werden 10 kg/s Kohle mit H_i = 30 MJ/kg verbrannt. Wie groß ist die zugeführte Leistung?',a:['3 MW','300 MW','40 MW'],r:1,h:'P_zu = ṁ · H_i, und MJ/s sind MW.',ok:'P_zu = 10 kg/s · 30 MJ/kg = 300 MW.'},
+ {at:3,f:'P_zu = 300 MW, η = 0,40. Wie viel Strom liefert das Kraftwerk?',a:['120 MW','180 MW','750 MW'],r:0,h:'P_el = η · P_zu',ok:'P_el = 0,40 · 300 MW = 120 MW, der Rest ist Abwärme.'}],
+'Kernkraftwerk (Druckwasserreaktor)':()=>[
+ {at:2,f:'Woher kommt die Energie bei der Kernspaltung?',a:['Aus einem winzigen Verlust an Masse','Aus dem Verbrennen von Uran','Aus dem hohen Druck im Reaktor'],r:0,h:'Einstein: E = Δm · c²',ok:'Ein winziger Teil der Masse wird zu Energie: E = Δm · c².'},
+ {at:3,f:'Der Block liefert 1300 MW Strom bei η = 0,33. Was ist Dein nächster Rechenschritt?',a:['P_th = P_el / η','P_th = P_el · η','P_th = η / P_el'],r:0,h:'Die Wärmeleistung muss größer sein als die Stromleistung.',ok:'P_th = 1300 MW / 0,33 = 3940 MW.'}],
+'Verbrennungsmotor (Viertakt)':()=>[
+ {at:2,f:'Wie viele Kurbelwellenumdrehungen braucht ein Arbeitsspiel mit vier Takten?',a:['1 Umdrehung','2 Umdrehungen','4 Umdrehungen'],r:1,h:'Jeder Takt ist ein Hub des Kolbens: einmal runter oder einmal rauf.',ok:'Vier Takte sind zwei Umdrehungen.'},
+ {at:3,f:'M = 200 N·m, n = 3000 1/min. Was musst Du vor P = M · 2 · π · n zuerst tun?',a:['n in 1/s umrechnen: 3000 / 60 = 50','M in kN·m umrechnen','n mit 60 malnehmen'],r:0,h:'Watt heißt N·m je Sekunde.',ok:'n = 50 1/s, dann P = 62,8 kW.'}],
+'Wasserkraftwerke':()=>[
+ {at:2,f:'Die Fallhöhe H wird verdoppelt, alles andere bleibt. Was passiert mit der Leistung?',a:['Sie verdoppelt sich','Sie vervierfacht sich','Sie bleibt gleich'],r:0,h:'In P = ρ · g · H · Q · η steht H einfach als Faktor.',ok:'Doppelte Höhe, doppelte Leistung.'},
+ {at:3,f:'Pumpe 85 %, Turbine 88 %. Wie rechnest Du, was hin und zurück übrig bleibt?',a:['η = 0,85 · 0,88','η = 0,85 + 0,88','η = 0,88 − 0,85'],r:0,h:'Zwei Stufen nacheinander.',ok:'η = 0,85 · 0,88 ≈ 0,75, also rund 75 %.'}],
+'Photovoltaik':()=>[
+ {at:2,f:'Wie berechnest Du die Leistung der Module aus Fläche A, Einstrahlung G und Wirkungsgrad η?',a:['P = A · G · η','P = A · G / η','P = G / (A · η)'],r:0,h:'Mehr Fläche, mehr Sonne, besserer Wirkungsgrad: alles mehr Leistung.',ok:'P = 600 m² · 1000 W/m² · 0,20 = 120 kW.'},
+ {at:3,f:'Übers Jahr kommen 1000 kWh je m². Was ist Dein Rechenschritt für den Jahresertrag?',a:['E = 600 m² · 1000 kWh/m² · 0,20','E = 600 m² · 1000 kWh/m² / 0,20','E = 1000 kWh/m² / 600 m²'],r:0,h:'Wie bei der Leistung, nur mit der Jahreseinstrahlung.',ok:'E = 120 000 kWh im Jahr.'}],
+'Solarthermie':()=>[
+ {at:2,f:'300 kg Wasser sollen von 20 auf 40 °C erwärmt werden. Mit welcher Gleichung rechnest Du die Wärme?',a:['Q = m · c · ΔT','Q = A · G · η','Q = m · g · h'],r:0,h:'Es geht um Erwärmen von Wasser.',ok:'Q = 300 kg · 4,19 kJ/(kg·K) · 20 K = 25140 kJ.'},
+ {at:3,f:'Q = 25140 kJ, der Kollektor liefert 9,6 kW. Was ist Dein nächster Rechenschritt für die Zeit?',a:['t = Q / P','t = Q · P','t = P / Q'],r:0,h:'Leistung ist Energie pro Zeit.',ok:'t = 25140 kJ / 9,6 kW = 2619 s ≈ 44 min.'}],
+'Geothermie':()=>[
+ {at:2,f:'50 kg/s heißes Wasser kühlen um 40 K ab. Wie rechnest Du die Wärmeleistung?',a:['P_th = ṁ · c · ΔT','P_th = ṁ · g · h','P_th = ṁ / (c · ΔT)'],r:0,h:'Wie Q = m · c · ΔT, nur je Sekunde.',ok:'P_th = 50 kg/s · 4,19 kJ/(kg·K) · 40 K ≈ 8,4 MW.'},
+ {at:3,f:'Oberflächennah ist die Erde nur 10 bis 15 °C warm. Was braucht man, um damit zu heizen?',a:['Eine Wärmepumpe','Einen Kühlturm','Nichts, das reicht'],r:0,h:'Die Temperatur muss angehoben werden.',ok:'Eine Wärmepumpe hebt die Temperatur mit Strom an.'}],
+'Wärmedämmung':()=>[
+ {at:2,f:'Warum dämmt Mineralwolle so gut?',a:['Sie sperrt ruhende Luft ein','Sie ist besonders schwer','Sie spiegelt die Wärme zurück'],r:0,h:'Welcher Stoff leitet Wärme sehr schlecht, wenn er nicht strömen kann?',ok:'Ruhende Luft leitet kaum Wärme: λ ≈ 0,026 W/(m·K).'},
+ {at:4,f:'Die Ziegelwand bekommt 14 cm Dämmung. Was passiert mit der Wandtemperatur innen?',a:['Sie steigt','Sie sinkt','Sie bleibt gleich'],r:0,h:'Die Temperatur fällt nun vor allem in der Dämmschicht ab.',ok:'Sie steigt von 16,1 °C auf 19,2 °C.'}],
+'Wärmepumpe':()=>[
+ {at:2,f:'Der Verdichter presst das Gas zusammen. Was passiert dabei?',a:['Es wird heiß','Es wird kalt','Es wird flüssig'],r:0,h:'Denk an die Fahrradpumpe.',ok:'Es wird heiß, wie bei der Fahrradpumpe.'},
+ {at:6,f:'Die Heizung braucht 55 °C Vorlauf statt 35 °C. Was passiert mit der Leistungszahl ε?',a:['Sie steigt','Sie sinkt','Sie bleibt gleich'],r:1,h:'Die Wärmepumpe muss die Temperatur weiter anheben.',ok:'Sie sinkt von 4,7 auf 3,1: mehr Strom je kWh Wärme.'}],
+'Brennstoffzelle (Wasserstoff)':()=>[
+ {at:2,f:'Eine Zelle liefert nur 0,7 V. Wie bekommst Du mehr Spannung?',a:['Viele Zellen in Reihe stapeln','Mehr Wasserstoff in eine Zelle','Die Zelle größer bauen'],r:0,h:'Wie bei Batterien: Spannungen in Reihe addieren sich.',ok:'Viele Zellen in Reihe, ein Stack.'},
+ {at:3,f:'Was ist Dein nächster Rechenschritt für den Wirkungsgrad?',a:['η ≈ 0,7 V / 1,23 V','η ≈ 1,23 V / 0,7 V','η ≈ 1,23 V − 0,7 V'],r:0,h:'Tatsächliche Spannung im Verhältnis zur theoretischen.',ok:'η ≈ 0,7 V / 1,23 V = 0,57 = 57 %.'}],
+'Biogasanlage mit BHKW':()=>[
+ {at:2,f:'110 000 m³ Methan, Heizwert 9,97 kWh/m³. Wie rechnest Du die Energie?',a:['E = V · H_i','E = V / H_i','E = H_i / V'],r:0,h:'Heizwert ist Energie je m³.',ok:'E = 110 000 m³ · 9,97 kWh/m³ ≈ 1,1 Millionen kWh.'},
+ {at:3,f:'Im BHKW: η_el = 38 %, η_th = 45 %. Wie viel der Energie wird insgesamt genutzt?',a:['38 %','83 %','17 %'],r:1,h:'Strom und Wärme werden beide genutzt.',ok:'η_ges = η_el + η_th = 83 %.'}],
+'Gefährdungsbeurteilung':()=>[
+ {at:2,f:'Die Presse ohne Schutz: W = 3, S = 4. Wie groß ist das Risiko?',a:['R = 7','R = 12','R = 1'],r:1,h:'R = W · S',ok:'R = 3 · 4 = 12: rot, so darf nicht gearbeitet werden.'},
+ {at:3,f:'Ein Lichtvorhang senkt die Wahrscheinlichkeit auf W = 1. Was passiert mit der Schwere S?',a:['S sinkt auch','S bleibt bei 4','S steigt'],r:1,h:'Wenn doch etwas passiert, wären die Folgen anders?',ok:'S bleibt 4, aber R = 1 · 4 = 4 ist tragbar.'}],
+'STOP-Prinzip':()=>[
+ {at:1,f:'Was kommt in der Rangfolge der Schutzmaßnahmen zuerst?',a:['Atemschutzmasken verteilen','Die Gefahr beseitigen','Eine Betriebsanweisung schreiben'],r:1,h:'Am besten ist, wenn die Gefahr gar nicht erst da ist.',ok:'S wie Substitution: Gefahr beseitigen, PSA ganz zuletzt.'},
+ {at:2,f:'Das Lösemittel wird durch einen wässrigen Reiniger ersetzt. Welche Stufe ist das?',a:['S: Substitution','T: Technik','O: Organisation'],r:0,h:'Die Gefahr ist danach ganz weg.',ok:'S: Die Gefahr wird beseitigt.'}],
+'Sicherheitszeichen':()=>[
+ {at:2,f:'Ein runder, ganz blauer Kreis mit weißem Symbol. Was bedeutet er?',a:['Ein Verbot','Ein Gebot: Das musst Du tun','Eine Warnung'],r:1,h:'Rot rund verbietet. Blau ist das Gegenstück.',ok:'Gebotszeichen, z. B. Augenschutz benutzen.'},
+ {at:3,f:'Ein gelbes Dreieck mit schwarzem Rand. Was bedeutet es?',a:['Warnung vor einer Gefahr','Rettungsweg','Feuerlöscher'],r:0,h:'Die Form kennst Du aus dem Straßenverkehr.',ok:'Warnzeichen, z. B. Warnung vor elektrischer Spannung.'}],
+'Strom durch den Körper':()=>[
+ {at:2,f:'Ab welchem Strom verkrampfen die Muskeln, sodass man nicht mehr loslassen kann?',a:['Ab etwa 0,5 mA','Ab etwa 10 mA','Ab etwa 1 A'],r:1,h:'0,5 mA spürt man gerade als Kribbeln.',ok:'Ab etwa 10 mA verkrampfen die Muskeln.'},
+ {at:3,f:'Mit Schuhen kommen R_Ü = 10 000 Ω zu R_K = 1000 Ω dazu. Was ist Dein nächster Rechenschritt?',a:['I_K = 230 V / (1000 Ω + 10 000 Ω)','I_K = 230 V / 10 000 Ω','I_K = 230 V · 11 000 Ω'],r:0,h:'Beide Widerstände liegen in Reihe.',ok:'I_K = 230 V / 11 000 Ω = 21 mA.'}],
+'Schutzmaßnahmen & Schutzklassen':()=>[
+ {at:3,f:'Ein Gerät trägt das Zeichen Quadrat im Quadrat. Welche Schutzklasse ist das?',a:['I (Schutzleiter)','II (schutzisoliert)','III (Schutzkleinspannung)'],r:1,h:'Zwei Quadrate: doppelte Isolierung.',ok:'Schutzklasse II: schutzisoliert, ohne Schutzleiter.'},
+ {at:4,f:'Was sagt die zweite Ziffer im IP-Code, z. B. die 4 in IP54?',a:['Schutz gegen Wasser','Schutz gegen Staub','Die Schutzklasse'],r:0,h:'Die erste Ziffer steht für Staub und Berühren.',ok:'Die zweite Ziffer ist der Wasserschutz: 4 = Spritzwasser.'}],
+'Schutzleiter & RCD':()=>[
+ {at:1,f:'Die Fehlerschleife hat Z_s = 0,5 Ω. Wie groß ist der Fehlerstrom bei 230 V?',a:['115 A','460 A','46 A'],r:1,h:'I_k = U_0 / Z_s',ok:'I_k = 230 V / 0,5 Ω = 460 A: Die Sicherung fällt.'},
+ {at:2,f:'Ab welcher Differenz zwischen L und N schaltet ein RCD ab?',a:['30 mA','16 A','80 A'],r:0,h:'Er soll Menschen schützen, nicht Leitungen.',ok:'Ab 30 mA, spätestens nach 0,3 s.'}],
+'Fünf Sicherheitsregeln':()=>[
+ {at:2,f:'Der Hauptschalter steht auf AUS und ist gesichert. Darfst Du jetzt die Klemmen anfassen?',a:['Ja, der Schalter ist aus','Nein, erst Spannungsfreiheit messen','Ja, wenn das Schild hängt'],r:1,h:'Glaube nie dem Schalter.',ok:'Erst zweipolig messen: Regel 3.'},
+ {at:4,f:'Die Arbeit ist fertig. Welche Regel hebst Du zuerst auf?',a:['Regel 1: Freischalten','Regel 5: Abdeckung entfernen','Regel 3: Messen'],r:1,h:'Aufheben geht in umgekehrter Reihenfolge.',ok:'Rückwärts: Regel 5 zuerst, Regel 1 zuletzt.'}],
+'GHS-Gefahrenpiktogramme':()=>[
+ {at:1,f:'Auf dem Etikett steht „Achtung“. Was bedeutet das im Vergleich zu „Gefahr“?',a:['Eine geringere Gefahr','Eine schwerere Gefahr','Dasselbe'],r:0,h:'Es gibt zwei Stufen.',ok:'„Achtung“ für geringere, „Gefahr“ für schwere Gefahren.'},
+ {at:3,f:'Was beschreibt ein P-Satz wie P280?',a:['Die Gefahr','Wie man sich schützt','Den Hersteller'],r:1,h:'P steht für Precaution.',ok:'P-Sätze sagen, wie man sich schützt: Handschuhe und Augenschutz.'}],
+'Laborregeln':()=>[
+ {at:2,f:'Konzentrierte Säure soll verdünnt werden. Was kommt zuerst ins Gefäß?',a:['Die Säure','Das Wasser','Egal'],r:1,h:'Wenig Säure in viel Wasser verteilt die Mischungswärme.',ok:'Erst das Wasser, dann die Säure, nie umgekehrt.'},
+ {at:3,f:'Beim Arbeiten entstehen Dämpfe. Wo arbeitest Du?',a:['Am offenen Tisch','Im Abzug','Am offenen Fenster'],r:1,h:'Die Dämpfe sollen abgesaugt werden.',ok:'Im Abzug mit Frontschieber.'}],
+'Branddreieck':()=>[
+ {at:1,f:'Was braucht ein Feuer gleichzeitig?',a:['Brennstoff, Sauerstoff und Wärme','Nur Brennstoff','Brennstoff und Wind'],r:0,h:'Drei Seiten eines Dreiecks.',ok:'Brennstoff, Sauerstoff und Wärme über der Zündtemperatur.'},
+ {at:3,f:'Eine Löschdecke wird über die Wanne gelegt. Welche Seite fehlt dann?',a:['Die Wärme','Der Sauerstoff','Der Brennstoff'],r:1,h:'Die Decke schließt die Flammen von der Luft ab.',ok:'Der Sauerstoff: Das Feuer erstickt.'}],
+'Brandklassen & Löschmittel':()=>[
+ {at:1,f:'Benzin brennt. Welche Brandklasse ist das?',a:['A','B','D'],r:1,h:'A sind feste Stoffe mit Glut, D sind Metalle.',ok:'Klasse B: brennbare Flüssigkeiten wie Benzin, Öl, Lack.'},
+ {at:4,f:'Im Serverraum brennt es. Welcher Löscher hinterlässt keine Rückstände?',a:['ABC-Pulver','CO₂-Löscher','Wasser'],r:1,h:'Das Löschmittel soll einfach verfliegen.',ok:'CO₂: rückstandsfrei und für elektrische Anlagen geeignet.'}],
+'Brand löschen':()=>[
+ {at:1,f:'In der Werkstatt brennt ein Abfallbehälter. Was tust Du zuerst?',a:['Sofort zum Feuerlöscher rennen','Ruhe bewahren und den Brand melden','Ein Fenster öffnen'],r:1,h:'Erst Menschen, dann Sachen.',ok:'Ruhe bewahren, melden, in Sicherheit bringen, dann löschen.'},
+ {at:3,f:'Wie setzt Du den Feuerlöscher richtig ein?',a:['Wind im Rücken, von vorn und unten','Gegen den Wind, von oben','In die Flammenspitzen zielen'],r:0,h:'Rauch und Hitze sollen von Dir weg ziehen.',ok:'Wind im Rücken, von vorn nach hinten, von unten nach oben.'}],
+'Länge ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Fläche ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Volumen ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Masse ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Dichte ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Zeit ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Geschwindigkeit ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Kraft ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Druck ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Energie ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Leistung ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Temperatur ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Winkel ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Währung ⇄':()=>[
+ {at:2,f:'Wie viele kJ sind 1 kWh?',a:['1000 kJ','3600 kJ','60 kJ'],r:1,h:'1 kW eine Stunde lang: 1 kW mal 3600 s.',ok:'1 kWh = 3600 kJ = 3,6 MJ.'},
+ {at:3,f:'72 km/h sollen in m/s umgerechnet werden. Wie rechnest Du?',a:['72 · 3,6','72 / 3,6','72 / 60'],r:1,h:'1 m/s sind 3,6 km/h.',ok:'72 km/h / 3,6 = 20 m/s.'}],
+'Prozentrechnung':()=>[
+ {at:2,f:'Wie viel sind 12 % von 250 €? Was ist Dein nächster Rechenschritt?',a:['W = 250 € · 12 / 100','W = 250 € / 12 · 100','W = 250 € · 12'],r:0,h:'Prozent heißt „von hundert“.',ok:'W = 250 € · 12 / 100 = 30 €.'},
+ {at:3,f:'Mit welchem Faktor kommst Du direkt zum Preis nach 12 % Rabatt?',a:['250 € · 0,12','250 € · 0,88','250 € · 1,12'],r:1,h:'Du zahlst 100 % − 12 %.',ok:'250 € · 0,88 = 220 €.'}],
+'Dreisatz (proportional & umgekehrt)':()=>[
+ {at:1,f:'3 Paletten kosten 240 €. Was ist Dein erster Rechenschritt für 7 Paletten?',a:['Auf 1 Palette schließen: 240 € / 3','240 € · 7','240 € / 7'],r:0,h:'Immer erst auf die Einheit schließen.',ok:'1 Palette kostet 80 €.'},
+ {at:3,f:'4 Pumpen leeren ein Becken in 6 h. Wie lange brauchen 3 Pumpen?',a:['4,5 h','8 h','6 h'],r:1,h:'Weniger Pumpen, mehr Zeit. 1 Pumpe bräuchte 4 · 6 h.',ok:'24 h / 3 = 8 h: umgekehrt proportional.'}],
+'Grundrechenregeln':()=>[
+ {at:1,f:'20 + 6 · 24: Wie viele Schrauben sind es richtig?',a:['624','164','150'],r:1,h:'Punkt vor Strich.',ok:'Erst 6 · 24 = 144, dann 20 + 144 = 164.'},
+ {at:2,f:'Was ergibt 2 · 3²?',a:['36','18','12'],r:1,h:'Potenz vor Punkt.',ok:'2 · 9 = 18, nicht (2 · 3)² = 36.'}],
+'Bruchrechnung':()=>[
+ {at:2,f:'1 / 2 + 1 / 3: Was ist Dein nächster Rechenschritt?',a:['Oben und unten addieren: 2 / 5','Auf Sechstel erweitern: 3 / 6 + 2 / 6','Die Nenner malnehmen: 1 / 6'],r:1,h:'Addieren geht nur mit gleichem Nenner.',ok:'3 / 6 + 2 / 6 = 5 / 6.'},
+ {at:3,f:'Was ergibt 2 / 3 · 3 / 4?',a:['6 / 12 = 1 / 2','5 / 7','8 / 9'],r:0,h:'Zähler mal Zähler, Nenner mal Nenner.',ok:'2 · 3 / (3 · 4) = 6 / 12 = 1 / 2.'}],
+'Negative Zahlen':()=>[
+ {at:1,f:'Von −5 °C auf +3 °C: Um wie viel ist es wärmer geworden?',a:['2 K','8 K','−2 K'],r:1,h:'Zähle die Schritte auf dem Zahlenstrahl, über die Null hinweg.',ok:'3 − (−5) = 3 + 5 = 8 K.'},
+ {at:2,f:'Was ergibt (−3) · (−4)?',a:['−12','12','−7'],r:1,h:'Gleiche Vorzeichen beim Malnehmen.',ok:'Minus mal Minus gibt Plus: 12.'}],
+'Runden und Überschlag':()=>[
+ {at:1,f:'13,5648 auf eine Nachkommastelle runden. Was kommt heraus?',a:['13,5','13,6','14,0'],r:1,h:'Schau auf die erste Ziffer, die wegfällt.',ok:'Die nächste Ziffer ist 6, also aufrunden: 13,6.'},
+ {at:3,f:'Überschlag: 38 · 21 ist ungefähr …',a:['80','800','8000'],r:1,h:'Runde auf 40 · 20.',ok:'40 · 20 = 800. Der Rechner zeigt 798, passt.'}],
+'Diagramme lesen':()=>[
+ {at:2,f:'Q1 hatte 48 MWh, das ganze Jahr 156 MWh. Was ist Dein Rechenschritt für den Anteil von Q1?',a:['48 / 156 · 100 %','156 / 48 · 100 %','48 · 156 / 100 %'],r:0,h:'Anteil = Teil durch Ganzes.',ok:'48 / 156 · 100 % = 30,8 %.'},
+ {at:3,f:'Die y-Achse beginnt bei 40 statt bei 0. Was passiert?',a:['Unterschiede wirken größer','Unterschiede wirken kleiner','Nichts ändert sich'],r:0,h:'Von den Balken wird unten ein großes Stück abgeschnitten.',ok:'Kleine Unterschiede sehen riesig aus.'}],
+'Funktionen: Gerade & Parabel':()=>[
+ {at:2,f:'Bei 10 Teilen 105 €, bei 40 Teilen 180 €. Was ist Dein Rechenschritt für die Steigung?',a:['m = (180 − 105) / (40 − 10)','m = (40 − 10) / (180 − 105)','m = 180 / 40'],r:0,h:'Steigung = Δy / Δx',ok:'m = 75 € / 30 = 2,50 € je Teil.'},
+ {at:3,f:'Bei y = a · x² verdoppelt sich x. Was passiert mit y?',a:['Es verdoppelt sich','Es vervierfacht sich','Es halbiert sich'],r:1,h:'2² = ?',ok:'y wird viermal so groß.'}],
+'Flächen und Körper':()=>[
+ {at:2,f:'Ring mit D = 60 mm und d = 50 mm. Was ist Dein nächster Rechenschritt?',a:['A = π / 4 · (60² − 50²) mm²','A = π / 4 · (60 − 50)² mm²','A = π / 4 · (60² + 50²) mm²'],r:0,h:'Großer Kreis minus kleiner Kreis.',ok:'Erst quadrieren, dann subtrahieren: A = 863,9 mm².'},
+ {at:3,f:'A = 863,9 mm², L = 2 m. Was musst Du vor V = A · L tun?',a:['Die Länge in mm umrechnen: 2 m = 2000 mm','Die Fläche quadrieren','Durch 4 teilen'],r:0,h:'Die Einheiten müssen zusammenpassen.',ok:'V = 863,9 mm² · 2000 mm = 1,728 dm³.'}],
+'Messreihe auswerten':()=>[
+ {at:1,f:'Die Messpunkte liegen nicht genau auf einer Linie. Wie zeichnest Du?',a:['Punkt für Punkt verbinden','Eine Ausgleichsgerade durch die Mitte der Punktwolke','Nur den ersten und letzten Punkt verbinden'],r:1,h:'Messwerte streuen zufällig.',ok:'Ausgleichsgerade: Punkte gleichmäßig darüber und darunter.'},
+ {at:3,f:'Drei Messungen: 19,9 N, 20,1 N und 20,0 N. Wie groß ist der Mittelwert?',a:['20,0 N','60,0 N','0,2 N'],r:0,h:'Summe durch Anzahl.',ok:'60,0 N / 3 = 20,0 N.'}],
+'Formeln umstellen (Formeldreieck)':()=>[
+ {at:2,f:'U = R · I. Wie stellst Du nach R um?',a:['R = U · I','R = U / I','R = I / U'],r:1,h:'Im Dreieck steht U oben. R abdecken.',ok:'R = U / I = 12 V / 0,5 A = 24 Ω.'},
+ {at:3,f:'F = p · π · d² / 4 soll nach d umgestellt werden. Was ist Dein erster Schritt?',a:['Beide Seiten mal 4','Die Wurzel ziehen','Beide Seiten durch d teilen'],r:0,h:'Rückwärts zur Rechenreihenfolge: Das Teilen durch 4 kam zuletzt.',ok:'Erst · 4, dann : (p · π), zuletzt die Wurzel.'}],
+'Lineare Gleichungen lösen':()=>[
+ {at:1,f:'2,5 · x + 80 = 330. Was ist Dein erster Schritt?',a:['Auf beiden Seiten − 80','Auf beiden Seiten : 2,5','Nur links − 80'],r:0,h:'Erst die Zahl ohne x wegschaffen, und zwar auf beiden Seiten.',ok:'2,5 · x = 250, dann : 2,5 ergibt x = 100.'},
+ {at:3,f:'5x − 2 = 2x + 7. Wie bringst Du die x auf eine Seite?',a:['Beide Seiten − 2x','Beide Seiten + 2x','Beide Seiten : x'],r:0,h:'Rechts soll das 2x verschwinden.',ok:'3x − 2 = 7, also 3x = 9 und x = 3.'}],
+'Ausmultiplizieren & Ausklammern':()=>[
+ {at:1,f:'Wie viele Teilprodukte entstehen bei (x + 3) · (x + 2)?',a:['2','3','4'],r:2,h:'Jeder Summand der ersten Klammer mal jeden der zweiten.',ok:'Vier: x · x, x · 3, 2 · x und 2 · 3.'},
+ {at:2,f:'12x² + 8x: Welchen Faktor klammerst Du aus?',a:['4x','12x','8x'],r:0,h:'Was steckt in beiden Gliedern? Größte gemeinsame Zahl und x.',ok:'12x² + 8x = 4x · (3x + 2).'}],
+'Spannweite, Varianz & Standardabweichung':()=>[
+ {at:1,f:'Die Werte: 20,02, 19,98, 20,02, 20,06, 19,97 mm. Was ist Dein Rechenschritt für die Spannweite?',a:['R = 20,06 mm − 19,97 mm','R = 20,06 mm − 20,01 mm','R = 20,02 mm − 19,98 mm'],r:0,h:'Größter minus kleinster Wert.',ok:'R = 0,09 mm.'},
+ {at:3,f:'Die Varianz ist s² = 0,0013 mm². Wie kommst Du zur Standardabweichung?',a:['Die Wurzel ziehen','Quadrieren','Durch n teilen'],r:0,h:'Die Einheit soll wieder mm sein.',ok:'s = √(0,0013 mm²) = 0,036 mm.'}],
+'Normalverteilung':()=>[
+ {at:2,f:'Was gibt die Fläche unter der Glockenkurve an?',a:['Die Wahrscheinlichkeit','Den Mittelwert','Die Streuung'],r:0,h:'Die ganze Fläche ist 100 %.',ok:'Die Fläche zwischen zwei Grenzen ist der Anteil der Werte dort.'},
+ {at:3,f:'μ = 20,00 mm, σ = 0,03 mm. Was ist Dein Rechenschritt für den z-Wert von 20,06 mm?',a:['z = (20,06 − 20,00) / 0,03','z = 20,06 / 0,03','z = (20,06 − 0,03) / 20,00'],r:0,h:'Wie viele σ ist der Wert von der Mitte entfernt?',ok:'z = 0,06 / 0,03 = 2.'}],
+'σ-Bereiche':()=>[
+ {at:1,f:'Wie viel Prozent aller Werte liegen in μ ± 1σ?',a:['50 %','68,3 %','95,4 %'],r:1,h:'Etwa zwei Drittel.',ok:'68,3 %, also rund 683 von 1000 Bolzen.'},
+ {at:3,f:'In μ ± 2σ liegen 95,4 %. Wie viel Prozent liegen über μ + 2σ?',a:['4,6 %','2,28 %','95,4 %'],r:1,h:'Der Rest teilt sich auf beide Seiten auf.',ok:'(100 % − 95,4 %) / 2 = 2,28 %.'}],
+'Von der Glocke zum Netz':()=>[
+ {at:1,f:'Wie viel Prozent aller Werte liegen unterhalb von μ?',a:['50 %','68,3 %','100 %'],r:0,h:'Die Glocke ist symmetrisch.',ok:'Genau die Hälfte: 50 %.'},
+ {at:2,f:'Was macht das Wahrscheinlichkeitsnetz aus der S-Kurve?',a:['Eine Gerade','Eine Glocke','Einen Kreis'],r:0,h:'Die Prozentachse wird an den Rändern gedehnt.',ok:'Aus dem S wird eine Gerade, zwei Punkte genügen.'}],
+'Wahrscheinlichkeitsnetz':()=>[
+ {at:1,f:'Bei welchem Prozentwert liest Du den Mittelwert μ ab?',a:['15,9 %','50 %','84,1 %'],r:1,h:'Die Hälfte liegt darunter.',ok:'Bei 50 %: μ = 20,00 mm.'},
+ {at:3,f:'Toleranz 19,90 bis 20,10 mm, μ = 20,00 mm, σ = 0,03 mm. Wie viele σ Platz sind das je Seite?',a:['Etwa 1,7σ','Etwa 3,3σ','Etwa 10σ'],r:1,h:'0,10 mm / 0,03 mm',ok:'Rund 3,3σ je Seite: nur etwa 0,1 % Ausschuss.'}],
+'Prozess- & Maschinenfähigkeit':()=>[
+ {at:1,f:'Toleranz 0,20 mm, σ = 0,03 mm. Was ist Dein Rechenschritt für c_p?',a:['c_p = 0,20 mm / (6 · 0,03 mm)','c_p = 0,20 mm / (3 · 0,03 mm)','c_p = 0,03 mm / 0,20 mm'],r:0,h:'c_p vergleicht die Toleranz mit der ganzen Streubreite 6σ.',ok:'c_p = 0,20 mm / 0,18 mm = 1,11.'},
+ {at:2,f:'Für c_pk: Oben sind 0,08 mm Platz, unten 0,12 mm. Welchen Abstand nimmst Du?',a:['Den kleineren: 0,08 mm','Den größeren: 0,12 mm','Den Mittelwert: 0,10 mm'],r:0,h:'Ausschuss entsteht zuerst an der näheren Grenze.',ok:'c_pk = 0,08 mm / (3 · 0,03 mm) = 0,89.'}],
+'Qualitätsregelkarte (x̄-Karte)':()=>[
+ {at:1,f:'Es werden Mittelwerte aus n = 4 Teilen eingetragen. Mit welcher Streuung rechnest Du die Grenzen?',a:['σ / √n = 0,015 mm','σ · n = 0,12 mm','σ = 0,03 mm'],r:0,h:'Mittelwerte streuen weniger als Einzelwerte.',ok:'σ / √4 = 0,015 mm, Grenzen bei μ ± 3 · 0,015 mm.'},
+ {at:3,f:'Alle Punkte liegen in den Grenzen, aber sieben in Folge über μ. Was tust Du?',a:['Nichts, alles ist in den Grenzen','Eingreifen, das ist eine Verschiebung','Die Grenzen weiter machen'],r:1,h:'Wäre das noch Zufall?',ok:'Eingreifen: sieben in Folge auf einer Seite zeigen eine Verschiebung.'}],
+'Histogramm':()=>[
+ {at:1,f:'50 Messwerte. Was ist Dein Rechenschritt für die Klassenzahl nach Sturges?',a:['k ≈ 1 + 3,32 · lg 50','k ≈ 50 / 2','k ≈ 3,32 · 50'],r:0,h:'Die Klassenzahl wächst nur langsam mit n.',ok:'k ≈ 1 + 3,32 · 1,70 = 6,6, also 7 Klassen.'},
+ {at:3,f:'Ein Histogramm hat zwei Gipfel. Was steckt meist dahinter?',a:['Zwei Maschinen oder Chargen gemischt','Ein besonders stabiler Prozess','Zu wenige Messwerte'],r:0,h:'Zwei Gipfel, zwei Mittelwerte.',ok:'Zwei Quellen gemischt, z. B. zwei Maschinen.'}],
+'Heizungsrohr: Längenänderung durch Erwärmung':()=>[
+ {at:2,f:'Mit welcher Formel rechnest Du die Längenänderung des Rohrs?',a:['Δl = l₀ · α_L · Δϑ','Δl = l₀ / (α_L · Δϑ)','Δl = α_L · Δϑ'],r:0,h:'Länger, wärmer und größeres α_L: alles macht Δl größer.',ok:'Δl = l₀ · α_L · Δϑ.'},
+ {at:4,f:'Was ist Dein nächster Rechenschritt für die relative Längenänderung?',a:['Δl / l₀, beide in mm','l₀ / Δl, beide in mm','Δl · l₀'],r:0,h:'Relativ heißt: bezogen auf die Ausgangslänge.',ok:'Δl / l₀, die Einheit kürzt sich, mal 1000 ergibt Promille.'}],
+'Hydrauliköl im Behälter: Überlauf bei Erwärmung':()=>[
+ {at:1,f:'Der Stahlbehälter wird in alle drei Richtungen größer. Wie rechnest Du seinen Volumenausdehnungskoeffizienten?',a:['α_V ≈ 3 · α_L','α_V ≈ α_L','α_V ≈ α_L³'],r:0,h:'Drei Richtungen, jede dehnt sich um α_L.',ok:'α_V ≈ 3 · α_L.'},
+ {at:4,f:'Öl und Behälter werden beide größer. Wie viel Öl läuft über?',a:['ΔV_Öl − ΔV_B','ΔV_Öl + ΔV_B','Nur ΔV_Öl'],r:0,h:'Ein Teil des zusätzlichen Öls passt in den gewachsenen Behälter.',ok:'Überlauf = ΔV_Öl − ΔV_B.'}],
+'Fernwärmerohr mit Kompensator: Längenänderung':()=>[
+ {at:4,f:'Der Kompensator schafft höchstens 40 mm. Wie stellst Du Δl = l₀ · α_L · Δϑ nach Δϑ um?',a:['Δϑ = Δl / (l₀ · α_L)','Δϑ = Δl · l₀ · α_L','Δϑ = l₀ · α_L / Δl'],r:0,h:'Teile beide Seiten durch l₀ · α_L.',ok:'Δϑ_max = Δl_max / (l₀ · α_L).'},
+ {at:5,f:'Gleiches Rohr aus Kupfer statt Stahl. Wird die Längenänderung größer oder kleiner?',a:['Größer','Kleiner','Gleich'],r:0,h:'Kupfer hat ein größeres α_L als Stahl.',ok:'Größer: Kupfer dehnt sich etwa 1,4-mal so stark aus.'}],
+'Pufferspeicher mit Rohr: Wasserstand und Gasbedarf':()=>[
+ {at:2,f:'Das Rohr steht mitten im Speicher. Mit welcher Fläche rechnest Du den Anstieg des Wasserstands?',a:['Kreisring: π / 4 · (D² − d²)','Großer Kreis: π / 4 · D²','Nur das Rohr: π / 4 · d²'],r:0,h:'Das Wasser kann nicht ins Rohr.',ok:'Kreisring: großer Kreis minus Rohr.'},
+ {at:5,f:'Die Heizanlage hat η = 0,7. Wie rechnest Du das Gasvolumen?',a:['V = Q / (η · H_i)','V = Q · η / H_i','V = Q / H_i'],r:0,h:'Verluste kosten zusätzliches Gas.',ok:'V = Q / (η · H_i): Durch η teilen macht den Bedarf größer.'}],
+'Härteölbad aufheizen: Gasbedarf':()=>[
+ {at:2,f:'Der Brenner hat η = 65 %. Was ist Dein nächster Rechenschritt?',a:['Q_zu = Q_nutz / η','Q_zu = Q_nutz · η','Q_zu = Q_nutz − η'],r:0,h:'Dem Brenner muss mehr zugeführt werden, als im Öl ankommt.',ok:'Aufwand = Nutzen / η.'},
+ {at:4,f:'In 1 m³ Erdgas stecken 10 kWh. Wie rechnest Du das Gasvolumen?',a:['V = Q_zu / H','V = Q_zu · H','V = H / Q_zu'],r:0,h:'kWh geteilt durch kWh/m³ ergibt m³.',ok:'V = Q_zu / H.'}],
+'Ölkühler an der Hydraulikanlage: Wärmeleistung und Kühlwasser':()=>[
+ {at:2,f:'Mit welcher Formel rechnest Du die Wärmeleistung des Öls?',a:['P = ṁ · c · Δϑ','P = ṁ · g · h','P = ṁ / (c · Δϑ)'],r:0,h:'Wie Q = m · c · Δϑ, nur je Sekunde.',ok:'P = ṁ · c · Δϑ, kJ/s sind kW.'},
+ {at:4,f:'Das Wasser nimmt dieselbe Leistung auf. Wie stellst Du P = ṁ · c · Δϑ nach ṁ um?',a:['ṁ = P / (c · Δϑ)','ṁ = P · c · Δϑ','ṁ = c · Δϑ / P'],r:0,h:'Teile beide Seiten durch c · Δϑ.',ok:'ṁ_W = P / (c_W · Δϑ_W).'}],
+'Abschrecken im Wasserbad: Mischungstemperatur':v=>[
+ {at:3,f:'Wo liegt die Mischungstemperatur ungefähr?',a:[`Nahe bei ${nf(v.t2)} °C (Wasser)`,'Etwa in der Mitte',`Nahe bei ${nf(v.t1)} °C (Stahl)`],r:0,h:'Vergleiche die Wärmekapazitäten m · c.',ok:'Das Wasser hat das viel größere m · c und zieht ϑ_m zu sich.'},
+ {at:5,f:'Wie viel Wärme gibt der Stahl ab?',a:['Q = m₁ · c₁ · (ϑ₁ − ϑ_m)','Q = m₁ · c₁ · ϑ₁','Q = m₂ · c₂ · (ϑ₁ − ϑ_m)'],r:0,h:'Seine Wärmekapazität mal seine Abkühlung.',ok:'Q = m₁ · c₁ · (ϑ₁ − ϑ_m), das Wasser nimmt genau so viel auf.'}],
+'Kühlmittelgemisch: Dichte und Masse':()=>[
+ {at:2,f:'Die Dichte des Glykols steht in kg/m³. Wie kommst Du auf kg/l?',a:['Durch 1000 teilen','Mal 1000 nehmen','Durch 3,6 teilen'],r:0,h:'1 m³ hat 1000 Liter.',ok:'Durch 1000: 1110 kg/m³ = 1,11 kg/l.'},
+ {at:3,f:'Wie rechnest Du die Dichte des Gemischs?',a:['Gesamtmasse / Gesamtvolumen','Mittelwert der beiden Dichten','Wasserdichte + Glykoldichte'],r:0,h:'Ungleiche Volumen: Einfaches Mitteln geht nicht.',ok:'ρ = m_ges / V_ges.'}],
+'Erdgas im Heizraum: Dichte bei Betriebszustand':()=>[
+ {at:1,f:'In welcher Einheit setzt Du die Temperatur in Gasgesetze ein?',a:['In Kelvin','In Grad Celsius','Das ist egal'],r:0,h:'Gasgesetze brauchen die absolute Temperatur.',ok:'In Kelvin: T = ϑ + 273,15 K.'},
+ {at:3,f:'Mehr Druck macht das Gas dichter, mehr Temperatur dünner. Wie setzt Du ein?',a:['ρ₂ = ρ₁ · p₂ · T₁ / (p₁ · T₂)','ρ₂ = ρ₁ · p₁ · T₂ / (p₂ · T₁)','ρ₂ = ρ₁ · p₂ / p₁'],r:0,h:'p₂ gehört in den Zähler, T₂ in den Nenner.',ok:'ρ₂ = ρ₁ · p₂ · T₁ / (p₁ · T₂).'}],
+'Pneumatikzylinder: maximal möglicher Hub':()=>[
+ {at:2,f:'Die Luft im Zylinder ist verdichtet. Wie rechnest Du den Verdichtungsfaktor?',a:['(p_e + 1 bar) / 1 bar','p_e / 1 bar','(p_e − 1 bar) / 1 bar'],r:0,h:'Gerechnet wird mit dem absoluten Druck.',ok:'Faktor = (p_e + p_amb) / p_amb.'},
+ {at:4,f:'Wie stellst Du Q = 2 · A · s · n · Faktor nach s um?',a:['s = Q / (2 · A · n · Faktor)','s = Q · 2 · A · n · Faktor','s = 2 · A · n · Faktor / Q'],r:0,h:'Teile durch alles, was bei s steht.',ok:'s = Q / (2 · A · n · Faktor).'}],
+'Druckluft-Schlagschrauber: Abkühlen des Kessels und Arbeitszeit':()=>[
+ {at:1,f:'Der Kessel kühlt bei gleichem Volumen ab. Was passiert mit dem Druck?',a:['Er sinkt','Er steigt','Er bleibt gleich'],r:0,h:'p / T = konstant.',ok:'Er sinkt mit der absoluten Temperatur.'},
+ {at:5,f:'Der Schrauber braucht mehr Luft, als der Kompressor liefert. Was ist Dein nächster Rechenschritt?',a:['ΔQ = Q_Verbrauch − Q_Lieferung','ΔQ = Q_Verbrauch + Q_Lieferung','ΔQ = Q_Verbrauch · Q_Lieferung'],r:0,h:'Nur die Differenz fehlt jede Minute.',ok:'Die Differenz kommt aus dem Kessel.'}],
+'Vierzylindermotor: Hub und Verdichtungsenddruck':()=>[
+ {at:2,f:'Wie stellst Du V = π / 4 · d² · h nach h um?',a:['h = 4 · V / (π · d²)','h = V · π · d² / 4','h = π · d² / (4 · V)'],r:0,h:'Mal 4, dann durch π · d².',ok:'h = 4 · V / (π · d²).'},
+ {at:5,f:'Volumen 10-mal kleiner und das Gas wird heißer. Was passiert mit dem Druck?',a:['Er steigt stark, beides erhöht ihn','Er steigt nur durch das Volumen','Er bleibt gleich'],r:0,h:'p · V / T = konstant.',ok:'Kleineres Volumen und höhere Temperatur erhöhen beide den Druck.'}],
+'Gabelstapler beschleunigt in der Halle':()=>[
+ {at:1,f:'Die Geschwindigkeit steht in km/h. Wie kommst Du auf m/s?',a:['Durch 3,6 teilen','Mal 3,6 nehmen','Durch 60 teilen'],r:0,h:'1 m/s sind 3,6 km/h.',ok:'v = 10 km/h / 3,6 = 2,778 m/s.'},
+ {at:4,f:'Aus dem Stand beschleunigt: Wie rechnest Du den Weg?',a:['s = ½ · a · t²','s = a · t','s = a · t²'],r:0,h:'Der Weg ist die Dreiecksfläche unter der v-t-Linie.',ok:'s = ½ · a · t².'}],
+'Containerzug: Reisegeschwindigkeit und Bremsung':()=>[
+ {at:2,f:'Der Zug fährt 4 km in 6 min. Was musst Du für km/h zuerst tun?',a:['6 min in 0,1 h umrechnen','4 km in m umrechnen','4 km durch 6 teilen'],r:0,h:'km/h heißt Kilometer je Stunde.',ok:'t = 6 min / 60 = 0,1 h, v = 4 km / 0,1 h = 40 km/h.'},
+ {at:6,f:'Die Masse steht in Tonnen. Was tust Du vor F = m · a?',a:['In kg umrechnen: mal 1000','Durch 1000 teilen','Nichts'],r:0,h:'Newton heißt kg · m/s².',ok:'60 t = 60000 kg, F = 66,67 kN.'}],
+'Flurförderzeug vor dem Regalgang: Anhalteweg':()=>[
+ {at:2,f:'Während der Reaktionszeit: Was macht das Fahrzeug?',a:['Es fährt mit voller Geschwindigkeit weiter','Es bremst schon leicht','Es steht'],r:0,h:'Noch hat niemand gebremst.',ok:'Reaktionsweg s_R = v · t_R.'},
+ {at:4,f:'Beim Bremsen bis zum Stillstand gilt v² = 2 · a · s. Wie stellst Du nach s um?',a:['s_B = v² / (2 · a)','s_B = 2 · a / v²','s_B = v / (2 · a)'],r:0,h:'Teile beide Seiten durch 2 · a.',ok:'s_B = v² / (2 · a).'}],
+'Transportsystem holt Förderband ein: Treffpunkt':()=>[
+ {at:3,f:'Das FTS hat einen Vorsprung s₀ aufzuholen. Was ist Dein nächster Rechenschritt für die Zeit?',a:['t = s₀ / (v₂ − v₁)','t = s₀ / (v₂ + v₁)','t = s₀ / v₂'],r:0,h:'Pro Minute holt das FTS nur die Differenz auf.',ok:'t = s₀ / (v₂ − v₁).'},
+ {at:5,f:'Die Uhr läuft ab dem Bandstart. Was kommt zur Aufholzeit noch dazu?',a:['Die Wartezeit','Nichts','Die halbe Aufholzeit'],r:0,h:'Das FTS ist später gestartet.',ok:'t_ges = t_v + t.'}],
+'Überholvorgang auf der Landstraße':()=>[
+ {at:3,f:'Vom Lkw aus gesehen: Mit welcher Geschwindigkeit überholt der Pkw?',a:['v_Pkw − v_Lkw','v_Pkw + v_Lkw','v_Pkw'],r:0,h:'Beide fahren in dieselbe Richtung.',ok:'v_rel = v_Pkw − v_Lkw.'},
+ {at:5,f:'Wie weit fährt der Pkw auf der Straße während des Überholens?',a:['s = v_Pkw · t','s = v_rel · t','s = s_rel'],r:0,h:'Auf der Straße zählt die volle eigene Geschwindigkeit.',ok:'s = v_Pkw · t, viel länger als die Relativstrecke.'}],
+'Personenaufzug: Anfahren, Fahren, Bremsen':()=>[
+ {at:2,f:'Wie lange dauert das Anfahren bis zur Fahrgeschwindigkeit?',a:['t₁ = v / a','t₁ = v · a','t₁ = a / v'],r:0,h:'v = a · t, nach t umstellen.',ok:'t₁ = v / a.'},
+ {at:4,f:'Wie rechnest Du den Weg der ganzen Fahrt?',a:['s = 2 · s₁ + v · t₂','s = s₁ + v · t₂','s = v · (2 · t₁ + t₂)'],r:0,h:'Anfahren und Bremsen sind gleich lang, dazwischen fährt er gleichmäßig.',ok:'s = 2 · s₁ + v · t₂.'}],
+'Schleifscheibe: Winkelgeschwindigkeit und Umfangsgeschwindigkeit':()=>[
+ {at:2,f:'Wie rechnest Du die Geschwindigkeit am Rand der Scheibe?',a:['v = ω · r','v = ω / r','v = ω · d'],r:0,h:'Je weiter außen, desto schneller.',ok:'v = ω · r, mit r = D / 2 in m.'},
+ {at:6,f:'Die Drehzahl wird verdreifacht. Was passiert mit der Zentripetalbeschleunigung a_z = ω² · r?',a:['Dreifach','Sechsfach','Neunfach'],r:2,h:'ω steht im Quadrat.',ok:'3² = 9: neunfache Zentripetalbeschleunigung.'}],
+'Werkstück auf dem Drehteller':()=>[
+ {at:1,f:'Welche Kraft hält das Werkstück auf der Kreisbahn?',a:['Die Haftreibung','Die Gewichtskraft','Die Fliehkraft nach außen'],r:0,h:'Was verbindet Werkstück und Teller?',ok:'Die Haftreibung liefert die Zentripetalkraft.'},
+ {at:2,f:'m · v² / r = μ₀ · m · g. Wie stellst Du nach v um?',a:['v = √(μ₀ · g · r)','v = μ₀ · g · r','v = √(μ₀ · g / r)'],r:0,h:'m kürzt sich, mal r, dann Wurzel.',ok:'v = √(μ₀ · g · r).'}],
+'Kurvenfahrt: Grenzgeschwindigkeit nass und trocken':()=>[
+ {at:1,f:'Hängt die Grenzgeschwindigkeit von der Masse des Transporters ab?',a:['Ja, schwerer ist langsamer','Nein, die Masse kürzt sich','Ja, schwerer ist schneller'],r:1,h:'Die Masse steht auf beiden Seiten der Gleichung.',ok:'Nein: v = √(μ₀ · g · r).'},
+ {at:3,f:'Die Geschwindigkeit ist in m/s. Wie kommst Du auf km/h?',a:['Mal 3,6','Durch 3,6','Mal 60'],r:0,h:'1 m/s sind 3,6 km/h.',ok:'Mal 3,6.'}],
+'Palette im Hochregal: Lageenergie und Fall':()=>[
+ {at:2,f:'Die Hubarbeit ist erledigt in 30 s. Wie rechnest Du die Leistung?',a:['P = E_pot / t','P = E_pot · t','P = t / E_pot'],r:0,h:'Leistung ist Arbeit pro Zeit.',ok:'P = E_pot / t.'},
+ {at:5,f:'Die Palette ist erst halb so tief gefallen. Ist sie dann halb so schnell wie unten?',a:['Ja, genau halb so schnell','Nein, schneller als die Hälfte','Nein, langsamer als die Hälfte'],r:1,h:'v = √(2 · g · h): h steht unter der Wurzel.',ok:'√½ ≈ 0,71: schneller als die Hälfte.'}],
+'Pufferfeder am Ende der Rollenbahn':()=>[
+ {at:2,f:'Die Kiste wird von der Feder gestoppt. Wohin geht ihre Bewegungsenergie?',a:['In die Spannenergie der Feder','Sie geht verloren','In Lageenergie'],r:0,h:'Die Feder wird zusammengedrückt.',ok:'½ · m · v² = ½ · R · s².'},
+ {at:4,f:'Am weitesten zusammengedrückt: Wie rechnest Du die Federkraft?',a:['F = R · s','F = R / s','F = ½ · R · s²'],r:0,h:'Gesetz von Hooke.',ok:'F = R · s.'}],
+'Hängestange einer Lagerbühne: Spannung und zulässige Last':()=>[
+ {at:3,f:'Mit welcher Formel rechnest Du die Zugspannung in der Stange?',a:['σ = F / S','σ = F · S','σ = S / F'],r:0,h:'Spannung ist Kraft pro Fläche.',ok:'σ = F / S mit S = π · d² / 4.'},
+ {at:7,f:'Mit 2-facher Sicherheit: Wie groß darf die Spannung höchstens sein?',a:['σ_zul = R_e / 2','σ_zul = R_e · 2','σ_zul = R_e − 2'],r:0,h:'Sicherheit heißt Reserve zur Streckgrenze.',ok:'σ_zul = R_e / ν.'}],
+'Pendelstütze mit Bohrung: Spannung und Sicherheit':()=>[
+ {at:2,f:'An der Bohrung ist weniger Material. Was passiert mit der Spannung?',a:['Sie steigt','Sie sinkt','Sie bleibt gleich'],r:0,h:'Gleiche Kraft, kleinere Fläche.',ok:'Kleinere Fläche, größere Spannung.'},
+ {at:5,f:'Wie rechnest Du die vorhandene Sicherheit?',a:['ν = R_e / σ','ν = σ / R_e','ν = R_e − σ'],r:0,h:'Wie oft passt die Spannung in die Streckgrenze?',ok:'ν = R_e / σ.'}],
+'Winkelprofil: Masse und Zugspannung mit Bohrung':()=>[
+ {at:2,f:'Die Fläche steht in cm², die Kraft in N. Was tust Du vor σ = F / S?',a:['cm² in mm² umrechnen: mal 100','cm² durch 100 teilen','Nichts'],r:0,h:'Spannung in N/mm².',ok:'3,8 cm² = 380 mm².'},
+ {at:3,f:'Eine Bohrung geht quer durch einen Schenkel. Welche Fläche fehlt?',a:['Bohrungsdurchmesser mal Schenkeldicke','Die Kreisfläche der Bohrung','Bohrungsdurchmesser mal Länge'],r:0,h:'Im Querschnitt sieht die Bohrung wie ein Rechteck aus.',ok:'S\' = S − d · t.'}],
+'Gabelkopf mit Bolzen: Scherung und Flächenpressung':()=>[
+ {at:3,f:'Die Scherfläche ist bekannt. Wie rechnest Du die Scherspannung?',a:['τ = F / S','τ = F · S','τ = S / F'],r:0,h:'Spannung ist Kraft pro Fläche.',ok:'τ = F / S.'},
+ {at:5,f:'Mit welcher Fläche rechnest Du die Flächenpressung an der Lochwand?',a:['d · t','π / 4 · d²','π · d · t'],r:0,h:'Gerechnet wird mit der projizierten Fläche.',ok:'Durchmesser mal Laschendicke: p = F / (d · t).'}],
+'Langloch stanzen: Scherfläche und Schneidkraft':()=>[
+ {at:3,f:'Die zwei Halbkreise an den Enden: Was ergeben sie zusammen?',a:['Einen ganzen Kreisumfang π · d','Einen halben Kreisumfang','Zwei ganze Kreisumfänge'],r:0,h:'Zwei Hälften.',ok:'Zusammen π · d.'},
+ {at:5,f:'Wie rechnest Du die Scherfläche beim Stanzen?',a:['S = U · t','S = U / t','S = π / 4 · d²'],r:0,h:'Der Stempel schert die ganze Schnittlinie durch die ganze Dicke.',ok:'S = U · t.'}],
+'Ronden aus Blechstreifen: Schnittkraft und Ausnutzung':()=>[
+ {at:2,f:'Was ist Dein nächster Rechenschritt für die Schneidkraft einer Ronde?',a:['F = τ_ab · U · t','F = τ_ab · π / 4 · d²','F = τ_ab · U'],r:0,h:'Scherfläche = Umfang mal Blechdicke.',ok:'F = τ_ab · S mit S = U · t.'},
+ {at:4,f:'Es passen rechnerisch 29,29 Ronden. Wie viele sind es?',a:['29','30','29,29'],r:0,h:'Eine angefangene Ronde ist keine Ronde.',ok:'Immer abrunden: 29 Ronden.'}],
+'Vakuumheber für Blechtafeln':()=>[
+ {at:2,f:'Wie rechnest Du 1 bar in N/cm² um?',a:['1 bar = 10 N/cm²','1 bar = 1 N/cm²','1 bar = 100 N/cm²'],r:0,h:'1 bar = 100 000 Pa = 100 000 N/m².',ok:'1 bar = 10 N/cm².'},
+ {at:5,f:'Sicherheit 2: Was ist Dein nächster Rechenschritt für die zulässige Kraft?',a:['F_zul = F_ges / 2','F_zul = F_ges · 2','F_zul = F_ges − 2'],r:0,h:'Nur ein Teil der Haltekraft darf genutzt werden.',ok:'F_zul = F_ges / S, dann durch g.'}],
+'Pneumatikzylinder: Kolbenkraft und Luftverbrauch':()=>[
+ {at:2,f:'Wie rechnest Du die Kolbenkraft?',a:['F = p_e · A','F = p_e / A','F = (p_e + 1 bar) · A'],r:0,h:'Für die Kraft zählt der Überdruck gegen die Umgebung.',ok:'F = p_e · A, mit 1 bar = 10 N/cm².'},
+ {at:4,f:'Für den Luftverbrauch: Mit welchem Druck rechnest Du?',a:['Absolut: p_e + 1 bar','Nur der Überdruck p_e','Nur 1 bar'],r:0,h:'Angesaugt wird Luft bei Umgebungsdruck.',ok:'Faktor (p_e + p_amb) / p_amb.'}],
+'Förderband für Schüttgut: Volumenstrom und Masse':()=>[
+ {at:2,f:'Wie rechnest Du den Volumenstrom des Bandes?',a:['Q = v · A','Q = v / A','Q = A / v'],r:0,h:'Pro Sekunde wandert ein Stück Querschnitt der Länge v vorbei.',ok:'Q = v · A.'},
+ {at:4,f:'Der Volumenstrom sinkt um 5 %. Wie rechnest Du den neuen Massenstrom?',a:['Mal 0,95','Mal 1,05','Minus 5 t/h'],r:0,h:'Es bleiben 95 % übrig.',ok:'ṁ_neu = ṁ · 0,95.'}],
+'Hochbehälter befüllen: Pumpe und Motor':()=>[
+ {at:2,f:'Die Pumpe hat η_P = 65 %. Wie rechnest Du die Leistung an der Pumpenwelle?',a:['P_Pumpe = P_Hub / η_P','P_Pumpe = P_Hub · η_P','P_Pumpe = P_Hub − η_P'],r:0,h:'In die Pumpe muss mehr hinein, als im Wasser ankommt.',ok:'Nutzen durch Wirkungsgrad ergibt den Aufwand.'},
+ {at:5,f:'Der Motor läuft 3 h. Wie rechnest Du die elektrische Energie?',a:['W = P_el · t','W = P_el / t','W = t / P_el'],r:0,h:'Je länger er läuft, desto mehr Energie.',ok:'W = P_el · t, kW mal h ergibt kWh.'}],
+'Hydraulikpresse: Leistung, Kraft, Geschwindigkeit':()=>[
+ {at:1,f:'Womit rechnest Du die Leistung der Hydraulik?',a:['P = Q · p · η','P = p / Q · η','P = Q / p · η'],r:0,h:'Mehr Öl pro Sekunde und mehr Druck: beides erhöht die Leistung.',ok:'P = Q · p · η, Volumenstrom mal Druck mal Wirkungsgrad.'},
+ {at:4,f:'Wie stellst Du P = F · v nach v um?',a:['v = P / F','v = F / P','v = P · F'],r:0,h:'Teile beide Seiten durch F.',ok:'v = P / F, Watt durch Newton ergibt m/s.'}],
+'Anhänger beladen: Masse der Rolle und Schwerpunkt':()=>[
+ {at:1,f:'Die Rolle ist innen hohl. Wie rechnest Du ihr Volumen?',a:['V = (D² − d²) · π / 4 · h','V = D² · π / 4 · h','V = (D − d)² · π / 4 · h'],r:0,h:'Großer Kreis minus das Loch, mal Höhe.',ok:'Hohlzylinder: (D² − d²) · π / 4 · h.'},
+ {at:6,f:'Wie stellst Du die Momentengleichung nach dem Abstand l um?',a:['l = Σ(F · l) / F_ges','l = F_ges / Σ(F · l)','l = Σ(F · l) · F_ges'],r:0,h:'Links steht F_ges · l. Teile durch F_ges.',ok:'l = Σ(F · l) / F_ges.'}],
+'Brückenkran mit Blechrolle: Seilspannung und Auflagerkräfte':()=>[
+ {at:3,f:'Du willst F_B berechnen. Wo legst Du den Drehpunkt hin?',a:['In Auflager A','In Auflager B','In die Mitte des Trägers'],r:0,h:'Die unbekannte Kraft, die Du nicht brauchst, soll aus der Rechnung fallen.',ok:'In A: Dann hat F_A keinen Hebelarm.'},
+ {at:5,f:'F_B ist bekannt. Was ist Dein nächster Schritt für F_A?',a:['Alle Lasten nach unten minus F_B','F_A = F_B','F_B minus alle Lasten'],r:0,h:'Beide Auflager tragen zusammen alle Lasten.',ok:'F_A = ΣF − F_B.'}],
+'Notstromaggregat: Wirkungsgrad':()=>[
+ {at:1,f:'Wie rechnest Du aus dem Dieselverbrauch die zugeführte Leistung?',a:['P_zu = ṁ · H_i','P_zu = ṁ / H_i','P_zu = H_i / ṁ'],r:0,h:'Mehr Diesel pro Stunde und mehr Energie pro kg: beides erhöht P_zu.',ok:'Massenstrom mal Heizwert.'},
+ {at:2,f:'Wie rechnest Du den Wirkungsgrad?',a:['η = P_el / P_zu','η = P_zu / P_el','η = P_zu − P_el'],r:0,h:'Nutzen durch Aufwand. η ist immer kleiner als 1.',ok:'η = P_el / P_zu.'}],
+'Notstromdiesel im Probelauf: Wirkungsgrad':()=>[
+ {at:3,f:'Die Energie ist bekannt. Was ist Dein nächster Rechenschritt?',a:['P_zu = Q / t mit t = 600 s','P_zu = Q · t mit t = 600 s','P_zu = Q / t mit t = 10'],r:0,h:'Leistung ist Energie pro Zeit, die Zeit in Sekunden.',ok:'P_zu = Q / t, 10 min = 600 s.'},
+ {at:5,f:'η ist etwa 0,34. Welcher Teil der Energie geht als Wärme verloren?',a:['Etwa zwei Drittel','Etwa ein Drittel','Etwa ein Zehntel'],r:0,h:'Verlust = 1 − η.',ok:'Etwa zwei Drittel, 1 − 0,34 = 0,66.'}],
+'Energiespeicher: Wirkungsgradkette':()=>[
+ {at:1,f:'Lader, Akku und Wechselrichter liegen hintereinander. Wie rechnest Du den Gesamtwirkungsgrad?',a:['η₁ · η₂ · η₃','η₁ + η₂ + η₃','Mittelwert der drei'],r:0,h:'Jede Stufe gibt nur ihren Anteil vom Anteil weiter.',ok:'Multiplizieren: η_ges = η₁ · η₂ · η₃.'},
+ {at:5,f:'Der Motor braucht 8 kW. Wie rechnest Du die Laufzeit?',a:['t = E_nutz / P','t = P / E_nutz','t = E_nutz · P'],r:0,h:'kWh durch kW ergibt Stunden.',ok:'t = E_nutz / P.'}],
+'Hebebühne mit Drehstromantrieb: Stromaufnahme':()=>[
+ {at:2,f:'Die Hubarbeit ist bekannt. Was ist Dein nächster Rechenschritt?',a:['P_ab = W / t','P_ab = W · t','P_ab = t / W'],r:0,h:'Leistung ist Arbeit pro Zeit.',ok:'P_ab = W / t, J/s sind Watt.'},
+ {at:4,f:'Wie stellst Du P = √3 · U · I · cos φ nach I um?',a:['I = P / (1,732 · U · cos φ)','I = P · 1,732 · U · cos φ','I = 1,732 · U · cos φ / P'],r:0,h:'Teile durch alles, was neben I steht. √3 ≈ 1,732.',ok:'I = P / (√3 · U · cos φ), mit √3 ≈ 1,732.'}],
+'Seilwinde im Lager: Hubleistung und Energie':()=>[
+ {at:3,f:'Die Winde hat η = 75 %. Was ist Dein nächster Rechenschritt?',a:['P_zu = P_ab / η','P_zu = P_ab · η','P_zu = P_ab − η'],r:0,h:'Wegen der Verluste muss mehr hinein, als herauskommt.',ok:'Durch η teilen.'},
+ {at:4,f:'Wie rechnest Du die Energie für 60 Hübe zu je 15 s?',a:['W = P_zu · t · n','W = P_zu · n / t','W = P_zu · t'],r:0,h:'Energie pro Hub, dann mal Anzahl.',ok:'W = P_zu · t · n.'}],
+'Elektrokarren auf der Rampe: Steigung, Hubarbeit, Energie':()=>[
+ {at:1,f:'Wie rechnest Du die Steigung der Rampe?',a:['h / l · 100 %','l / h · 100 %','h · l'],r:0,h:'Steigung: Höhe bezogen auf die waagerechte Länge.',ok:'Steigung = h / l · 100 %.'},
+ {at:3,f:'Welche Strecke setzt Du für die Hubarbeit ein?',a:['Die Höhe h = 2 m','Die Rampenlänge 18 m','Beide zusammen, 20 m'],r:0,h:'Gegen die Schwerkraft zählt nur, wie weit es nach oben geht.',ok:'Nur die Höhe: W = F_ges · h.'}],
+'Kohlekraftwerk: Brennstoffbedarf und Verluste':()=>[
+ {at:1,f:'η = 0,36. Wie rechnest Du die zugeführte Leistung?',a:['P_zu = P_el / η','P_zu = P_el · η','P_zu = η / P_el'],r:0,h:'Der Aufwand ist größer als der Nutzen.',ok:'P_zu = P_el / η.'},
+ {at:2,f:'Wie stellst Du P_zu = ṁ · H_i nach ṁ um?',a:['ṁ = P_zu / H_i','ṁ = P_zu · H_i','ṁ = H_i / P_zu'],r:0,h:'Teile beide Seiten durch H_i.',ok:'ṁ = P_zu / H_i.'}],
+'Biogas-BHKW: Strom und Wärme aus Substrat':()=>[
+ {at:2,f:'Die Methanmenge ist bekannt. Wie rechnest Du die Energie darin?',a:['E = V_CH4 · H_i','E = V_CH4 / H_i','E = H_i / V_CH4'],r:0,h:'m³ mal kWh pro m³ ergibt kWh.',ok:'E = V_CH4 · H_i.'},
+ {at:4,f:'Wie rechnest Du die nutzbare Wärme?',a:['W_th = E · η_th','W_th = W_el · η_th','W_th = E − W_el'],r:0,h:'Der Wärmewirkungsgrad bezieht sich auf die Methanenergie.',ok:'W_th = E · η_th.'}],
+'Kernkraftwerk: Brennstoffumsatz und Massendefekt':()=>[
+ {at:1,f:'η = 0,32. Welche Wärmeleistung muss der Reaktor liefern?',a:['P_th = P_el / η','P_th = P_el · η','P_th = P_el − η'],r:0,h:'Der Reaktor liefert mehr, als als Strom herauskommt.',ok:'P_th = P_el / η.'},
+ {at:4,f:'Wie stellst Du E = Δm · c² nach Δm um?',a:['Δm = E / c²','Δm = E · c²','Δm = c² / E'],r:0,h:'Teile beide Seiten durch c².',ok:'Δm = E / c².'}],
+'Windkraftanlage: Leistung und Windverhältnisse':()=>[
+ {at:2,f:'Mit welcher Formel rechnest Du die Rotorfläche?',a:['A = π · D² / 4','A = π · D','A = π · D²'],r:0,h:'Der Rotor überstreicht eine Kreisfläche.',ok:'A = π · D² / 4.'},
+ {at:5,f:'Der Wind weht doppelt so schnell. Wie viel Leistung steckt dann rechnerisch darin?',a:['8-mal so viel','2-mal so viel','4-mal so viel'],r:0,h:'v steht hoch drei in der Formel.',ok:'2³ = 8.'}],
+'Tagesspeicherbecken: Energieinhalt und Laufzeit':()=>[
+ {at:2,f:'Der Wirkungsgrad ist 0,78. Was ist Dein nächster Rechenschritt?',a:['E_el = η · E','E_el = E / η','E_el = E − η'],r:0,h:'Nutzbar ist nur ein Anteil der Lageenergie.',ok:'E_el = η · E.'},
+ {at:5,f:'Ein Haushalt braucht 9 kWh am Tag. Wie rechnest Du die Zahl der Haushalte?',a:['E_el / 9 kWh, dann abrunden','E_el / 9 kWh, dann aufrunden','E_el · 9 kWh'],r:0,h:'Nur volle Tagesmengen zählen.',ok:'E_el / 9 kWh und abrunden.'}],
+'Treibgasflasche: Heizwert und Nutzenergie':()=>[
+ {at:2,f:'Wie rechnest Du MJ in kWh um?',a:['Durch 3,6','Mal 3,6','Durch 3600'],r:0,h:'1 kWh = 3,6 MJ.',ok:'Durch 3,6.'},
+ {at:5,f:'Der Motor nutzt 22 %. Wie rechnest Du die Nutzarbeit?',a:['W = η · Q','W = Q / η','W = Q − η'],r:0,h:'Nutzbar ist nur ein Anteil der Brennstoffenergie.',ok:'W = η · Q.'}],
+'LED-Meldeleuchte am Schaltschrank: Vorwiderstand':()=>[
+ {at:1,f:'Die LED braucht 2 V. Welche Spannung bleibt für den Vorwiderstand?',a:['U_R = U − U_F','U_R = U + U_F','U_R = U_F'],r:0,h:'In Reihe teilt sich die Spannung auf.',ok:'U_R = U − U_F.'},
+ {at:3,f:'Was ist Dein nächster Rechenschritt für R?',a:['R = U_R / I mit I = 0,01 A','R = U_R / I mit I = 10 A','R = U_R · I'],r:0,h:'Ohmsches Gesetz, Strom in Ampere.',ok:'R = U_R / I, 10 mA = 0,01 A.'}],
+'Kupferdrahtspule: Widerstand und Heizleistung':()=>[
+ {at:1,f:'Welche Querschnittsfläche hat der runde Draht?',a:['A = π · d² / 4','A = π · d','A = d²'],r:0,h:'Der Querschnitt ist ein Kreis.',ok:'A = π · d² / 4.'},
+ {at:3,f:'Wie rechnest Du den Drahtwiderstand?',a:['R = ρ · l / A','R = ρ · A / l','R = A / (ρ · l)'],r:0,h:'Länger und dünner heißt mehr Widerstand.',ok:'R = ρ · l / A.'}],
+'Heizlüfter mit zwei Stufen: Leistung und Strom':()=>[
+ {at:2,f:'In Stufe 1 liegt nur R₁ an 230 V. Wie rechnest Du den Strom?',a:['I₁ = U / R₁','I₁ = U · R₁','I₁ = R₁ / U'],r:0,h:'Ohmsches Gesetz.',ok:'I₁ = U / R₁.'},
+ {at:3,f:'In Stufe 2 liegen R₁ und R₂ parallel. Wie rechnest Du R_ges?',a:['R₁ · R₂ / (R₁ + R₂)','R₁ + R₂','R₁ · R₂'],r:0,h:'Parallel wird der Gesamtwiderstand kleiner.',ok:'Produkt durch Summe.'}],
+'Mehrfachsteckdose: Strom und Sicherung':()=>[
+ {at:2,f:'Alle drei Geräte laufen gleichzeitig. Wie rechnest Du die Gesamtleistung?',a:['Alle Leistungen addieren','Mittelwert bilden','Die größte Leistung nehmen'],r:0,h:'Jedes Gerät braucht seine Leistung zusätzlich.',ok:'P_ges = P₁ + P₂ + P₃.'},
+ {at:4,f:'Die Sicherung hat 16 A. Wie rechnest Du die höchste erlaubte Leistung?',a:['230 V · 16 A','230 V / 16 A','16 A / 230 V'],r:0,h:'P = U · I.',ok:'P_max = 230 V · 16 A.'}],
+'Heizstab am Netz: Effektivwert und Scheitelwert':()=>[
+ {at:1,f:'Wie stellst Du P = U² / R nach R um?',a:['R = U² / P','R = P / U²','R = U² · P'],r:0,h:'Mal R, dann durch P.',ok:'R = U² / P.'},
+ {at:3,f:'230 V ist der Effektivwert. Wie rechnest Du den Scheitelwert û?',a:['û = U_eff · √2','û = U_eff / √2','û = U_eff · 2'],r:0,h:'Die Spitze ist höher als der Effektivwert, aber nicht doppelt so hoch.',ok:'û = U_eff · √2.'}],
+'Gabelstapler-Batterie laden: Energie und Kosten':()=>[
+ {at:1,f:'Wie rechnest Du aus 24 V und 300 Ah die Energie im Akku?',a:['E = U · C','E = C / U','E = U / C'],r:0,h:'V mal Ah ergibt Wh.',ok:'E = U · C.'},
+ {at:2,f:'Der Lader hat η = 82 %. Wie viel Energie muss aus dem Netz kommen?',a:['E_Netz = E / η','E_Netz = E · η','E_Netz = E − η'],r:0,h:'Aus dem Netz muss mehr kommen, als im Akku landet.',ok:'E_Netz = E / η.'}],
+'Heizpatronen im Salzbad: Stern- und Dreieckschaltung':()=>[
+ {at:1,f:'Im Stern: Welche Spannung liegt an einer Patrone?',a:['400 V / √3','400 V','400 V · √3'],r:0,h:'Im Stern liegt die Patrone zwischen Außenleiter und Sternpunkt.',ok:'U_Str = 400 V / √3.'},
+ {at:5,f:'Im Dreieck liegt jede Patrone an 400 V. Wie ändert sich die Leistung gegenüber dem Stern?',a:['Dreimal so groß','Gleich groß','√3-mal so groß'],r:0,h:'P = U² / R, und die Spannung ist √3-mal größer.',ok:'(√3)² = 3: dreimal so groß.'}],
+'Verlängerungskabel am Heizlüfter: Spannungsfall':()=>[
+ {at:2,f:'Das Kabel ist 25 m lang. Welche Länge setzt Du für den Leitungswiderstand ein?',a:['50 m','25 m','12,5 m'],r:0,h:'Der Strom fließt hin und wieder zurück.',ok:'Hin- und Rückleiter: 2 · 25 m = 50 m.'},
+ {at:4,f:'R_L ist bekannt. Was ist Dein nächster Rechenschritt?',a:['ΔU = R_L · I','ΔU = R_L / I','ΔU = I / R_L'],r:0,h:'Ohmsches Gesetz an der Leitung.',ok:'ΔU = R_L · I.'}],
+'NTC-Fühler im Spannungsteiler':()=>[
+ {at:2,f:'NTC und R₂ liegen in Reihe. Wie rechnest Du R_ges?',a:['R₁ + R₂','R₁ · R₂ / (R₁ + R₂)','R₁ − R₂'],r:0,h:'In Reihe addieren sich die Widerstände.',ok:'R_ges = R₁ + R₂.'},
+ {at:4,f:'Der Strom ist bekannt. Wie rechnest Du die Spannung an R₂?',a:['U₂ = I · R₂','U₂ = I / R₂','U₂ = R₂ / I'],r:0,h:'Ohmsches Gesetz an R₂.',ok:'U₂ = I · R₂.'}],
+'Zwei Heizstäbe parallel: Stromaufteilung':()=>[
+ {at:1,f:'Was ist Dein erster Rechenschritt?',a:['R_ges = U / I_ges','R_ges = U · I_ges','R_ges = I_ges / U'],r:0,h:'Ohmsches Gesetz mit Gesamtspannung und Gesamtstrom.',ok:'R_ges = U / I_ges.'},
+ {at:3,f:'Jeder Stab liegt an 24 V. Wie rechnest Du P₁?',a:['P₁ = U² / R₁','P₁ = U · R₁','P₁ = R₁ / U²'],r:0,h:'Spannung und Widerstand sind bekannt.',ok:'P₁ = U² / R₁.'}],
+'Wechselstromzähler am Trockenofen: Leistung und Widerstände':()=>[
+ {at:1,f:'Wie rechnest Du aus den Umdrehungen die Energie?',a:['W = n / c','W = n · c','W = c / n'],r:0,h:'c Umdrehungen sind eine kWh.',ok:'W = n / c.'},
+ {at:4,f:'Drei gleiche Widerstände parallel ergeben R. Wie groß ist einer?',a:['R₁ = 3 · R','R₁ = R / 3','R₁ = R'],r:0,h:'Parallel ist der Gesamtwiderstand kleiner als jeder einzelne.',ok:'R₁ = 3 · R.'}],
+'Hallenbeleuchtung: LED statt Halogen':()=>[
+ {at:1,f:'Wie rechnest Du die Energie aller Halogenstrahler pro Jahr?',a:['30 · 250 W · 3000 h','250 W · 3000 h','30 · 250 W / 3000 h'],r:0,h:'Alle Strahler zusammen, mal Brenndauer.',ok:'W = n · P · t.'},
+ {at:7,f:'Die Umrüstung kostet 30 · 110 €. Die Ersparnis pro Jahr ist bekannt. Wie rechnest Du die Amortisationszeit?',a:['Investition / Ersparnis','Ersparnis / Investition','Investition · Ersparnis'],r:0,h:'Wie viele Jahre Ersparnis braucht es, bis die Kosten bezahlt sind?',ok:'Investition / Ersparnis ergibt die Jahre.'}],
+'Steuertransformator: Windungen, Ströme, Leistung':()=>[
+ {at:1,f:'Wie rechnest Du das Übersetzungsverhältnis ü?',a:['ü = U₁ / U₂','ü = U₂ / U₁','ü = U₁ · U₂'],r:0,h:'Eingang durch Ausgang.',ok:'ü = U₁ / U₂.'},
+ {at:5,f:'Der Trafo hat η = 90 %. Wie rechnest Du die aufgenommene Leistung?',a:['P_zu = P_ab / η','P_zu = P_ab · η','P_zu = P_ab − η'],r:0,h:'Er nimmt mehr auf, als er abgibt.',ok:'P_zu = P_ab / η.'}],
+'Trockenschrank mit drei Heizstäben':()=>[
+ {at:1,f:'Was fasst Du zuerst zusammen?',a:['R₂ und R₃, den Parallelblock','R₁ und R₂','Alle drei einfach addieren'],r:0,h:'Erst den Block ersetzen, dann bleibt eine Reihe.',ok:'Zuerst den Parallelblock R₂₃.'},
+ {at:6,f:'Der Strom ist bekannt. Wie rechnest Du die Spannung am Parallelblock?',a:['U₂₃ = I · R₂₃','U₂₃ = I · R_ges','U₂₃ = U / R₂₃'],r:0,h:'Der ganze Strom fließt durch den Block.',ok:'U₂₃ = I · R₂₃.'}],
+'Lastkreis mit vier Widerständen':()=>[
+ {at:3,f:'R₂₃ ist bekannt. Wie rechnest Du jetzt den Gesamtwiderstand?',a:['R₁ + R₂₃ + R₄','R₁ + R₂ + R₃ + R₄','R₂₃ · R₄'],r:0,h:'Jetzt liegt alles in Reihe.',ok:'R_ges = R₁ + R₂₃ + R₄.'},
+ {at:7,f:'U₂₃ ist bekannt. Was ist Dein nächster Rechenschritt für I₂?',a:['I₂ = U₂₃ / R₂','I₂ = U / R₂','I₂ = I · R₂'],r:0,h:'An R₂ liegt nur die Spannung des Blocks.',ok:'I₂ = U₂₃ / R₂.'}],
+'Gruppenschaltung mit vier Widerständen':()=>[
+ {at:1,f:'Was rechnest Du zuerst?',a:['R₁ + R₂ in Zweig A','R₁ · R₂ / (R₁ + R₂)','R₁ + R₃'],r:0,h:'In jedem Zweig liegen zwei Widerstände in Reihe.',ok:'Zweig A: R₁₂ = R₁ + R₂.'},
+ {at:7,f:'Welche Spannung liegt an Zweig A?',a:['Die vollen 12 V','6 V','Gar keine'],r:0,h:'Die Zweige liegen parallel an der Quelle.',ok:'Volle 12 V.'}],
+'Zwei Lampen am 24-V-Solarmodul':()=>[
+ {at:1,f:'Wie rechnest Du die Spannung an Lampe 2?',a:['U₂ = U − U₁','U₂ = U + U₁','U₂ = U₁'],r:0,h:'In Reihe teilt sich die Spannung auf.',ok:'U₂ = U − U₁.'},
+ {at:3,f:'Der Strom ist 0,3 A. Wie rechnest Du R₁?',a:['R₁ = U₁ / I','R₁ = U₁ · I','R₁ = I / U₁'],r:0,h:'Ohmsches Gesetz für Lampe 1.',ok:'R₁ = U₁ / I.'}],
+'Drehstrommotor: Wirkungsgrad, Strom und Kosten':()=>[
+ {at:1,f:'Der Motor hat η = 82 %. Wie rechnest Du die aufgenommene Leistung?',a:['P_zu = P_ab / η','P_zu = P_ab · η','P_zu = P_ab − η'],r:0,h:'Er nimmt mehr auf, als er an der Welle abgibt.',ok:'P_zu = P_ab / η.'},
+ {at:4,f:'Die Energie pro Jahr ist bekannt. Wie rechnest Du die Kosten?',a:['K = W · Preis','K = W / Preis','K = Preis / W'],r:0,h:'kWh mal € pro kWh ergibt €.',ok:'K = W · Preis.'}],
+'Sitzheizung mit drei Stufen: Widerstand, Strom und Leistung':()=>[
+ {at:2,f:'In Stufe 2 liegt nur R_a an 12 V. Wird die Leistung größer oder kleiner als in Stufe 1?',a:['Größer','Kleiner','Gleich'],r:0,h:'Kleinerer Widerstand bei gleicher Spannung.',ok:'Größer: weniger Widerstand, mehr Strom.'},
+ {at:6,f:'Die Sicherung braucht 25 % Reserve. Wie rechnest Du den Mindeststrom?',a:['I_min = 1,25 · I₃','I_min = I₃ / 1,25','I_min = I₃ + 25 A'],r:0,h:'25 % mehr als der größte Strom.',ok:'I_min = 1,25 · I₃.'}],
+'Elektroauto im Betrieb laden: Ladesäule, Schnellladen und PV-Überschuss':()=>[
+ {at:1,f:'Drei Stromkreise mit je 230 V und 16 A. Wie rechnest Du die Ladeleistung?',a:['P = 3 · 230 V · 16 A','P = 230 V · 16 A','P = 3 · 230 V / 16 A'],r:0,h:'Jeder Stromkreis bringt U · I, alle drei addieren sich.',ok:'P = 3 · U · I.'},
+ {at:4,f:'Der Lader hat η = 88 %. Wie viel Energie muss aus dem Netz kommen?',a:['W_Netz = ΔW / η','W_Netz = ΔW · η','W_Netz = ΔW − η'],r:0,h:'Aus dem Netz muss mehr kommen, als im Akku landet.',ok:'W_Netz = ΔW / η.'}],
+'Zwei Zugkräfte am Haken: Kräfteparallelogramm':()=>[
+ {at:2,f:'Die Kräfte stehen im rechten Winkel. Wie rechnest Du F_Res?',a:['F_Res = √(F₁² + F₂²)','F_Res = F₁ + F₂','F_Res = F₁² + F₂²'],r:0,h:'F_Res ist die Hypotenuse.',ok:'Pythagoras: √(F₁² + F₂²).'},
+ {at:3,f:'Welche Winkelfunktion nimmst Du für den Winkel zur Waagerechten?',a:['tan α = F₂ / F₁','sin α = F₂ / F₁','cos α = F₂ / F₁'],r:0,h:'F₂ liegt gegenüber, F₁ liegt an.',ok:'Gegenkathete durch Ankathete: tan α.'}],
+'Drohne im Seitenwind: Geschwindigkeit und Abdrift':()=>[
+ {at:2,f:'Wie rechnest Du den Windanteil gegen die Flugrichtung?',a:['w_y = w · cos 45°','w_y = w / cos 45°','w_y = w · tan 45°'],r:0,h:'Der Anteil entlang der Achse liegt am Winkel an.',ok:'w_y = w · cos 45°.'},
+ {at:6,f:'Wie rechnest Du die Ablenkung α von der Südrichtung?',a:['tan α = v_x / v_y','tan α = v_y / v_x','sin α = v_x / v_y'],r:0,h:'v_x liegt gegenüber, v_y liegt an.',ok:'tan α = v_x / v_y.'}],
+'Handwagen im Winkel ziehen: Kraftkomponenten und Arbeit':()=>[
+ {at:1,f:'Welcher Teil der Kraft zieht in Fahrtrichtung?',a:['F_x = F · cos α','F_x = F · sin α','F_x = F · tan α'],r:0,h:'F_x liegt am Winkel an.',ok:'Ankathete: F · cos α.'},
+ {at:4,f:'Wie rechnest Du die Arbeit auf 200 m?',a:['W = F_x · s','W = F · s','W = F_y · s'],r:0,h:'Arbeit macht nur der Teil in Wegrichtung.',ok:'W = F_x · s.'}],
+'Hebegeschirr mit Druckstab: Seilkräfte und Zugspannung':()=>[
+ {at:1,f:'Welche Kraft trägt das obere Seiltrum a?',a:['Die ganze Gewichtskraft','Die halbe Gewichtskraft','Gar keine'],r:0,h:'Alles hängt an diesem einen Seil.',ok:'F_a = F_G.'},
+ {at:5,f:'Wie stellst Du F_G / 2 = F_b · sin α nach F_b um?',a:['Durch sin α teilen','Mit sin α malnehmen','sin α abziehen'],r:0,h:'Neben F_b steht ein Malpunkt.',ok:'Durch sin α teilen. F_b wird größer als die halbe Last.'}],
+'Schwerkraft-Rollenbahn für Getränkekisten':()=>[
+ {at:1,f:'Die Kisten sollen nicht schneller werden. Was muss gelten?',a:['Hangabtrieb = Rollreibung','Hangabtrieb > Rollreibung','Hangabtrieb = Gewichtskraft'],r:0,h:'Keine Beschleunigung heißt: Kräfte im Gleichgewicht.',ok:'Hangabtrieb gleich Reibung.'},
+ {at:3,f:'Die Bahnlänge ist bekannt. Wie rechnest Du den Höhenunterschied?',a:['h = l · tan α','h = l / tan α','h = tan α / l'],r:0,h:'Im flachen Dreieck ist die Bahn fast die waagerechte Strecke.',ok:'h = l · tan α.'}],
+'Werkslore auf der Gefällestrecke: Endgeschwindigkeit':()=>[
+ {at:1,f:'Wie rechnest Du den Hangabtrieb?',a:['F_H = F_G · sin α','F_H = F_G · cos α','F_H = F_G · tan α'],r:0,h:'Der Hangabtrieb liegt dem Neigungswinkel gegenüber.',ok:'F_H = F_G · sin α.'},
+ {at:6,f:'Welche Kraft beschleunigt die Lore?',a:['F_H − F_R','F_H + F_R','Nur F_H'],r:0,h:'Die Reibung bremst.',ok:'Was nach Abzug der Reibung übrig bleibt.'}],
+'Auslegerkran: Gegengewicht und Standkraft':()=>[
+ {at:2,f:'Das Gegengewicht hat den kürzeren Hebelarm. Muss es schwerer oder leichter als die Last sein?',a:['Schwerer','Leichter','Gleich schwer'],r:0,h:'Kraft mal Hebelarm muss auf beiden Seiten gleich sein.',ok:'Schwerer.'},
+ {at:5,f:'Ohne Last: Wie groß ist das Moment des Gegengewichts?',a:['So groß wie vorher das Lastmoment','Null','Doppelt so groß'],r:0,h:'Am Gegengewicht hat sich nichts geändert.',ok:'Gleich groß, aber jetzt fehlt das Gegenmoment.'}],
+'Schaltschrank auf Transportbrett: Kippen oder Rutschen':()=>[
+ {at:1,f:'Wann beginnt der Schrank zu rutschen?',a:['tan α = μ₀','sin α = μ₀','α = μ₀'],r:0,h:'Hangabtrieb gleich Haftreibung, F_G kürzt sich.',ok:'tan α = μ₀.'},
+ {at:6,f:'Welcher Fall tritt beim Anheben zuerst ein?',a:['Der mit dem kleineren Winkel','Der mit dem größeren Winkel','Beide gleichzeitig'],r:0,h:'Der Winkel wächst langsam von 0 an.',ok:'Der kleinere Winkel wird zuerst erreicht.'}],
+'Snowboarder auf dem flachen Ziehweg':()=>[
+ {at:4,f:'Die Verzögerung ist bekannt. Wie rechnest Du den Bremsweg?',a:['s = v₀² / (2 · a)','s = v₀ / (2 · a)','s = 2 · a · v₀²'],r:0,h:'Aus v² = 2 · a · s.',ok:'s = v₀² / (2 · a).'},
+ {at:6,f:'Gewachst ist μ = 0,03, tan 2° ≈ 0,035. Was passiert?',a:['Er wird schneller','Er wird langsamer','Er bleibt gleich schnell'],r:0,h:'Vergleiche μ mit tan α.',ok:'Hangabtrieb größer als Reibung: schneller.'}],
+'Leiter an der Wand: Pythagoras und Winkel':()=>[
+ {at:1,f:'Wie rechnest Du die Höhe h?',a:['h = √(l² − d²)','h = √(l² + d²)','h = l − d'],r:0,h:'Die Leiter ist die Hypotenuse.',ok:'Pythagoras nach h umgestellt.'},
+ {at:2,f:'Welche Winkelfunktion verbindet den Abstand d und die Leiterlänge l?',a:['cos α = d / l','sin α = d / l','tan α = d / l'],r:0,h:'d liegt am Winkel an, l ist die Hypotenuse.',ok:'Ankathete durch Hypotenuse: cos α.'}],
+'Rampe zur Laderampe: Steigung und Winkel':()=>[
+ {at:1,f:'Höhe und schräge Rampenlänge sind bekannt. Wie rechnest Du den Winkel?',a:['sin α = h / l','cos α = h / l','tan α = h / l'],r:0,h:'Die Rampe ist die Hypotenuse.',ok:'Gegenkathete durch Hypotenuse: sin α.'},
+ {at:5,f:'Ohne Reibung: Wie rechnest Du die Zugkraft?',a:['F = F_G · sin α','F = F_G · cos α','F = F_G'],r:0,h:'Nur der Hangabtrieb muss überwunden werden.',ok:'F = F_G · sin α.'}],
+'Schichtplan: Dreisatz mit Maschinen':()=>[
+ {at:1,f:'Was ist Dein erster Rechenschritt?',a:['Auf 1 Maschine und 1 Stunde zurückrechnen','Gleich mit 4 Maschinen malnehmen','270 durch 6 teilen, fertig'],r:0,h:'Beim Dreisatz erst auf eine Einheit.',ok:'270 / (3 · 6) Teile pro Maschine und Stunde.'},
+ {at:4,f:'Die Zeit wird kürzer. Braucht es mehr oder weniger Maschinen?',a:['Mehr','Weniger','Gleich viele'],r:0,h:'Weniger Zeit für dieselbe Menge.',ok:'Mehr: umgekehrt proportional.'}],
+'Hydrauliköltank befüllen: Füllzeit':()=>[
+ {at:2,f:'Welche Höhe setzt Du für das eingefüllte Volumen ein?',a:['55 cm − 15 cm','55 cm','55 cm + 15 cm'],r:0,h:'Es wird nur aufgefüllt.',ok:'Den Unterschied der Füllstände.'},
+ {at:3,f:'Das Volumen ist bekannt. Wie rechnest Du die Füllzeit?',a:['t = V / Q','t = V · Q','t = Q / V'],r:0,h:'Liter durch Liter pro Minute ergibt Minuten.',ok:'t = V / Q.'}],
+'Hydraulikzylinder: Formeln umstellen':()=>[
+ {at:2,f:'Wie stellst Du F = p · A nach p um?',a:['p = F / A','p = F · A','p = A / F'],r:0,h:'Teile beide Seiten durch A.',ok:'p = F / A.'},
+ {at:4,f:'Wie stellst Du A = π · d² / 4 nach d um?',a:['Mal 4, durch π, dann Wurzel','Mal π, durch 4, dann Wurzel','Mal 4, durch π, dann quadrieren'],r:0,h:'Ein Quadrat löst Du mit der Wurzel auf.',ok:'d = √(4 · A / π).'}],
+'Fässer auf Paletten: Flächennutzungsgrad':()=>[
+ {at:1,f:'Wie viele Fässer passen in eine Richtung?',a:['Länge / 360 mm, dann abrunden','Länge / 360 mm, dann aufrunden','Palettenfläche / Fassfläche'],r:0,h:'Ein halbes Fass passt nicht.',ok:'Teilen und abrunden.'},
+ {at:5,f:'Wie rechnest Du den Flächennutzungsgrad?',a:['A_Fässer / A_Palette','A_Palette / A_Fässer','A_Fässer · A_Palette'],r:0,h:'Genutzte Fläche bezogen auf die ganze Fläche.',ok:'A_Fässer / A_Palette.'}],
+'Materialkosten: Rabatt, Ausschuss und Prozent':()=>[
+ {at:2,f:'Wie rechnest Du 5 % Rabatt vom Gesamtpreis?',a:['Preis · 5 / 100','Preis / 5','Preis · 5'],r:0,h:'Prozentwert = Grundwert · Prozentsatz / 100.',ok:'Preis · 5 / 100.'},
+ {at:5,f:'3 % Verschnitt: Worauf beziehst Du die 3 %?',a:['Auf die gelieferten 350 kg','Auf den Zahlbetrag','Auf den Rabatt'],r:0,h:'Verschnitt ist Material, das beim Sägen verloren geht.',ok:'Auf die gelieferte Menge.'}],
+'Reklamationen je Woche: Median, Mittelwert und Zielüberschreitung':()=>[
+ {at:2,f:'Es sind 20 Werte. Wie findest Du den Median?',a:['Sortieren, 10. und 11. Wert mitteln','Den 10. Wert der Liste ohne Sortieren','Summe / 20'],r:0,h:'Der Median ist der mittlere Wert der sortierten Liste.',ok:'Sortieren, dann die beiden mittleren Werte mitteln.'},
+ {at:4,f:'Wie rechnest Du den Mittelwert?',a:['Summe / 20','Summe / 2','Median · 20'],r:0,h:'Durchschnitt über alle Wochen.',ok:'x̄ = Summe / Anzahl.'}],
+'Dosieranlage: Prozessfähigkeit':()=>[
+ {at:2,f:'Die Toleranz T ist bekannt. Wie rechnest Du c_p?',a:['c_p = T / (6 · s)','c_p = T / (3 · s)','c_p = 6 · s / T'],r:0,h:'Toleranz im Vergleich zur Streubreite von 6 s.',ok:'c_p = T / (6 · s).'},
+ {at:3,f:'Für c_pk: Welchen Abstand vom Mittelwert zur Grenze nimmst Du?',a:['Den kleineren','Den größeren','Die ganze Toleranz'],r:0,h:'Die nächste Grenze ist die gefährliche.',ok:'Den kleineren Abstand.'}],
+'Abfüllgewichte in Klassen: Mittelwert und Streuung':()=>[
+ {at:2,f:'Wie rechnest Du den Mittelwert bei Klassen?',a:['Σ(Klassenmitte · Anzahl) / n','Σ(Klassenmitten) / 5','Σ(Anzahl) / n'],r:0,h:'Jede Klasse zählt so oft, wie sie vorkommt.',ok:'Klassenmitten mit der Anzahl gewichten.'},
+ {at:5,f:'Es ist eine Stichprobe. Wodurch teilst Du die Summe der Abweichungsquadrate?',a:['n − 1','n','n + 1'],r:0,h:'Bei einer Stichprobe teilt man durch einen weniger.',ok:'Durch n − 1.'}],
+'Rohrmessung: Modalwert, Median, Mittelwert, Standardabweichung':()=>[
+ {at:1,f:'Wie findest Du den Modalwert?',a:['Der häufigste Wert','Der mittlere Wert nach dem Sortieren','Der Durchschnitt'],r:0,h:'Modal heißt: am meisten vertreten.',ok:'Der häufigste Wert, die höchste Säule.'},
+ {at:3,f:'Die 20 Werte sind sortiert. Wo liegt der Median?',a:['Zwischen dem 10. und 11. Wert','Beim 10. Wert','Beim 20. Wert'],r:0,h:'Bei gerader Anzahl gibt es zwei mittlere Werte.',ok:'Zwischen dem 10. und 11. Wert.'}],
+'Niederhalter: Spannweite und Grenzen um den Mittelwert':()=>[
+ {at:1,f:'Wie rechnest Du die Spannweite?',a:['Größter − kleinster Wert','Größter + kleinster Wert','x̄ − kleinster Wert'],r:0,h:'Spannweite: von ganz unten bis ganz oben.',ok:'R = x_max − x_min.'},
+ {at:2,f:'Zwischen welchen Grenzen liegen etwa 68 % der Werte?',a:['x̄ ± s','x̄ ± 2 · s','x̄ ± 3 · s'],r:0,h:'Eine Standardabweichung auf jeder Seite.',ok:'x̄ ± s: 68,3 %.'}],
+'Fallschirmspringen: Höchstgeschwindigkeit und Öffnungsstoß':()=>[
+ {at:1,f:'Wann ist die Höchstgeschwindigkeit erreicht?',a:['Luftwiderstand = Gewichtskraft','Luftwiderstand = 0','Gewichtskraft = 0'],r:0,h:'Dann wirkt keine Kraft mehr, die beschleunigt.',ok:'F_L = F_G.'},
+ {at:7,f:'Der Schirm bremst und trägt zugleich das Gewicht. Wie groß ist die Kraft im Gurtzeug?',a:['F = m · (a + g)','F = m · a','F = m · (a − g)'],r:0,h:'Bremskraft und Gewichtskraft zusammen.',ok:'F − m · g = m · a, also F = m · (a + g).'}],
+'Werkzeug fällt vom Gerüst: freier Fall':()=>[
+ {at:1,f:'Wie stellst Du h = ½ · g · t² nach t um?',a:['Mal 2, durch g, dann Wurzel','Durch 2, durch g, dann Wurzel','Mal 2, durch g, fertig'],r:0,h:'Erst t² freistellen, dann die Wurzel.',ok:'t = √(2 · h / g).'},
+ {at:2,f:'Die Fallzeit ist bekannt. Wie rechnest Du die Aufprallgeschwindigkeit?',a:['v = g · t','v = g / t','v = ½ · g · t'],r:0,h:'Die Geschwindigkeit wächst gleichmäßig.',ok:'v = g · t.'}],
+'Kreiselpumpe an der Sole: Leistung und Fördervolumen':()=>[
+ {at:1,f:'Wie rechnest Du die Leistung des Drehstrommotors?',a:['P = √3 · U · I · cos φ','P = U · I','P = 3 · U · I · cos φ'],r:0,h:'Drehstrom: mit Wurzel 3.',ok:'P = √3 · U · I · cos φ.'},
+ {at:5,f:'P · t = m · g · h. Wie stellst Du nach m um?',a:['m = P · t / (g · h)','m = P · t · g · h','m = g · h / (P · t)'],r:0,h:'Teile durch alles, was neben m steht.',ok:'m = P · t / (g · h).'}],
+'Lkw-Stempelhebebühne: Druck, Hubzeit und Motorleistung':()=>[
+ {at:1,f:'Der Lkw steht auf zwei Stempeln. Welche Kraft trägt einer?',a:['Die halbe Gewichtskraft','Die ganze Gewichtskraft','Ein Viertel der Gewichtskraft'],r:0,h:'Die Last verteilt sich gleichmäßig.',ok:'F = F_G / 2.'},
+ {at:7,f:'Die hydraulische Leistung ist bekannt. Wie rechnest Du die Motorleistung?',a:['P_Motor = P_hyd / η','P_Motor = P_hyd · η','P_Motor = P_hyd − η'],r:0,h:'Der Motor nimmt mehr auf, als die Pumpe abgibt.',ok:'Durch den Wirkungsgrad teilen.'}],
+'Warmwasserspeicher: Wärme, Aufheizzeit und Solarunterstützung':()=>[
+ {at:2,f:'Die Wassermasse ist bekannt. Wie rechnest Du die Wärme?',a:['Q = m · c · Δϑ','Q = m · c / Δϑ','Q = m · Δϑ / c'],r:0,h:'Mehr Wasser und mehr Temperaturanstieg brauchen mehr Wärme.',ok:'Q = m · c · Δϑ.'},
+ {at:5,f:'Die Solaranlage liefert 10 kWh. Wie viel kommt aus dem Netz?',a:['Q − 10 kWh','Q + 10 kWh','10 kWh'],r:0,h:'Nur der Rest muss bezahlt werden.',ok:'W_Netz = Q − 10 kWh.'}],
+'Feuerwehreinsatz, Teil 2: Pumpe und Löschwasser':()=>[
+ {at:1,f:'Das Strahlrohr liegt 9 m höher. Wie rechnest Du den Druck der Wassersäule?',a:['p = ρ · g · h','p = ρ · h / g','p = m · g · h'],r:0,h:'Schweredruck einer Flüssigkeit.',ok:'p = ρ · g · h.'},
+ {at:2,f:'Welcher Druck bleibt am Strahlrohr?',a:['8 bar − Höhendruck − Reibung','8 bar + Höhendruck − Reibung','8 bar − Reibung'],r:0,h:'Höhe und Reibung kosten beide Druck.',ok:'Vom Pumpendruck gehen Höhe und Reibung ab.'}],
+'Offshore-Ölplattform: Förderung und Pipeline an Land':()=>[
+ {at:2,f:'Die Querschnittsfläche ist bekannt. Wie rechnest Du die Fließgeschwindigkeit?',a:['v = Q / A','v = Q · A','v = A / Q'],r:0,h:'m³/s durch m² ergibt m/s.',ok:'v = Q / A.'},
+ {at:5,f:'Jede Station schafft höchstens 80 bar. Wie viele Stationen brauchst Du?',a:['Δp / 80 bar, dann aufrunden','Δp / 80 bar, dann abrunden','80 bar / Δp'],r:0,h:'Keine Station darf überlastet werden.',ok:'Teilen und aufrunden.'}],
+'Offshore-Windpark, Teil 1: Leistung und Jahresertrag einer Turbine':()=>[
+ {at:2,f:'Wie hängt die Leistung im Wind von der Windgeschwindigkeit v ab?',a:['Mit v³','Mit v²','Mit v'],r:0,h:'Mehr Luft pro Sekunde, und jede Portion hat mehr Bewegungsenergie.',ok:'P_Wind = ½ · ρ · A · v³.'},
+ {at:6,f:'Wie rechnest Du die Jahresenergie der Turbine?',a:['Nennleistung · Volllaststunden','Nennleistung / Volllaststunden','Nennleistung · 8760 h · c_P'],r:0,h:'Volllaststunden sagen, wie lange sie rechnerisch voll läuft.',ok:'W = P_N · t_Voll.'}],
+'Galvanisches Element: Spannung und Strom':()=>[
+ {at:1,f:'Welches Metall wird zum Pluspol?',a:['Kupfer, es ist edler','Eisen, es ist unedler','Beide abwechselnd'],r:0,h:'Schau in die Spannungsreihe.',ok:'Das edlere Metall Cu ist der Pluspol.'},
+ {at:3,f:'Die Zellspannung ist bekannt. Wie rechnest Du den Strom?',a:['I = U / R','I = U · R','I = R / U'],r:0,h:'Ohmsches Gesetz.',ok:'I = U / R.'}],
+'Verkupfern: Ladung und Schichtdicke':()=>[
+ {at:1,f:'Wie rechnest Du die Ladung?',a:['Q = I · t','Q = I / t','Q = t / I'],r:0,h:'Mehr Strom und mehr Zeit bringen mehr Ladung.',ok:'Q = I · t, die Zeit in Stunden.'},
+ {at:4,f:'Das Volumen der Schicht ist bekannt. Wie rechnest Du die Dicke?',a:['d = V / A','d = V · A','d = A / V'],r:0,h:'Die Schicht ist eine dünne Platte.',ok:'d = V / A.'}],
+'Wasserwerk meldet Härte: Einstufung und Kalk':()=>[
+ {at:1,f:'Wie rechnest Du 1,8 Millimol pro Liter in °dH um?',a:['Mal 5,6','Durch 5,6','Plus 5,6'],r:0,h:'1 Millimol pro Liter entspricht 5,6 °dH.',ok:'Mal 5,6.'},
+ {at:4,f:'Die Stoffmenge Kalk ist bekannt. Wie rechnest Du die Masse?',a:['m = n · M','m = n / M','m = M / n'],r:0,h:'Mol mal Gramm pro Mol ergibt Gramm.',ok:'m = n · M.'}],
+'Offshore-Windpark, Teil 2: Opferanoden gegen Meerwasser-Korrosion':()=>[
+ {at:1,f:'Welche Fläche des Stahlrohrs musst Du schützen?',a:['Mantelfläche: π · d · l','Kreisfläche: π · d² / 4','Oberfläche einer Kugel'],r:0,h:'Das Meerwasser umspült das Rohr außen.',ok:'Mantelfläche, Umfang mal Länge.'},
+ {at:3,f:'Der Schutzstrom ist bekannt. Wie rechnest Du die Ladung für ein Jahr?',a:['Q = I · 8760 h','Q = I / 8760 h','Q = I · 365 h'],r:0,h:'Ein Jahr hat 365 · 24 Stunden.',ok:'Q = I · 8760 h.'}],
+'Aluminium verbrennen: Stoffmengen und Sauerstoff':()=>[
+ {at:1,f:'Wie rechnest Du die Stoffmenge von 30 g Aluminium?',a:['n = m / M','n = m · M','n = M / m'],r:0,h:'Gramm durch Gramm pro Mol ergibt Mol.',ok:'n = m / M.'},
+ {at:2,f:'Auf 4 Al kommen 3 O₂. Wie viel O₂ brauchst Du im Verhältnis zum Aluminium?',a:['Drei Viertel','Vier Drittel','Gleich viel'],r:0,h:'Lies das Verhältnis aus der Gleichung ab.',ok:'n(O₂) = ¾ · n(Al).'}],
+'Verdünnen: pH-Wert von Säure und Lauge':()=>[
+ {at:2,f:'Die Säure wird 10-fach verdünnt. Was passiert mit der Konzentration?',a:['Sie sinkt auf ein Zehntel','Sie steigt auf das 10-fache','Sie bleibt gleich'],r:0,h:'Gleiche Menge Säure in zehnmal so viel Wasser.',ok:'c sinkt auf ein Zehntel.'},
+ {at:4,f:'Bei der Lauge ist c(OH⁻) bekannt. Was ist Dein nächster Schritt?',a:['Erst pOH, dann pH = 14 − pOH','pH = −lg c(OH⁻)','Erst pOH, dann pH = 14 + pOH'],r:0,h:'Die Hydroxid-Konzentration gibt nicht direkt den pH.',ok:'pOH = −lg c(OH⁻), pH = 14 − pOH.'}],
+'Wasserhärte: Kalk im Warmwasserspeicher':()=>[
+ {at:1,f:'Wie rechnest Du Milligramm Calcium pro Liter in Millimol pro Liter um?',a:['Durch die molare Masse teilen','Mit der molaren Masse malnehmen','Mal 5,6'],r:0,h:'Milligramm durch Milligramm pro Millimol.',ok:'Durch die molare Masse teilen.'},
+ {at:3,f:'Calcium und Magnesium sind in Millimol pro Liter bekannt. Wie rechnest Du die Gesamthärte in °dH?',a:['(c_Ca + c_Mg) · 5,6','c_Ca · 5,6','(c_Ca + c_Mg) / 5,6'],r:0,h:'Beide zählen zur Gesamthärte.',ok:'Summe mal 5,6.'}],
+'Fabrikauftrag, Teil 3: Montageplatten galvanisch verzinken':()=>[
+ {at:1,f:'Wie rechnest Du die zu verzinkende Fläche einer Platte?',a:['(Platte − 4 Löcher) · 2','Platte · 2','Platte − 4 Löcher'],r:0,h:'Löcher haben keine Fläche, und beide Seiten werden verzinkt.',ok:'Ohne Löcher, mal 2 für beide Seiten.'},
+ {at:4,f:'Die Fläche ist bekannt. Wie rechnest Du den Strom?',a:['I = Stromdichte · Fläche','I = Stromdichte / Fläche','I = Fläche / Stromdichte'],r:0,h:'Stromdichte ist Strom pro Fläche.',ok:'I = J · A.'}],
+'Fabrikauftrag, Teil 2: Beizen mit Salzsäure und Abwasser neutralisieren':()=>[
+ {at:1,f:'Wie rechnest Du die Stoffmenge des Rosts?',a:['n = m / M, m in g','n = m / M, m in kg','n = m · M, m in g'],r:0,h:'Die molare Masse steht in Gramm pro Mol.',ok:'Erst in Gramm, dann n = m / M.'},
+ {at:2,f:'Ein Eisenoxid reagiert laut Gleichung mit sechs HCl. Wie viel Mol HCl brauchst Du?',a:['6 · n(Eisenoxid)','n(Eisenoxid) / 6','n(Eisenoxid)'],r:0,h:'Für jedes Eisenoxid sechs HCl.',ok:'n(HCl) = 6 · n(Eisenoxid).'}],
+'Galvanik im Betrieb: Ventilgehäuse vernickeln':()=>[
+ {at:1,f:'In welcher Reihenfolge laufen die Teile durch die Bäder?',a:['Entfetten, Beizen, Vernickeln','Beizen, Entfetten, Vernickeln','Vernickeln, Beizen, Entfetten'],r:0,h:'Auf Öl greift die Beize nicht an.',ok:'Entfetten, Beizen, Vernickeln, dazwischen spülen.'},
+ {at:4,f:'An welchen Pol kommt das Gestell mit den Teilen?',a:['An den Minuspol','An den Pluspol','Egal'],r:0,h:'Nickel-Ionen sind positiv geladen.',ok:'Minuspol: Dort scheidet sich Nickel ab.'}],
+'Ölplattform im Meer: Korrosionsschutz und Förderpumpe':()=>[
+ {at:1,f:'Wo greift die Korrosion an der Plattform am stärksten an?',a:['In der Spritzwasserzone','Tief unter Wasser','Oben an Deck'],r:0,h:'Wo kommen Wasser, Salz und Sauerstoff zusammen?',ok:'Spritzwasserzone.'},
+ {at:8,f:'Die Hubarbeit pro Stunde ist bekannt. Wie rechnest Du die Leistung?',a:['P = W / 3600 s','P = W · 3600 s','P = W / 60 s'],r:0,h:'Leistung ist Arbeit pro Sekunde.',ok:'P = W / t, eine Stunde = 3600 s.'}],
+'Ausschuss je Schicht: Kennwerte aus Strichliste':()=>[
+ {at:3,f:'Was musst Du vor Spannweite und Median tun?',a:['Die Werte sortieren','Die Werte mitteln','Die Werte quadrieren'],r:0,h:'Größter, kleinster und mittlerer Wert.',ok:'Erst sortieren.'},
+ {at:7,f:'Wie rechnest Du den Ausschussanteil in Prozent?',a:['Ausschuss / (20 · 500) · 100 %','Ausschuss / 500 · 100 %','Ausschuss · 500 / 100 %'],r:0,h:'Bezogen auf alle gefertigten Teile aus 20 Schichten.',ok:'Ausschuss durch alle gefertigten Teile mal 100 %.'}],
+'Stichprobenkontrolle: Fehler je Stichprobe':()=>[
+ {at:5,f:'Die mittlere Fehlerzahl x̄ ist bekannt. Wie rechnest Du den Fehleranteil?',a:['x̄ / 100','x̄ · 100','100 / x̄'],r:0,h:'Jede Stichprobe hat 100 Teile.',ok:'Fehleranteil = x̄ / Stichprobenumfang.'},
+ {at:6,f:'Wie viele Fehler erwartest Du bei 700 Teilen am Tag?',a:['Fehleranteil · 700, dann runden','700 / Fehleranteil','Fehleranteil + 700'],r:0,h:'Anteil mal Menge.',ok:'Fehleranteil · 700, auf ganze Fehler runden.'}],
+'Aufzug-Belastung: Massen von zehn Personen':()=>[
+ {at:3,f:'Es ist eine Stichprobe. Wodurch teilst Du die Summe der Abweichungsquadrate?',a:['n − 1','n','n + 1'],r:0,h:'Bei einer Stichprobe einen weniger.',ok:'Durch n − 1 = 9.'},
+ {at:4,f:'Zwischen welchen Grenzen liegen 99,7 % der Werte?',a:['x̄ ± 3 · s','x̄ ± s','x̄ ± 2 · s'],r:0,h:'68,3 % bei ±s, 95,4 % bei ±2 s.',ok:'x̄ ± 3 · s.'}],
+'Wahrscheinlichkeitsnetz: Kennwerte und Ausschuss':()=>[
+ {at:4,f:'Zwei Punkte der Geraden sind bekannt. Wie rechnest Du σ?',a:['σ = Δx / Δz','σ = Δz / Δx','σ = Δx · Δz'],r:0,h:'Die Gerade steigt um σ je z-Einheit.',ok:'Wertunterschied durch z-Unterschied.'},
+ {at:7,f:'Was zählt zum Ausschuss?',a:['Fläche unter USG plus Fläche über OSG','Nur die Fläche über OSG','Die Fläche zwischen USG und OSG'],r:0,h:'Ausschuss liegt außerhalb der Grenzen, auf beiden Seiten.',ok:'Unter USG plus über OSG.'}],
+'Wahrscheinlichkeitsnetz: Kennwerte und Prozessfähigkeit':()=>[
+ {at:7,f:'μ und σ sind bekannt. Wie rechnest Du c_p?',a:['c_p = T / (6 · σ)','c_p = T / (3 · σ)','c_p = 6 · σ / T'],r:0,h:'Toleranz im Vergleich zur Streubreite.',ok:'c_p = T / (6 · σ).'},
+ {at:10,f:'c_pk liegt unter 1. Ist der Prozess fähig?',a:['Nein','Ja','Ja, gerade so'],r:0,h:'Gefordert ist meist mindestens 1,67.',ok:'Nein: Streuung verkleinern oder zentrieren.'}],
+'Maschinenfähigkeitsuntersuchung: Strichliste auswerten':()=>[
+ {at:3,f:'Wie rechnest Du den Mittelwert aus der Strichliste?',a:['Σ(Anzahl · Wert) / n','Σ(Wert) / n','Σ(Anzahl) / n'],r:0,h:'Jeder Wert zählt so oft, wie er Striche hat.',ok:'Gewichtet mit der Anzahl.'},
+ {at:7,f:'Die Toleranz ist bekannt. Wie rechnest Du c_m?',a:['c_m = T / (6 · s)','c_m = T / (3 · s)','c_m = 6 · s / T'],r:0,h:'Toleranz im Vergleich zur Streubreite.',ok:'c_m = T / (6 · s).'}],
+'Arbeitsplatte am Montageportal: Masse, Zugspannung, Auflagerkräfte':()=>[
+ {at:1,f:'Die Dichte ist in kg pro dm³ gegeben. In welcher Einheit setzt Du die Maße ein?',a:['dm','m','mm'],r:0,h:'Die Einheiten sollen zur Dichte passen.',ok:'In Dezimeter, dann kommt dm³ heraus.'},
+ {at:6,f:'Du willst F_B berechnen. Wo legst Du den Drehpunkt hin?',a:['In Bock A','In Bock B','In die Mitte des Trägers'],r:0,h:'Die Kraft, die Du nicht suchst, soll herausfallen.',ok:'In A: F_A hat dann keinen Hebelarm.'}],
+'Riemenspanner am Kompressor: Trumkräfte, Moment und Federweg':()=>[
+ {at:2,f:'F_R wirkt schräg zur Schwinge. Welcher Hebelarm zählt für das Moment?',a:['Der senkrechte Abstand zur Wirkungslinie','Die ganze Schwingenlänge','Der Abstand entlang der Kraft'],r:0,h:'Nur der Anteil senkrecht zum Hebel dreht.',ok:'Der wirksame Hebelarm.'},
+ {at:6,f:'Die Federkraft ist bekannt. Wie stellst Du F = c · s nach s um?',a:['s = F / c','s = F · c','s = c / F'],r:0,h:'Teile beide Seiten durch c.',ok:'s = F / c.'}],
+'Werkzeugschrank mit Schubladen: Kippen und Wandbefestigung':()=>[
+ {at:1,f:'Um welche Kante kippt der Schrank?',a:['Die vordere untere Kante','Die hintere untere Kante','Die obere vordere Kante'],r:0,h:'Die Schubladen ziehen nach vorn.',ok:'Vordere Kippkante. Alle Hebelarme ab dort messen.'},
+ {at:6,f:'Wie oft passt ΔM in das Standmoment? Wie rundest Du die Zahl der Schubladen?',a:['Abrunden','Aufrunden','Kaufmännisch runden'],r:0,h:'Eine Lade mehr kippt den Schrank.',ok:'Abrunden.'}],
+'Werkstattkran: Zylinderkraft und Öldruck':()=>[
+ {at:3,f:'Der Zylinder drückt schräg. Welcher Hebelarm zählt für ihn?',a:['l_Z · sin β','l_Z','l_Z / sin β'],r:0,h:'Nur der wirksame Anteil dreht.',ok:'l_Z · sin β.'},
+ {at:6,f:'Die Kolbenfläche ist bekannt. Wie rechnest Du den Öldruck?',a:['p = F / A','p = F · A','p = A / F'],r:0,h:'Druck ist Kraft pro Fläche.',ok:'p = F / A.'}],
+'Umzug mit Klavier, Teil 3: Kräfte am Dachausleger':()=>[
+ {at:2,f:'Du willst die Ankerkraft F_B berechnen. Wo legst Du den Drehpunkt hin?',a:['An die Dachkante A','Ans Trägerende E','An den Anker B'],r:0,h:'Die Auflagerkraft in A soll herausfallen.',ok:'An die Dachkante A.'},
+ {at:5,f:'F_B ist bekannt. Was trägt die Dachkante A?',a:['Alle Kräfte nach unten, auch die Ankerkraft','Nur die Last','Last minus Ankerkraft'],r:0,h:'Der Anker zieht den Träger hinten nach unten.',ok:'F_A = F_E + F_Träger + F_B.'}],
+'Leuchte in der Werkshalle, Teil 2: Unsymmetrisch am Hallenträger':()=>[
+ {at:2,f:'Was gilt im Aufhängering für die waagerechten Anteile der beiden Kettenkräfte?',a:['Sie sind gleich groß und heben sich auf','Sie tragen die Gewichtskraft','Sie sind beide null'],r:0,h:'Der Ring bewegt sich nicht zur Seite.',ok:'Waagerecht heben sie sich auf.'},
+ {at:4,f:'F₁ ist bekannt. Welche Gleichung liefert Dir F₂?',a:['F₁ · cos\u00a0α₁ = F₂ · cos\u00a0α₂','F₁ · sin\u00a0α₁ = F₂ · cos\u00a0α₂','F₁ + F₂ = F_G'],r:0,h:'Die waagerechten Anteile heben sich auf.',ok:'Waagerecht: F₁ · cos\u00a0α₁ = F₂ · cos\u00a0α₂.'}],
+'Schnellmontagekran: Standsicherheit und größte Ausladung':()=>[
+ {at:2,f:'Über welche Kante kippt der Kran?',a:['Über die vordere Abstützung','Über die Turmmitte','Über die hintere Abstützung'],r:0,h:'Die Last zieht nach vorn.',ok:'Vordere Abstützung: Hebelarme ab dort.'},
+ {at:6,f:'Stand- und Kippmoment sind bekannt. Wie rechnest Du die Standsicherheit?',a:['S = M_S / M_K','S = M_K / M_S','S = M_S − M_K'],r:0,h:'S größer als 1 heißt: steht.',ok:'S = M_S / M_K.'}],
+'Spannpratze mit Pneumatikzylinder: Hebel und Kolbendurchmesser':()=>[
+ {at:4,f:'Der Zylinder hat einen Wirkungsgrad unter 1. Wird die nötige Kolbenfläche größer oder kleiner?',a:['Größer','Kleiner','Gleich'],r:0,h:'Ein Teil der Kraft geht durch Reibung verloren.',ok:'Größer: durch η teilen.'},
+ {at:6,f:'Der berechnete Durchmesser ist kein Normmaß. Welchen nimmst Du?',a:['Den nächstgrößeren','Den nächstkleineren','Den nächstliegenden'],r:0,h:'Die Spannkraft muss reichen.',ok:'Immer aufrunden.'}],
+'Werbeschild am Wandausleger: Seilkraft und Wandkraft':()=>[
+ {at:3,f:'Wo legst Du den Drehpunkt hin?',a:['In das Wandgelenk','An das Seilende','In die Schildmitte'],r:0,h:'Die unbekannte Gelenkkraft soll herausfallen.',ok:'Ins Wandgelenk.'},
+ {at:6,f:'Welche Komponente der Seilkraft dreht um das Gelenk?',a:['Die senkrechte','Die waagerechte','Beide gleich'],r:0,h:'Die waagerechte zeigt genau auf das Gelenk.',ok:'Die senkrechte, mit der ganzen Auslegerlänge.'}],
+'Traktor mit Palettengabel: Hinterachse, Zwillingsreifen und Kippgrenze':()=>[
+ {at:2,f:'Du willst die Hinterachslast F_H. Wo legst Du den Drehpunkt hin?',a:['In die Vorderachse','In die Hinterachse','In die Last'],r:0,h:'Die Vorderachskraft soll herausfallen.',ok:'In die Vorderachse.'},
+ {at:6,f:'An der Kippgrenze: Wie groß ist die Hinterachslast?',a:['Null','Halb so groß wie vorher','So groß wie die Last'],r:0,h:'Das Heck hebt gerade ab.',ok:'Null.'}],
+'Motorrad überholt Pkw: Überholweg und freie Sichtweite':()=>[
+ {at:2,f:'Wie rechnest Du die Zeit zum Beschleunigen um Δv?',a:['t = Δv / a, Δv in m/s','t = Δv · a','t = a / Δv'],r:0,h:'Beschleunigung ist Geschwindigkeitsänderung pro Zeit.',ok:'t = Δv / a.'},
+ {at:6,f:'Was muss beim Überholen frei einsehbar sein?',a:['Überholweg plus Weg des Gegenverkehrs','Nur der Überholweg','Nur der Vorsprung'],r:0,h:'Der Gegenverkehr kommt in derselben Zeit näher.',ok:'Beide Wege zusammen.'}],
+'Motorrad in der Kurve: Schräglage und Grenzgeschwindigkeit':()=>[
+ {at:1,f:'Wie rechnest Du die Zentripetalbeschleunigung?',a:['a = v² / r','a = v / r','a = v · r'],r:0,h:'v in m/s einsetzen.',ok:'a = v² / r.'},
+ {at:4,f:'Wann ist die Grenzgeschwindigkeit erreicht?',a:['F_Z = μ₀ · F_G','F_Z = F_G','F_Z = 0'],r:0,h:'Die Reifen können nur eine begrenzte Haftreibung übertragen.',ok:'F_Z = μ₀ · F_G.'}],
+'Ampel schaltet auf Gelb: anhalten oder durchfahren?':()=>[
+ {at:1,f:'Wie rechnest Du 65 km/h in m/s um?',a:['Durch 3,6','Mal 3,6','Durch 60'],r:0,h:'1 m/s = 3,6 km/h.',ok:'Durch 3,6.'},
+ {at:2,f:'Wie rechnest Du den Anhalteweg?',a:['Reaktionsweg + Bremsweg','Nur der Bremsweg','Bremsweg − Reaktionsweg'],r:0,h:'Erst reagiert der Fahrer, dann bremst er.',ok:'s_A = s_R + s_B.'}],
+'Berufsverkehr am Morgen: Auto, Fahrrad oder E-Scooter?':()=>[
+ {at:1,f:'Wie rechnest Du die Fahrzeit?',a:['t = s / v','t = s · v','t = v / s'],r:0,h:'km durch km/h ergibt h.',ok:'t = s / v, mal 60 ergibt Minuten.'},
+ {at:7,f:'Wie rechnest Du die Durchschnittsgeschwindigkeit?',a:['v = s_ges / t_ges','Mittelwert der Tempos','v = t_ges / s_ges'],r:0,h:'Wartezeiten zählen mit.',ok:'Gesamtweg durch Gesamtzeit.'}],
+'Verschneite Passstraße: Rutschen mit Sommerreifen, Halt mit Winterreifen':()=>[
+ {at:1,f:'Wie rechnest Du aus der Steigung in Prozent den Winkel?',a:['tan α = Steigung / 100','sin α = Steigung / 100','α = Steigung · 0,9°'],r:0,h:'Steigung ist Höhe durch waagerechte Strecke.',ok:'tan α = Steigung / 100, dann arctan.'},
+ {at:4,f:'Die Verzögerung beim Rutschen ist bekannt. Wie schnell ist das Auto nach s Metern aus dem Stand?',a:['v = √(2 · a · s)','v = 2 · a · s','v = a · s'],r:0,h:'Ohne Zeitangabe: v² = 2 · a · s.',ok:'v = √(2 · a · s).'}],
+'Anfahren auf Schnee: Frontantrieb oder Allrad':()=>[
+ {at:2,f:'Wie rechnest Du den Rollwiderstand?',a:['F_R = μ_Roll · F_N','F_R = μ_Roll / F_N','F_R = F_N − μ_Roll'],r:0,h:'Reibung hängt von der Normalkraft ab.',ok:'F_R = μ_Roll · F_N.'},
+ {at:6,f:'Mit Allrad: Welche Normalkraft zählt für die Haftreibung?',a:['Die ganze Normalkraft','Nur die der Vorderachse','Nur die der Hinterachse'],r:0,h:'Jetzt treiben alle Räder.',ok:'Die ganze Normalkraft.'}],
+'LKW mit Betonrohren: Bremsen und Ladung sichern':()=>[
+ {at:1,f:'Wie rechnest Du den Außendurchmesser des Rohrs?',a:['Innen + 2 · Wanddicke','Innen + Wanddicke','Innen − 2 · Wanddicke'],r:0,h:'Die Wand ist auf beiden Seiten.',ok:'D = d + 2 · s.'},
+ {at:4,f:'Beim Bremsen will das Rohr weiterfahren. Wie groß ist diese Trägheitskraft?',a:['F = m · a','F = m · g','F = m · v'],r:0,h:'Sie hängt von der Verzögerung ab.',ok:'F = m · a.'}],
+'Traktor mit Anhänger am Feldweg: Zugkraft und Motorleistung':()=>[
+ {at:3,f:'Wie rechnest Du den Hangabtrieb?',a:['F_H = F_G · sin α','F_H = F_G · cos α','F_H = F_G · tan α'],r:0,h:'Der Anteil entlang des Wegs liegt dem Winkel gegenüber.',ok:'F_H = F_G · sin α.'},
+ {at:5,f:'Die Zugkraft ist bekannt. Wie rechnest Du die Leistung?',a:['P = F · v, v in m/s','P = F / v','P = F · v, v in km/h'],r:0,h:'N mal m/s ergibt W.',ok:'P = F · v mit v in m/s.'}],
+'Transporter beladen: Federrate, Zuladung und Anfahren':()=>[
+ {at:2,f:'Vier gleiche Federn tragen parallel. Wie groß ist die Gesamtfederrate?',a:['4 · R','R / 4','R'],r:0,h:'Jede Feder trägt mit.',ok:'Parallel addieren sich die Federraten: 4 · R.'},
+ {at:4,f:'Es gibt zwei Grenzen für die Zuladung. Welche gilt?',a:['Die kleinere','Die größere','Der Mittelwert'],r:0,h:'Beide müssen eingehalten werden.',ok:'Die kleinere Grenze.'}],
+'Anhängerkupplung: Stützlast, Querbolzen und Einfedern':()=>[
+ {at:1,f:'Um welchen Punkt rechnest Du die Momente für die Stützlast?',a:['Um die Anhängerachse','Um die Kupplung','Um den Schwerpunkt der Ladung'],r:0,h:'Die Achskraft soll herausfallen.',ok:'Um die Anhängerachse.'},
+ {at:3,f:'Der Querbolzen ist zweischnittig. Wie viele Querschnitte tragen die Kraft?',a:['2','1','4'],r:0,h:'Er wird an zwei Stellen abgeschert.',ok:'Zwei Querschnitte.'}],
+'Seilwinde am Geländewagen: Bergen aus dem Graben':()=>[
+ {at:3,f:'Hangabtrieb und Rollwiderstand sind bekannt. Wie rechnest Du die nötige Zugkraft?',a:['F = F_H + F_R','F = F_H − F_R','F = F_H'],r:0,h:'Beide wirken gegen das Hochziehen.',ok:'F = F_H + F_R.'},
+ {at:5,f:'In der vierten Seillage ist der Wickelradius größer. Was passiert mit der Zugkraft?',a:['Sie wird kleiner','Sie wird größer','Sie bleibt gleich'],r:0,h:'Das Moment der Winde bleibt gleich: M = F · r.',ok:'Kleiner: F = M / r.'}],
+'Drohne mit schrägem Gegenwind: Vorhaltewinkel und Flugzeit':()=>[
+ {at:1,f:'Mit welcher Winkelfunktion rechnest Du den Windanteil längs zum Kurs?',a:['Kosinus','Sinus','Tangens'],r:0,h:'Der Längsanteil liegt am Winkel an.',ok:'Kosinus.'},
+ {at:5,f:'Die Geschwindigkeit über Grund ist bekannt. Wie rechnest Du die Flugzeit?',a:['t = s / v_Grund','t = s · v_Grund','t = s / v_Eigen'],r:0,h:'Für die Strecke zählt, wie schnell die Drohne über den Boden kommt.',ok:'t = s / v_Grund.'}],
+'Brücke mit LKW: Achslasten, Auflagerkräfte und Lager':()=>[
+ {at:3,f:'Du willst die Last auf der Doppelachse. Wo legst Du den Drehpunkt hin?',a:['In die Vorderachse','In die Doppelachse','In den Schwerpunkt'],r:0,h:'F₁ an der Vorderachse soll herausfallen.',ok:'In die Vorderachse.'},
+ {at:9,f:'F_B ist bekannt. Wie bekommst Du F_A?',a:['Alle Lasten minus F_B','F_B minus alle Lasten','F_A = F_B'],r:0,h:'Beide Auflager tragen zusammen alle Lasten.',ok:'F_A = ΣF − F_B.'}],
+'Schweißroboter im Karosseriebau: Gewicht, Moment, Antrieb, Reibung':()=>[
+ {at:2,f:'Der Arm steht schräg. Welcher Hebelarm zählt für die Gewichtskraft?',a:['Der waagerechte Abstand zum Gelenk','Die ganze Armlänge','Der senkrechte Abstand zum Gelenk'],r:0,h:'Die Gewichtskraft zeigt senkrecht nach unten.',ok:'Der waagerechte Abstand.'},
+ {at:5,f:'In welcher Stellung ist das Moment am größten?',a:['Arm waagerecht','Arm senkrecht','Arm unter 45°'],r:0,h:'Dann ist der waagerechte Abstand am größten.',ok:'Waagerecht.'}],
+'Minibagger hebt ein Betonrohr seitlich: zulässige Last':()=>[
+ {at:1,f:'Von wo aus misst Du die Hebelarme?',a:['Von der Kippkante','Von der Drehmitte','Von der Schaufel'],r:0,h:'Gekippt wird über die Außenkante der Kette.',ok:'Von der Kippkante.'},
+ {at:5,f:'Im Hebezeugbetrieb sind 75 % der Kipplast erlaubt. Wie rechnest Du?',a:['0,75 · m_K','m_K / 0,75','m_K − 0,75'],r:0,h:'Ein Anteil der Kipplast.',ok:'m_zul = 0,75 · m_K.'}],
+'Plattenwender mit Winkelhebel: Gewichtskraft, Zylinderkraft und Winkel':()=>[
+ {at:3,f:'Bei 0° stehen beide Kräfte senkrecht auf ihren Armen. Wie findest Du die Zylinderkraft?',a:['Linksdrehend = rechtsdrehend um den Drehpunkt','Zylinderkraft = Gewichtskraft','Gewichtskraft · 2'],r:0,h:'Am Hebel zählen Kraft mal Hebelarm.',ok:'Momentengleichgewicht.'},
+ {at:5,f:'Die Platte wird aufgerichtet. Was passiert mit dem wirksamen Hebelarm der Last?',a:['Er wird kürzer','Er wird länger','Er bleibt gleich'],r:0,h:'Die Gewichtskraft zeigt immer senkrecht nach unten.',ok:'Kürzer: l · cos α.'}],
+'Wandteppich an der Gardinenstange: Konsole, Dübel und Einbindetiefe':()=>[
+ {at:3,f:'Welche Momentengleichung gilt um die Kippkante?',a:['F_Z · b = F · a','F_Z · a = F · b','F_Z = F'],r:0,h:'Die Last zieht mit dem langen Hebel a.',ok:'F_Z · b = F · a.'},
+ {at:6,f:'Gefordert ist Sicherheit drei. Wie rechnest Du die nötige Haltekraft?',a:['3 · F_Z','F_Z / 3','F_Z + 3'],r:0,h:'Der Dübel muss dreimal so viel halten.',ok:'F_erf = 3 · F_Z.'}],
+'Betonieren im 3. Stock: Fahrmischer und Betonpumpe':()=>[
+ {at:3,f:'Wie rechnest Du die Dichte der Betonmischung?',a:['ρ = m_ges / V_ges','Mittelwert der Dichten','ρ = V_ges / m_ges'],r:0,h:'Die Stoffe haben verschiedene Anteile.',ok:'Gesamtmasse durch Gesamtvolumen.'},
+ {at:7,f:'Welchen Druck muss die Pumpe aufbringen?',a:['Schweredruck + Reibung in der Leitung','Nur den Schweredruck','Reibung minus Schweredruck'],r:0,h:'Hochdrücken und durch die lange Leitung schieben.',ok:'Höhe plus Reibung.'}],
+'Sechser-Sesselbahn: Einfahrt, Antrieb und Stahlseil':()=>[
+ {at:1,f:'Wie rechnest Du die Masse eines vollen Sessels?',a:['Leergewicht + 6 · Fahrgast','6 · Leergewicht','Leergewicht + Fahrgast'],r:0,h:'Sechs Plätze.',ok:'Leergewicht plus sechsmal ein Fahrgast.'},
+ {at:7,f:'Die Antriebsleistung ist bekannt. Wie rechnest Du den Drehstrom?',a:['I = P / (1,732 · U · cos φ)','I = P · 1,732 · U · cos φ','I = P / U'],r:0,h:'Drehstrom: √3 ≈ 1,732.',ok:'I = P / (√3 · U · cos φ).'}],
+'Pyramidenbau: Steinblock ziehen, hochziehen und anheben':()=>[
+ {at:1,f:'Wie rechnest Du das Volumen der Pyramide?',a:['V = ⅓ · a² · h','V = a² · h','V = ½ · a² · h'],r:0,h:'Eine Pyramide ist ein Drittel des Quaders.',ok:'V = ⅓ · a² · h.'},
+ {at:5,f:'Reibkraft durch die Kraft eines Arbeiters. Wie rundest Du die Zahl der Arbeiter?',a:['Aufrunden','Abrunden','Kaufmännisch runden'],r:0,h:'Die Kraft muss reichen.',ok:'Aufrunden: Ein angefangener Arbeiter zählt ganz.'}],
+'Gepäckförderanlage am Flughafen: Haften, Kurve, Steigung und Antrieb':()=>[
+ {at:1,f:'Es ist keine Zeit gegeben. Welche Formel hilft beim Beschleunigen?',a:['v² − v₀² = 2 · a · s','v = a · t','s = v · t'],r:0,h:'Gegeben sind Geschwindigkeiten und Weg.',ok:'v² − v₀² = 2 · a · s.'},
+ {at:5,f:'Wann rutscht ein Koffer auf dem Steigband zurück?',a:['tan α > μ₀','tan α < μ₀','sin α = μ₀'],r:0,h:'Vergleiche Hangabtrieb und Haftreibung, die Masse kürzt sich.',ok:'Wenn tan α größer als μ₀ ist.'}],
+'Deckentransport in der Chipfabrik: FOUP heben und Kurve fahren':()=>[
+ {at:3,f:'Der FOUP wird mit a nach oben beschleunigt. Welche Kraft tragen die Bänder?',a:['m · (g + a)','m · g','m · (g − a)'],r:0,h:'Gewichtskraft plus Beschleunigungskraft.',ok:'F = m · (g + a).'},
+ {at:6,f:'Wie stellst Du a_Z = v² / r nach v um?',a:['v = √(a_Z · r)','v = a_Z · r','v = √(a_Z / r)'],r:0,h:'Mal r, dann die Wurzel.',ok:'v = √(a_Z · r).'}],
+'Riesenrutsche: Reibungsverlust und Abbremsen im Becken':()=>[
+ {at:3,f:'Unten ist die Bewegungsenergie kleiner als die Lageenergie oben. Wo ist der Rest?',a:['Als Wärme durch Reibung','Verschwunden','Noch in der Lageenergie'],r:0,h:'Energie geht nicht verloren.',ok:'Reibungswärme.'},
+ {at:5,f:'Die Reibungsarbeit ist bekannt. Wie rechnest Du die Reibungskraft?',a:['F_R = W_R / s','F_R = W_R · s','F_R = s / W_R'],r:0,h:'W = F · s.',ok:'F_R = W_R / s.'}],
+'Pumpspeicherkraftwerk: Wie schnell trifft das Wasser die Turbine?':()=>[
+ {at:3,f:'Ohne Reibung: Wie rechnest Du die Geschwindigkeit des Wassers unten?',a:['v = √(2 · g · h)','v = 2 · g · h','v = √(g · h)'],r:0,h:'m · g · h = ½ · m · v², die Masse kürzt sich.',ok:'v = √(2 · g · h).'},
+ {at:5,f:'In der Leitung geht ein Teil der Energie verloren. Um wie viel wird v ungefähr kleiner?',a:['Um etwa die Hälfte des Prozentsatzes','Um den vollen Prozentsatz','Um das Doppelte des Prozentsatzes'],r:0,h:'v wächst mit der Wurzel der Energie.',ok:'Etwa die Hälfte des Prozentsatzes.'}],
+'Gleis und Brücke im Sommer und Winter: Längenänderung und Dehnungsfugen':()=>[
+ {at:1,f:'Wie rechnest Du die Längenänderung?',a:['Δl = l₀ · α · ΔT','Δl = l₀ / (α · ΔT)','Δl = α · ΔT'],r:0,h:'Länger und wärmer: beides macht Δl größer.',ok:'Δl = l₀ · α · ΔT.'},
+ {at:6,f:'Je Fuge sind höchstens 80 mm möglich. Wie rechnest Du die Zahl der Spalte?',a:['Δl / 80 mm, dann aufrunden','Δl / 80 mm, dann abrunden','80 mm / Δl'],r:0,h:'Keine Fuge darf überlastet werden.',ok:'Teilen und aufrunden.'}],
+'Spülbad aus Stahl aufheizen: Wasserstand, Ausdehnung und Schrumpfen':()=>[
+ {at:4,f:'Für Stahl ist nur α_L bekannt. Wie rechnest Du α_V?',a:['α_V = 3 · α_L','α_V = α_L','α_V = α_L³'],r:0,h:'Drei Richtungen dehnen sich.',ok:'α_V ≈ 3 · α_L.'},
+ {at:6,f:'Wasser und Behälter dehnen sich aus. Wie viel steigt der Wasserstand?',a:['Δh = (ΔV_W − ΔV_St) / A','Δh = ΔV_W / A','Δh = (ΔV_W + ΔV_St) / A'],r:0,h:'Ein Teil des Mehrvolumens passt in den gewachsenen Behälter.',ok:'Nur der Überschuss steigt hoch.'}],
+'Arbeitsboot im Salzwasser: Opferanode, Motorleistung und Abdrift':()=>[
+ {at:1,f:'Welches Metall eignet sich als Opferanode für den Stahlrumpf?',a:['Zink','Kupfer','Edelstahl'],r:0,h:'Die Anode muss unedler sein als Eisen.',ok:'Zink löst sich statt des Rumpfs auf.'},
+ {at:4,f:'Das Boot fährt gleichmäßig. Wie rechnest Du die Leistung aus Kraft und Geschwindigkeit?',a:['P = F · v','P = F / v','P = v / F'],r:0,h:'N mal m/s ergibt W.',ok:'P = F · v.'}],
+'Badeinsel im Freibad, im Meer und im Toten Meer: Eintauchtiefe und Tragfähigkeit':()=>[
+ {at:2,f:'m = ρ · A · t. Wie stellst Du nach der Eintauchtiefe t um?',a:['t = m / (ρ · A)','t = m · ρ · A','t = ρ · A / m'],r:0,h:'Teile durch alles, was neben t steht.',ok:'t = m / (ρ · A).'},
+ {at:4,f:'Im Toten Meer ist das Wasser viel dichter. Wie taucht die Insel ein?',a:['Weniger tief','Tiefer','Gleich tief'],r:0,h:'Dichteres Wasser trägt mit weniger Volumen.',ok:'Weniger tief.'}],
+'Tauchgang im Meer: Luftvorrat der Pressluftflasche':()=>[
+ {at:1,f:'Wie rechnest Du den Druck in der Tiefe?',a:['Luftdruck + Wasserdruck','Nur der Wasserdruck','Wasserdruck − Luftdruck'],r:0,h:'Über dem Wasser liegt noch die Luft.',ok:'Absoluter Druck = Luftdruck + Wasserdruck.'},
+ {at:4,f:'Vorrat V und Verbrauch Q in der Tiefe sind bekannt. Wie rechnest Du die Zeit?',a:['t = V / Q','t = V · Q','t = Q / V'],r:0,h:'Liter durch Liter pro Minute.',ok:'t = V / Q.'}],
+'Eiskunstläuferin, Teil 5: Im Bogen über das Eis':()=>[
+ {at:1,f:'Wie rechnest Du die Zeit für einen ganzen Kreis?',a:['t = 2 · π · r / v','t = π · r / v','t = v / (2 · π · r)'],r:0,h:'Kreisumfang durch Geschwindigkeit.',ok:'t = 2 · π · r / v.'},
+ {at:4,f:'F_Z und F_G stehen rechtwinklig. Wie rechnest Du die Neigung α?',a:['tan α = F_Z / F_G','tan α = F_G / F_Z','sin α = F_Z / F_G'],r:0,h:'F_Z liegt gegenüber, F_G liegt an.',ok:'tan α = F_Z / F_G.'}],
+'Leuchte in der Werkshalle, Teil 6: Spannungsfall auf der Zuleitung':()=>[
+ {at:1,f:'Welche Leiterlänge setzt Du für den Widerstand ein?',a:['Die doppelte Leitungslänge','Die einfache Leitungslänge','Die halbe Leitungslänge'],r:0,h:'Der Strom fließt hin und zurück.',ok:'Doppelte Länge.'},
+ {at:3,f:'ΔU ist bekannt. Wie rechnest Du den Spannungsfall in Prozent?',a:['ΔU / U · 100 %','U / ΔU · 100 %','ΔU · U · 100 %'],r:0,h:'Bezogen auf die Netzspannung.',ok:'ΔU / U · 100 %.'}],
+'Fabrikauftrag, Teil 1: Montageplatten stanzen':()=>[
+ {at:3,f:'Die Schnittlänge l ist bekannt. Wie rechnest Du die Schneidkraft?',a:['F = l · s · τ_B','F = l · τ_B','F = l / s · τ_B'],r:0,h:'Scherfläche ist Schnittlänge mal Blechdicke.',ok:'F = l · s · τ_B.'},
+ {at:4,f:'Die Presse darf nur zu 80 % ausgelastet sein. Wie groß muss ihre Nennkraft sein?',a:['F / 0,8','F · 0,8','F + 0,8'],r:0,h:'Die Schneidkraft darf nur 80 % der Nennkraft sein.',ok:'F_N = F / 0,8.'}],
+k0a:()=>[
+ {at:1,f:'Wie rechnest Du bar in Pascal um?',a:['Mal 100 000','Durch 100 000','Mal 1000'],r:0,h:'1 bar = 100 000 Pa.',ok:'Mal 100 000.'},
+ {at:3,f:'Druck und Fläche stehen in SI-Einheiten. Wie rechnest Du die Kraft?',a:['F = p · A','F = p / A','F = A / p'],r:0,h:'Druck ist Kraft pro Fläche.',ok:'F = p · A.'}],
+k0b:()=>[
+ {at:1,f:'In p = F / A steht A im Nenner. Was ist Dein erster Umstellschritt?',a:['Beide Seiten mal A','Beide Seiten mal F','Auf beiden Seiten A abziehen'],r:0,h:'A soll aus dem Nenner nach oben.',ok:'Mal A: p · A = F.'},
+ {at:2,f:'Jetzt steht p · A = F da. Was ist Dein nächster Schritt?',a:['Beide Seiten durch p','Beide Seiten durch F','Beide Seiten mal p'],r:0,h:'A soll allein stehen.',ok:'Durch p: A = F / p.'}],
+k0c:()=>[
+ {at:1,f:'Wie rechnest Du den Ausschussanteil?',a:['fehlerhaft / gesamt · 100 %','gesamt / fehlerhaft · 100 %','fehlerhaft · gesamt'],r:0,h:'Teil durch Ganzes.',ok:'fehlerhaft / gesamt · 100 %.'},
+ {at:2,f:'Für eine größere Lieferung gilt derselbe Anteil. Wie rechnest Du die fehlerhaften Schrauben?',a:['Anteil · neue Menge','neue Menge / Anteil','Anteil + neue Menge'],r:0,h:'Prozent als Dezimalzahl.',ok:'Anteil · neue Menge.'}],
+k11a:()=>[
+ {at:1,f:'Wie bestimmst Du die molare Masse des Stoffs?',a:['Atommassen aller Atome der Formel addieren','Nur die größte Atommasse nehmen','Atommassen multiplizieren'],r:0,h:'Jedes Atom bringt seine Masse mit.',ok:'Summe der Atommassen.'},
+ {at:4,f:'m in Gramm und M sind bekannt. Wie rechnest Du die Stoffmenge?',a:['n = m / M','n = m · M','n = M / m'],r:0,h:'Gramm durch Gramm pro Mol ergibt Mol.',ok:'n = m / M.'}],
+k11b:()=>[
+ {at:2,f:'Wie viel Liter nimmt ein Mol Gas bei Normbedingungen ein?',a:['22,4 l','1 l','100 l'],r:0,h:'Das molare Volumen ist für jedes Gas gleich.',ok:'22,4 l.'},
+ {at:3,f:'Wie rechnest Du das Gasvolumen?',a:['V = n · V_m','V = n / V_m','V = V_m / n'],r:0,h:'Mol mal Liter pro Mol.',ok:'V = n · V_m.'}],
+k11c:()=>[
+ {at:1,f:'Warum rostet der Stahl an der Kratzstelle zunächst nicht?',a:['Zink ist unedler und opfert sich','Zink ist edler als Eisen','Stahl rostet nie'],r:0,h:'Schau in die Spannungsreihe.',ok:'Zink gibt Elektronen ab und schützt den Stahl.'},
+ {at:4,f:'Ein Lack trennt den Stahl vom Wasser. Welcher Schutz ist das?',a:['Passiver Schutz','Aktiver Schutz','Opferanode'],r:0,h:'Der Lack greift nicht in die Reaktion ein.',ok:'Passiv: trennen.'}],
+k11d:()=>[
+ {at:1,f:'Schmelzen und Verdampfen: Wird Wärme zugeführt oder abgegeben?',a:['Zugeführt','Abgegeben','Weder noch'],r:0,h:'Eis braucht Energie, um flüssig zu werden.',ok:'Zugeführt.'},
+ {at:3,f:'Bei welcher Temperatur hat Wasser die größte Dichte?',a:['Bei 4 °C','Bei 0 °C','Bei 100 °C'],r:0,h:'Das ist die Dichteanomalie.',ok:'Bei 4 °C.'}],
+k11e:()=>[
+ {at:1,f:'Was ist ein Reinstoff?',a:['Er besteht aus nur einem Stoff','Man sieht keine Bestandteile','Er ist immer flüssig'],r:0,h:'Rein heißt: nichts beigemischt.',ok:'Nur ein Stoff.'},
+ {at:2,f:'Edelstahl ist eine Legierung. Homogen oder heterogen?',a:['Homogen','Heterogen','Reinstoff'],r:0,h:'Sieht man einzelne Bestandteile?',ok:'Homogen.'}],
+k12a:()=>[
+ {at:1,f:'Wie rechnest Du Milligramm Calciumoxid pro Liter in °dH um?',a:['Durch 10','Mal 10','Durch 5,6'],r:0,h:'1 °dH entspricht 10 mg Calciumoxid pro Liter.',ok:'Durch 10.'},
+ {at:3,f:'Ab wie viel °dH gilt Wasser als hart?',a:['Über 14 °dH','Über 8,4 °dH','Über 4 °dH'],r:0,h:'Weich bis 8,4, mittel bis 14.',ok:'Über 14 °dH.'}],
+k12b:()=>[
+ {at:1,f:'Wie viel Mol Natriumhydroxid braucht ein Mol Schwefelsäure?',a:['2 Mol','1 Mol','½ Mol'],r:0,h:'Schwefelsäure gibt zwei Protonen ab.',ok:'2 Mol.'},
+ {at:4,f:'Die Stoffmenge NaOH ist bekannt. Wie rechnest Du die Masse?',a:['m = n · M','m = n / M','m = M / n'],r:0,h:'Mol mal Gramm pro Mol.',ok:'m = n · M.'}],
+k12c:()=>[
+ {at:1,f:'Was kommt beim Verdünnen zuerst in den Eimer?',a:['Das Wasser','Die Säure','Egal'],r:0,h:'Beim Verdünnen wird viel Wärme frei.',ok:'Erst das Wasser, dann die Säure.'},
+ {at:4,f:'Säure und Base reagieren miteinander. Was entsteht?',a:['Salz und Wasser','Nur ein Gas','Nur Wasser'],r:0,h:'Das ist die Neutralisation.',ok:'Salz und Wasser.'}],
+k12d:()=>[
+ {at:1,f:'Wie rechnest Du den Verdünnungsfaktor?',a:['V_neu / V_alt','V_alt / V_neu','V_neu − V_alt'],r:0,h:'Wie oft passt das alte Volumen ins neue?',ok:'V_neu / V_alt.'},
+ {at:3,f:'Die neue Konzentration ist bekannt. Wie rechnest Du den pH-Wert?',a:['pH = −lg c(H₃O⁺)','pH = lg c(H₃O⁺)','pH = 14 − lg c(H₃O⁺)'],r:0,h:'Negativer Zehnerlogarithmus.',ok:'pH = −lg c(H₃O⁺).'}],
+k12e:()=>[
+ {at:2,f:'Gleiche Konzentration: Welche Säure gibt mehr Protonen ab?',a:['Salzsäure','Essigsäure','Beide gleich viel'],r:0,h:'Stark heißt: gibt fast alle Protonen ab.',ok:'Salzsäure.'},
+ {at:3,f:'Essigsäure bildet weniger Oxoniumionen. Ist ihr pH-Wert höher oder niedriger?',a:['Höher','Niedriger','Gleich'],r:0,h:'Je weniger Oxoniumionen, desto weniger sauer.',ok:'Höher.'}],
+k13a:()=>[
+ {at:1,f:'Wie rechnest Du den Temperaturunterschied?',a:['ϑ₂ − ϑ₁, in K gleich groß','ϑ₂ + ϑ₁','ϑ₂ / ϑ₁'],r:0,h:'Unterschied heißt Differenz.',ok:'ΔT = ϑ₂ − ϑ₁.'},
+ {at:2,f:'Wie rechnest Du die Längenänderung?',a:['Δl = l₀ · α · ΔT','Δl = l₀ / (α · ΔT)','Δl = α · ΔT'],r:0,h:'Länger und wärmer: beides macht Δl größer.',ok:'Δl = l₀ · α · ΔT.'}],
+k13b:()=>[
+ {at:2,f:'Was gilt beim Mischen ohne Wärmeverlust?',a:['Abgegebene Wärme = aufgenommene Wärme','Die Temperaturen addieren sich','Es ist immer der Mittelwert'],r:0,h:'Energie geht nicht verloren.',ok:'Q_ab = Q_auf.'},
+ {at:4,f:'Wo liegt die Mischtemperatur?',a:['Zwischen beiden, näher an der größeren Menge','Genau in der Mitte','Über der wärmeren Temperatur'],r:0,h:'Die größere Menge zieht stärker.',ok:'Zwischen beiden, näher an der größeren Menge.'}],
+k13c:()=>[
+ {at:1,f:'Wärme wandert durch eine Metallwand. Welche Art der Wärmeübertragung ist das?',a:['Wärmeleitung','Konvektion','Strahlung'],r:0,h:'Im festen Stoff strömt nichts.',ok:'Wärmeleitung.'},
+ {at:3,f:'Wie fängt man die Längenänderung langer Rohre auf?',a:['Mit Dehnungsbögen oder Kompensatoren','Mit dickeren Rohren','Mit festeren Schellen'],r:0,h:'Das Rohr braucht Platz zum Arbeiten.',ok:'Dehnungsbögen oder Kompensatoren.'}],
+k13d:()=>[
+ {at:2,f:'Masse und Temperaturunterschied sind bekannt. Wie rechnest Du die Wärmemenge?',a:['Q = m · c · ΔT','Q = m · c / ΔT','Q = m · ΔT / c'],r:0,h:'Mehr Wasser und mehr Erwärmung brauchen mehr Wärme.',ok:'Q = m · c · ΔT.'},
+ {at:3,f:'Wie rechnest Du kJ in kWh um?',a:['Durch 3600','Mal 3600','Durch 1000'],r:0,h:'1 kWh = 3600 kJ.',ok:'Durch 3600.'}],
+k13e:()=>[
+ {at:2,f:'Wie rechnest Du die Volumenänderung des Öls?',a:['ΔV = V₀ · α_V · ΔT','ΔV = V₀ / (α_V · ΔT)','ΔV = α_V · ΔT'],r:0,h:'Mehr Öl und mehr Erwärmung: mehr Ausdehnung.',ok:'ΔV = V₀ · α_V · ΔT.'},
+ {at:3,f:'Was braucht der Tank deshalb?',a:['Luftraum über dem Ölspiegel','Dickere Wände','Einen kleineren Deckel'],r:0,h:'Das Öl braucht im Betrieb mehr Platz.',ok:'Luftraum über dem Öl.'}],
+k14a:()=>[
+ {at:1,f:'Was gilt am Hebel im Gleichgewicht?',a:['Kraft · Kraftarm = Last · Lastarm','Kraft = Last','Kraft · Lastarm = Last · Kraftarm'],r:0,h:'Links- und rechtsdrehendes Moment sind gleich.',ok:'Kraft mal Kraftarm gleich Last mal Lastarm.'},
+ {at:2,f:'Wie stellst Du nach der Handkraft F um?',a:['F = F_L · l_L / l_F','F = F_L · l_F / l_L','F = F_L · l_L · l_F'],r:0,h:'Teile durch den Kraftarm l_F.',ok:'F = F_L · l_L / l_F.'}],
+k14b:()=>[
+ {at:1,f:'Wie rechnest Du die Hubarbeit?',a:['W = m · g · h','W = m · h','W = m · g / h'],r:0,h:'Gewichtskraft mal Höhe.',ok:'W = m · g · h.'},
+ {at:3,f:'Wie rechnest Du die aufgenommene Leistung?',a:['P_zu = P_ab / η','P_zu = P_ab · η','P_zu = P_ab − η'],r:0,h:'Der Antrieb nimmt mehr auf, als er abgibt.',ok:'P_zu = P_ab / η.'}],
+k14c:()=>[
+ {at:2,f:'Welche Reibung ist am größten?',a:['Haftreibung','Gleitreibung','Rollreibung'],r:0,h:'Denk ans Anschieben einer schweren Kiste.',ok:'Haftreibung.'},
+ {at:4,f:'Wie verringerst Du Reibung?',a:['Schmieren, Rollen oder Wälzlager','Fester andrücken','Raue Flächen'],r:0,h:'Weniger Berührung, glattere Flächen.',ok:'Schmieren, Rollen, Wälzlager, glatte Flächen.'}],
+k14d:()=>[
+ {at:2,f:'Wie rechnest Du die Hangabtriebskraft?',a:['F_H = F_G · sin α','F_H = F_G · cos α','F_H = F_G · tan α'],r:0,h:'Der Anteil hangabwärts liegt dem Winkel gegenüber.',ok:'F_H = F_G · sin α.'},
+ {at:5,f:'Hangabtrieb und Reibung sind bekannt. Wie rechnest Du die Zugkraft?',a:['F = F_H + F_R','F = F_H − F_R','F = F_R'],r:0,h:'Beide wirken gegen das Hochziehen.',ok:'F = F_H + F_R.'}],
+k14e:()=>[
+ {at:1,f:'Die Seile ziehen im rechten Winkel. Wie rechnest Du die resultierende Kraft?',a:['F_Res = √(F₁² + F₂²)','F_Res = F₁ + F₂','F_Res = F₁² + F₂²'],r:0,h:'Die Diagonale im Rechteck ist die Hypotenuse.',ok:'Pythagoras.'},
+ {at:3,f:'Mit welcher Winkelfunktion bestimmst Du die Richtung?',a:['Tangens','Sinus','Kosinus'],r:0,h:'Beide Katheten sind bekannt.',ok:'Tangens: Gegenkathete durch Ankathete.'}],
+k15a:()=>[
+ {at:1,f:'Wie rechnest Du die Kolbenfläche?',a:['A = π · d² / 4','A = π · d','A = d²'],r:0,h:'Der Kolben ist ein Kreis.',ok:'A = π · d² / 4.'},
+ {at:3,f:'Druck und Fläche passen zusammen. Wie rechnest Du die Kraft?',a:['F = p · A','F = p / A','F = A / p'],r:0,h:'Druck ist Kraft pro Fläche.',ok:'F = p · A.'}],
+k15b:()=>[
+ {at:1,f:'Wie fasst Du R₂ und R₃ parallel zusammen?',a:['R₂ · R₃ / (R₂ + R₃)','R₂ + R₃','R₂ · R₃'],r:0,h:'Parallel wird der Ersatzwiderstand kleiner.',ok:'Produkt durch Summe.'},
+ {at:2,f:'R₂₃ ist bekannt. Wie rechnest Du R_ges?',a:['R₁ + R₂₃','R₁ · R₂₃','R₂₃ − R₁'],r:0,h:'R₁ liegt in Reihe.',ok:'R_ges = R₁ + R₂₃.'}],
+k15c:()=>[
+ {at:2,f:'Was gehört zum Regeln, aber nicht zum Steuern?',a:['Messen, vergleichen, nachstellen','Nur einschalten','Eine feste Zeitschaltuhr'],r:0,h:'Beim Regeln gibt es eine Rückmeldung.',ok:'Messen, vergleichen, nachstellen.'},
+ {at:3,f:'Öl lässt sich kaum zusammendrücken. Was folgt daraus für die Hydraulik?',a:['Große Kräfte und genaue Positionen','Sehr schnell, aber ungenau','Nur kleine Kräfte'],r:0,h:'Das Öl federt nicht nach.',ok:'Große Kräfte, genau positionierbar.'}],
+k15d:()=>[
+ {at:1,f:'Wie rechnest Du den Volumenstrom?',a:['Q = A · v','Q = A / v','Q = v / A'],r:0,h:'Fläche mal Geschwindigkeit.',ok:'Q = A · v.'},
+ {at:4,f:'Wie rechnest Du Kubikmeter pro Sekunde in Liter pro Minute um?',a:['Mal 1000, mal 60','Mal 1000, durch 60','Durch 1000, mal 60'],r:0,h:'1 m³ = 1000 l, 1 min = 60 s.',ok:'Mal 1000 und mal 60.'}],
+k15e:()=>[
+ {at:1,f:'Was macht der Schutzleiter bei einem Körperschluss?',a:['Er leitet einen großen Fehlerstrom ab, die Sicherung löst aus','Er isoliert das Gehäuse','Er speichert die Spannung'],r:0,h:'Er verbindet das Gehäuse mit Erde.',ok:'Fehlerstrom über den Schutzleiter, Sicherung löst aus.'},
+ {at:2,f:'Was vergleicht der RCD?',a:['Den Strom im Hinleiter mit dem im Rückleiter','Spannung und Strom','Die Leistung zweier Geräte'],r:0,h:'Fehlt Strom, fließt er woanders hin.',ok:'Hin- und Rückstrom.'}],
+k2a:()=>[
+ {at:1,f:'Wie rechnest Du die Masse des Wassers?',a:['m = ρ · V','m = V / ρ','m = ρ / V'],r:0,h:'Ein Kubikmeter Wasser hat 1000 kg.',ok:'m = ρ · V.'},
+ {at:3,f:'Turbine und Generator haben Verluste. Wie rechnest Du die elektrische Energie?',a:['E_el = η · E_pot','E_el = E_pot / η','E_el = E_pot − η'],r:0,h:'Nur ein Anteil wird zu Strom.',ok:'E_el = η · E_pot.'}],
+k2b:()=>[
+ {at:1,f:'Drei Stufen hintereinander. Wie rechnest Du den Gesamtwirkungsgrad?',a:['Wirkungsgrade multiplizieren','Wirkungsgrade addieren','Mittelwert bilden'],r:0,h:'Jede Stufe gibt nur ihren Anteil weiter.',ok:'η_ges = η₁ · η₂ · η₃.'},
+ {at:2,f:'Wie setzt Du die Prozentwerte ein?',a:['Als Dezimalzahl, z. B. 0,4','Als ganze Zahl, z. B. 40','Als Kehrwert'],r:0,h:'40 % = 40 / 100.',ok:'Als Dezimalzahl.'}],
+k2c:()=>[
+ {at:1,f:'Was ist ein Primärenergieträger?',a:['Er kommt so in der Natur vor','Er wird technisch umgewandelt','Er ist immer erneuerbar'],r:0,h:'Primär heißt: zuerst, unverändert.',ok:'So, wie er in der Natur vorkommt.'},
+ {at:3,f:'Beim Pumpen: Welche Energieform entsteht im Oberbecken?',a:['Lageenergie','Wärme','Chemische Energie'],r:0,h:'Das Wasser liegt danach höher.',ok:'Lageenergie.'}],
+k2d:()=>[
+ {at:1,f:'Wie rechnest Du die eingestrahlte Energie?',a:['Fläche · Einstrahlung pro m²','Fläche / Einstrahlung pro m²','Nur die Einstrahlung'],r:0,h:'Jeder Quadratmeter bekommt seine Einstrahlung.',ok:'E = A · Einstrahlung.'},
+ {at:2,f:'Die Module haben einen Wirkungsgrad η. Wie rechnest Du den Strom pro Jahr?',a:['E_el = η · E','E_el = E / η','E_el = E − η'],r:0,h:'Nur ein Teil wird zu Strom.',ok:'E_el = η · E.'}],
+k2e:()=>[
+ {at:1,f:'Welche Anlage liefert gleichmäßig und planbar?',a:['Biogas mit Blockheizkraftwerk','Windkraft','Photovoltaik'],r:0,h:'Welcher Energieträger lässt sich speichern?',ok:'Biogas, es wird gespeichert und bei Bedarf verbrannt.'},
+ {at:3,f:'Warum hat ein Blockheizkraftwerk einen hohen Nutzungsgrad?',a:['Es nutzt auch die Abwärme','Sein Motor hat 100 %','Es braucht keinen Brennstoff'],r:0,h:'Strom und Wärme zusammen.',ok:'Kraft-Wärme-Kopplung.'}],
+k3a:()=>[
+ {at:1,f:'Wie rechnest Du den Querschnitt der Rundstange?',a:['S = π · d² / 4','S = π · d','S = d²'],r:0,h:'Der Querschnitt ist ein Kreis.',ok:'S = π · d² / 4.'},
+ {at:3,f:'Wie rechnest Du die zulässige Spannung? S ist die Sicherheitszahl.',a:['σ_zul = R_e / S','σ_zul = R_e · S','σ_zul = S / R_e'],r:0,h:'Die Sicherheit macht den erlaubten Wert kleiner.',ok:'Streckgrenze durch Sicherheitszahl.'}],
+k3b:()=>[
+ {at:1,f:'Welchen Weg legt der Rand bei einer Umdrehung zurück?',a:['π · d','π · d² / 4','2 · d'],r:0,h:'Einmal rundherum.',ok:'Den Umfang π · d.'},
+ {at:2,f:'Die Drehzahl ist pro Minute gegeben. Wie kommst Du auf pro Sekunde?',a:['Durch 60','Mal 60','Durch 3600'],r:0,h:'Eine Minute hat 60 Sekunden.',ok:'Durch 60.'}],
+k3c:()=>[
+ {at:1,f:'Was passiert mit dem Stahl unterhalb der Streckgrenze?',a:['Er federt zurück','Er bleibt verformt','Er reißt'],r:0,h:'Im linearen Bereich ist er elastisch.',ok:'Er federt zurück.'},
+ {at:3,f:'Wozu dient die Sicherheitszahl?',a:['Sie deckt Unsicherheiten ab','Sie macht das Bauteil leichter','Sie erhöht die Streckgrenze'],r:0,h:'Lasten und Werkstoff sind nie ganz genau bekannt.',ok:'Damit sich das Bauteil im Betrieb nicht bleibend verformt.'}],
+k3d:()=>[
+ {at:1,f:'Welche Fläche wird beim Stanzen abgeschert?',a:['Umfang · Blechdicke','Lochfläche π · d² / 4','Die ganze Blechfläche'],r:0,h:'Der Stempel schneidet rundherum.',ok:'S = π · d · s.'},
+ {at:2,f:'Die Scherfläche ist bekannt. Wie rechnest Du die Stanzkraft?',a:['F = S · τ_B','F = S / τ_B','F = τ_B / S'],r:0,h:'Scherfestigkeit ist Kraft pro Fläche.',ok:'F = S · τ_B.'}],
+k3e:()=>[
+ {at:1,f:'Was heißt gleichförmig?',a:['Die Geschwindigkeit bleibt gleich','Die Geschwindigkeit ändert sich gleichmäßig','Die Beschleunigung wächst'],r:0,h:'Gleiche Form, gleiches Tempo.',ok:'v bleibt gleich.'},
+ {at:2,f:'Doppelte Geschwindigkeit, gleich starke Bremsung. Wie lang wird der Bremsweg?',a:['4-mal so lang','2-mal so lang','Gleich lang'],r:0,h:'Doppelte Zeit und doppelte mittlere Geschwindigkeit.',ok:'Vierfach: s ~ v².'}],
+k4a:()=>[
+ {at:1,f:'Wie rechnest Du den Mittelwert?',a:['Summe / n','Summe / (n − 1)','Größter + kleinster Wert'],r:0,h:'Durchschnitt aller Werte.',ok:'x̄ = Summe / n.'},
+ {at:4,f:'Es ist eine Stichprobe. Wodurch teilst Du die Summe der Quadrate?',a:['n − 1','n','n + 1'],r:0,h:'Bei einer Stichprobe einen weniger.',ok:'Durch n − 1, dann die Wurzel.'}],
+k4b:()=>[
+ {at:2,f:'Für c_mk: Welchen Abstand vom Mittelwert zur Grenze nimmst Du?',a:['Den kleineren','Den größeren','Die ganze Toleranz'],r:0,h:'Die nähere Grenze ist die gefährliche.',ok:'Den kleineren: Δ_krit.'},
+ {at:4,f:'Δ_krit ist bekannt. Wie rechnest Du c_mk?',a:['c_mk = Δ_krit / (3 · s)','c_mk = Δ_krit / (6 · s)','c_mk = T / (3 · s)'],r:0,h:'Eine Seite der Streubreite ist 3 s.',ok:'c_mk = Δ_krit / (3 · s).'}],
+k4c:()=>[
+ {at:1,f:'Ein Durchmesser in mm: Welches Merkmal ist das?',a:['Quantitativ, stetig','Quantitativ, diskret','Qualitativ'],r:0,h:'Er wird gemessen, nicht gezählt.',ok:'Quantitativ und stetig.'},
+ {at:3,f:'Wann greifst Du in den Prozess ein?',a:['Auch bei Trend oder Run innerhalb der Grenzen','Nur außerhalb der Toleranz','Nie'],r:0,h:'Eingriffsgrenzen sollen Ausschuss verhindern.',ok:'Auch bei Trend oder Run.'}],
+k4d:()=>[
+ {at:2,f:'Wie viel Prozent liegen innerhalb x̄ ± 2 · s?',a:['95,4 %','68,3 %','99,7 %'],r:0,h:'±s sind 68,3 %, ±3 s sind 99,7 %.',ok:'95,4 %.'},
+ {at:4,f:'Die Kurve ist symmetrisch. Welcher Teil des Rests ist zu leicht?',a:['Die Hälfte','Der ganze Rest','Ein Viertel'],r:0,h:'Ein Teil liegt oben, ein Teil unten.',ok:'Die Hälfte.'}],
+k4e:()=>[
+ {at:1,f:'Ein Ausreißer kommt hinzu. Welcher Kennwert bleibt fast gleich?',a:['Der Median','Der Mittelwert','Die Standardabweichung'],r:0,h:'Welcher Wert schaut nur auf die Mitte der sortierten Reihe?',ok:'Der Median ist robust.'},
+ {at:3,f:'Was tust Du mit dem Ausreißer?',a:['Ursache prüfen, dann begründet streichen und dokumentieren','Sofort löschen','Einfach weiterrechnen'],r:0,h:'Ein Ausreißer kann auch eine echte Störung zeigen.',ok:'Erst prüfen, dann begründet handeln.'}]};
+/* EXQ-END */
 function einShow(n){const w=$('#ein'),S=EIN[n];if(einP)einP.stop();einP=null;if(!w)return;w.innerHTML='';w.hidden=!S;if(!S)return;
  const tot=S.reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
- const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML='<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> Kurz erklärt <span class="einz">'+mm(tot)+' min</span>';w.appendChild(b);
+ const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML='<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> Kurz erklärt'+(EXQ[n]?' <span class="einqz">❓ Mitmachen</span>':'')+' <span class="einz">'+mm(tot)+' min</span>';w.appendChild(b);
  b.onclick=()=>{b.remove();einP=einPlay(w,S,n)}}
 // Untertitel: erst Brüche/Wurzeln wie überall, dann Einheiten wie „m/s²“ als kleiner Bruch (v231)
 function einU(c){subify(c);
@@ -17892,31 +18882,46 @@ function einU(c){subify(c);
   f.append(v.slice(last));t.replaceWith(f)})}
 const XNUMG=x=>x.replace(/(^|[^\d,.])(\d{5,})(?!\d)/g,(m,p,n,o,str)=>n.length===5&&(!/000$/.test(n)||str[o+m.length]===',')?m:p+n.replace(/\B(?=(\d{3})+$)/g,'\u00a0'));
 function einPlay(w,S,n,o={}){const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,SPK=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
+ if(o.h&&XFE[n])S=S.map(x=>x.st===99?XFEW(x,XFE[n]):x);
+ const QL=EXQ[n]?EXQ[n](o.ev||{}):[];S=S.map((x,j)=>{const q=QL.find(z=>z.at===j);return q?{...x,q,qn:QL.indexOf(q)+1,qt:QL.length}:x});
+ if(o.h&&window.KZV)S=KZV(n,S);/* Mitmach-Fragen vor den Kästen zuordnen (Szenenindex ohne Kästen), Fortschrittsbalken danach aus dem fertigen S */
  const p=document.createElement('div');p.className='panel einp';
  p.innerHTML=`<div class="einh"><b${o.h?' class="einnw"':''}><span aria-hidden="true">🎬</span> ${o.h||'Kurz erklärt: '+n}</b><span class="einn nofr"></span><button type="button" class="einx" aria-label="Schließen">✕</button></div><svg class="einsv" viewBox="0 0 480 270" role="img" aria-label="${o.h?o.h+': '+n:'Erklärbild zu '+n}"></svg><div class="einbar">${S.map(()=>'<i><b></b></i>').join('')}</div><p class="einc" aria-live="polite"></p><div class="einctl"><button type="button" data-a="v" aria-label="Zurück">⏮</button><button type="button" class="einpp" data-a="p">⏸ Pause</button><button type="button" data-a="w" aria-label="Weiter">⏭</button>${SPK?'<button type="button" data-a="s" aria-pressed="false">🔇 Ton aus</button>':''}<button type="button" class="eingo" data-a="g" hidden>Selbst ausprobieren ↓</button></div>`;
  w.appendChild(p);const sv=p.querySelector('.einsv'),cap=p.querySelector('.einc'),num=p.querySelector('.einn'),seg=[...p.querySelectorAll('.einbar b')],pp=p.querySelector('[data-a=p]'),go=p.querySelector('[data-a=g]');
- if(o.h&&XFE[n])S=S.map(x=>x.st===99?XFEW(x,XFE[n]):x);
- if(o.h&&window.KZV)S=KZV(n,S);
+ S.forEach((x,j)=>{if(x.q&&seg[j])seg[j].parentNode.classList.add('q')});
+ const qa=new Set();let qo=-1,qtry=0,qtm=0;
+ const qgo=()=>{clearTimeout(qtm);const j=qo;qo=-1;if(j<0)return;qa.add(j);to(j);run=true;btn();loop()};
+ const ask=j=>{const q=S[j].q;qo=j;qtry=0;run=false;el=S[i].d;hush();
+  cap.innerHTML=`<span class="einq"><span class="einqh">❓ Mitmachen ${S[j].qn} / ${S[j].qt}</span><span class="einqf"></span><span class="einqa">${q.a.map((x,k)=>`<button type="button" data-q="${k}"></button>`).join('')}</span><span class="einqr" hidden></span></span>`;
+  cap.querySelector('.einqf').textContent=q.f;cap.querySelectorAll('[data-q]').forEach((b,k)=>{b.textContent=q.a[k];einU(b)});einU(cap.querySelector('.einqf'));
+  if(snd)try{const u=new SpeechSynthesisUtterance(XSAY(q.f));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  btn()};
+ const nx=()=>{const j=i+1;if(j>=S.length)return;if(S[j].q&&!qa.has(j))ask(j);else to(j)};
+ cap.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||qo<0||b.disabled)return;const q=S[qo].q,k=+b.dataset.q,r=cap.querySelector('.einqr'),B=[...cap.querySelectorAll('[data-q]')];
+  const fin=(t,c)=>{B.forEach(x=>x.disabled=true);B[q.r].classList.add('ok');r.className='einqr '+c;r.hidden=false;r.textContent=t;einU(r);const g=document.createElement('button');g.type='button';g.className='einqw';g.textContent='▶ Weiter';g.onclick=qgo;r.append(' ',g);if(snd)try{hush();const u=new SpeechSynthesisUtterance(XSAY(t));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
+  if(k===q.r){fin('✓ Richtig! '+q.ok,'ok');if(!RM)qtm=setTimeout(()=>{if(qo>=0&&p.isConnected&&!(snd&&SPK&&speechSynthesis.speaking))qgo();else if(qo>=0)qtm=setTimeout(()=>qo>=0&&qgo(),2500)},3200)}
+  else{b.disabled=true;b.classList.add('no');qtry++;if(qtry<2){r.className='einqr no';r.hidden=false;r.textContent='✗ Noch nicht. Tipp: '+q.h;einU(r);if(snd)try{hush();const u=new SpeechSynthesisUtterance(XSAY('Noch nicht. Tipp: '+q.h));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+   else fin('Richtig ist: '+q.a[q.r]+'. '+q.ok,'rv')}});
  let i=0,el=0,run=!RM,snd=false,last=0,raf=0,end=false,kr=-1,rsD=false,rsOn=false;
  const RSB='<g><rect x="60" y="232" width="360" height="32" rx="10" fill="var(--card)" stroke="var(--amber)" stroke-width="2.5"/><text x="240" y="254" text-anchor="middle" style="font-size:16px;font-weight:700;fill:var(--ink)">✏️ Rechne selbst, dann ▶ Weiter</text></g>';
  const hush=()=>{if(SPK)try{speechSynthesis.cancel()}catch(e){}};
  const say=()=>{hush();if(!snd)return;try{const u=new SpeechSynthesisUtterance(S[i].s||S[i].t);u.lang='de-DE';const v=speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
- const btn=()=>{pp.textContent=end?'↻ Nochmal':run?'⏸ Pause':'▶ Weiter';go.hidden=!end||!!o.x};
+ const btn=()=>{pp.textContent=qo>=0?'❓ Frage':end?'↻ Nochmal':run?'⏸ Pause':'▶ Weiter';go.hidden=!end||!!o.x;pp.disabled=qo>=0;p.querySelector('[data-a=w]').disabled=qo>=0;p.classList.toggle('einqo',qo>=0)};
  const draw=()=>{const k=RM?1:Math.min(1,el/S[i].d);sv.innerHTML=o.h?S[i].f(k,performance.now()/1000).replace(/>([^<]+)</g,(m,x)=>'>'+XNUMG(x)+'<')+(rsOn?RSB:''):S[i].f(k,performance.now()/1000);seg.forEach((s,j)=>s.style.width=(j<i?100:j>i?0:k*100)+'%')};
- const to=j=>{i=Math.max(0,Math.min(S.length-1,j));el=0;end=false;rsD=false;rsOn=false;kr=-1;if(o.h&&!RM){XFXR=-1;try{S[i].f(1,0)}catch(e){}kr=XFXR>=0?XFXR*.2:-1}cap.textContent=o.h?XNUMG(S[i].t):S[i].t;einU(cap);num.textContent=S[i].nn?S[i].nn+' · ':'';{const c=document.createElement('span');c.className='einnc';c.textContent=(i+1)+'\u202f/\u202f'+S.length;num.append(c)};say();btn();draw()};
+ const to=j=>{clearTimeout(qtm);qo=-1;i=Math.max(0,Math.min(S.length-1,j));el=0;end=false;rsD=false;rsOn=false;kr=-1;if(o.h&&!RM){XFXR=-1;try{S[i].f(1,0)}catch(e){}kr=XFXR>=0?XFXR*.2:-1}cap.textContent=o.h?XNUMG(S[i].t):S[i].t;einU(cap);num.textContent=S[i].nn?S[i].nn+' · ':'';{const c=document.createElement('span');c.className='einnc';c.textContent=(i+1)+'\u202f/\u202f'+S.length;num.append(c)};say();btn();draw()};
  const tick=ts=>{raf=0;if(!p.isConnected)return;if(!p.offsetParent){run=false;hush();btn();return}
   const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;
-  if(run){el+=dt;if(kr>=0&&!rsD&&el>=kr*S[i].d){el=kr*S[i].d;if(!(snd&&SPK&&speechSynthesis.speaking)){run=false;rsD=true;rsOn=true;btn();if(snd)try{const u=new SpeechSynthesisUtterance('Rechne selbst, dann tippe auf Weiter.');u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}}else if(el>=S[i].d&&!(snd&&SPK&&speechSynthesis.speaking)){if(i<S.length-1)to(i+1);else{el=S[i].d;run=false;end=true;btn()}}}
+  if(run){el+=dt;if(kr>=0&&!rsD&&el>=kr*S[i].d){el=kr*S[i].d;if(!(snd&&SPK&&speechSynthesis.speaking)){run=false;rsD=true;rsOn=true;btn();if(snd)try{const u=new SpeechSynthesisUtterance('Rechne selbst, dann tippe auf Weiter.');u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}}else if(el>=S[i].d&&!(snd&&SPK&&speechSynthesis.speaking)){if(i<S.length-1)nx();else{el=S[i].d;run=false;end=true;btn()}}}
   draw();if(run||!RM)loop()};
  const loop=()=>{if(!raf){raf=requestAnimationFrame(tick)}};
  p.querySelector('.einx').onclick=()=>{stop();if(o.x)o.x();else einShow(n)};
  p.querySelector('.einctl').onclick=e=>{const a=e.target.closest('button');if(!a)return;const c=a.dataset.a;last=0;
-  if(c==='v')to(i-(el<1.5?1:0));else if(c==='w'){if(i<S.length-1)to(i+1)}
-  else if(c==='p'){if(end){to(0);run=true}else{run=!run;if(run)rsOn=false;if(!run)hush();else if(snd&&!(SPK&&speechSynthesis.speaking))say()}}
+  if(c==='v')to(qo>=0?i:i-(el<1.5?1:0));else if(c==='w'){if(qo<0&&i<S.length-1)nx()}
+  else if(c==='p'){if(qo>=0)return;if(end){qa.clear();to(0);run=true}else{run=!run;if(run)rsOn=false;if(!run)hush();else if(snd&&!(SPK&&speechSynthesis.speaking))say()}}
   else if(c==='s'){snd=!snd;a.setAttribute('aria-pressed',snd);a.textContent=snd?'🔊 Ton an':'🔇 Ton aus';if(snd)say();else hush()}
   else if(c==='g'){const t=$('#svg');stop();einShow(n);if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});return}
   btn();loop()};
- function stop(){if(raf)cancelAnimationFrame(raf);raf=0;run=false;hush()}
+ function stop(){clearTimeout(qtm);if(raf)cancelAnimationFrame(raf);raf=0;run=false;hush()}
  to(o.i0||0);loop();return{stop}}
 /* Größen erklärt (v265): kurze Legende unter den Reglern, eingeklappt. Einträge [Zeichen, Name, Einheit, Erklärung]; Zeichen mit @ = Reglerschlüssel (Name und Einheit vom Regler), '#' = Zwischenüberschrift. Bisher nur Fach Energie. */
 const GRZ={
@@ -22357,6 +23362,19 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='pin')save()});
 .einsv{background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .einbar{display:flex;gap:4px;margin:8px 0 2px}.einbar i{flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden}.einbar b{display:block;height:100%;width:0;background:var(--acc)}
 .einc{min-height:4.2em;margin:6px 0 8px;font-weight:600;line-height:1.4}
+.einbar i.q{position:relative;overflow:visible}.einbar i.q::after{content:'?';position:absolute;left:-7px;top:-6px;width:14px;height:14px;border-radius:50%;background:var(--amber);color:#fff;font:800 10px/14px system-ui,sans-serif;text-align:center}
+.einqz{font-size:.85em;font-weight:700;color:var(--amber)}
+.einq{display:block;border:2px solid var(--amber);border-radius:12px;padding:8px 10px 10px;background:var(--card)}
+.einqh{display:block;font-size:13px;font-weight:800;color:var(--amber);letter-spacing:.02em}
+.einqf{display:block;margin:2px 0 8px;font-weight:700;text-align:left}
+.einqa{display:flex;flex-direction:column;gap:6px}
+.einqa button{font:inherit;font-size:.92em;font-weight:600;text-align:left;min-height:42px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.einqa button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.einqa button.no{border-color:var(--red);color:var(--mute);text-decoration:line-through}
+.einqa button:disabled{cursor:default;opacity:1}
+.einqr{display:block;margin-top:8px;font-size:.92em;text-align:left;hyphens:manual}.einqr.ok{color:var(--ok)}.einqr.no{color:var(--red)}.einqr.rv{color:var(--ink)}
+.einqw{display:block;font:inherit;font-weight:700;margin-top:8px;min-height:40px;padding:4px 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+.einqo .einctl [data-a=w]{opacity:.4}.einqo .einctl [data-a=p]{background:var(--card);color:var(--mute);border-color:var(--line)}
 .einctl{display:flex;flex-wrap:wrap;gap:8px}.einctl button{font:inherit;font-weight:600;min-width:44px;min-height:42px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #pvid,.hxv{margin-top:12px}#pvid .einp,.hxv .einp{margin:0}#pvid .einb,.hxv .einb{white-space:nowrap;max-width:100%;box-sizing:border-box;font-size:clamp(13px,3.9vw,16px);gap:8px;padding-right:14px}#pvid .einz,.hxv .einz{font-size:.88em}
 .einctl .einpp,.einctl .eingo{background:var(--acc);color:#fff;border-color:transparent}
