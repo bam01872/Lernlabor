@@ -15398,7 +15398,7 @@ function pvUpd(){const w=$('#pvid');if(!w)return;const c=PS.cur,nm=c&&(c.xp||c.n
  if(w.previousElementSibling!==ps)ps.after(w);if(w.dataset.k===key)return;if(PVP){PVP.stop();PVP=null}w.innerHTML='';w.hidden=!show;w.dataset.k=key;if(!show)return;
  const N=c.steps.length,S=A0.filter(x=>x.st<=c.i||last&&x.st>=99),i0=last?0:Math.max(0,S.findIndex(x=>x.st===c.i)),tot=S.slice(i0).reduce((a,x)=>a+x.d,0),mm=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
  const b=document.createElement('button');b.type='button';b.className='einb';b.innerHTML=`<span class="einpl" aria-hidden="true">▶</span><span aria-hidden="true">🎬</span> ${last?'Ganze Lösung als Video':N>1?'Nur Schritt '+(c.i+1)+' als Video':'Lösung als Video'} <span class="einz">${mm(tot)} min</span>`;w.appendChild(b);
- b.onclick=()=>{b.remove();PVP=einPlay(w,S,nm,{h:'Lösung erklärt',ev:c.ev,i0,x:()=>{PVP=null;w.dataset.k='';pvUpd()}})}}
+ b.onclick=()=>{b.remove();if(i0)S[i0]={...S[i0],_i0:1};PVP=einPlay(w,S,nm,{h:'Lösung erklärt',ev:c.ev,i0,x:()=>{PVP=null;w.dataset.k='';pvUpd()}})}}
 /* EXV-END */
 /* EXV-P1-START */
 /* Lösung als Video, Paket 1: Wärme, Ausdehnung und Gase (12 Aufgaben) */
@@ -19355,7 +19355,7 @@ function einPlay(w,S,n,o={}){const RM=matchMedia('(prefers-reduced-motion:reduce
   else if(c==='g'){const t=$('#svg');stop();einShow(n);if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});return}
   btn();loop()};
  function stop(){clearTimeout(qtm);if(raf)cancelAnimationFrame(raf);raf=0;run=false;hush()}
- to(o.i0||0);loop();return{stop}}
+ to(o.i0?Math.max(0,(z=>S.findIndex(x=>x.st===z))((S.find(x=>x._i0)||{}).st)):0);loop();return{stop}}
 /* Größen erklärt (v265): kurze Legende unter den Reglern, eingeklappt. Einträge [Zeichen, Name, Einheit, Erklärung]; Zeichen mit @ = Reglerschlüssel (Name und Einheit vom Regler), '#' = Zwischenüberschrift. Bisher nur Fach Energie. */
 const GRZ={
 'Kraftwerke im Überblick':[['@k','Kraftwerkstyp','','Wähle ein Kraftwerk, dann zeigen Bild und Tabelle seine Energiewandlungskette.'],['#','Im Rechenweg'],['η_ges','Gesamtwirkungsgrad','%','Anteil der eingesetzten Primärenergie, der am Ende als Strom herauskommt.'],['η₁, η₂, …','Teilwirkungsgrade','%','Wirkungsgrade der einzelnen Stufen der Kette, z. B. Kessel, Turbine, Generator.'],['P_zu','zugeführte Leistung','MW','Leistung, die als Brennstoff, Wind, Sonne oder Wasser in das Kraftwerk geht.'],['P_el','elektrische Leistung','MW','Leistung, die als Strom ins Netz geht.']],
@@ -22099,7 +22099,7 @@ const PLX={
  `R = x_max − x_min ist positiv und reicht vom kleinsten bis zum größten Messwert der Strichliste ✓.`,
  `T = OGW − UGW ist positiv und liegt in der Regel deutlich über der Spannweite R, sonst wären schon Teile außerhalb der Toleranz.`,
  `Anschaulich: Die Streubreite 6 · s = ${nf(6*v.sr)} mm nimmt ${Math.round(6*v.sr/v.T*100)} % der Toleranz T = ${nf(v.T)} mm ein. Bei c_m = 1,67 wären es 60 % ✓.`,
- `c_mk ist nie größer als c_m. Gleich groß sind beide nur, wenn x̄ genau in der Mitte der Toleranz liegt ✓.`],
+ `c_mk ist nie größer als c_m. Gleich groß sind beide nur, wenn der Mittelwert genau in der Mitte der Toleranz liegt ✓.`],
 'Verdünnen: pH-Wert von Säure und Lauge':v=>{const L=Math.round(Math.log10(v.f));return[
  `Bei einer starken Säure ist pH = −lg c. Jede Zehnerpotenz der Konzentration ist eine pH-Stufe: 0,1 mol/l → pH 1, 0,01 mol/l → pH 2 ✓.`,
  `Verdünnen macht die Konzentration kleiner: c₂ muss ${v.f}-mal kleiner sein als ${nf(v.c)} mol/l ✓.`,
