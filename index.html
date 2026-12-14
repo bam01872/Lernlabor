@@ -18688,6 +18688,9 @@ const EXQ={
 'Wandteppich an der Gardinenstange: Konsole, Dübel und Einbindetiefe':()=>[
  {at:3,f:'Welche Momentengleichung gilt um die Kippkante?',a:['F_Z · b = F · a','F_Z · a = F · b','F_Z = F'],r:0,h:'Die Last zieht mit dem langen Hebel a.',ok:'F_Z · b = F · a.'},
  {at:6,f:'Gefordert ist Sicherheit drei. Wie rechnest Du die nötige Haltekraft?',a:['3 · F_Z','F_Z / 3','F_Z + 3'],r:0,h:'Der Dübel muss dreimal so viel halten.',ok:'F_erf = 3 · F_Z.'}],
+'Stahlwerk: vom Erz zur Gießpfanne am Kran':()=>[
+ {at:5,f:'Der flüssige Stahl soll wärmer werden. Wie rechnest Du die Wärmemenge?',a:['Q = m · c · Δϑ','Q = m · c / Δϑ','Q = c · Δϑ'],r:0,h:'Mehr Masse und mehr Temperaturunterschied brauchen mehr Wärme.',ok:'Q = m · c · Δϑ.'},
+ {at:9,f:'Aus F_A · L = F · (L − a) + F_Br · L / 2: Wie bekommst Du F_A?',a:['Beide Seiten durch L teilen','Beide Seiten mit L malnehmen','L auf beiden Seiten abziehen'],r:0,h:'F_A ist mit L malgenommen. Was macht das rückgängig?',ok:'Durch L teilen.'}],
 'Betonieren im 3. Stock: Fahrmischer und Betonpumpe':()=>[
  {at:3,f:'Wie rechnest Du die Dichte der Betonmischung?',a:['ρ = m_ges / V_ges','Mittelwert der Dichten','ρ = V_ges / m_ges'],r:0,h:'Die Stoffe haben verschiedene Anteile.',ok:'Gesamtmasse durch Gesamtvolumen.'},
  {at:7,f:'Welchen Druck muss die Pumpe aufbringen?',a:['Schweredruck + Reibung in der Leitung','Nur den Schweredruck','Reibung minus Schweredruck'],r:0,h:'Hochdrücken und durch die lange Leitung schieben.',ok:'Höhe plus Reibung.'}],
@@ -18885,6 +18888,7 @@ function einPlay(w,S,n,o={}){const RM=matchMedia('(prefers-reduced-motion:reduce
  if(o.h&&XFE[n])S=S.map(x=>x.st===99?XFEW(x,XFE[n]):x);
  const QL=EXQ[n]?EXQ[n](o.ev||{}):[];S=S.map((x,j)=>{const q=QL.find(z=>z.at===j);return q?{...x,q,qn:QL.indexOf(q)+1,qt:QL.length}:x});
  if(o.h&&window.KZV)S=KZV(n,S);/* Mitmach-Fragen vor den Kästen zuordnen (Szenenindex ohne Kästen), Fortschrittsbalken danach aus dem fertigen S */
+ S=S.slice();for(let j=1;j<S.length;j++)if(S[j].q&&S[j-1]._kz){let k=j;while(k>0&&S[k-1]._kz)k--;const {q,qn,qt,...r}=S[j];S[k]={...S[k],q,qn,qt};S[j]=r}/* Frage vor die Kasten-Szenen ziehen, sonst verrät „Warum diese Formel?“ die Antwort */
  const p=document.createElement('div');p.className='panel einp';
  p.innerHTML=`<div class="einh"><b${o.h?' class="einnw"':''}><span aria-hidden="true">🎬</span> ${o.h||'Kurz erklärt: '+n}</b><span class="einn nofr"></span><button type="button" class="einx" aria-label="Schließen">✕</button></div><svg class="einsv" viewBox="0 0 480 270" role="img" aria-label="${o.h?o.h+': '+n:'Erklärbild zu '+n}"></svg><div class="einbar">${S.map(()=>'<i><b></b></i>').join('')}</div><p class="einc" aria-live="polite"></p><div class="einctl"><button type="button" data-a="v" aria-label="Zurück">⏮</button><button type="button" class="einpp" data-a="p">⏸ Pause</button><button type="button" data-a="w" aria-label="Weiter">⏭</button>${SPK?'<button type="button" data-a="s" aria-pressed="false">🔇 Ton aus</button>':''}<button type="button" class="eingo" data-a="g" hidden>Selbst ausprobieren ↓</button></div>`;
  w.appendChild(p);const sv=p.querySelector('.einsv'),cap=p.querySelector('.einc'),num=p.querySelector('.einn'),seg=[...p.querySelectorAll('.einbar b')],pp=p.querySelector('[data-a=p]'),go=p.querySelector('[data-a=g]');
