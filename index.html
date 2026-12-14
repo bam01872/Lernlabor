@@ -15683,9 +15683,31 @@ EXV['Heizungsrohr: Längenänderung durch Erwärmung']=v=>{const {L,a,b,al,dT,dl
  XS(99,9,`Merke: Längenänderung immer mit l₀ · α_L · ΔT. Kupfer dehnt sich stärker aus als Stahl, darum brauchen lange Kupferleitungen Dehnungsbögen.`,(k,t)=>XMRK(k,t,XHZR(v,1,{dl:0}),'Δl = l₀ · α_L · ΔT','Länge, Stoff und Erwärmung zählen'),'Merke')]};
 
 /* 2) Hydrauliköl im Behälter */
-const XOEL=(v,w,t,o={})=>{const top=70,lv=1,b=o.big?6*w:0;let h=`<rect x="${XF1(150-b)}" y="${XF1(top-b)}" width="${XF1(180+2*b)}" height="${XF1(150+b)}" fill="none" stroke="var(--mute)" stroke-dasharray="${o.big?'5 4':'0'}" stroke-width="${o.big?2:0}"/>`+XGEF(150,top,180,150,lv,'#d97706',{op:.45});
- if(o.ueber&&w>.1){const hh=10*w;h+=`<path d="M150 ${top}Q240 ${XF1(top-hh*2)} 330 ${top}Z" fill="#d97706" opacity=".55"/>`;for(let i=0;i<3;i++){const yy=top+((t*60+i*40)%140);h+=`<circle cx="${334+4}" cy="${XF1(yy)}" r="4" fill="#d97706"/>`}}
- return h+XFLAM(240,236,t,.8)+XT(240,150,`${v.V} l Öl`,'ein1','middle')+XT(240,176,'randvoll','ein2','middle')+XT(20,60,`ΔT = ${v.dT} K`,'ein1')};
+/* Räumlicher Behälter (Quader, Wände durchsichtig): Vorderseite x…x+w, Boden yb, Höhe H, Tiefe (dx,dy). lv = Füllhöhe in px.
+   o.c Farbe, o.op Deckkraft, o.lid geschlossener Deckel, o.mid SVG zwischen Inhalt und Vorderwand (Strahl, Werkstück), o.sw Kantenstärke */
+const X3T=(x,yb,w,H,dx,dy,lv,o={})=>{const F=XF1,yt=yb-H,c=o.c||'var(--flow)',op=o.op??.5,sw=o.sw??2.4,P=(...q)=>'M'+q.map(r=>F(r[0])+' '+F(r[1])).join('L')+'Z',
+ ed=`stroke="var(--ink)" stroke-width="${sw}" stroke-linejoin="round" fill="none"`,hid=`stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="5 4" fill="none"`;
+ let h=(o.shad===0?'':`<ellipse cx="${F(x+w/2+dx/2)}" cy="${F(yb+3)}" rx="${F(w*.6)}" ry="${F(Math.max(5,-dy*.3))}" fill="url(#g-shad)"/>`)+
+  `<path d="${P([x+dx,yt+dy],[x+w+dx,yt+dy],[x+w+dx,yb+dy],[x+dx,yb+dy])}" fill="var(--line)" opacity=".35"/>`+
+  `<path d="${P([x,yt],[x+dx,yt+dy],[x+dx,yb+dy],[x,yb])}" fill="var(--line)" opacity=".22"/>`+
+  `<path d="${P([x,yb],[x+dx,yb+dy],[x+w+dx,yb+dy],[x+w,yb])}" fill="var(--line)" opacity=".5"/>`+
+  `<path d="M${x} ${yb}L${F(x+dx)} ${F(yb+dy)}H${F(x+w+dx)}M${F(x+dx)} ${F(yb+dy)}V${F(yt+dy)}" ${hid}/>`;
+ if(lv>0){const yw=yb-Math.min(H,lv),sd=P([x+w,yw],[x+w+dx,yw+dy],[x+w+dx,yb+dy],[x+w,yb]),tp=P([x,yw],[x+dx,yw+dy],[x+w+dx,yw+dy],[x+w,yw]);
+  h+=`<rect x="${x}" y="${F(yw)}" width="${w}" height="${F(yb-yw)}" fill="${c}" opacity="${op}"/><rect x="${x}" y="${F(yw)}" width="${w}" height="${F(yb-yw)}" fill="url(#g-liqv)"/>`+
+   `<path d="${sd}" fill="${c}" opacity="${op}"/><path d="${sd}" fill="#000" opacity=".18"/>`+
+   `<path d="${tp}" fill="${c}" opacity="${F(op*.8)}"/><path d="${tp}" fill="url(#g-surf)"/><path d="${tp}" stroke="${c}" stroke-width="1.2" fill="none"/>`+
+   `<path d="M${x+1} ${F(yw)}H${x+w-1}" stroke="#fff" stroke-width="1.4" opacity=".5"/>`}
+ h+=(o.mid||'')+`<rect x="${x}" y="${yt}" width="${w}" height="${H}" fill="url(#g-glas)" opacity=".35"/><path d="${P([x+w,yt],[x+w+dx,yt+dy],[x+w+dx,yb+dy],[x+w,yb])}" fill="url(#g-glas)" opacity=".3"/>`+
+  (o.lid?`<path d="${P([x,yt],[x+dx,yt+dy],[x+w+dx,yt+dy],[x+w,yt])}" fill="var(--line)" opacity=".3"/>`:'');
+ return h+`<path d="M${x} ${yt}H${x+w}V${yb}H${x}Z" ${ed}/><path d="M${x+w} ${yt}L${F(x+w+dx)} ${F(yt+dy)}V${F(yb+dy)}L${x+w} ${yb}M${x} ${yt}L${F(x+dx)} ${F(yt+dy)}H${F(x+w+dx)}" ${ed}/>`};
+/* Füllstandsmarke rund um Vorder- und Seitenfläche */
+const X3M=(x,w,dx,dy,y,c='var(--mute)',sw=1.6)=>`<path d="M${x-8} ${XF1(y)}H${x+w}L${XF1(x+w+dx)} ${XF1(y+dy)}" stroke="${c}" stroke-width="${sw}" stroke-dasharray="6 4" fill="none"/>`;
+const XOEL=(v,w,t,o={})=>{const x=140,yb=220,W=180,H=146,dx=46,dy=-32,yt=yb-H,b=o.big?7*w:0;let h='';
+ if(o.big)h+=`<path d="M${XF1(x-b)} ${XF1(yt-b)}H${XF1(x+W+b)}V${XF1(yb+b*.3)}H${XF1(x-b)}ZM${XF1(x+W+b)} ${XF1(yt-b)}l${dx} ${dy}V${XF1(yb+b*.3+dy)}l${-dx} ${-dy}M${XF1(x-b)} ${XF1(yt-b)}l${dx} ${dy}H${XF1(x+W+b+dx)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/>`;
+ let mid='';if(o.ueber&&w>.1){const hh=9*w;mid=`<path d="M${x} ${yt}Q${XF1(x+W/2+dx/2)} ${XF1(yt+dy/2-hh*2.4)} ${x+W+dx} ${yt+dy}L${x+W} ${yt}Z" fill="#d97706" opacity=".6"/>`}
+ h+=X3T(x,yb,W,H,dx,dy,H,{c:'#d97706',op:.55,mid});
+ if(o.ueber&&w>.1){for(let i=0;i<3;i++){const q=((t*.5+i/3)%1),yy=yt+dy*.5+q*(H+6);h+=`<circle cx="${XF1(x+W+dx*.5+3)}" cy="${XF1(yy-dy*.5*q)}" r="4" fill="#d97706"/>`}h+=`<path d="M${x+W} ${yt}l${dx*.5} ${dy*.5}" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>`}
+ return h+XFLAM(x+W/2+10,yb+16,t,.8)+XT(x+W/2,150,`${v.V} l Öl`,'ein1','middle')+XT(x+W/2,176,'randvoll','ein2','middle')+XT(20,60,`ΔT = ${v.dT} K`,'ein1')};
 EXV['Hydrauliköl im Behälter: Überlauf bei Erwärmung']=v=>{const {V,dT,dB,dF}=v;return[
  XS(0,11,`Der Stahlbehälter ist randvoll mit ${V} l Öl. Beim Erwärmen dehnen sich beide aus, der Behälter und das Öl. Weil das Öl stärker wächst, läuft etwas über.`,(k,t)=>XOEL(v,EINQ(k/.8),t,{ueber:1}),'Aufgabe'),
  XS(0,11,`Schritt 1: Der Behälter wird in alle drei Richtungen größer. Für das Volumen eines Festkörpers gilt darum α_V ≈ 3 · α_L.`,(k,t)=>XOEL(v,EINQ(k/.7),t,{big:1})+XTG(240,36,'α_V ≈ 3 · α_L','middle','ein1')),
@@ -15759,7 +15781,10 @@ EXV['Abschrecken im Wasserbad: Mischungstemperatur']=v=>{const {ms,t1,mw,t2,tm,Q
  XS(99,9,`Merke: Abgegebene Wärme ist gleich aufgenommener Wärme. Die Mischungstemperatur liegt immer zwischen den Ausgangstemperaturen und nahe beim Körper mit dem größeren m · c.`,(k,t)=>XMRK(k,t,XMISCH(v,1),'Q_ab = Q_auf','ϑ_m liegt beim größeren m · c'),'Merke')]};
 
 /* 8) Kühlmittelgemisch */
-const XKMG=(v,w)=>{const a=1-w;return XGEF(40,110,90,110,.7*a+.02,'var(--flow)')+XGEF(150,110,90,110,.7*a+.02,'var(--ok)')+XGEF(300,80,140,150,.85*w+.02,'#0d9488')+XT(85,250,`${v.V1} l Wasser`,'ein2','middle')+XT(195,250,`${v.V2} l Glykol`,'ein2','middle')+XT(370,262,'Gemisch','ein2','middle')+XAR(250,150,40,0,'var(--ink)')};
+const XKMG=(v,w)=>{const a=1-w,H1=110,H3=150,mx=v.V1+v.V2,f1=v.V1/mx,f2=v.V2/mx;let h=X3T(30,220,86,H1,16,-11,(.7*a+.02)*H1,{c:'var(--flow)'})+X3T(136,220,86,H1,16,-11,(.7*a+.02)*H1,{c:'var(--ok)'});
+ const pour=w>.04&&w<.96?`<path d="M${XF1(318)} ${XF1(230-H3)}V${XF1(230-(.85*w+.02)*H3)}" stroke="#0d9488" stroke-width="6" stroke-linecap="round" opacity=".7"/>`:'';
+ h+=X3T(304,230,130,H3,22,-15,(.85*w+.02)*H3,{c:'#0d9488',mid:pour});
+ return h+XT(81,250,`${v.V1} l Wasser`,'ein2','middle')+XT(187,250,`${v.V2} l Glykol`,'ein2','middle')+XT(380,262,'Gemisch','ein2','middle')+XAR(248,150,42,0,'var(--ink)')};
 EXV['Kühlmittelgemisch: Dichte und Masse']=v=>{const {V1,V2,r2,m,V,rm}=v;return[
  XS(0,10,`Für das Kühlmittel werden Wasser und Glykol gemischt. Gesucht ist die Dichte des Gemischs. Dafür brauchst Du die Gesamtmasse und das Gesamtvolumen.`,k=>XKMG(v,EINQ(k/.8)),'Aufgabe'),
  XS(0,9,`Schritt 1: m = ρ · V. Wasser hat 1000 kg/m³, das sind genau 1 kg pro Liter.`,k=>XFX(k,[['m = ρ · V','h'],[`m_W = 1 kg/l · ${V1} l`,'m'],[`m_W = ${V1} kg`,'r']],['1000 kg/m³ = 1 kg/l'])),
@@ -16127,8 +16152,9 @@ EXV['Förderband für Schüttgut: Volumenstrom und Masse']=z=>{const {v,A,f,rho,
  XS(99,9,`Merke: Volumenstrom ist Geschwindigkeit mal Querschnitt, Massenstrom Dichte mal Volumenstrom. Auf die Einheiten achten: mm² in m², Sekunden in Stunden.`,(k,t)=>XMRK(k,t,XMUL(z,1,t),'ṁ = ρ · v · A','m²: durch 1 000 000, h: mal 3600'),'Merke')]};
 
 /* 10) Hochbehälter befüllen */
-const XHOCH=(z,k,t,o={})=>{let h=XBODEN(20,460,240)+`<rect x="320" y="30" width="120" height="70" fill="none" stroke="var(--ink)" stroke-width="2.5"/><rect x="323" y="${XF3(98-50*(.3+.5*((t*.1)%1)))}" width="114" height="${XF3(50*(.3+.5*((t*.1)%1)))}" fill="var(--flow)" opacity=".45"/><path d="M380 100V240" stroke="var(--ink)" stroke-width="2"/>`;
- h+=`<path d="M110 210H200V50H330" fill="none" stroke="var(--flow)" stroke-width="10" opacity=".55"/><circle cx="90" cy="210" r="24" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><rect x="30" y="196" width="40" height="28" fill="var(--mute)" fill-opacity=".5" stroke="var(--ink)" stroke-width="2"/>`+XT(50,186,'M','ein2','middle')+XT(90,215,'P','ein2','middle');
+const XHOCH=(z,k,t,o={})=>{const x=320,yb=112,W=104,H=72,dx=30,dy=-20,lv=(.25+.55*EINQ(k/.9))*H,ys=yb-lv+dy/2,jet=`<path d="M${x+2} 60Q${x+16} 60 ${x+20} ${XF1(Math.max(64,ys))}" stroke="var(--flow)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".75"/><path d="M${x+2} 60Q${x+16} 60 ${x+20} ${XF1(Math.max(64,ys))}" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 8" stroke-dashoffset="${XF1(-t*50%13)}" fill="none" opacity=".6"/>`;
+ let h=XBODEN(20,460,240)+`<path d="M${x+8} ${yb}V240M${x+W-8} ${yb}V240M${x+W+dx-8} ${yb+dy}V232" stroke="var(--ink)" stroke-width="3"/>`+X3T(x,yb,W,H,dx,dy,lv,{lid:1,mid:jet,shad:0});
+ h+=`<path d="M110 210H200V60H${x}" fill="none" stroke="var(--ink)" stroke-width="12" stroke-linejoin="round"/><path d="M110 210H200V60H${x}" fill="none" stroke="var(--flow)" stroke-width="7" stroke-linejoin="round" opacity=".8"/><path d="M110 210H200V60H${x}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 9" stroke-dashoffset="${XF1(-t*50%14)}" opacity=".6"/><circle cx="90" cy="210" r="24" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><rect x="30" y="196" width="40" height="28" fill="var(--mute)" fill-opacity=".5" stroke="var(--ink)" stroke-width="2"/>`+XT(50,186,'M','ein2','middle')+XT(90,215,'P','ein2','middle');
  h+=`<path d="M250 60V210" stroke="var(--mute)" stroke-width="1.6" stroke-dasharray="4 3"/>`+XT(258,140,`H = ${z.H} m`,'ein1');
  if(o.k){const L=[['elektrisch',z.Pe],['an der Pumpenwelle',z.Pw],['im Wasser (Hub)',z.Ph]];h=XHBAR(k,L.map(([l,v],i)=>[l,v,`${nf(v)} W`,['var(--red)','#d97706','var(--flow)'][i]]),z.Pe,70,70,260,20)}
  return h+(o.k?'':XT(20,40,`Q = ${z.Q} l/s, η_P = ${z.eP} %, η_M = ${z.eM} %`,'ein2'))};
@@ -17105,14 +17131,16 @@ EXV['Werkzeug fällt vom Gerüst: freier Fall']=z=>{const {h,m,t,v,E,H,h2}=z;ret
  XS(99,9,`Merke: Beim freien Fall ist die Fallzeit unabhängig von der Masse. Lageenergie wird zu Bewegungsenergie.`,(k,tt)=>XMRK(k,tt,XGER(z,.55),'t = √(2 · h / g)','v = g · t,  m · g · h = ½ · m · v²'),'Merke')]};
 
 /* 3) Kreiselpumpe an der Sole */
-const XKP=(z,t,o={})=>{let h=`<path d="M40 180V235H200V180" fill="none" stroke="var(--ink)" stroke-width="2.5"/><rect x="43" y="196" width="154" height="36" fill="var(--flow)" opacity=".35"/>`;
- h+=`<path d="M150 215H252M270 197V72H340" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/><circle cx="270" cy="215" r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><path d="M262 205L280 215L262 225" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+const XKP=(z,t,o={})=>{const f=o.v?1:o.f||0,l1=36-12*f,l2=17+14*f,ys=120-l2-8;
+ let h=X3T(40,235,160,56,24,-16,l1,{c:'var(--flow)',op:.45});
+ const jet=f<1&&t!=null?`<path d="M336 72Q350 72 352 ${ys}" stroke="var(--flow)" stroke-width="6" fill="none" stroke-linecap="round" opacity=".75"/>`:'';
+ h+=`<path d="M150 215H252M270 197V72H330" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linejoin="round"/><circle cx="270" cy="215" r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><path d="M262 205L280 215L262 225" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
  h+=`<rect x="300" y="200" width="44" height="30" rx="4" fill="var(--mute)" fill-opacity=".4" stroke="var(--ink)" stroke-width="2"/><path d="M288 215H300" stroke="var(--ink)" stroke-width="4"/>`+XT(322,221,'M','ein2','middle');
- h+=`<path d="M340 50V120H440V50" fill="none" stroke="var(--ink)" stroke-width="2.5"/><rect x="343" y="${o.v?88:100}" width="94" height="${o.v?29:17}" fill="var(--flow)" opacity=".35"/>`+XVD11(460,72,196,'','end')+XT(452,170,`h = ${de(z.h)} m`,'ein2','end');
- if(t!=null)h+=XFLOW([[150,215],[252,215]],t,4)+XFLOW([[270,197],[270,72],[340,72]],t,7);
- h+=XT(20,40,`400 V, ${z.I} A, cos φ = ${de(z.cp)}`,'ein2');return h};
+ h+=X3T(330,120,90,66,24,-16,l2,{c:'var(--flow)',op:.45,mid:jet,shad:0})+XVD11(460,72,196,'','end')+XT(452,170,`h = ${de(z.h)} m`,'ein2','end');
+ if(t!=null)h+=XFLOW([[150,215],[252,215]],t,4)+XFLOW([[270,197],[270,72],[330,72]],t,7);
+ h+=XT(20,40,`400 V, ${z.I} A, cos φ = ${de(z.cp)}`,'ein2');return h};
 EXV['Kreiselpumpe an der Sole: Leistung und Fördervolumen']=z=>{const {I,cp,lo,ep,h,t,rho,Pm,eg,Pa,m,V}=z,eM=1-lo/100;return[
- XS(0,11,`Eine Kreiselpumpe fördert ${t} Sekunden lang Salzlösung ${de(h)} Meter nach oben. Der Drehstrommotor nimmt ${I} Ampere auf.`,(k,tt)=>XKP(z,tt),'Aufgabe'),
+ XS(0,11,`Eine Kreiselpumpe fördert ${t} Sekunden lang Salzlösung ${de(h)} Meter nach oben. Der Drehstrommotor nimmt ${I} Ampere auf.`,(k,tt)=>XKP(z,tt,{f:EINQ(k/.9)}),'Aufgabe'),
  XS(0,9,`Schritt 1: Leistung im Drehstromnetz ist Wurzel 3 mal Spannung mal Strom mal cos φ.`,k=>XFX(k,[['P = √3 · U · I · cos φ','h'],[`P = √3 · 400 V · ${I} A · ${de(cp)}`,'m'],[`P = ${nf6(Pm)} W`,'r']])),
  XS(1,9,`Schritt 2: Die Energie geht durch zwei Stationen. Motor und Pumpe verlieren jeweils einen Teil.`,k=>XKET(k,['Netz','Motor','Pumpe','Sole'],[`${nf6(Pm)} W`,`η_M = ${nf6(eM)}`,`η_P = ${de(ep)}`])),
  XS(1,10,`${lo} Prozent Motorverlust heißt Motorwirkungsgrad ${nf6(eM)}. Wirkungsgrade in einer Kette werden multipliziert.`,k=>XFX(k,[[`η_M = 1 − ${lo} % = ${nf6(eM)}`,'m'],['η_ges = η_M · η_P','h'],[`η_ges = ${nf6(eM)} · ${de(ep)}`,'m'],[`η_ges = ${nf6(eg)}`,'r']])),
@@ -17120,7 +17148,7 @@ EXV['Kreiselpumpe an der Sole: Leistung und Fördervolumen']=z=>{const {I,cp,lo,
  XS(3,11,`Schritt 4: Die Pumparbeit P mal t wird ganz zur Hubarbeit m · g · h. Nach m umstellen.`,k=>XFX(k,[['P · t = m · g · h | : (g · h)','m'],['m = P · t / (g · h)','h'],[`m = ${nf6(Pa)} W · ${t} s / (9,81 m/s² · ${de(h)} m)`,'m'],[`m = ${nf6(m)} kg`,'r']],['1 W · s = 1 J = 1 kg · m²/s²'])),
  XS(4,8,`Schritt 5: Volumen ist Masse durch Dichte. Kilogramm durch Kilogramm pro Kubikdezimeter ergibt Kubikdezimeter.`,k=>XFX(k,[['V = m / ρ','h'],[`V = ${nf6(m)} kg / ${de(rho)} kg/dm³`,'m'],[`V = ${nf6(V)} dm³`,'r']])),
  XS(4,6,`So viel Sole ist in ${t} Sekunden oben angekommen.`,(k,tt)=>XKP(z,tt,{v:1})+XT(390,145,`${nf6(V)} dm³`,'ein1','middle'),'Ergebnis'),
- XS(99,9,`Merke: Drehstromleistung mit Wurzel 3. Wirkungsgrade multiplizieren. Pumparbeit gleich Hubarbeit.`,(k,tt)=>XMRK(k,tt,XKP(z,tt),'m = P · t / (g · h)','P = √3 · U · I · cos φ'),'Merke')]};
+ XS(99,9,`Merke: Drehstromleistung mit Wurzel 3. Wirkungsgrade multiplizieren. Pumparbeit gleich Hubarbeit.`,(k,tt)=>XMRK(k,tt,XKP(z,tt,{v:1}),'m = P · t / (g · h)','P = √3 · U · I · cos φ'),'Merke')]};
 
 /* 4) Lkw-Stempelhebebühne */
 const XLHB=(z,q,o={})=>{const yp=XN11(150-70*q);let h=`<path d="M20 150H110V245H370V150H460" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
@@ -18345,10 +18373,11 @@ HXV.k13d=z=>{const {V,t1,t2,dT,Q,E}=z;return[
  XS(99,8,`Merke: Q gleich m mal c mal ΔT. Eine Kilowattstunde sind 3600 Kilojoule.`,(k,t)=>XMRK(k,t,HGIV(150,120,[`${V} l`,`ΔT = ${dT} K`]),'Q = m · c · ΔT','1 kWh = 3600 kJ'),'Merke')]};
 
 /* Hydrauliktank mit steigendem Ölspiegel und Luftraum */
-const HTANK=(k=1)=>{const y=150-30*Math.min(1,k*1.3);return`<rect x="${110}" y="${y.toFixed(1)}" width="260" height="${(230-y).toFixed(1)}" fill="var(--amber)" fill-opacity=".45"/><path d="M110 150H370" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 5"/>`+
- `<rect x="110" y="70" width="260" height="160" fill="none" stroke="var(--ink)" stroke-width="3"/>`+XT(240,200,'Öl','ein1','middle')+XT(240,100,'Luftraum','ein2','middle')+XT(380,156,'kalt','ein2','start')+(k>.5?XT(380,(y+6).toFixed(1),'warm','ein2','start'):'')};
+const HTANK=(k=1)=>{const x=104,yb=244,W=236,H=164,dx=44,dy=-26,y0=yb-80,y=y0-26*Math.min(1,k*1.3);
+ return X3T(x,yb,W,H,dx,dy,yb-y,{c:'var(--amber)',op:.5,lid:1})+X3M(x,W,dx,dy,y0,'var(--ink)',2)+XT(x+W/2,212,'Öl','ein1','middle')+XT(x+W/2,104,'Luftraum','ein2','middle')+
+ XT(x+W+dx+8,XF1(y0+dy+6),'kalt','ein2','start')+(k>.5?XT(x+W+dx+8,XF1(y+dy+6),'warm','ein2','start'):'')};
 HXV.k13e=z=>{const {V,t1,t2,dT,dV}=z;return[
- XS(0,9,`Das Öl in einem Hydrauliktank erwärmt sich im Betrieb und braucht mehr Platz.`,k=>HTANK(0)+HGIV(40,40,[`${V} l Öl, ${t1} °C → ${t2} °C`]),'Aufgabe'),
+ XS(0,9,`Das Öl in einem Hydrauliktank erwärmt sich im Betrieb und braucht mehr Platz.`,k=>HTANK(0)+HGIV(20,30,[`${V} l Öl, ${t1} °C → ${t2} °C`]),'Aufgabe'),
  XS(0,7,`Schritt 1: Temperaturunterschied in Kelvin.`,k=>XFX(k,[['ΔT = ϑ₂ − ϑ₁','h'],[`ΔT = ${t2} °C − ${t1} °C = ${dT} K`,'r']])),
  XS(1,10,`Schritt 2: Volumen mal Volumenausdehnungskoeffizient mal Temperaturunterschied.`,k=>XFX(k,[['ΔV = V₀ · α_V · ΔT','h'],[`ΔV = ${V} l · 0,0007 1/K · ${dT} K`,'m'],[`ΔV = ${hh(dV,1)} l`,'r']])),
  XS(2,9,`Deshalb braucht der Tank Luftraum über dem Ölspiegel.`,k=>HTANK(k),'Schritt 2'),
