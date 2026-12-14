@@ -32,6 +32,8 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
   {await p.evaluate(()=>location.hash='muendlich');await p.waitForTimeout(300);await p.evaluate(()=>location.hash='pruefung');await p.waitForTimeout(300);
    await p.evaluate(()=>{const e=document.querySelector('button.exr');e&&e.click()});await p.waitForTimeout(300);
    const k=await p.evaluate(()=>[...document.querySelectorAll('.rdb')].filter(e=>e.offsetParent&&!e.closest('#erk,#psol')).length);if(k>1)bad(vp.width+'px: Vorlesen doppelt ('+k+'×) nach Mündlich')}
+  // v383: Doppelbruch „(b / 2) / l“ nicht in lose Klammern zerlegen
+  {const r=await p.evaluate(()=>{const o=[];for(const x of ['cos α = (b / 2) / l = 1','F_b = (F_G / 2) / sin 30° = 1','tan α = f / (L / 2) = 1']){const d=document.createElement('p');d.textContent=x;document.body.append(d);fracTxt(d.firstChild);const bad=[...d.querySelectorAll('.fn,.fd')].some(e=>/^[()]|[()]$/.test(e.textContent.replace(/^\((.*)\)$/,'$1'))&&!e.querySelector('.rp'));if(bad||!d.querySelector('.fr .fr'))o.push(x);d.remove()}return o});if(r.length)bad(vp.width+'px: Doppelbruch zerlegt: '+r.join(' | '))}
   // v303: Tutorial unter Ich, 7 Kapitel, Mini-Simulation mit Auftrag
   {errs.length=0;await p.evaluate(()=>location.hash='tutorial/4');await p.waitForTimeout(300);const r=await p.evaluate(()=>{const n=document.querySelectorAll('#tut .tunav button').length,u=document.querySelector('#tut [data-v="U"]');if(!u)return{n};u.value=24;u.dispatchEvent(new Event('input'));return{n,ok:!!document.querySelector('#tut .tuauf.ok'),vis:!document.querySelector('#tut').hidden}});
    if(r.n!==7||!r.ok||!r.vis)bad(vp.width+'px: Tutorial '+JSON.stringify(r));if(errs.length)bad(vp.width+'px #tutorial: '+errs[0])}

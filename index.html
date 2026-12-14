@@ -22913,12 +22913,14 @@ const rootTxt=t=>{const pa=t.parentNode,v=t.nodeValue;if(!pa||!RCH.test(v)||SUBS
 const frL=(v,e,lo)=>{let j=e-1,d=0;for(;j>=lo;j--){const c=v[j];if(c===')')d++;else if(c==='('){if(!d)break;d--}else if(c===' '&&!d)break}return j+1};
 const frR=(v,s)=>{let j=s,d=0;for(;j<v.length;j++){const c=v[j];if(c==='(')d++;else if(c===')'){if(!d)break;d--}else if(!d&&(c===' '||((c===','||c===';')&&(v[j+1]===' '||j+1===v.length))))break}while(j>s&&/[.:]/.test(v[j-1])&&!/\d/.test(v[j]||''))j--;return j};
 const frWrap=x=>{if(x[0]==='('&&x.endsWith(')')){let d=0;for(let k=0;k<x.length;k++){if(x[k]==='(')d++;else if(x[k]===')'&&--d===0&&k<x.length-1)return null}return x.slice(1,-1)}return null};
+// v383: „(b / 2) / l“ – steht ein „ / “ in einer Klammer, die selbst Zähler oder Nenner eines äußeren „ / “ ist, zuerst den äußeren Bruch bilden (Doppelbruch statt loser Klammern)
+const frIn=(v,k)=>{let d=0,o=-1;for(let j=k-1;j>=0;j--){const c=v[j];if(c===')')d++;else if(c==='('){if(!d){o=j;break}d--}}if(o<0)return false;d=0;let c=-1;for(let j=k+3;j<v.length;j++){const x=v[j];if(x==='(')d++;else if(x===')'){if(!d){c=j;break}d--}}if(c<0)return false;return v.slice(c+1,c+4)===' / '||v.slice(o-3,o)===' / '};
 const fracTxt=t=>{const pa=t.parentNode,v=t.nodeValue;if(!pa||!v.includes(' / ')||pa.namespaceURI===SVGNS||SUBSKIP.test(pa.nodeName.toUpperCase())||(pa.closest&&pa.closest('.fh,.rp,.rs,.sx,.nofr')))return[t];
  if(!v.includes('=')&&!t.__eq&&!(pa.closest&&pa.closest('.rd,.fn,.fd,.einc,.fml')))return[t];
  const f=document.createDocumentFragment(),out=[];let last=0,k=v.indexOf(' / '),hit=false;
  const txt=(x,to)=>{if(x){const n=document.createTextNode(x);(to||f).appendChild(n);out.push(n)}};
  const part=(c,x)=>{const s=document.createElement('span');s.className=c;const w=frWrap(x);if(w!=null){const a=document.createElement('span');a.className='rp';a.textContent='(';s.appendChild(a);txt(w,s);const b=document.createElement('span');b.className='rp';b.textContent=')';s.appendChild(b)}else txt(x,s);return s};
- while(k>=0){let s=frL(v,k,last);while(s-3>=last&&v.slice(s-3,s)===' · '){const s2=frL(v,s-3,last);if(s2>=s-3)break;s=s2}const e=frR(v,k+3);
+ while(k>=0){if(frIn(v,k)){k=v.indexOf(' / ',k+3);continue}let s=frL(v,k,last);while(s-3>=last&&v.slice(s-3,s)===' · '){const s2=frL(v,s-3,last);if(s2>=s-3)break;s=s2}const e=frR(v,k+3);
   if(s<k&&e>k+3){hit=true;txt(v.slice(last,s));const fr=document.createElement('span');fr.className='fr';fr.appendChild(part('fn',v.slice(s,k)));const h=document.createElement('span');h.className='fh';h.textContent=' / ';fr.appendChild(h);fr.appendChild(part('fd',v.slice(k+3,e)));f.appendChild(fr);last=e;k=v.indexOf(' / ',e)}
   else k=v.indexOf(' / ',k+3)}
  if(!hit)return[t];txt(v.slice(last));pa.replaceChild(f,t);return out.flatMap(n=>n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.fn,.fd')&&n.nodeValue.includes(' / ')?fracTxt(n):[n])};
