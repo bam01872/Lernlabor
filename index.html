@@ -19390,6 +19390,196 @@ const st=document.createElement('style');st.textContent=`.bwa{display:block;marg
 @media(max-width:420px){.gfr{grid-template-columns:1fr;gap:0}.gfl{font-size:.78em;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}}`;document.head.append(st);
 })();
 /*KAESTEN-ENDE*/
+/*TR-START*/
+/* Kasten „🧮 Im Taschenrechner“ im Lösungsweg (Markus 14.12.2026): wird aus der Rechenzeile erzeugt (passt zu Zufallswerten).
+   Nur bei kniffligen Eingaben (sin/cos/tan, tan⁻¹, Wurzel, Hochzahl, Bruch mit Klammer, Zehnerpotenz, Einheiten umrechnen); eingeklappt.
+   Ein Kasten erscheint nur, wenn die Eingabe genau das Ergebnis der Zeile liefert. TRLW(lines) ersetzt lines.map(UMF).join(''). */
+const TRLW=(()=>{
+const SUP={'⁰':0,'¹':1,'²':2,'³':3,'⁴':4,'⁵':5,'⁶':6,'⁷':7,'⁸':8,'⁹':9},TOS=n=>String(n).replace(/-/,'⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const de=v=>String(v).replace('.',',');
+const num=s=>parseFloat(String(s).replace(/[  ]/g,'').replace(',','.'));
+/* ---------- Parser: Rechenzeile → Baum ---------- */
+function parse(str){const s=String(str).replace(/[  ]/g,' ');let p=0;const fail=()=>{throw 0};
+ const ws=()=>{while(s[p]===' ')p++},peek=()=>{ws();return s[p]};
+ const unit=()=>{const m=/^\s*(?:%|°C|1\/[A-Za-zµΩ]+|[A-Za-zµΩ€]+(?:[²³])?(?:·[A-Za-zµΩ]+[²³]?)?(?:\/(?:\([A-Za-zµΩ·\/²³ ]*\)|[A-Za-zµΩ€]+[²³]?))?)/.exec(s.slice(p));if(m&&!/^\s*(sin|cos|tan|arc|π|√)/.test(m[0]))p+=m[0].length};
+ function number(){const m=/^\d{1,3}(?: \d{3})+(?:,\d+)?|^\d+(?:,\d+)?/.exec(s.slice(p));if(!m)fail();p+=m[0].length;const t=m[0].replace(/ /g,'');let n={t:'n',s:t,v:num(t)};
+  const q=/^\s*·\s*10([⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/.exec(s.slice(p));if(q){let e=0,neg=false;for(const ch of q[1]){if(ch==='⁻')neg=true;else e=e*10+SUP[ch]}p+=q[0].length;n={t:'sci',m:n,e:neg?-e:e}}
+  return n}
+ function post(n){for(;;){const c=s[p];if(c==='²'||c==='³'){p++;n={t:'pw',a:n,e:c==='²'?2:3}}else if(c==='^'){p++;n={t:'pw',a:n,e:prim0()}}else break}return n}
+ function prim0(){const c=peek();if(c==='('){p++;const v=expr();if(peek()!==')')fail();p++;return v}if(/\d/.test(c))return number();fail()}
+ function prim(){const c=peek();
+  if(c==='('){p++;const v=expr();if(peek()!==')')fail();p++;const r=post(v);unit();return r}
+  if(c==='√'){p++;const a=peek()==='('?prim0():post(number());const r={t:'sq',a};unit();return r}
+  if(c==='π'){p++;return post({t:'pi'})}
+  if(c==='½'){p++;return {t:'half'}}
+  const f=/^(arcsin|arccos|arctan|sin|cos|tan)(⁻¹)?\s*/.exec(s.slice(p));
+  if(f){p+=f[0].length;const inv=!!f[2]||f[1].startsWith('arc'),fn=f[1].replace('arc','');let a;if(s[p]==='('){p++;a=expr();if(peek()!==')')fail();p++}else a=number();let deg=false;if(s[p]==='°'){p++;deg=true}unit();return post({t:'f',f:fn,inv,a,deg})}
+  if(/\d/.test(c)){const n=post(number());if(s[p]==='°'){p++;n.deg=true}unit();return n}
+  fail()}
+ function unary(){const c=peek();if(c==='-'||c==='−'||c==='–'){p++;return {t:'neg',a:unary()}}return prim()}
+ function term(){let v=unary();for(;;){const c=peek();if(c==='·'||c==='×'||c==='*'){p++;v={t:'b',o:'*',a:v,b:unary()}}else if(c==='/'||c==='÷'){p++;v={t:'b',o:'/',a:v,b:unary()}}else break}return v}
+ function expr(){let v=term();for(;;){const c=peek();if(c==='+'){p++;v={t:'b',o:'+',a:v,b:term()}}else if(c==='-'||c==='−'||c==='–'){p++;v={t:'b',o:'-',a:v,b:term()}}else break}return v}
+ try{const v=expr();ws();return p<s.length?null:v}catch(e){return null}}
+/* ---------- Auswerten ---------- */
+const R2D=180/Math.PI;
+function val(n,rad){switch(n.t){case'n':return n.v;case'sci':return n.m.v*Math.pow(10,n.e);case'pi':return Math.PI;case'half':return .5;case'neg':return -val(n.a,rad);
+ case'pw':return Math.pow(val(n.a,rad),typeof n.e==='number'?n.e:val(n.e,rad));case'sq':return Math.sqrt(val(n.a,rad));
+ case'f':{const x=val(n.a,rad);if(n.inv){const r={sin:Math.asin,cos:Math.acos,tan:Math.atan}[n.f](x);return rad?r:r*R2D}return Math[n.f](rad?x:x/R2D)}
+ case'b':{const a=val(n.a,rad),b=val(n.b,rad);return n.o==='+'?a+b:n.o==='-'?a-b:n.o==='*'?a*b:a/b}}return NaN}
+/* ---------- Eine Zeile (Taschenrechner, ÷ ×) ---------- */
+const isB=(n,o)=>n.t==='b'&&(!o||o.includes(n.o));
+function lin(n,o={}){const L=x=>lin(x,o),W=x=>'('+L(x)+')';switch(n.t){
+ case'n':return n.s;case'sci':return n.m.s+'×10'+TOS(n.e);case'pi':return'π';case'half':return'0,5';case'neg':return'−'+(isB(n.a)?W(n.a):L(n.a));
+ case'pw':{const b=['n','pi','f','sq'].includes(n.a.t)?L(n.a):W(n.a);return b+(n.e===2?'²':n.e===3?'³':'^('+L(n.e)+')')}
+ case'sq':return'√('+L(n.a)+')';case'f':return n.f+(n.inv?'⁻¹':'')+'('+L(n.a)+')';
+ case'b':{const a=n.o==='/'&&o.numNo===n?L(n.a):(n.o==='*'||n.o==='/')&&isB(n.a,'+-')?W(n.a):L(n.a);
+  let b=n.b.t==='neg'?W(n.b):L(n.b);if(n.o==='/'){if(isB(n.b)&&o.denNo!==n)b=W(n.b)}else if(n.o==='*'){if(isB(n.b,'+-'))b=W(n.b)}else if(n.o==='-'&&isB(n.b,'+-'))b=W(n.b);
+  if(n.o==='/'&&isB(n.a,'+-')&&o.numNo!==n)return W(n.a)+'÷'+b;
+  return a+{'+':'+','-':'−','*':'×','/':'÷'}[n.o]+b}}return'?'}
+/* ---------- Anzeige mit Bruchstrich (Natural Display) ---------- */
+const FR=(a,b)=>`<span class="trfr"><span>${a}</span><span>${b}</span></span>`,RT=x=>`<span class="trsq"><svg viewBox="0 0 12 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 25 L3 23 L6.5 38.5 L11.6 0.75 L12 0.75" vector-effect="non-scaling-stroke"/></svg><span>${x}</span></span>`;
+function nat(n){const N=nat,W=x=>'('+N(x)+')';switch(n.t){
+ case'n':return n.s;case'sci':return n.m.s+'×10<sup>'+String(n.e).replace('-','−')+'</sup>';case'pi':return'π';case'half':return FR('1','2');case'neg':return'−'+(isB(n.a,'+-')?W(n.a):N(n.a));
+ case'pw':{const b=['n','pi','f','sq'].includes(n.a.t)||(n.a.t==='b'&&n.a.o==='/')&&false?N(n.a):W(n.a);return b+(n.e===2?'²':n.e===3?'³':'<sup>'+N(n.e)+'</sup>')}
+ case'sq':return RT(N(n.a));case'f':return n.f+(n.inv?'⁻¹':'')+'('+N(n.a)+')';
+ case'b':{if(n.o==='/')return FR(N(n.a),N(n.b));const a=n.o==='*'&&isB(n.a,'+-')?W(n.a):N(n.a);const b=(n.o==='*'||n.o==='-')&&isB(n.b,'+-')||n.b.t==='neg'?W(n.b):N(n.b);return a+{'+':'+','-':'−','*':'×'}[n.o]+b}}return'?'}
+/* ---------- Tastenfolge ---------- */
+function keys(n){const K=x=>'['+x+']';switch(n.t){
+ case'n':return[n.s];case'sci':return[n.m.s,K('×10ˣ'),...(n.e<0?[K('(−)')]:[]),String(Math.abs(n.e))];case'pi':return[K('π')];case'half':return[K('▭/▭'),'1',K('▼'),'2',K('▶')];
+ case'neg':return[K('(−)'),...keys(n.a)];
+ case'pw':{const b=['n','pi','f','sq'].includes(n.a.t)?keys(n.a):[K('('),...keys(n.a),K(')')];return n.e===2?[...b,K('x²')]:[...b,K('x■'),...(typeof n.e==='number'?[String(n.e)]:keys(n.e)),K('▶')]}
+ case'sq':return[K('√'),...keys(n.a),K('▶')];
+ case'f':return[...(n.inv?[K('SHIFT')]:[]),K(n.f),...keys(n.a),K(')')];
+ case'b':{if(n.o==='/')return[K('▭/▭'),...keys(n.a),K('▼'),...keys(n.b),K('▶')];const w=x=>[K('('),...keys(x),K(')')];
+  const a=n.o==='*'&&isB(n.a,'+-')?w(n.a):keys(n.a),b=(n.o==='*'||n.o==='-')&&isB(n.b,'+-')?w(n.b):keys(n.b);return[...a,K({'+':'+','-':'−','*':'×'}[n.o]),...b]}}return[]}
+const keyFin=a=>{a=a.slice();while(a.length&&a[a.length-1]==='[▶]')a.pop();return[...a,'[=]']};
+/* ---------- Merkmale ---------- */
+function feats(n,F={inv:0,trig:0,sq:0,sqC:0,frC:0,numS:0,pw:0,pwC:0,sci:0,sciN:0,pi:0,ops:0,par:0,fr:0},up){switch(n.t){
+ case'sci':F.sci++;if(n.e<0)F.sciN++;break;case'pi':F.pi++;break;case'neg':feats(n.a,F);break;
+ case'pw':F.pw++;if(n.a.t==='b')F.pwC++;feats(n.a,F);if(typeof n.e!=='number')feats(n.e,F);break;
+ case'sq':F.sq++;if(n.a.t==='b'||n.a.t==='pw')F.sqC++;if(find(n.a,x=>x.t==='b'&&x.o==='/'))F.sqFr++;feats(n.a,F);break;
+ case'f':if(n.inv)F.inv++;else if(n.deg)F.trig++;feats(n.a,F);break;
+ case'b':F.ops++;if(n.o==='/'){F.fr++;if(n.b.t==='b'||n.b.t==='pw'&&n.b.a.t==='b')F.frC++;if(isB(n.a,'+-'))F.numS++}if((n.o==='*'||n.o==='/')&&(isB(n.a,'+-')||isB(n.b,'+-')))F.par++;feats(n.a,F);feats(n.b,F)}return F}
+const knifflig=F=>F.inv||F.trig||F.sq||F.sci||F.frC||F.numS||F.par||F.pwC||(F.pw&&F.ops>=1)||(F.pi&&F.fr);
+const score=F=>F.inv*6+F.sq*5+F.trig*4+F.sci*3+F.frC*3+F.numS*2+F.par*2+F.pwC*2+F.pw+F.pi+F.ops*.1;
+/* ---------- häufiger Fehler ---------- */
+function find(n,pred){if(!n||typeof n!=='object')return null;if(pred(n))return n;for(const k of['a','b','e','m']){const r=find(n[k],pred);if(r)return r}return null}
+function wrongOf(n,F,v){const ok=(w,mode,why)=>{const wv=val(w.tree,mode==='RAD');if(!isFinite(wv)&&mode!=='RAD')return null;if(isFinite(wv)&&Math.abs(wv-v)<=.01*Math.abs(v))return null;return{in:w.s,mode,why,v:wv}};const C=[];
+ const fi=find(n,x=>x.t==='f'&&x.inv);
+ if(fi){const fake={t:'pw',a:{t:'f',f:fi.f,inv:false,a:fi.a,deg:true},e:{t:'n',s:'-1',v:-1}};const t2=JSON.parse(JSON.stringify(n,(k,x)=>x===fi?'__FI__':x),(k,x)=>x==='__FI__'?fake:x);
+  C.push(ok({tree:t2,s:lin(n).replace(fi.f+'⁻¹('+lin(fi.a)+')',fi.f+'('+lin(fi.a)+')⁻¹')},'DEG',`Mit der Taste x⁻¹ rechnet der Rechner 1 ÷ ${fi.f}. Das ist <b>nicht</b> die Umkehrfunktion. Gesucht ist der Winkel, also ${fi.f}⁻¹ (auch arc${fi.f}).`))}
+ const sq=find(n,x=>x.t==='sq'&&x.a.t==='b');
+ if(sq){const A=sq.a,early={t:'b',o:A.o,a:{t:'sq',a:A.a},b:A.b};const t2=JSON.parse(JSON.stringify(n,(k,x)=>x===sq?'__S__':x),(k,x)=>x==='__S__'?early:x);
+  C.push(ok({tree:t2,s:lin(t2)},'DEG',`Die Wurzel ist zu früh zu. Dann steht nur ${lin(A.a)} unter der Wurzel und der Rest wird danach gerechnet.`))}
+ const dv=find(n,x=>x.t==='b'&&x.o==='/'&&isB(x.b));
+ if(dv){const s=lin(n,{denNo:dv});const t2=parse(s.replace(/\(\(−\)/g,'(-').replace(/×/g,'·').replace(/÷/g,'/').replace(/−/g,'-').replace(/⁻¹/g,''));
+  if(t2){const first=lin(find(dv.b,x=>x.t!=='b')||dv.b);C.push(ok({tree:t2,s},'DEG',`Mit ÷ ohne Klammer um den Nenner wird nur durch ${first} geteilt und der Rest danach <b>malgenommen</b>.`))}}
+ const nv=find(n,x=>x.t==='b'&&x.o==='/'&&isB(x.a,'+-'));
+ if(nv){const s=lin(n,{numNo:nv});const t2=parse(s.replace(/×/g,'·').replace(/÷/g,'/').replace(/−/g,'-'));if(t2)C.push(ok({tree:t2,s},'DEG','Ohne Klammer um den Zähler wird nur die letzte Zahl des Zählers geteilt.'))}
+ if(F.trig)C.push(ok({tree:n,s:lin(n)},'RAD','Gleiche Tasten, aber der Rechner steht auf <b>RAD</b> (Bogenmaß) statt <b>DEG</b> (Grad). Häufigste Fehlerquelle bei sin, cos, tan.'));
+ const sc=find(n,x=>x.t==='sci'&&x.e<0);
+ if(sc){const s=lin(n).replace(sc.m.s+'×10'+TOS(sc.e),sc.m.s+'×10−'+Math.abs(sc.e));const t2=parse(s.replace(/×/g,'·').replace(/÷/g,'/').replace(/−/g,'-'));if(t2)C.push(ok({tree:t2,s},'DEG','Minus-Taste statt Vorzeichentaste <b>(−)</b> genommen. Dann rechnet der Rechner „mal 10, minus …“ statt der Zehnerpotenz.'))}
+ const pc=find(n,x=>x.t==='pw'&&x.a.t==='b');
+ if(pc){const t2={...JSON.parse(JSON.stringify(n))};const s=lin(n).replace('('+lin(pc.a)+')'+(pc.e===2?'²':'³'),lin(pc.a)+(pc.e===2?'²':'³'));const t3=parse(s.replace(/×/g,'·').replace(/÷/g,'/').replace(/−/g,'-'));if(t3)C.push(ok({tree:t3,s},'DEG','Ohne Klammer wird nur die letzte Zahl quadriert, nicht der ganze Ausdruck.'))}
+ return C.find(Boolean)||null}
+/* ---------- Tipp und Titel ---------- */
+function tipOf(F,n){const T=[];
+ if(F.inv){const f=find(n,x=>x.t==='f'&&x.inv).f;T.push(`${f}⁻¹ liegt auf der Zweitbelegung: erst <b>SHIFT</b> (oder <b>2nd</b>), dann <b>${f}</b>. Das Ergebnis ist ein Winkel in Grad, wenn DEG eingestellt ist.`)}
+ if(F.trig||F.inv)T.push('Oben im Display muss <b>D</b> bzw. <b>DEG</b> stehen, sonst im Einstellungsmenü (SETUP) auf Grad umstellen.');
+ if(F.sq)T.push('Der Wurzelstrich muss über <b>allem</b> stehen, was gewurzelt wird. Erst mit <b>▶</b> heraus, wenn alles eingetippt ist.');
+ if(F.fr&&!F.sq)T.push('Mit der Bruchtaste <b>▭/▭</b> erst den Zähler, mit <b>▼</b> nach unten, dann den Nenner. Mit <b>▶</b> geht es hinter dem Bruch weiter.');
+ if(F.sci)T.push('Zehnerpotenzen mit der Taste <b>×10ˣ</b> (oder EXP). Ein Minus davor mit der Vorzeichentaste <b>(−)</b>, nicht mit der Minus-Taste.');
+ if(F.pi)T.push('Für π die <b>π-Taste</b> nehmen, nicht 3,14.');
+ if(F.pw&&!F.sq&&!F.fr)T.push('Quadrat mit <b>x²</b>, andere Hochzahlen mit <b>x<sup>■</sup></b> bzw. <b>^</b>.');
+ return T.slice(0,2).join(' ')}
+function titleOf(F){const L=[];if(F.inv)L.push('Winkel mit '+'Umkehrfunktion');else if(F.trig)L.push('sin, cos, tan');if(F.sq)L.push(F.sqFr?'Bruch unter der Wurzel':F.fr?'Wurzel im Bruch':'Wurzel');if(F.sci)L.push('Zehnerpotenz');if(F.fr&&!F.sqFr&&!(F.sq&&L.length))L.push(F.frC||F.numS?'Bruch mit Klammer':'Bruch');if(F.pw&&!F.sq)L.push('Hochzahl');if(F.pi&&L.length<2)L.push('π');if(!L.length)L.push('Klammern');return L.slice(0,2).join(' und ')}
+/* ---------- Anzeige ---------- */
+const fmt=v=>{if(!isFinite(v))return'Math ERROR';const a=Math.abs(v);if(a!==0&&(a>=1e10||a<1e-3)){const e=Math.floor(Math.log10(a));return de(+(v/Math.pow(10,e)).toPrecision(8)).replace('-','−')+'×10'+TOS(e)}return de(+v.toPrecision(10)).replace('-','−')};
+const esc=s=>String(s).replace(/</g,'&lt;').replace(/√/g,'√⁠');
+const keyH=a=>a.map(x=>x[0]==='['&&x.length>2?`<span class="trkk${/^\[(SHIFT|2nd)\]$/.test(x)?' trsh':x==='[=]'?' treq':''}">${x.slice(1,-1)}</span>`:`<span class="trkn">${x}</span>`).join('');
+function box(o){const r=(l,h,c='')=>`<span class="trr"><span class="trl${c}">${l}</span><span>${h}</span></span>`;
+ return `<details class="trb nofr"><summary class="trhd"><span class="tric" aria-hidden="true">🧮</span><span class="trht"><span class="trk">Im Taschenrechner</span><b>${o.t}</b></span><span class="trchv" aria-hidden="true"></span></summary>`+
+ `<div class="trg"><span class="trc"><span class="trd"><span class="trind"><span>${o.mode||'DEG'}</span>${o.math?'<span>Math</span>':''}</span><span class="trin${o.math?' trnat':''}">${o.disp}</span><span class="trout">${fmt(o.v)}</span></span><span class="trkeys">${keyH(o.k)}</span>${o.komma?'<span class="trkm">Komma = Punkt-Taste</span>':''}</span>`+
+ `<span class="trtx">`+(o.fac?r('Faktor',o.fac):'')+(o.alt?r(o.altl||'Mit ÷ statt Bruch&shy;strich',`<span class="trwr"><span class="trwin trok">${esc(o.alt)}</span></span>${o.altw||''}`):'')+
+ (o.w?r('⚠ Achtung, häufiger Fehler',`<span class="trwr"><span class="trwin">${o.w.mode==='RAD'?'<span class="trwm">RAD</span>':''}${esc(o.w.in)}</span> <span class="trwo">= ${fmt(o.w.v)} ✗</span></span>${o.w.why}`,' trlw'):'')+
+ (o.tip?r('Tipp',o.tip):'')+`</span></div></details>`}
+/* ---------- Zeilen erkennen ---------- */
+const close=(v,r,txt)=>{if(!isFinite(v)||!isFinite(r))return false;const dec=(String(txt).split(',')[1]||'').replace(/\D/g,'').length;return Math.abs(v-r)<=Math.max(.006*Math.abs(r),.5*Math.pow(10,-dec)+1e-12)};
+const RES=/^\s*(−|-)?(\d{1,3}(?: \d{3})+(?:,\d+)?|\d+(?:,\d+)?)\s*(?:·\s*10([⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?\s*([^\d=].*)?$/;
+const resV=t=>{const m=RES.exec(String(t).replace(/[  ]/g,' '));if(!m)return null;let v=num(m[2]);const e0=!!m[3];if(m[3]){let e=0,ng=false;for(const c of m[3]){if(c==='⁻')ng=true;else e=e*10+SUP[c]}v*=Math.pow(10,ng?-e:e)}return{v:m[1]?-v:v,u:(m[4]||'').trim(),s:m[2],e:e0}};
+function calcBox(L,next){const raw=String(L);let line=UMFX(raw).replace(/[  ]/g,' ');let inv=null,res=null,expT=null;
+ const h=/ ¦ (sin|cos|tan)⁻¹/.exec(raw);
+ if(h){const i=raw.indexOf(' ¦ '),before=raw.slice(0,i).split(' = '),after=raw.slice(i).split(' ⇒ ')[1]||'';expT=before[before.length-1];const m=/= ([\d,]+)\s*°\s*$/.exec(after);if(!m)return null;inv=h[1];res={v:num(m[1]),s:m[1]}}
+ else if(next!=null){const m=/^\s*(sin|cos|tan) ([α-ωΑ-Ω][\w₀-₉]*) = /.exec(line),n2=String(next).replace(/[  ]/g,' ');if(m){const mm=new RegExp('^\\s*'+m[2].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+' = ([\\d,]+)\\s*°\\s*$').exec(n2);if(mm){const seg=line.split(' = ');for(let k=seg.length-2;k>=1;k--){if(/\d/.test(seg[k])){expT=seg[k];break}}if(expT){inv=m[1];res={v:num(mm[1]),s:mm[1]}}}}}
+ if(!expT){const seg=line.replace(/ ⇒ | ≈ /g,' = ').replace(/^\s*=\s*/,'').split(' = ');for(let k=seg.length-2;k>=0;k--){const t=seg[k].trim();if(!/\d/.test(t)||!/[·\/√²³^+−\-]|sin|cos|tan|π|½/.test(t.replace(/^\d+(,\d+)?\s*\S*$/,'')))continue;const r=resV(seg[k+1]);if(!r)continue;expT=t;res=r;break}}
+ if(!expT||!res)return null;let n=parse(expT);if(!n)return null;if(inv)n={t:'f',f:inv,inv:true,a:n};
+ const F=feats(n);if(!knifflig(F))return null;const v=val(n,false);if(!close(v,res.v,res.s))return null;
+ const hasFr=F.fr>0,o={t:titleOf(F),disp:nat(n),math:hasFr||F.sq||F.half,v,k:keyFin(keys(n)),komma:/\d,\d/.test(lin(n)),tip:tipOf(F,n)};
+ if(hasFr||F.sq){o.alt=lin(n);if(hasFr)o.altw=F.frC&&F.numS?'Gleiches Ergebnis, aber Zähler und Nenner müssen jeweils in Klammern.':F.frC?'Gleiches Ergebnis, aber der ganze Nenner muss in Klammern.':F.numS?'Gleiches Ergebnis, aber der ganze Zähler muss in Klammern.':'Gleiches Ergebnis.';else{o.altl='In einer Zeile';o.altw='Ohne Bruchtaste: nach √ selbst die Klammer setzen und erst am Ende schließen.'}}
+ o.w=wrongOf(n,F,v);return{o,sc:score(F)}}
+/* Einheiten umrechnen: „… = X uA = Y uB“ */
+const PF={'':1,k:1e3,M:1e6,G:1e9,m:1e-3,c:1e-2,d:1e-1,'µ':1e-6};
+function uinfo(u){u=u.trim();if(u==='l'||u==='L')return{b:'m',p:3,f:1e-3,s:u};if(u==='ml'||u==='mL')return{b:'m',p:3,f:1e-6,s:u};if(u==='t')return{b:'g',p:1,f:1e6,s:u};if(u==='bar')return{b:'Pa',p:1,f:1e5,s:u};if(u==='mbar')return{b:'Pa',p:1,f:100,s:u};
+ if(u==='km/h')return{b:'m/s',p:1,f:1/3.6,s:u};if(u==='m/s')return{b:'m/s',p:1,f:1,s:u};
+ const m=/^([kMGmcdµ]?)(Wh|N·m|Nm|Pa|N|W|J|V|A|Ω|g|m)([²³]?)$/.exec(u);if(!m)return null;if(m[2]==='m'&&!m[1]&&!m[3]&&false)return null;const p=m[3]==='²'?2:m[3]==='³'?3:1;return{b:m[2].replace('N·m','Nm')+(p>1?m[3]:''),p,f:Math.pow(PF[m[1]],p),s:u,pre:m[1],base:m[2]}}
+const nice=x=>{const s=String(Math.round(x));return s.length>=5?s.replace(/\B(?=(\d{3})+$)/g,' '):s};
+function convBox(L){const seg=UMFX(L).replace(/[  ]/g,' ').replace(/ ⇒ | ≈ /g,' = ').split(' = ');if(seg.length<2)return null;
+ const A=resV(seg[seg.length-2]),B=resV(seg[seg.length-1]);if(!A||!B||!A.u||!B.u||A.u===B.u||A.e||B.e)return null;if(/[()]/.test(seg[seg.length-2]))return null;
+ const ua=uinfo(A.u),ub=uinfo(B.u);if(!ua||!ub||ua.b!==ub.b)return null;const r=ua.f/ub.f;if(Math.abs(r-1)<1e-9)return null;if(!close(A.v*r,B.v,B.s))return null;
+ const kmh=ua.b==='m/s',div=r<1,F=div?1/r:r,lg=Math.round(Math.log10(F)),pow10=!kmh&&Math.abs(F-Math.pow(10,lg))<1e-6*F;
+ const Fs=kmh?'3,6':nice(F),op=div?'÷':'×';let disp,k,alt,wrongIn,wv;
+ if(pow10&&lg>=4){disp=`${A.s}×10<sup>${div?'−':''}${lg}</sup>`;k=[A.s,'[×10ˣ]',...(div?['[(−)]']:[]),String(lg),'[=]'];alt=`${A.s}${op}${Fs.replace(/ /g,'')}`}
+ else if(div){disp=FR(A.s,Fs.replace(/ /g,''));k=['[▭/▭]',A.s,'[▼]',Fs.replace(/ /g,''),'[=]'];alt=`${A.s}÷${Fs.replace(/ /g,'')}`}
+ else{disp=`${A.s}×${Fs.replace(/ /g,'')}`;k=[A.s,'[×]',Fs.replace(/ /g,''),'[=]'];alt=null}
+ const B1=div?ub:ua,S1=div?ua:ub;let fac,why;
+ if(kmh){fac='1 m/s = 3,6 km/h (3600 s pro Stunde, 1000 m pro km). Von m/s nach km/h <b>mal 3,6</b>, zurück <b>durch 3,6</b>.';wrongIn=`${A.s}${div?'×':'÷'}3,6`;wv=div?A.v*3.6:A.v/3.6;why='Falsche Richtung. km/h-Werte sind immer größer als die m/s-Werte.'}
+ else if(ua.p>1){const lf=Math.round(Math.pow(F,1/ua.p)),dim=ua.p===2?'Flächen':'Volumen';const lu=x=>x.s.replace(/[²³]$/,'');
+  fac=(ua.s==='l'||ub.s==='l'||ua.s==='ml'||ub.s==='ml')?`1 l = 1 dm³ = 1000 cm³ und 1 m³ = 1000 l. Hier: 1 ${B1.s} = ${nice(F)} ${S1.s}, also <b>${div?'durch':'mal'} ${nice(F)}</b>.`:
+   `1 ${lu(B1)} = ${nice(lf)} ${lu(S1)}, also 1 ${B1.s} = ${nice(F)} ${S1.s}. Bei ${dim} den Längenfaktor ${ua.p===2?'<b>quadrieren</b>':'<b>hoch 3</b> nehmen'}.`;
+  wrongIn=`${A.s}${op}${lf}`;wv=div?A.v/lf:A.v*lf;why=`Nur ${div?'durch':'mal'} ${nice(lf)} wie bei Längen. Bei ${dim} ist der Faktor ${nice(lf)}${ua.p===2?'²':'³'} = ${nice(F)}.`}
+ else{fac=`1 ${B1.s} = ${nice(F)} ${S1.s}. Größere Einheit → kleinere Zahl, also <b>${div?'durch':'mal'} ${nice(F)}</b>.`;wrongIn=`${A.s}${div?'×':'÷'}${Fs.replace(/ /g,'')}`;wv=div?A.v*F:A.v/F;why=`Falsche Richtung: ${div?'mal statt durch':'durch statt mal'}. Prüfe: Der Wert in ${B.u} muss ${div?'kleiner':'größer'} sein als in ${A.u}.`}
+ const v=A.v*r;return{o:{t:`Umrechnen: ${A.u} in ${B.u}`,disp,math:div&&!(pow10&&lg>=4),v,k,komma:/,/.test(A.s),fac,alt:alt&&pow10&&lg>=4?alt:null,altl:'Mit ÷',altw:'Gleiches Ergebnis, aber bei vielen Nullen vertippt man sich leicht.',w:{in:wrongIn,v:wv,why},tip:pow10&&lg>=4?'Die Taste <b>×10ˣ</b> (oder EXP) heißt „mal 10 hoch“. Das Minus davor mit <b>(−)</b>.':'Nach dem Ergebnis gleich weiter mit <b>Ans</b>, dann wird nichts abgetippt.'}}}
+/* ---------- Lösungsweg mit Kästen ---------- */
+function plan(lines){const B=lines.map(()=>[]);let best=null;
+ lines.forEach((L,i)=>{if(typeof L!=='string'||L.trimStart().startsWith('<'))return;let c=null;try{c=calcBox(L,lines[i+1])}catch(e){}
+  if(c){let at=i;if(!/ ¦ (sin|cos|tan)⁻¹/.test(L)&&/^\s*(sin|cos|tan) [α-ωΑ-Ω]/.test(UMFX(L))&&lines[i+1]&&/°\s*$/.test(lines[i+1]))at=i+1;if(!best||c.sc>=best.sc)best={...c,at}}});
+ if(best)B[best.at].push(best.o);
+ let conv=null;lines.forEach((L,i)=>{if(conv||typeof L!=='string'||L.trimStart().startsWith('<'))return;try{const c=convBox(L);if(c)conv={o:c.o,at:i}}catch(e){}});
+ if(conv)B[conv.at].push(conv.o);return B}
+const TRLW=lines=>{const B=plan(lines);return lines.map((x,i)=>UMF(x)+B[i].map(box).join('')).join('')};
+TRLW.plan=plan;TRLW.box=box;TRLW.parse=parse;TRLW.lin=lin;
+return TRLW})();
+{const st=document.createElement('style');st.textContent=`
+.trb{--tc:#475569;display:block;margin:6px 0 10px;border:1px solid color-mix(in srgb,var(--tc) 40%,var(--line));border-left:5px solid var(--tc);border-radius:10px;background:color-mix(in srgb,var(--tc) 7%,var(--card));text-align:left;line-height:1.4}
+:root[data-theme="dark"] .trb{--tc:#94a3b8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .trb{--tc:#94a3b8}}
+.trhd{display:flex;gap:10px;align-items:center;padding:8px 12px;cursor:pointer;list-style:none;min-height:44px;box-sizing:border-box}.trhd::-webkit-details-marker{display:none}
+.trhd b{font-size:.98em}.tric{font-size:1.35em;line-height:1}.trht{flex:1;min-width:0}
+.trchv{flex:none;width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;margin-right:4px}.trb[open] .trchv{transform:rotate(45deg)}
+.trk{display:block;font-size:.72em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.trg{display:flex;gap:14px;align-items:flex-start;padding:2px 12px 12px}
+.trc{flex:none;width:252px;max-width:100%;box-sizing:border-box;padding:9px 9px 8px;border-radius:14px;background:linear-gradient(#3b4250,#262b34);box-shadow:inset 0 1px 0 #5b6473,0 2px 5px #0003}
+.trd{display:block;padding:4px 8px 5px;border-radius:6px;background:#cfdcc4;box-shadow:inset 0 2px 3px #0004;color:#18201a;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:62px;box-sizing:border-box}
+.trind{display:flex;gap:6px;font-size:9px;font-weight:700;letter-spacing:.04em;color:#18201a}.trind span{padding:0 3px;border:1px solid #18201a99;border-radius:3px;line-height:12px}
+.trin{display:block;font-size:13px;margin-top:3px;word-break:break-all;line-height:1.35}
+.trnat{display:flex;align-items:center;flex-wrap:wrap;word-break:normal}
+.trout{display:block;text-align:right;font-size:19px;font-weight:600;margin-top:2px;letter-spacing:.02em;white-space:nowrap}
+.trfr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:12.5px;margin:0 2px;line-height:1.3}.trfr>span:first-child{border-bottom:1.5px solid #18201a;padding:0 2px 1px;display:inline-flex;align-items:center}.trfr>span:last-child{padding-top:1px;display:inline-flex;align-items:center}
+.trsq{display:inline-flex;align-items:stretch;position:relative;padding-left:11px;margin-right:2px}.trsq>svg{position:absolute;left:0;top:0;width:11px!important;height:100%!important;overflow:visible;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important;max-width:none!important}.trsq>svg path{fill:none;stroke:#18201a;stroke-width:1.5px;stroke-linejoin:round}.trsq>span{border-top:1.5px solid #18201a;padding:3px 3px 1px 2px;display:inline-flex;align-items:center}
+.trkeys{display:flex;flex-wrap:wrap;gap:4px 3px;align-items:center;margin-top:8px;font-size:12px}
+.trkk{display:inline-block;min-width:20px;padding:2px 5px;border-radius:6px;background:linear-gradient(#5a6272,#454c59);box-shadow:0 1.5px 0 #15181d;color:#fff;font-weight:700;text-align:center;font-family:system-ui,sans-serif;line-height:16px}
+.trkk.trsh{background:linear-gradient(#d4a72c,#b88a12);color:#1b1404;font-size:10px}.trkk.treq{background:linear-gradient(#e2e8f0,#cbd5e1);color:#111}
+.trkn{color:#e5e7eb;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;padding:0 1px}
+.trkm{display:block;margin-top:6px;font-size:10.5px;color:#aab3c0;font-family:system-ui,sans-serif}
+.trtx{flex:1;min-width:0}
+.trr{display:grid;grid-template-columns:7.2em 1fr;gap:8px;margin-top:3px;font-size:.95em}.trr+.trr{margin-top:7px}
+.trl{font-weight:700;color:var(--mute);font-size:.9em;padding-top:1px}.trlw{color:var(--red,#dc2626)}
+.trwr{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;margin-bottom:2px}
+.trwin{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,#dc2626 10%,var(--card));border:1px solid color-mix(in srgb,#dc2626 35%,var(--line));word-break:break-all}
+.trwin.trok{background:color-mix(in srgb,#16a34a 10%,var(--card));border-color:color-mix(in srgb,#16a34a 35%,var(--line))}
+.trwm{font-size:.75em;font-weight:800;margin-right:5px;color:#dc2626}
+.trwo{color:var(--red,#dc2626);font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;white-space:nowrap}
+@media(max-width:520px){.trg{flex-direction:column;gap:8px}.trc{width:100%}.trr{grid-template-columns:1fr;gap:0}.trl{font-size:.78em;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}}`;document.head.append(st)}
+/*TR-ENDE*/
 /* Übungsmodus */
 const gfach=n=>n==='Einheiten umrechnen'?FU:(M.find(m=>m.name===n)||{}).F,unitMod=()=>M.findIndex(m=>m.F===FU);
 const hasPr=m=>m.F===FU||!!GEN[m.name]||!!STEPS[m.name]||!!GENX[m.name]||!!STEPSX[m.name]||!!PXT[m.name]||MCQ.some(x=>x[0]===m.name)||FEH.some(x=>x[0]===m.name);
@@ -20344,7 +20534,7 @@ function showSol(){const c=PS.cur;if(!c||solLock(c))return;
  if(c.k==='oral'){$('#psol').innerHTML='<b>Musterantwort</b>'+(window.KZO?KZO(c.q):'')+'<p>'+c.a+'</p>';{const rb=KI.readBtn(c.a.replace(/<[^>]+>/g,' '));if(rb)$('#psol').append(rb)}$('#psol').hidden=false;$('#popts').innerHTML='<button type="button" class="opt" data-j="1"><b>✓</b> Gewusst</button><button type="button" class="opt" data-j="0"><b>↻</b> Noch unsicher</button>';$('#popts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>rateOral(+b.dataset.j));return}
  if(c.k==='mc'||c.k==='und'||c.k==='fehl'){c.done=true;if(!c.tried){c.tried=true;score(false)}$('#popts').querySelectorAll('.opt').forEach((b,k)=>b.className='opt'+(k===c.ok?' right':''));$('#psol').innerHTML='<b>Richtig ist '+'ABCD'[c.ok]+'</b><p>'+c.why+'</p>';$('#ptol').textContent='';$('#psol').hidden=false;$('#pck').textContent='Nächste Aufgabe';return}
  const it=item();if(!c.tried){c.tried=true;score(false)}
- $('#psol').innerHTML='<b>Lösungsweg</b>'+it.s.map(x=>UMF(x)).join('')+`<p><b>Ergebnis: ${ansTxt(it)}${it.t&&it.t.ch?'':sciTxt(it.a,it.u)}</b></p>`+((x=>x?`<p class="sub">🔎 Passt das? ${x}</p>`:'')(plausOf(c,it)));$('#psol').hidden=false;if(!c.done)finishStep(c,it);agShow()}
+ $('#psol').innerHTML='<b>Lösungsweg</b>'+TRLW(it.s)+`<p><b>Ergebnis: ${ansTxt(it)}${it.t&&it.t.ch?'':sciTxt(it.a,it.u)}</b></p>`+((x=>x?`<p class="sub">🔎 Passt das? ${x}</p>`:'')(plausOf(c,it)));$('#psol').hidden=false;if(!c.done)finishStep(c,it);agShow()}
 $('#ptip').onclick=()=>{const c=PS.cur;if(!c||c.k==='mc'||c.k==='und'||c.k==='fehl'||c.k==='oral')return;const L=hlList(c);if(c.hl>=L.length){if(solLock(c))return;showSol();$('#ptip').hidden=true;return}c.hl++;$('#ptipt').innerHTML=L.slice(0,c.hl).map(x=>'<span class="hl">'+x+'</span>').join('');$('#ptip').textContent=c.hl<L.length?'💡 Mehr Hilfe ('+(c.hl+1)+' von '+L.length+')':'📖 Ganzen Lösungsweg zeigen'};$('#pck').onclick=checkQ;$('#pnx').onclick=newQ;$('#pag').onclick=sameQ;$('#psh').onclick=showSol;$('#pin').onkeydown=e=>{if(e.key==='Enter')checkQ()};$('#pe').onchange=e=>{PS.ef=e.target.value;$('#pf').innerHTML=exSelHtml();if(!$('#pf').value||$('#pf').value!==PS.sel){PS.sel='W:*';$('#pf').value='W:*'}newQ()};$('#pf').onchange=e=>{PS.sel=e.target.value;if(PS.exam)$('#pk').hidden=!PS.sel.startsWith('O:');newQ()};$('#pk').onchange=e=>{if(PS.exam)PS.cat=e.target.value;else KIND=e.target.value;newQ()};$('#plv').onchange=e=>{if(PS.oral){PS.om=e.target.value;PS.dt=0;newQ();return}LVSEL=+e.target.value;LVSUG=null;LVRUN=0;newQ()};
 function loop(n){const dt=Math.min((n-last)/1000,.1);last=n;if(cur>=0&&M[cur].anim&&play){clock+=dt;render()}requestAnimationFrame(loop)}
 /* ===== Mathe-Check: Eingangstest Mathematik-Grundlagen (15 Aufgaben in 5 Bereichen) ===== */
@@ -21561,7 +21751,7 @@ const fltSum=()=>{const t=[$('#pe'),$('#pf'),$('#pk'),$('#plv')].filter(s=>!s.hi
 ['#pf','#pk','#plv'].forEach(s=>$(s).addEventListener('change',()=>{fltSum();flt.open=false}));$('#pe').addEventListener('change',fltSum);
 let SS={ok:0,n:0,st:0};const resetS=()=>{SS={ok:0,n:0,st:0}};
 ['openPractice','openExam','openOral'].forEach(k=>{const f=window[k];window[k]=function(){FM=false;resetS();return f.apply(this,arguments)}});
-const tip=document.createElement('details');tip.id='ptr';tip.className='ptr';tip.hidden=true;tip.innerHTML='<summary>🧮 Taschenrechner-Tipp</summary><ul><li>Zehnerpotenzen mit der Taste <b>×10ˣ</b> (oder EXP) eingeben: 2,5 · 10⁻³ tippst Du als 2,5 ×10ˣ (−) 3.</li><li>Bei Brüchen Zähler und Nenner in Klammern setzen: (a + b) ÷ (c · d).</li><li>Wurzel und Quadrat: erst die Taste, dann den ganzen Ausdruck in Klammern.</li><li>Zwischenergebnisse im Speicher (Ans oder STO) behalten und erst am Ende runden.</li></ul>';$('#ptol').after(tip);
+const tip=document.createElement('details');tip.id='ptr';tip.className='ptr';tip.hidden=true;tip.innerHTML='<summary>🧮 Taschenrechner-Tipp</summary><ul><li>Zehnerpotenzen mit der Taste <b>×10ˣ</b> (oder EXP) eingeben: 2,5 · 10⁻³ tippst Du als 2,5 ×10ˣ (−) 3.</li><li>Bei Brüchen Zähler und Nenner in Klammern setzen: (a + b) ÷ (c · d).</li><li>Wurzel und Quadrat: erst die Taste, dann den ganzen Ausdruck in Klammern.</li><li>Zwischenergebnisse im Speicher (Ans oder STO) behalten und erst am Ende runden.</li></ul>';/* 14.12.2026: ersetzt durch den Kasten „🧮 Im Taschenrechner“ im Lösungsweg, nicht mehr eingefügt */
 const scView=()=>{const c=PS.cur;if(!c||c.k==='oral')return;$('#sc').textContent=SS.n<3?'':`${SS.ok} von ${SS.n} richtig`+(SS.st>=3?` · ${SS.st} in Folge`:'')};
 const renderQ0=renderQ;renderQ=function(){renderQ0.apply(this,arguments);const c=PS.cur;$('#pnx').hidden=false;$('#pnx').textContent='Nächste Aufgabe';fltSum();scView();
  const g=$('#pgo');if(g)g.textContent=g.textContent.replace(' (mit Luftwiderstand)','');
@@ -22897,7 +23087,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
  const stepIt=s=>({a:s[1],u:s[2],t:tolOf(s[4],s[2],s[1]),s:s[3]||[]});
  /* Lösungsweg eines Teilschritts wie unter „Lösungsweg“ */
  const solHtml=(c,k)=>{const s=c.steps[k];if(s.txt)return`<p><b>Musterlösung:</b> ${s.txt.mus}</p>`;const it=stepIt(s);
-  return it.s.map(x=>UMF(x)).join('')+`<p><b>Ergebnis: ${keyTxt(it.a,it.u,it.t)}${it.t&&it.t.ch?'':sciTxt(it.a,it.u)}</b></p>`};
+  return TRLW(it.s)+`<p><b>Ergebnis: ${keyTxt(it.a,it.u,it.t)}${it.t&&it.t.ch?'':sciTxt(it.a,it.u)}</b></p>`};
  const solved=c=>{const d=c.dn||{},L=[];for(let k=0;k<c.i;k++)if(d[k])L.push(k);return L};
  const off=()=>{const p=P();if(p)p.classList.remove('pvon');const w=$('#pvw');if(w)w.remove()};
  /* Zurückblättern: nur Teilschritte vor dem aktuellen, die schon erledigt sind */
