@@ -16621,17 +16621,52 @@ EXV['Schichtplan: Dreisatz mit Maschinen']=z=>{const {n1,t1,q,N,n2,A,t3}=z,nn=A/
  XS(99,9,`Merke: Beim Dreisatz erst auf eine Einheit zurückrechnen. Mehr Maschinen heißt mehr Teile, weniger Zeit heißt mehr Maschinen.`,(k,t)=>XMRK(k,t,XMAS(n1,`${n1} Maschinen, ${t1} h → ${N} Teile`),'q = N / (n · t)','erst auf 1 Maschine, 1 h'),'Merke')]};
 
 /* 2) Hydrauliköltank */
-const XTNK=(z,lv)=>{const H=140,top=74,x=150,w=180,hmax=z.h2/.85,y=v=>top+H-H*v/hmax;let h=`<path d="M${x+w} ${top}l40 -26H${x+40}l-40 26" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><path d="M${x+w} ${top}l40 -26V${top+H-26}l-40 26" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`+XGEF(x,top,w,H,lv/hmax,'#d97706',{op:.45});
- h+=`<path d="M${x-6} ${XN9(y(z.h1))}H${x+w+6}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="1.5"/><path d="M${x-6} ${XN9(y(z.h2))}H${x+w+6}" stroke="var(--red)" stroke-dasharray="5 4" stroke-width="2"/>`+XT(x-10,XN9(y(z.h1)+5),`h₁ = ${z.h1} cm`,'ein2','end')+XT(x-10,XN9(y(z.h2)+5),`h₂ = ${z.h2} cm`,'ein2','end');
- h+=XT(x+w/2,top+H+26,`${de(z.L)} m × ${de(z.B)} m`,'ein2','middle')+`<path d="M${x+60} ${top-40}V${top+4}" stroke="var(--ink)" stroke-width="5"/>`+XT(x+70,top-44,`${z.Q} l/min`,'ein2');
+/* Tank als durchsichtig gezeichneter Quader (Front + Tiefe), Öl als Quader mit Oberfläche und Seite; o.pump: Pumpe + Zulauf + Strahl (t bewegt den Strahl), o.lay: aufgefüllte Schicht h₁…h₂ hervorheben */
+const XTNK=(z,lv,o={},t=0)=>{const F=XF1,x=o.pump?122:150,w=190,yb=230,H=136,yt=yb-H,D=Math.min(66,Math.max(36,w*z.B/z.L*.75)),dx=F(D*.82),dy=F(-D*.57),X=+dx,Y=+dy,hmax=z.h2/.82,y=v=>yb-H*v/hmax,oil='#d97706',
+ P=(...q)=>'M'+q.map(r=>F(r[0])+' '+F(r[1])).join('L')+'Z',ed=`stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round" fill="none"`,hid=`stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="5 4" fill="none"`;
+ let h=`<ellipse cx="${F(x+w/2+X/2)}" cy="${yb+4}" rx="${F(w*.62)}" ry="9" fill="url(#g-shad)"/>`+
+  `<path d="${P([x+X,yt+Y],[x+w+X,yt+Y],[x+w+X,yb+Y],[x+X,yb+Y])}" fill="var(--line)" opacity=".35"/>`+
+  `<path d="${P([x,yt],[x+X,yt+Y],[x+X,yb+Y],[x,yb])}" fill="var(--line)" opacity=".22"/>`+
+  `<path d="${P([x,yb],[x+X,yb+Y],[x+w+X,yb+Y],[x+w,yb])}" fill="var(--line)" opacity=".5"/>`+
+  `<path d="M${x} ${yb}L${F(x+X)} ${F(yb+Y)}H${F(x+w+X)}M${F(x+X)} ${F(yb+Y)}V${F(yt+Y)}" ${hid}/>`;
+ const yw=y(lv);
+ if(lv>0){const sd=P([x+w,yw],[x+w+X,yw+Y],[x+w+X,yb+Y],[x+w,yb]),tp=P([x,yw],[x+X,yw+Y],[x+w+X,yw+Y],[x+w,yw]);
+  h+=`<rect x="${x}" y="${F(yw)}" width="${w}" height="${F(yb-yw)}" fill="${oil}" opacity=".55"/><rect x="${x}" y="${F(yw)}" width="${w}" height="${F(yb-yw)}" fill="url(#g-liqv)"/>`+
+   `<path d="${sd}" fill="${oil}" opacity=".55"/><path d="${sd}" fill="#000" opacity=".18"/>`+
+   `<path d="${tp}" fill="${oil}" opacity=".42"/><path d="${tp}" fill="url(#g-surf)"/><path d="${tp}" stroke="${oil}" stroke-width="1.2" fill="none"/>`+
+   `<path d="M${x+1} ${F(yw)}H${x+w-1}" stroke="#fff" stroke-width="1.6" opacity=".55"/>`}
+ /* Zulauf: Rohr durch den Deckel, Strahl bis zur Oberfläche */
+ const xi=x+58+X/2,yi=yt+Y/2,yn=yi+16;
+ if(o.pump){const ys=yw+Y/2,on=o.jet&&ys>yn+4;
+  if(on){h+=`<path d="M${F(xi)} ${F(yn)}V${F(ys)}" stroke="${oil}" stroke-width="7" stroke-linecap="round" opacity=".85"/>`+
+   `<path d="M${F(xi)} ${F(yn)}V${F(ys)}" stroke="#fff" stroke-width="2" stroke-dasharray="6 10" stroke-dashoffset="${F(-t*60%16)}" opacity=".55"/>`+
+   `<ellipse cx="${F(xi)}" cy="${F(ys)}" rx="${F(12+3*Math.sin(t*7))}" ry="${F(4+Math.sin(t*7))}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".65"/>`}}
+ h+=`<rect x="${x}" y="${yt}" width="${w}" height="${H}" fill="url(#g-glas)" opacity=".35"/><path d="${P([x+w,yt],[x+w+X,yt+Y],[x+w+X,yb+Y],[x+w,yb])}" fill="url(#g-glas)" opacity=".3"/>`+
+  `<path d="${P([x,yt],[x+X,yt+Y],[x+w+X,yt+Y],[x+w,yt])}" fill="var(--line)" opacity=".25"/>`;
+ /* Füllstandsmarken rund um Front und Seite */
+ const mk=(v,c,sw,lab)=>{const q=F(y(v));return`<path d="M${x-8} ${q}H${x+w}L${F(x+w+X)} ${F(+q+Y)}" stroke="${c}" stroke-width="${sw}" stroke-dasharray="6 4" fill="none"/>`+XT(x-12,F(+q+6),lab,'ein2','end')};
+ h+=mk(z.h1,'var(--mute)',1.6,`h₁ = ${z.h1} cm`)+mk(z.h2,'var(--red)',2.2,`h₂ = ${z.h2} cm`);
+ if(o.lay){const a=y(z.h1),b=y(z.h2);h+=`<path d="${P([x,b],[x+w,b],[x+w+X,b+Y],[x+w+X,a+Y],[x+w,a],[x,a])}" fill="none" stroke="var(--red)" stroke-width="2.6" stroke-linejoin="round"/><path d="M${x+w} ${F(b)}V${F(a)}" stroke="var(--red)" stroke-width="1.6"/>`;
+  const bx=x+w+X+10;h+=`<path d="M${F(bx)} ${F(b+Y)}h6V${F(a+Y)}h-6" fill="none" stroke="var(--red)" stroke-width="2"/>`+XT(F(bx+12),F((a+b)/2+Y+6),'Δh','ein1')}
+ h+=`<path d="M${x} ${yt}H${x+w}V${yb}H${x}Z" ${ed}/><path d="M${x+w} ${yt}L${F(x+w+X)} ${F(yt+Y)}V${F(yb+Y)}L${x+w} ${yb}M${x} ${yt}L${F(x+X)} ${F(yt+Y)}H${F(x+w+X)}" ${ed}/>`;
+ /* Maße an den Kanten */
+ h+=XT(x+w/2,yb+28,`${de(z.L)} m`,'ein2','middle')+XT(F(x+w+X/2+8),F(yb+Y/2+20),`${de(z.B)} m`,'ein2');
+ if(o.pump){const px=428,py=200,r=19,yp=50,pipe=(d)=>`<path d="${d}" stroke="var(--ink)" stroke-width="10" fill="none" stroke-linejoin="round"/><path d="${d}" stroke="${oil}" stroke-width="5" fill="none" stroke-linejoin="round" opacity="${o.jet?.9:.45}"/>`;
+  h+=pipe(`M${px} ${py-r}V${yp}H${F(xi)}V${F(yn)}`)+pipe(`M${px+r} ${py}H472`)+
+   `<path d="M${F(xi-7)} ${F(yi)}h14" stroke="var(--ink)" stroke-width="3"/>`+
+   `<rect x="${px-26}" y="${py+r-2}" width="52" height="10" rx="2" fill="var(--line)" stroke="var(--ink)" stroke-width="1.6"/>`+
+   `<circle cx="${px}" cy="${py}" r="${r}" fill="var(--card)" stroke="var(--ink)" stroke-width="2.4"/><path d="M${px-9} ${py+8}L${px} ${py-11}L${px+9} ${py+8}Z" fill="var(--ink)"/>`+
+   (o.jet?`<path d="M${F(xi+10)} ${yp-1}h10" stroke="#fff" stroke-width="2" stroke-dasharray="4 6" stroke-dashoffset="${F(t*40%10)}" opacity=".7"/>`:'')+
+   XT(px,py+r+30,'Pumpe','ein2','middle')+XT(F((xi+px)/2),yp-14,`Q = ${z.Q} l/min`,'ein2','middle')}
  return h};
 EXV['Hydrauliköltank befüllen: Füllzeit']=z=>{const {L,B,h1,h2,Q,A,dV,t}=z,dh=(h2-h1)/100;return[
- XS(0,10,`Der Hydrauliköltank ist rechteckig. Er wird von ${h1} cm auf ${h2} cm Füllstand aufgefüllt. Die Pumpe fördert ${Q} Liter pro Minute.`,k=>XTNK(z,h1+(h2-h1)*EINQ(k/.8)),'Aufgabe'),
+ XS(0,10,`Der Hydrauliköltank ist rechteckig. Er wird von ${h1} cm auf ${h2} cm Füllstand aufgefüllt. Die Pumpe fördert ${Q} Liter pro Minute.`,(k,tt)=>XTNK(z,h1+(h2-h1)*EINQ(k/.85),{pump:1,jet:k<.86},tt),'Aufgabe'),
  XS(0,7,`Schritt 1: Die Grundfläche eines Rechtecks ist Länge mal Breite.`,k=>XFX(k,[['A = L · B','h'],[`A = ${de(L)} m · ${de(B)} m`,'m'],[`A = ${nf(A)} m²`,'r']])),
  XS(1,11,`Schritt 2: Eingefüllt wird nur der Unterschied der Füllstände. cm in m umrechnen. Grundfläche mal Höhenunterschied ergibt m³, mal 1000 ergibt Liter.`,k=>XFX(k,[[`Δh = ${h2} cm − ${h1} cm = ${de(dh)} m`,'m'],['V = A · Δh','h'],[`V = ${nf(A)} m² · ${de(dh)} m = ${nf(dV/1000)} m³`,'m'],[`V = ${nf(dV)} l`,'r']],['1 m³ = 1000 l'])),
+ XS(1,8,`Das eingefüllte Öl ist eine Schicht in Form eines Quaders: ${de(L)} m lang, ${de(B)} m breit und ${de(dh)} m hoch.`,k=>XTNK(z,h1+(h2-h1)*EINQ(k/.6),{lay:k>.6})),
  XS(2,7,`Schritt 3: Zeit ist Volumen durch Volumenstrom.`,k=>XFX(k,[['t = V / Q','h'],[`t = ${nf(dV)} l / ${Q} l/min`,'m'],[`t = ${nf(t)} min`,'r']])),
  XS(3,7,`Schritt 4: Eine Stunde hat 60 Minuten.`,k=>XFX(k,[['t in h = t in min / 60','h'],[`t = ${nf(t)} min / 60 min/h`,'m'],[`t = ${nf(t/60)} h`,'r']])),
- XS(99,9,`Merke: Volumen ist Grundfläche mal Höhenunterschied. Füllzeit ist Volumen durch Volumenstrom. Auf gleiche Einheiten achten.`,(k,tt)=>XMRK(k,tt,XTNK(z,h2),'t = V / Q','V = L · B · Δh'),'Merke')]};
+ XS(99,9,`Merke: Volumen ist Grundfläche mal Höhenunterschied. Füllzeit ist Volumen durch Volumenstrom. Auf gleiche Einheiten achten.`,(k,tt)=>XMRK(k,tt,XTNK(z,h2,{pump:1}),'t = V / Q','V = L · B · Δh'),'Merke')]};
 
 /* 3) Hydraulikzylinder */
 const XHZY=(z,o={})=>{let h=XZYL(120,100,220,70,.45,{luft:1})+XAR(355,135,70,0,'var(--red)')+XT(400,120,o.f2?`F₂ = ${nf(z.F2)} kN`:`F = ${z.F} kN`,'ein2','middle');
@@ -18912,9 +18947,9 @@ const EXQ={
 'Schichtplan: Dreisatz mit Maschinen':()=>[
  {at:1,f:'Was ist Dein erster Rechenschritt?',a:['Auf 1 Maschine und 1 Stunde zurückrechnen','Gleich mit 4 Maschinen malnehmen','270 durch 6 teilen, fertig'],r:0,h:'Beim Dreisatz erst auf eine Einheit.',ok:'270 / (3 · 6) Teile pro Maschine und Stunde.'},
  {at:4,f:'Die Zeit wird kürzer. Braucht es mehr oder weniger Maschinen?',a:['Mehr','Weniger','Gleich viele'],r:0,h:'Weniger Zeit für dieselbe Menge.',ok:'Mehr: umgekehrt proportional.'}],
-'Hydrauliköltank befüllen: Füllzeit':()=>[
- {at:2,f:'Welche Höhe setzt Du für das eingefüllte Volumen ein?',a:['55 cm − 15 cm','55 cm','55 cm + 15 cm'],r:0,h:'Es wird nur aufgefüllt.',ok:'Den Unterschied der Füllstände.'},
- {at:3,f:'Das Volumen ist bekannt. Wie rechnest Du die Füllzeit?',a:['t = V / Q','t = V · Q','t = Q / V'],r:0,h:'Liter durch Liter pro Minute ergibt Minuten.',ok:'t = V / Q.'}],
+'Hydrauliköltank befüllen: Füllzeit':z=>{const a=z.h2??55,b=z.h1??15;return[
+ {at:2,f:'Welche Höhe setzt Du für das eingefüllte Volumen ein?',a:[`${a} cm − ${b} cm`,`${a} cm`,`${a} cm + ${b} cm`],r:0,h:'Es wird nur aufgefüllt.',ok:'Den Unterschied der Füllstände.'},
+ {at:4,f:'Das Volumen ist bekannt. Wie rechnest Du die Füllzeit?',a:['t = V / Q','t = V · Q','t = Q / V'],r:0,h:'Liter durch Liter pro Minute ergibt Minuten.',ok:'t = V / Q.'}]},
 'Hydraulikzylinder: Formeln umstellen':()=>[
  {at:2,f:'Wie stellst Du F = p · A nach p um?',a:['p = F / A','p = F · A','p = A / F'],r:0,h:'Teile beide Seiten durch A.',ok:'p = F / A.'},
  {at:4,f:'Wie stellst Du A = π · d² / 4 nach d um?',a:['Mal 4, durch π, dann Wurzel','Mal π, durch 4, dann Wurzel','Mal 4, durch π, dann quadrieren'],r:0,h:'Ein Quadrat löst Du mit der Wurzel auf.',ok:'d = √(4 · A / π).'}],
