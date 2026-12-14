@@ -12716,7 +12716,7 @@ const ERMP=(x0,y0,L,al,o={})=>{const r=al*PI/180,x1=x0+L*Math.cos(r),y1=y0-L*Mat
  if(o.hl)h+=`<path d="M${(x1+14).toFixed(1)} ${y0}V${y1.toFixed(1)}" stroke="var(--red)" stroke-width="2"/>`+EFT(x1+20,(y0+y1)/2+6,'h = '+o.hl,'ein1')+EFT((x0+x1)/2,y0+24,'Weg l = '+o.ll,'ein1','middle');return h};
 const EOSE=(x,y,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`;
 const EFZ4=(xA,yU,yL,r,yC,yP,o={})=>{const c=xA+2*r,b=xA+4*r,d=xA+6*r,ox=(xA+b)/2,hx=(c+d)/2,K='stroke="var(--ink)" stroke-width="2.5" fill="none"';
- let h=EOSE(ox,yC+8)+`<path d="M${xA} ${yU}L${ox} ${yC+13}L${b} ${yU}" ${K}/>`+EOSE(d+r,yC+8)+`<path d="M${c} ${yL}L${hx} ${yL+r+6}L${d} ${yL}" ${K}/>`;
+ let h=EOSE(xA,yC+8)+EOSE(b,yC+8)+`<path d="M${xA} ${yC+13}V${yU}M${b} ${yC+13}V${yU}" ${K}/>`+EOSE(d+r,yC+8)+`<path d="M${c} ${yL}L${hx} ${yL+r+6}L${d} ${yL}" ${K}/>`;
  h+=EROL(xA,yU,r)+EROL(b,yU,r)+EROL(c,yL,r)+EROL(d,yL,r);
  h+=`<path d="M${xA-r} ${yP}V${yU}A${r} ${r} 0 0 1 ${xA+r} ${yU}V${yL}A${r} ${r} 0 0 0 ${c+r} ${yL}V${yU}A${r} ${r} 0 0 1 ${b+r} ${yU}V${yL}A${r} ${r} 0 0 0 ${d+r} ${yL}V${yC+13}" stroke="var(--ok)" stroke-width="${o.sw||3.5}" fill="none" stroke-linejoin="round"/>`;
  if(o.num)[xA+r,c+r,b+r,d+r].forEach((x,i)=>h+=`<text x="${x+5}" y="${((yU+yL)/2+5).toFixed(0)}" style="font-size:13px;font-weight:800;fill:var(--ok)">${i+1}</text>`);
