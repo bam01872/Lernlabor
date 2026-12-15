@@ -19563,7 +19563,9 @@ function einU(c){subify(c);
 const XNUMG=x=>x.replace(/(^|[^\d,.])(\d{5,})(?!\d)/g,(m,p,n,o,str)=>n.length===5&&(!/000$/.test(n)||str[o+m.length]===',')?m:p+n.replace(/\B(?=(\d{3})+$)/g,'\u00a0'));
 /* Gutachten 14.12.2026 Nr. 1: Antworten der Mitmach-Fragen beim Anzeigen mischen (vorher stand die richtige meist oben) */
 const QSHF=q=>{if(!q||!Array.isArray(q.a)||q.a.length<2)return q;const ix=q.a.map((_,k)=>k);for(let k=ix.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[ix[k],ix[j]]=[ix[j],ix[k]]}return{...q,a:ix.map(k=>q.a[k]),r:ix.indexOf(q.r)}};
-function einPlay(w,S,n,o={}){const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,SPK=typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
+/* Ton im Video (Knopf „🔇 Ton aus/🔊 Ton an“): auf Markus' Wunsch 15.12. ausgeblendet, Idee für später. Wieder an: VIDTON=true */
+const VIDTON=false;
+function einPlay(w,S,n,o={}){const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,SPK=VIDTON&&typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
  const QL=(EXQ[n]?EXQ[n](o.ev||{}):[]).map(QSHF);S=S.map((x,j)=>{const q=QL.find(z=>z.at===j);return q?{...x,q,qn:QL.indexOf(q)+1,qt:QL.length}:x});/* Fragen nach Originalindex, dann Häufige Fehler (ggf. zweite Folie ohne Frage) */
  if(o.h&&XFE[n]){const M=Array.isArray(XFE[n][0])?XFE[n]:[XFE[n]],P=XFES[n]||[];/* Gutachten Nr. 10: Fehler mit bekanntem Schritt kommt als eigene Folie „So nicht!“ direkt nach diesem Schritt, die Merke-Szene erinnert nur noch kurz */const lastOf=k=>{let j=-1;S.forEach((x,i)=>{if(x.st===k)j=i});return j},ins={};M.forEach((fe,k)=>{const st=P[k];if(st>=0){const j=lastOf(st);if(j>=0)(ins[j]=ins[j]||[]).push(fe)}});const at=new Set(Object.values(ins).flat());S=S.flatMap((x,i)=>{const add=(ins[i]||[]).map(fe=>XSTF(x,fe));if(x.st!==99)return[x,...add];const{q:_q,qn:_n,qt:_t,...r}=x;const R=M.filter(fe=>!at.has(fe)),Q=M.filter(fe=>at.has(fe));let first=true;const out=[];R.forEach(fe=>{out.push(first?XFEW(x,fe):XFEN(r,fe));first=false});if(first){out.push(Q.length?XFEK(x,Q):x);first=false}else if(Q.length)out[0]={...out[0],t:out[0].t+' Denk auch an: '+Q.map(fe=>fe[1]).join(', ')+'.'};return[...out,...add]})}
  if(o.h&&PLX[n]&&o.ev){/* Gutachten Nr. 9: Plausibilitäts-Folie „Passt das?“ vor der Merke-Szene */let L=[];try{L=NF3W(()=>PLX[n](o.ev))}catch(e){}let j=L.length-1;while(j>=0&&!L[j])j--;const m=S.findIndex(x=>x.st===99);if(j>=0&&m>0){const x=S[m-1],A=S.find(z=>z.nn==='Aufgabe')||x;S=[...S.slice(0,m),XPLS({...x,f:A.f},L[j]),...S.slice(m)]}}
@@ -25802,6 +25804,8 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
 .ctlh{grid-column:1/-1;font-size:13px;color:var(--mute);margin:-2px 0 6px;padding-left:2px}
 /* CTL-03: Doppeltipp markiert keinen Text */
 #pfb{-webkit-user-select:none;user-select:none}
+/* Keine Lücke zwischen Toleranz und Lösungsweg/Hilfe, solange keine Rückmeldung da ist (Markus 15.12.) */
+#pfb:empty,#ptipt:empty{display:none}
 </style>
 <script>(()=>{
 /* NAV-01: beim Öffnen von „Thema wechseln“ aktives Gebiet und aktives Thema in die Mitte; Pfeile neu berechnen */
@@ -26080,7 +26084,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
   d:'sl'},
  {i:'🎬',t:'Erklärvideos',z:'„Kurz erklärt“: jedes Thema in etwa einer Minute.',
   p:[['▶️','Der Knopf <b>„🎬 Kurz erklärt“</b> steht im Thema über der Skizze. Ein Tipp startet das Video, die Länge steht daneben.'],
-     ['🔇','Der <b>Ton</b> ist aus, die Untertitel laufen mit. So geht es auch im Zug. Mit „🔇 Ton aus“ schaltest Du das Vorlesen ein.'],
+     ['💬','Die <b>Untertitel</b> erklären jede Szene. So geht es auch im Zug, ganz ohne Ton.'],
      ['💡','Am besten erst <b>vermuten</b>, dann das Video ansehen. Danach weißt Du, ob Deine Vermutung stimmte, und behältst es besser.']],
   d:'pl'},
  {i:'🎚️',t:'Regler und Simulationen',z:'Ausprobieren, was in der Formel passiert.',
@@ -26116,8 +26120,8 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
    <h4 style="margin-top:12px">Die Fächer</h4><div class="tufa">${FA.map(f=>`<button type="button" data-f="${f}">${IC[f]||''} ${f}<span class="tucn">${cnt(f)}</span></button>`).join('')}</div><p class="sub" style="margin:0">Die Zahl ist die Anzahl der Themen. Ein Tipp öffnet das Fach, mit Zurück kommst Du wieder hierher.</p>`;
    const l=box.querySelector('.tumbl');box.querySelectorAll('.tusl button').forEach(b=>b.onclick=()=>{box.querySelectorAll('.tusl button').forEach(x=>x.setAttribute('aria-pressed',x===b));l.textContent=SLX[+b.dataset.j][1]});
    box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{go(...fLast(b.dataset.f));scrollTo(0,0)});return}
-  if(d==='pl'){box.innerHTML=`<h4>Die Knöpfe im Video</h4><div class="tupl" aria-hidden="true"><span>⏮</span><span>⏸ Pause</span><span>⏭</span><span>🔇 Ton aus</span><span>✕</span></div>
-   <dl class="tuple"><dt>⏮ ⏭</dt><dd>eine Szene zurück oder weiter</dd><dt>⏸ Pause</dt><dd>anhalten, in Ruhe das Bild ansehen</dd><dt>🔇 Ton aus</dt><dd>Vorlesen ein- oder ausschalten</dd><dt>✕</dt><dd>Video schließen</dd><dt>Am Ende</dt><dd>„Selbst ausprobieren ↓“ springt zu den Reglern</dd></dl>`;return}
+  if(d==='pl'){box.innerHTML=`<h4>Die Knöpfe im Video</h4><div class="tupl" aria-hidden="true"><span>⏮</span><span>⏸ Pause</span><span>⏭</span><span>✕</span></div>
+   <dl class="tuple"><dt>⏮ ⏭</dt><dd>eine Szene zurück oder weiter</dd><dt>⏸ Pause</dt><dd>anhalten, in Ruhe das Bild ansehen</dd><dt>✕</dt><dd>Video schließen</dd><dt>Am Ende</dt><dd>„Selbst ausprobieren ↓“ springt zu den Reglern</dd></dl>`;return}
   if(d==='sim'){let U=12,R=48,dn=false;
    box.innerHTML=`<h4>Mini-Simulation: Lampe am Netzteil</h4><div class="tusim"><svg viewBox="0 0 120 130" aria-hidden="true"><defs><radialGradient id="tug"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs><circle class="tuglow" cx="60" cy="48" r="44" fill="url(#tug)"/><circle cx="60" cy="48" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path class="tuwd" d="M50 50 q5 -14 10 0 q5 -14 10 0" fill="none" stroke="#f59e0b" stroke-width="3"/><rect x="50" y="72" width="20" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M60 88 v18 h-40 M60 88 v0" stroke="currentColor" stroke-width="2" fill="none"/><text x="60" y="124" text-anchor="middle" font-size="12" class="tuit">I</text></svg>
    <div><div class="turg"><b>U</b><input type="range" min="0" max="24" step="1" value="${U}" aria-label="Spannung U in V" data-v="U"><input type="number" min="0" max="24" step="1" value="${U}" aria-label="Spannung U in V" data-n="U"><span>V</span></div>
