@@ -22755,7 +22755,7 @@ function sameQ(){const c=PS.cur;if(!agOk(c))return newQ();const r=mk(Math.floor(
  d.again=true;d.tried=false;PS.cur=d;renderQ();seeMid($('#pq'))}
 /* untypischer Fehler: typische Fehler des Themas (ERK) zur Auswahl, gemerkt in ll_fw für Lernstand und Kursübersicht */
 function fwShow(c){const tp=stepTopic(c),E=tp&&ERK[tp];if(!E||!E[1]||!E[1].length||$('#pfw'))return;const w=document.createElement('div');w.id='pfw';w.className='lvsug';
- w.innerHTML=`<p><b>Woran lag es?</b> Typische Fehler bei „${tp}“. Tippe an, was bei Dir passiert sein könnte:</p>${E[1].map((x,j)=>`<button type="button" class="opt fwo" data-j="${j}">${x}</button>`).join('')}<button type="button" class="opt fwo" data-j="-1">Etwas anderes / weiß nicht</button>`;
+ w.innerHTML=`<p><b>Woran lag es?</b> Typische Fehler bei „${tp}“. Tippe an, was bei Dir passiert sein könnte:</p>${E[1].slice(0,4).map((x,j)=>`<button type="button" class="opt fwo" data-j="${j}">${x}</button>`).join('')}<button type="button" class="opt fwo" data-j="-1">Etwas anderes / weiß nicht</button>`;
  $('#pfb').after(w);w.querySelectorAll('.fwo').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j>=0){const F=store.get('ll_fw',{}),t=F[tp]||(F[tp]={});t[j]=(t[j]||0)+1;store.set('ll_fw',F)}
   w.innerHTML=(j>=0?`<p>Notiert: <b>${E[1][j]}</b></p>`:'<p>Kein Problem. Der Lösungsweg zeigt Dir Schritt für Schritt, wo es hakt.</p>')+'<p>Am besten rechnest Du jetzt direkt eine Aufgabe derselben Art mit neuen Zahlen.</p>';$('#pag').hidden=false;$('#pag').className='sbtn'})}
 function rateOral(k){memRec('Mündlich · '+PS.cur.n,!!k,null,'oral');const o=store.get('ll_oral',{k:0,n:0});o.n++;if(k)o.k++;store.set('ll_oral',o);newQ()}
