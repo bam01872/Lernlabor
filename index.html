@@ -21308,7 +21308,7 @@ const GGH={
 "Hydraulikzylinder: Formeln umstellen": "Kolbendurchmesser|d|0;Kolbenkraft|F|1",
 "Ronden aus Blechstreifen: Schnittkraft und Ausnutzung": "Blechdicke|s|0;Rondendurchmesser|d|1;Stegbreite|e|2;Streifenlänge|l|3;Scherfestigkeit|τ_ab|4",
 "Tagesspeicherbecken: Energieinhalt und Laufzeit": "Beckenvolumen|V|0;Fallhöhe|h|1;Gesamtwirkungsgrad|η|2;elektrische Leistung|P_el|3",
-"Abfüllgewichte in Klassen: Mittelwert und Streuung": "Klassen (Klassenmitte: Anzahl)||0-9/2",
+"Abfüllgewichte in Klassen: Mittelwert und Streuung": "Klasse 1 (Mitte: Anzahl Beutel)||0-1/2@: ;Klasse 2 (Mitte: Anzahl Beutel)||2-3/2@: ;Klasse 3 (Mitte: Anzahl Beutel)||4-5/2@: ;Klasse 4 (Mitte: Anzahl Beutel)||6-7/2@: ;Klasse 5 (Mitte: Anzahl Beutel)||8-9/2@: ",
 "Fernwärmerohr mit Kompensator: Längenänderung": "Längenausdehnungskoeffizient|α_L|0;Rohrlänge|l₀|1;Verlegetemperatur|ϑ₁|2;Betriebstemperatur|ϑ₂|3;Kompensator höchstens|Δl_max|4",
 "Flurförderzeug vor dem Regalgang: Anhalteweg": "Geschwindigkeit|v|0;Abstand zum Hindernis|s|1;Reaktionszeit|t_R|2;Verzögerung|a|3",
 "Werkslore auf der Gefällestrecke: Endgeschwindigkeit": "Gesamtmasse|m|0;Neigung|α|1;Rollreibungszahl|μ_Roll|2;Streckenlänge|s|4",
@@ -21451,7 +21451,7 @@ function GGHL(c){const d=GGH[c.n];if(!d)return null;const T=GGHT(c.intro),L=[];
   L.push(lb+': '+(sy?sy+' = ':'')+val)}
  return L.length?L:null}
 function pxGeg(c){const o=$('#pgeg');if(o)o.remove();if(!c||c.k!=='steps'||!(c.exam||c.xp||c.px)||c.ohne)return;const s=String(c.intro||''),H=GGHL(c);let L=H;if(!L){if(s.replace(/<[^>]+>/g,'').length<450)return;L=GEG(s);if(L.length<4)return}
- const d=document.createElement('details');d.id='pgeg';d.className='pgeg';d.open=!!c.gop;d.ontoggle=()=>{c.gop=d.open};d.innerHTML=`<summary>📋 Gegeben (${L.length} Werte zum Nachsehen)</summary><ul></ul>${H?'':'<p class="fnote">Automatisch aus dem Aufgabentext gesammelt. Im Zweifel gilt der Text.</p>'}`;const u=d.querySelector('ul');L.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.append(li)});$('#pq').after(d);if(window.fracTxt)try{fracTxt(d)}catch(e){}}
+ const d=document.createElement('details');d.id='pgeg';d.className='pgeg';d.open=!!c.gop;d.ontoggle=()=>{c.gop=d.open};d.innerHTML=`<summary>📋 Gegeben (${L.length} ${L.length===1?'Angabe':'Angaben'} zum Nachsehen)</summary><ul></ul>${H?'':'<p class="fnote">Automatisch aus dem Aufgabentext gesammelt. Im Zweifel gilt der Text.</p>'}`;const u=d.querySelector('ul');L.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.append(li)});$('#pq').after(d);if(window.fracTxt)try{fracTxt(d)}catch(e){}}
 function pxExtras(c){if(c.k!=='steps')return;pxOhne(c);pxGeg(c);const n=c.steps.length;if(n>2&&!c.ohne&&!c.steps[c.i].txt){const z=document.createElement('p');z.id='pzt';z.className='sub pzt';z.textContent=`✍️ Diese Aufgabe hat ${n} Teilschritte. Am besten mit Zettel und Taschenrechner.`;$('#ptol').after(z)}
  if(c.exam||c.xp){const txt=c.intro+' '+c.steps.map(x=>x[0]).join(' '),g=glbBox(txt),rb=KI.readBtn(String(c.intro+' '+c.steps[c.i][0]).replace(/<[^>]+>/g,' '));if(g||rb){const d=document.createElement('div');d.id='pbg';d.className='pbg';if(rb)d.append(rb);if(g)d.insertAdjacentHTML('beforeend',g);$('#pq').after(d)}}}
 /* Nr. 7: Prüfungsaufgaben „ohne Zwischenschritte“ (nur das Endergebnis), Teilschritte einblenden kostet 2 von 10 Punkten */
