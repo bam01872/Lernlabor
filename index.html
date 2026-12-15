@@ -16550,14 +16550,14 @@ EXV['Auslegerkran: Gegengewicht und Standkraft']=z=>{const {mL,a,b,mG,ML,Ft,Mg}=
  XS(99,9,`Merke: Hebelgesetz: Kraft mal Hebelarm links gleich Kraft mal Hebelarm rechts. Ein kürzerer Hebelarm braucht mehr Masse.`,(k,t)=>XMRK(k,t,XKRAN(z,{g:1}),'m_L · a = m_G · b','M = F · a'),'Merke')]};
 
 /* 8) Schaltschrank auf Transportbrett */
-const XSCR=(z,ang,o={})=>{const r=ang*PI/180,c=Math.cos(r),s=Math.sin(r),x0=40,y0=236,sc=55,d=150,px=x0+d*c,py=y0-d*s,W=2*z.b*sc,H=2*z.h*sc;
+const XSCR=(z,ang,o={})=>{const r=ang*PI/180,c=Math.cos(r),s=Math.sin(r),x0=40,y0=236,sc=Math.min(68,(226-150*.574-3.3)/(2*z.b*.574+2*z.h*.819)),d=150,px=x0+d*c,py=y0-d*s,W=2*z.b*sc,H=2*z.h*sc;
  const G=(lx,ly)=>[px+lx*c+ly*s,py-lx*s+ly*c],S=G(z.b*sc,-z.h*sc);
  let h=`<path d="M${x0} ${y0}L${XF7(x0+420*c)} ${XF7(y0-420*s)}" stroke="#8a6d43" stroke-width="7" stroke-linecap="round"/><path d="M${x0-10} ${y0+4}H${x0+430}" stroke="var(--ink)" stroke-width="3"/>`;
  h+=`<g transform="translate(${XF7(px)} ${XF7(py)}) rotate(${XF7(-ang)})"><rect x="0" y="${XF7(-H-4)}" width="${XF7(W)}" height="${XF7(H)}" fill="#cbd5e1" stroke="var(--ink)" stroke-width="2.5"/><path d="M${XF7(W*.15)} ${XF7(-H*.85)}h${XF7(W*.7)}" stroke="var(--ink)" stroke-width="1.5"/></g>`;
- h+=`<circle cx="${XF7(S[0])}" cy="${XF7(S[1])}" r="6" fill="var(--red)"/>`+(o.nolab?'':XT(XN(S[0]+10),XN(S[1]-8),'S','ein1'));
+ h+=`<circle cx="${XF7(S[0])}" cy="${XF7(S[1])}" r="6" fill="var(--red)"/>`+(o.nolab?'':(()=>{const E=G(0,-z.h*sc),lx=E[0]-34,ly=S[1]-22;return `<path d="M${XF7(S[0])} ${XF7(S[1])}L${XF7(lx+6)} ${XF7(ly-6)}" stroke="var(--red)" stroke-width="1.5"/>`+XT(XN(lx),XN(ly),'S','ein1','end')})());
  if(o.v)h+=`<path d="M${XF7(S[0])} ${XF7(S[1])}V${XF7(py+20)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/>`;
  h+=`<circle cx="${XF7(px)}" cy="${XF7(py)}" r="4" fill="var(--ink)"/>`+(o.kk?XT(XN(px+12),XN(py+26),'Kippkante','ein2'):'');
- if(ang>0)h+=`<path d="M${x0+56} ${y0}A56 56 0 0 0 ${XF7(x0+56*c)} ${XF7(y0-56*s)}" fill="none" stroke="var(--amber)" stroke-width="3"/>`+XT(x0+64,y0-8,o.lab||'α','ein2');
+ if(ang>0){const ra=110;h+=`<path d="M${x0+ra} ${y0}A${ra} ${ra} 0 0 0 ${XF7(x0+ra*c)} ${XF7(y0-ra*s)}" fill="none" stroke="var(--amber)" stroke-width="3"/>`+XT(x0+ra+8,y0-(o.lab?15:8),o.lab||'α','ein1')}
  if(o.fh){const L=60;h+=XAR(S[0],S[1],-L*c,L*s,'var(--flow)')+XT(XN(S[0]-L*c-8),XN(S[1]+L*s+4),'F_H','ein1','end')}
  /* Gutachten Nr. 7: Hilfsdreieck direkt am Schrank (Kippkante K, Fußpunkt P unter S, Schwerpunkt S): b am Brett, h senkrecht zum Brett */
  if(o.tri){const P=G(z.b*sc,0),op=Math.min(1,o.tri*2).toFixed(2),u=(A,B)=>{const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy);return[dx/l,dy/l]},u1=u(S,P),u2=u(S,[px,py]),R=30,a1=[S[0]+R*u1[0],S[1]+R*u1[1]],a2=[S[0]+R*u2[0],S[1]+R*u2[1]],sw=(u1[0]*u2[1]-u1[1]*u2[0])>0?1:0,m=[(u1[0]+u2[0])/2,(u1[1]+u2[1])/2],ml=Math.hypot(m[0],m[1]),q=G(z.b*sc-10,0),q2=G(z.b*sc-10,-10),q3=G(z.b*sc,-10);
