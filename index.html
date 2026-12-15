@@ -11641,7 +11641,9 @@ const KI=(()=>{
   try{const j=await sp.json(BASE+'\n\nBewerte die Antwort eines Prüflings streng aber fair anhand der Musterlösung. Aufgabe: '+task.q+'\nMusterlösung: '+task.a+'\nMaximale Punktzahl: '+max+'\nAntwort des Prüflings: '+answer+'\n\nAntworte als JSON mit: punkte (Zahl von 0 bis '+max+', halbe Punkte erlaubt), feedback (2-4 Sätze: was stimmt, was fehlt).',{cache:false});
    const p=Math.max(0,Math.min(max,Math.round((+j.punkte||0)*2)/2));box.innerHTML='<b>KI-Bewertung: '+String(p).replace('.',',')+' von '+max+' Punkten.</b> '+E(j.feedback||'')+WARN;return p}
   catch(e){box.innerHTML=E(errMsg(e));return null}}
- const readBtn=(txt,per)=>{if(!SS)return null;const b=document.createElement('button');b.className='btn sec rdb';b.type='button';b.textContent='🔊 Vorlesen';let on=false;b.onclick=()=>{if(on){stop();on=false;b.textContent='🔊 Vorlesen'}else{say(txt,per||'w');on=true;b.textContent='⏹ Stopp'}};return b};
+ /* v383 (Markus 15.12.): Vorlesen-Knöpfe überall ausgeblendet, Idee für später. Wieder an: VORLESEN=true */
+ const VORLESEN=false;
+ const readBtn=(txt,per)=>{if(!SS||!VORLESEN)return null;const b=document.createElement('button');b.className='btn sec rdb';b.type='button';b.textContent='🔊 Vorlesen';let on=false;b.onclick=()=>{if(on){stop();on=false;b.textContent='🔊 Vorlesen'}else{say(txt,per||'w');on=true;b.textContent='⏹ Stopp'}};return b};
  return{tutor,pruefer,grade,available:get,stop,say,readBtn};
 })();
 
@@ -21515,7 +21517,7 @@ function pxTxt(c){const st=c.steps[c.i];$('#pin').hidden=$('#pu').hidden=true;{c
 function pxTxtCheck(c){const st=c.steps[c.i];if(c.tc){const n=$('#psol').querySelectorAll('[data-bi]:checked').length,N=st.txt.chk.length,ok=n>=Math.ceil(N*.75);if(!c.tried){c.tried=true;score(ok)}c.done=true;fb(`Textpunkte: ${n} von ${N} (selbst bewertet). `+(ok?'Gut erklärt!':'Präge Dir die fehlenden Punkte ein.'),ok);{const w=$('#pxw');if(w)w.outerHTML=`<p class="pxtp"><b>Textpunkte: ${n} von ${N}</b> <small>· selbst bewertet, getrennt von den Rechenpunkten</small></p>`}$('#psol').querySelectorAll('[data-bi]').forEach(x=>x.disabled=true);$('#pck').hidden=false;$('#pck').textContent='Nächste Aufgabe';return}
  c.tc=1;const a=($('#pbt')||{}).value||'';$('#pbt').readOnly=true;$('#psol').innerHTML='<b>Musterlösung</b><p>'+st.txt.mus+'</p><p><b>Prüfpunkte: Hake ab, was in Deiner Antwort vorkommt.</b></p>'+st.txt.chk.map((x,i)=>`<label class="bck"><input type="checkbox" data-bi="${i}"><span>${x}</span></label>`).join('')+'<p class="fnote">Sei streng mit Dir: Abhaken nur, wenn der Punkt klar und fachlich richtig in Deiner Antwort steht.</p><p><button type="button" class="sbtn" id="pxw">Auswerten</button></p>';$('#psol').hidden=false;$('#pck').hidden=true;$('#pxw').onclick=()=>checkQ();if(!a.trim())fb('Du hast nichts geschrieben. Lies die Musterlösung und versuche es beim nächsten Mal in eigenen Worten.',false)}
 /* Fachkonsortium v269: Zettel-Hinweis (Nr. 11), Begriffe und Vorlesen bei Prüfungsaufgaben (Nr. 8), feste Reihenfolge nach einem Fehler (Nr. 9) */
-function pxClear(){['#pzt','#pbg','#pwj','#pohn','#pohs','#pgeg'].forEach(q=>{const e=$(q);if(e&&e.remove)e.remove()});pxUnlock();const b=$('#psh');if(b)b.hidden=false}
+function pxClear(){['#pzt','#pbg','#prd','#pwj','#pohn','#pohs','#pgeg'].forEach(q=>{const e=$(q);if(e&&e.remove)e.remove()});pxUnlock();const b=$('#psh');if(b)b.hidden=false}
 function pxUnlock(){const b=$('#psh');if(b&&b.classList.contains('plock')){b.disabled=false;b.classList.remove('plock');b.textContent='Lösungsweg'}const w=$('#pwj');if(w&&w.remove)w.remove()}
 /* Gutachten 14.12.2026 Nr. 13: bei langen Aufgabentexten eine eingeklappte Liste „Gegeben“ zum Nachsehen (automatisch aus dem Text: Formelzeichen = Wert und Hauptwort + Wert mit Einheit). Der Text bleibt maßgeblich. */
 const GEG=s=>{s=String(s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ');
@@ -21748,7 +21750,7 @@ function GGHL(c){const d=GGH[c.n];if(!d)return null;const T=GGHT(c.intro),L=[];
  return L.length?L:null}
 function pxGeg(c){const o=$('#pgeg');if(o)o.remove();if(!c||c.k!=='steps'||!(c.exam||c.xp||c.px)||c.ohne)return;const s=String(c.intro||''),H=GGHL(c);let L=H;if(!L){if(s.replace(/<[^>]+>/g,'').length<450)return;L=GEG(s);if(L.length<4)return}
  const d=document.createElement('details');d.id='pgeg';d.className='pgeg';d.open=!!c.gop;d.ontoggle=()=>{c.gop=d.open};d.innerHTML=`<summary>📋 Gegeben (${L.length} ${L.length===1?'Angabe':'Angaben'} zum Nachsehen)</summary><ul></ul>${H?'':'<p class="fnote">Automatisch aus dem Aufgabentext gesammelt. Im Zweifel gilt der Text.</p>'}`;const u=d.querySelector('ul');L.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.append(li)});$('#pq').after(d);if(window.fracTxt)try{fracTxt(d)}catch(e){}}
-function pxExtras(c){if(c.k!=='steps')return;pxOhne(c);pxGeg(c);const n=c.steps.length;if(n>2&&!c.ohne&&!c.steps[c.i].txt){const z=document.createElement('p');z.id='pzt';z.className='sub pzt';z.textContent=`✍️ Diese Aufgabe hat ${n} Teilschritte. Am besten mit Zettel und Taschenrechner.`;$('#ptol').after(z)}
+function pxExtras(c){if(c.k!=='steps')return;pxOhne(c);pxGeg(c);const n=c.steps.length;if(n>2&&!c.ohne&&!c.steps[c.i].txt){const z=document.createElement('p');z.id='pzt';z.className='sub pzt';z.textContent=`✍️ Diese Aufgabe hat ${n} Teilschritte. Am besten mit Zettel und Taschenrechner.`;{const q=$('#pq .pstq');if(q){const y=document.createElement('span');y.id='pzt';y.className='pzt pztq nofr';y.textContent=z.textContent;q.before(y)}else $('#ptol').after(z)}}
  if(c.exam||c.xp){const txt=c.intro+' '+c.steps.map(x=>x[0]).join(' '),g=glbBox(txt),rb=KI.readBtn(String(c.intro+' '+c.steps[c.i][0]).replace(/<[^>]+>/g,' '));if(g||rb){const d=document.createElement('div');d.id='pbg';d.className='pbg';if(rb)d.append(rb);if(g)d.insertAdjacentHTML('beforeend',g);$('#pq').after(d)}}}
 /* Nr. 7: Prüfungsaufgaben „ohne Zwischenschritte“ (nur das Endergebnis), Teilschritte einblenden kostet 2 von 10 Punkten */
 function pxOhneInit(c){if(!c||!c.exam||c.k!=='steps'||c.oi)return;c.oi=1;if(store.get('ll_ohne',false)===true&&pxLastNum(c)>0){c.ohne=c.ou=true;c.i=pxLastNum(c)}}
@@ -24430,12 +24432,14 @@ const rootTxt=t=>{const pa=t.parentNode,v=t.nodeValue;if(!pa||!RCH.test(v)||SUBS
 const frL=(v,e,lo)=>{let j=e-1,d=0;for(;j>=lo;j--){const c=v[j];if(c===')')d++;else if(c==='('){if(!d)break;d--}else if(c===' '&&!d)break}return j+1};
 const frR=(v,s)=>{let j=s,d=0;for(;j<v.length;j++){const c=v[j];if(c==='(')d++;else if(c===')'){if(!d)break;d--}else if(!d&&(c===' '||((c===','||c===';')&&(v[j+1]===' '||j+1===v.length))))break}while(j>s&&/[.:]/.test(v[j-1])&&!/\d/.test(v[j]||''))j--;return j};
 const frWrap=x=>{if(x[0]==='('&&x.endsWith(')')){let d=0;for(let k=0;k<x.length;k++){if(x[k]==='(')d++;else if(x[k]===')'&&--d===0&&k<x.length-1)return null}return x.slice(1,-1)}return null};
+// v383: „(b / 2) / l“ – steht ein „ / “ in einer Klammer, die selbst Zähler oder Nenner eines äußeren „ / “ ist, zuerst den äußeren Bruch bilden (Doppelbruch statt loser Klammern)
+const frIn=(v,k)=>{let d=0,o=-1;for(let j=k-1;j>=0;j--){const c=v[j];if(c===')')d++;else if(c==='('){if(!d){o=j;break}d--}}if(o<0)return false;d=0;let c=-1;for(let j=k+3;j<v.length;j++){const x=v[j];if(x==='(')d++;else if(x===')'){if(!d){c=j;break}d--}}if(c<0)return false;return v.slice(c+1,c+4)===' / '||v.slice(o-3,o)===' / '};
 const fracTxt=t=>{const pa=t.parentNode,v=t.nodeValue;if(!pa||!v.includes(' / ')||pa.namespaceURI===SVGNS||SUBSKIP.test(pa.nodeName.toUpperCase())||(pa.closest&&pa.closest('.fh,.rp,.rs,.sx,.nofr')))return[t];
  if(!v.includes('=')&&!t.__eq&&!(pa.closest&&pa.closest('.rd,.fn,.fd,.einc,.fml')))return[t];
  const f=document.createDocumentFragment(),out=[];let last=0,k=v.indexOf(' / '),hit=false;
  const txt=(x,to)=>{if(x){const n=document.createTextNode(x);(to||f).appendChild(n);out.push(n)}};
  const part=(c,x)=>{const s=document.createElement('span');s.className=c;const w=frWrap(x);if(w!=null){const a=document.createElement('span');a.className='rp';a.textContent='(';s.appendChild(a);txt(w,s);const b=document.createElement('span');b.className='rp';b.textContent=')';s.appendChild(b)}else txt(x,s);return s};
- while(k>=0){let s=frL(v,k,last);while(s-3>=last&&v.slice(s-3,s)===' · '){const s2=frL(v,s-3,last);if(s2>=s-3)break;s=s2}const e=frR(v,k+3);
+ while(k>=0){if(frIn(v,k)){k=v.indexOf(' / ',k+3);continue}let s=frL(v,k,last);while(s-3>=last&&v.slice(s-3,s)===' · '){const s2=frL(v,s-3,last);if(s2>=s-3)break;s=s2}const e=frR(v,k+3);
   if(s<k&&e>k+3){hit=true;txt(v.slice(last,s));const fr=document.createElement('span');fr.className='fr';fr.appendChild(part('fn',v.slice(s,k)));const h=document.createElement('span');h.className='fh';h.textContent=' / ';fr.appendChild(h);fr.appendChild(part('fd',v.slice(k+3,e)));f.appendChild(fr);last=e;k=v.indexOf(' / ',e)}
   else k=v.indexOf(' / ',k+3)}
  if(!hit)return[t];txt(v.slice(last));pa.replaceChild(f,t);return out.flatMap(n=>n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.fn,.fd')&&n.nodeValue.includes(' / ')?fracTxt(n):[n])};
@@ -25690,6 +25694,7 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
 #pfb kbd{font:inherit;font-weight:700;padding:0 4px;border:1px solid currentColor;border-radius:4px;white-space:nowrap}
 /* LRN-01: aktuelle Frage mit Schrittanzeige direkt über dem Antwortfeld */
 #pq .pstq{display:block;margin-top:12px;white-space:normal}
+#pq .pztq{display:block;font-size:15px;line-height:1.4;font-weight:400;color:var(--mute);margin:12px 0 0;white-space:normal}
 #pq .pstc{display:inline-block;font-size:13px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;background:#1d4ed8;color:#fff;margin:0 0 6px;vertical-align:middle}
 #pq .pstq>b{display:block}
 /* UI-02: Fach in den Suchtreffern mit Abstand */
