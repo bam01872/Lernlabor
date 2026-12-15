@@ -22347,7 +22347,460 @@ const PLX={
  `Aufzüge beschleunigen sanft mit unter 1,5 m/s². Das Anfahren dauert deshalb einige Sekunden ✓.`,
  `Probe mit der mittleren Geschwindigkeit: ${nf(v.v)} m/s / 2 · ${nf(v.t1)} s = ${nf(v.v/2*v.t1)} m ✓.`,
  `Probe: 2 · s₁ + s₂ (Bremsen wie Anfahren). Ein Stockwerk ist etwa 3 m hoch, das sind rund ${Math.round(v.s/3)} Stockwerke ✓.`,
- `Probe: Mit voller Geschwindigkeit ohne Anfahren und Bremsen wären es nur ${nf(v.s/v.v)} s. Die Fahrt muss also etwas länger dauern ✓.`]
+ `Probe: Mit voller Geschwindigkeit ohne Anfahren und Bremsen wären es nur ${nf(v.s/v.v)} s. Die Fahrt muss also etwas länger dauern ✓.`],
+/*PLX2-START*/
+'Langloch stanzen: Scherfläche und Schneidkraft':v=>[
+ `Probe: Gerade Kante plus beide Halbkreise (zusammen d) ergeben die Gesamtlänge: ${nf(v.g)} mm + ${nf(v.d)} mm = ${nf(v.L)} mm = L ✓.`,
+ `Überschlag: Der Umfang muss zwischen dem eines Kreises mit d (π · ${nf(v.d)} mm ≈ ${nf(PI*v.d)} mm) und dem eines Rechtecks um das Langloch (2 · (${nf(v.L)} + ${nf(v.d)}) mm = ${nf(2*(v.L+v.d))} mm) liegen ✓.`,
+ `Die Scherfläche ist der abgewickelte Rand: Umfang mal Blechdicke, nicht die Lochfläche von oben. Ein dickeres Blech heißt mehr Scherfläche ✓.`,
+ `${nf(v.F)} kN entsprechen dem Gewicht von etwa ${nf(v.F/9.81)} t, typisch für eine kleine Stanzpresse ✓. Doppelte Blechdicke heißt doppelte Schneidkraft.`],
+'Hochbehälter befüllen: Pumpe und Motor':v=>[
+ `Überschlag mit g ≈ 10 m/s²: ${nf(v.Q)} kg/s · 10 m/s² · ${nf(v.H)} m ≈ ${nf(v.Q*10*v.H)} W ✓.`,
+ `Die Wellenleistung muss größer sein als die Hubleistung, weil die Pumpe Verluste hat: ${nf(v.Pw)} W > ${nf(v.Ph)} W ✓.`,
+ `Auch der Motor hat Verluste, also P_el > P_Pumpe. Probe: Gesamtwirkungsgrad ${nf(v.eP/100)} · ${nf(v.eM/100)} ≈ ${nf(v.eP*v.eM/1e4)}, und ${nf(v.Ph)} W / ${nf(v.Pe)} W ≈ ${nf(v.Ph/v.Pe)} ✓.`,
+ `Probe: 1 kW eine Stunde lang ist 1 kWh. ${nf(v.Pe/1000)} kW über ${nf(v.t)} h sind also ${nf(v.Pe/1000*v.t)} kWh ✓.`],
+'Härteölbad aufheizen: Gasbedarf':v=>[
+ `Faustwert: Öl braucht etwa halb so viel Wärme wie Wasser (1,9 statt 4,19 kJ/(kg·K)). ${nf(v.m)} kg Wasser um ${nf(v.b-v.a)} K bräuchten ${nf(v.m*4.19*(v.b-v.a)/3600)} kWh, das Öl knapp die Hälfte ✓.`,
+ `Der Brenner muss mehr Energie aufnehmen, als im Öl ankommt, weil Wärme verloren geht: ${nf(v.Qz)} kWh > ${nf(v.Qk)} kWh ✓.`,
+ `Faustwert: 1 m³ Erdgas liefert etwa 10 kWh. ${nf(v.Qz)} kWh sind also etwa ${nf(v.Qz/10)} m³ ✓.`,
+ `Überschlag: rund ${Math.round(v.Qz)} kWh · ${nf(v.pr)} €/kWh ≈ ${nf(Math.round(v.Qz)*v.pr)} € ✓. Gas ist pro kWh deutlich billiger als Strom.`],
+'Trockenschrank mit drei Heizstäben':v=>[
+ `Eine Parallelschaltung ist immer kleiner als der kleinste Einzelwiderstand: ${nf(v.Rp)} Ω < ${nf(Math.min(v.b,v.c))} Ω ✓.`,
+ `In Reihe wird addiert, R_ges muss also größer sein als R₁ = ${nf(v.a)} Ω ✓.`,
+ `Probe: ${nf(v.U)} V / ${nf(v.Rg)} Ω ≈ ${nf(v.I)} A. Ein Haushaltsstromkreis ist mit 16 A abgesichert, das passt bequem ✓.`,
+ `Probe: U₁ + U₂₃ = ${nf(v.I*v.a)} V + ${nf(v.Up)} V = ${nf(v.U)} V ✓. Der größere Widerstand bekommt die größere Teilspannung.`,
+ `Probe mit P = U² / R_ges: (${nf(v.U)} V)² / ${nf(v.Rg)} Ω ≈ ${nf(v.U*v.U/v.Rg)} W ✓. Etwa so viel wie ein kleiner Heizlüfter.`],
+'Ölkühler an der Hydraulikanlage: Wärmeleistung und Kühlwasser':v=>[
+ `Öl ist leichter als Wasser: ${nf(v.Q)} l/min Wasser wären ${nf(v.Q/60)} kg/s, Öl etwas weniger ✓.`,
+ `Überschlag: ${nf(v.mo)} kg/s · 2 kJ/(kg·K) · ${nf(v.dTo)} K ≈ ${nf(v.mo*2*v.dTo)} kW ✓.`,
+ `Probe: ${nf(v.mw)} kg/s · 4,19 kJ/(kg·K) · ${nf(v.dTw)} K ≈ ${nf(v.mw*4.19*v.dTw)} kW = Wärmeleistung des Öls ✓. Wasser nimmt viel Wärme auf, darum reicht weniger Wasser als Öl.`,
+ `Überschlag: Gut ${Math.round(v.P)} kW über 8 h sind etwa ${nf(Math.round(v.P)*8)} kWh ✓.`],
+'Heizpatronen im Salzbad: Stern- und Dreieckschaltung':v=>[
+ `In Sternschaltung liegt an jeder Patrone die Strangspannung 400 V / √3 ≈ 231 V, also die Spannung einer Haushaltssteckdose ✓.`,
+ `Probe: ${nf(v.Us)} V / ${nf(v.R)} Ω ≈ ${nf(v.Is)} A ✓. Kleiner als 16 A, passt.`,
+ `Probe: Eine Patrone hat ${nf(v.Us)} V · ${nf(v.Is)} A ≈ ${nf(v.Us*v.Is/1000)} kW, drei Patronen also ${nf(v.Py/1000)} kW ✓.`,
+ `In Dreieckschaltung ist die Spannung je Patrone √3-mal so groß, die Leistung also 3-mal so groß: 3 · ${nf(v.Py/1000)} kW = ${nf(3*v.Py/1000)} kW ✓.`],
+'Hydrauliköltank befüllen: Füllzeit':v=>[
+ `Probe: ${nf(v.L)} m · ${nf(v.B)} m = ${nf(v.A)} m². Ein Tank etwa so groß wie ein kleiner Tisch ✓.`,
+ `Faustwert: 1 m² Grundfläche und 1 cm Höhe sind 10 l. ${nf(v.A)} m² · ${nf(v.h2-v.h1)} cm · 10 l ≈ ${nf(v.dV)} l ✓.`,
+ `Probe rückwärts: ${nf(v.t)} min · ${nf(v.Q)} l/min ≈ ${nf(v.t*v.Q)} l = eingefüllte Menge ✓.`,
+ `Probe: 60 min sind 1 h. ${nf(v.t)} min sind ${v.t<30?'weniger als eine halbe Stunde, also weniger als 0,5 h':v.t<60?'mehr als eine halbe, aber weniger als eine Stunde':'mehr als eine Stunde'} ✓.`],
+'Hängestange einer Lagerbühne: Spannung und zulässige Last':v=>[
+ `Faustregel: Auf 1 t wirken etwa 10 kN. ${nf(v.m/1000)} t ≈ ${nf(v.m/100)} kN ✓.`,
+ `Probe: ${nf(v.s)} N/mm² liegt deutlich unter R_e = ${nf(v.Re)} N/mm² der Stange ✓. Sonst würde sie sich bleibend verformen.`,
+ `Stahl ist sehr steif: Im elastischen Bereich bleibt die Dehnung unter 1 ‰. Bei ${nf(v.L)} m Länge sind das höchstens ${nf(v.L)} mm ✓.`,
+ `Probe: Bei der zulässigen Last liegt die Spannung bei R_e / 2 = ${nf(v.Re/2)} N/mm². Die angehängten ${nf(v.m)} kg erzeugen ${nf(v.s)} N/mm², ${v.s<v.Re/2?'weniger, also muss m_zul größer sein':'mehr, also muss m_zul kleiner sein'} ✓.`],
+'Seilwinde im Lager: Hubleistung und Energie':v=>[
+ `Überschlag mit g ≈ 10 m/s²: ${nf(v.m)} kg · 10 m/s² · ${nf(v.h)} m = ${nf(v.m*10*v.h/1000)} kJ ✓.`,
+ `Probe rückwärts: ${nf(v.Pn)} W · ${nf(v.t)} s ≈ ${nf(v.Pn*v.t/1000)} kJ = Hubarbeit ✓. Zum Vergleich: Ein Wasserkocher hat etwa 2 kW.`,
+ `Der Motor nimmt mehr auf, als er abgibt: ${nf(v.Pz)} W > ${nf(v.Pn)} W, der Unterschied ist Wärme ✓.`,
+ `Überschlag: ${nf(v.n)} Hübe zu je ${nf(v.t)} s sind ${nf(v.n*v.t/60)} min Laufzeit. Bei ${nf(v.Pz/1000)} kW gibt das ${nf(v.Pz/1000*v.n*v.t/3600)} kWh ✓.`],
+'Heizungsrohr: Längenänderung durch Erwärmung':v=>[
+ `Eine Temperaturdifferenz ist immer positiv, wenn erwärmt wird, und in Kelvin gleich groß wie in °C ✓.`,
+ `Faustwert für Stahl: 1 m wird bei 100 K um etwa 1,2 mm länger. ${nf(v.L)} m bei ${nf(v.dT)} K: ${nf(v.L)} · 1,2 mm · ${nf(v.dT/100)} ≈ ${nf(v.L*1.2*v.dT/100)} mm ✓.`,
+ `Probe: α · Δϑ = 0,000012 1/K · ${nf(v.dT)} K = ${nf(v.al*v.dT*1000)} ‰ ✓. Die Rohrlänge spielt für den Promillewert keine Rolle.`],
+'Hydrauliköl im Behälter: Überlauf bei Erwärmung':v=>[
+ `Der Stahlbehälter dehnt sich nur wenig aus: ${nf(v.dB)} l sind deutlich unter 1 % von ${nf(v.V)} l ✓.`,
+ `Öl dehnt sich etwa 20-mal stärker aus als Stahl (7 · 10⁻⁴ statt 36 · 10⁻⁶ 1/K). ${nf(v.dF)} l ist also rund 20-mal so viel wie ${nf(v.dB)} l ✓.`,
+ `Der Überlauf muss kleiner sein als die Ausdehnung des Öls allein, weil der Behälter etwas mitwächst: ${nf(v.dF-v.dB)} l < ${nf(v.dF)} l ✓.`],
+'Gabelstapler beschleunigt in der Halle':v=>[
+ `Faustregel: km/h durch 3,6, grob durch 4. ${nf(v.v)} km/h / 4 ≈ ${nf(v.v/4)} m/s, genau etwas mehr ✓.`,
+ `Probe rückwärts: ${nf(v.a)} m/s² · ${nf(v.t)} s = ${nf(v.a*v.t)} m/s = Endgeschwindigkeit ✓. Ein Stapler beschleunigt deutlich sanfter als ein Auto (etwa 3 m/s²).`,
+ `Probe mit der mittleren Geschwindigkeit: halbe Endgeschwindigkeit ${nf(v.w/2)} m/s · ${nf(v.t)} s = ${nf(v.w/2*v.t)} m ✓.`,
+ `Überschlag: Für 1 m/s² braucht 1 t etwa 1 kN. ${nf(v.m/1000)} t · ${nf(v.a)} m/s² ≈ ${nf(v.m*v.a/1000)} kN ✓.`],
+'Containerzug: Reisegeschwindigkeit und Bremsung':v=>[
+ `Probe rückwärts: ${nf(v.v)} km/h · ${nf(v.tm)} min / 60 min/h = ${nf(v.v*v.tm/60)} km = Strecke ✓. Für einen Güterzug im Hafen eine gemütliche Geschwindigkeit.`,
+ `Probe rückwärts: ${nf(v.a)} m/s² · ${nf(v.tb)} s = ${nf(v.a*v.tb)} m/s = Reisegeschwindigkeit in m/s ✓.`,
+ `Probe mit der mittleren Geschwindigkeit: ${nf(v.w/2)} m/s · ${nf(v.tb)} s = ${nf(v.w/2*v.tb)} m ✓. Mit s = v · t käme fälschlich das Doppelte heraus.`,
+ `Überschlag: ${nf(v.m)} t · rund ${nf(Math.round(v.a*10)/10)} m/s² ≈ ${nf(v.m*Math.round(v.a*10)/10)} kN ✓. Viel Masse braucht viel Bremskraft.`],
+'Handwagen im Winkel ziehen: Kraftkomponenten und Arbeit':v=>[
+ `F_x muss kleiner sein als F = ${nf(v.F)} N, weil nur ein Teil der Zugkraft nach vorn wirkt. Bei ${nf(v.al)}° ist cos α ≈ ${nf(Math.cos(v.al*PI/180),2)} ✓.`,
+ `Probe mit Pythagoras: √(${nf(v.Fx)}² + ${nf(v.Fy)}²) ≈ ${nf(Math.hypot(v.Fx,v.Fy))} N = F ✓.`,
+ `Nur F_x verrichtet Arbeit, F_y steht senkrecht zum Weg. Mit F statt F_x wäre W zu groß: ${nf(v.F*v.s/1000)} kJ ✗.`,
+ `Probe rückwärts: ${nf(v.P)} W · ${nf(v.t*60)} s ≈ ${nf(v.P*v.t*60/1000)} kJ = Arbeit ✓. Ein Mensch schafft auf Dauer etwa 100 bis 200 W.`],
+'Hallenbeleuchtung: LED statt Halogen':v=>[
+ `Probe: ${nf(v.Ka)} kW · ${nf(v.h)} h = ${nf(v.Ka*v.h)} kWh ✓. Ein Haushalt braucht etwa 3500 kWh im Jahr.`,
+ `LED braucht für gleiches Licht nur einen Bruchteil: ${nf(v.Pn)} W statt 250 W, also etwa ${Math.round(v.Pn/250*100)} % ✓.`,
+ `Probe: ${nf(v.Wn)} kWh + ${nf(v.dW)} kWh = ${nf(v.Wn+v.dW)} kWh = alter Verbrauch ✓.`,
+ `Überschlag: rund ${nf(Math.round(v.dW/1000))} 000 kWh · ${nf(v.pr/100)} €/kWh ≈ ${nf(Math.round(v.dW/1000)*v.pr*10)} € ✓.`,
+ `Probe: ${nf(v.n)} · ${nf(v.ci)} € = ${nf(v.n*v.ci)} € Investition. Das ist ${v.n*v.ci<v.sp?'weniger':'mehr'} als die Ersparnis eines Jahres, also ${v.n*v.ci<v.sp?'unter':'über'} 1 Jahr ✓.`],
+'NTC-Fühler im Spannungsteiler':v=>[
+ `Ein NTC leitet heiß besser: Je wärmer, desto kleiner R₁. Bei ${nf(v.q0)} °C muss R₁ deutlich unter 10 000 Ω (Wert bei 20 °C) liegen ✓.`,
+ `In Reihe wird addiert: R_ges ist größer als jeder Einzelwiderstand ✓.`,
+ `Probe: ${nf(v.U)} V / ${nf(v.Rg)} Ω = ${nf(v.I*1000)} mA. Sensorströme liegen meist im Milliampere-Bereich ✓.`,
+ `Probe mit dem Spannungsteiler: U₂ / U = R₂ / R_ges = ${nf(v.R2)} / ${nf(v.Rg)} ≈ ${nf(v.R2/v.Rg)}, und ${nf(v.U2)} V / ${nf(v.U)} V ≈ ${nf(v.U2/v.U)} ✓.`,
+ `Kälter heißt größeres R₁, also kleineres U₂: ${nf(v.U20)} V < ${nf(v.U2)} V ✓.`],
+'Hydraulische Spannvorrichtung: Handpumpe und Spannkraft':v=>[
+ `Hebelgesetz: Der Hebel ist ${nf(v.lH/v.lK)}-mal so lang wie der Kolbenarm, also ist die Kolbenkraft ${nf(v.lH/v.lK)}-mal die Handkraft ✓.`,
+ `Probe: 1 N/mm² = 10 bar, also ${nf(v.p)} N/mm² = ${nf(v.p*10)} bar ✓. Typisch für Handhydraulik: einige Zehn bis wenige Hundert bar.`,
+ `Flächenverhältnis: (${nf(v.dS)} mm / ${nf(v.dP)} mm)² ≈ ${nf((v.dS/v.dP)**2)}. Die Spannkraft ist so viel größer als die Kolbenkraft: ${nf(v.Fk)} N · ${nf((v.dS/v.dP)**2)} ≈ ${nf(v.Fk*(v.dS/v.dP)**2/1000)} kN ✓.`,
+ `Probe: ${v.n} Hübe bringen ${v.n} · ${nf(v.AP*v.sP)} mm³ = ${nf(v.n*v.AP*v.sP)} mm³. Das reicht für ${nf(v.AS*v.sS)} mm³, ${v.n-1} Hübe würden nicht reichen ✓.`],
+'Vakuumheber für Blechtafeln':v=>[
+ `Probe: ${nf(v.d/10)} cm Durchmesser, das Quadrat drumherum hätte ${nf((v.d/10)**2)} cm². Ein Kreis füllt davon gut drei Viertel ✓.`,
+ `Faustwert: 1 bar drückt auf 1 cm² mit 10 N. ${nf(v.dp)} bar · ${nf(v.A)} cm² · 10 N ≈ ${nf(v.dp*v.A*10)} N ✓.`,
+ `Probe: ${nf(v.n)} Sauger tragen ${nf(v.n)}-mal so viel wie einer ✓.`,
+ `Probe rückwärts: ${nf(v.mz)} kg · 9,81 m/s² · ${nf(v.S)} ≈ ${nf(v.mz*9.81*v.S)} N = Haltekraft aller Sauger ✓. Die Sicherheit macht die erlaubte Masse kleiner.`],
+'Werkstück auf dem Drehteller':v=>[
+ `Probe: v² = μ₀ · g · r = ${nf(v.mu)} · 9,81 m/s² · ${nf(v.R)} m ≈ ${nf(v.v*v.v)} m²/s², und ${nf(v.v)}² ≈ ${nf(v.v*v.v)} ✓. Die Masse spielt keine Rolle.`,
+ `Probe rückwärts: ${nf(v.w)} 1/s · ${nf(v.R)} m = ${nf(v.w*v.R)} m/s ✓.`,
+ `Faustwert: 1 rad/s sind etwa 10 U/min (genau 9,55). ${nf(v.w)} rad/s ≈ ${nf(v.w*9.55)} U/min ✓.`,
+ `Probe: F_Z = m · v² / r = ${nf(v.m)} kg · ${nf(v.v*v.v)} m²/s² / ${nf(v.R)} m ≈ ${nf(v.m*v.v*v.v/v.R)} N = μ₀ · F_G ✓.`],
+'Pneumatikzylinder: Kolbenkraft und Luftverbrauch':v=>[
+ `Probe: Das Quadrat um den Kolben hätte ${nf((v.d/10)**2)} cm², der Kreis gut drei Viertel davon ✓.`,
+ `Faustwert: 1 bar auf 1 cm² sind 10 N. ${nf(v.p)} bar · ${nf(v.A)} cm² · 10 N ≈ ${nf(v.p*v.A*10)} N ✓.`,
+ `Die angesaugte Luftmenge ist größer als das Zylindervolumen ${nf(v.A*v.s/10/1000)} l, weil die Luft auf ${nf(v.p)} bar verdichtet wird: (${nf(v.p)} + 1)-mal so viel ✓.`,
+ `Probe: ${nf(v.n)} Hübe pro Minute mal ${nf(v.V)} l = ${nf(v.n*v.V)} l/min ✓. Ein kleiner Werkstattkompressor liefert etwa 200 l/min.`],
+'Verlängerungskabel am Heizlüfter: Spannungsfall':v=>[
+ `Probe: ${nf(v.I)} A · 230 V ≈ ${nf(v.I*230)} W = Bemessungsleistung ✓. Unter 16 A, die Sicherung hält.`,
+ `Der Strom fließt hin und zurück, deshalb 2 · ${nf(v.L)} m = ${nf(2*v.L)} m. Mit nur ${nf(v.L)} m wäre R_L halb so groß ✗.`,
+ `Probe: ${nf(v.Rl)} Ω · ${nf(v.I)} A ≈ ${nf(v.Rl*v.I)} V ✓. Wenige Volt von 230 V, das klingt klein, ist aber wichtig.`,
+ `Probe: ${nf(v.dU)} V / 230 V · 100 % ≈ ${nf(v.dU/2.3)} % ✓. ${v.pc>3?'Über 3 %: Die Leitung ist zu dünn oder zu lang.':'Unter 3 %: in Ordnung.'}`,
+ `Das Gerät bekommt weniger Spannung, also auch weniger Leistung: ${nf(v.Pr)} W < ${nf(v.P)} W ✓. Weil P ~ U² ist, sinkt P etwa doppelt so stark wie U in Prozent.`],
+'Abschrecken im Wasserbad: Mischungstemperatur':v=>[
+ `Stahl speichert pro kg nur etwa ein Achtel so viel Wärme wie Wasser (0,49 statt 4,19 kJ/(kg·K)) ✓.`,
+ `Das Wasser hat eine viel größere Wärmekapazität als das Stahlteil (mehr Masse, größeres c) ✓.`,
+ `Die Mischtemperatur liegt zwischen ${nf(v.t2)} °C und ${nf(v.t1)} °C, und zwar nah an der Wassertemperatur, weil das Wasser die viel größere Wärmekapazität hat ✓.`,
+ `Probe über das Wasser: ${nf(v.mw)} kg · 4,19 kJ/(kg·K) · ${nf(v.tm-v.t2)} K ≈ ${nf(v.mw*4.19*(v.tm-v.t2))} kJ, gleich viel wie der Stahl abgibt ✓.`],
+'Auslegerkran: Gegengewicht und Standkraft':v=>[
+ `Überschlag: Auf 1 t wirken etwa 10 kN. ${nf(v.mL/1000)} t ≈ ${nf(v.mL/100)} kN, mal ${nf(v.a)} m ≈ ${nf(v.mL/100*v.a)} kN·m ✓.`,
+ `Probe: Der Gegenarm ist kürzer (${nf(v.b)} m statt ${nf(v.a)} m), also muss das Gegengewicht schwerer sein als die Last: ${nf(v.mG)} kg > ${nf(v.mL)} kg ✓.`,
+ `Faustregel: ${nf((v.mL+v.mG)/1000)} t ≈ ${nf((v.mL+v.mG)/100)} kN ✓. Der Turm trägt Last und Gegengewicht zusammen.`,
+ `Ohne Last bleibt das Moment des Gegengewichts: ${nf(v.mG)} kg · 9,81 m/s² · ${nf(v.b)} m ≈ ${nf(v.mG*9.81*v.b/1000)} kN·m, gleich groß wie vorher das Lastmoment, nur andersherum ✓.`],
+'Energiespeicher: Wirkungsgradkette':v=>[
+ `Der Gesamtwirkungsgrad ist immer kleiner als der schlechteste Einzelwirkungsgrad (hier ${nf(Math.min(v.e1,v.e2,v.e3))} %), weil jede Stufe etwas verliert ✓.`,
+ `Probe: Die Nutzenergie muss kleiner sein als die zugeführten ${nf(v.Ei)} kWh, und zwar um den Faktor η_ges ✓.`,
+ `Probe: ${nf(v.Eo)} kWh + ${nf(v.Ev)} kWh = ${nf(v.Eo+v.Ev)} kWh = zugeführte Energie ✓. Nichts geht verloren, es wird nur zu Wärme.`,
+ `Probe rückwärts: ${nf(v.P)} kW · ${nf(v.t)} h ≈ ${nf(v.P*v.t)} kWh = Nutzenergie ✓.`],
+'Pufferfeder am Ende der Rollenbahn':v=>[
+ `Eine kleine Kiste bei Schrittgeschwindigkeit hat nur wenige Joule Bewegungsenergie ✓. Doppelte Geschwindigkeit hieße vierfache Energie.`,
+ `Probe: ½ · ${nf(v.R)} N/m · (${nf(v.s)} m)² ≈ ${nf(v.R*v.s*v.s/2)} J = E_kin ✓. Wenige Zentimeter Federweg sind für einen Puffer realistisch.`,
+ `Probe über die mittlere Kraft: Die Kraft steigt linear von 0 auf F. Die halbe Kraft ${nf(v.F/2)} N mal ${nf(v.s)} m ≈ ${nf(v.F/2*v.s)} J = E_kin ✓.`,
+ `Doppelte Geschwindigkeit, vierfache Energie, aber nur doppelter Federweg, weil die Federenergie mit s² wächst ✓.`],
+'Notstromaggregat: Wirkungsgrad':v=>[
+ `Faustwert: 1 l Diesel enthält etwa 10 kWh. ${nf(v.V)} l/h liefern also etwa ${nf(v.V*10)} kW ✓.`,
+ `Dieselmotoren mit Generator erreichen etwa 30 bis 40 % ✓. Der Rest ist Abwärme.`,
+ `Probe: ${nf(v.Pe)} kW + ${nf(v.Pv)} kW = ${nf(v.Pe+v.Pv)} kW = zugeführte Leistung ✓. Die Abwärme ist ${nf(v.Pv/v.Pe)}-mal so groß wie die elektrische Leistung.`],
+'Ausschuss je Schicht: Kennwerte aus Strichliste':v=>{const n=v.v.length,s=v.v.reduce((a,b)=>a+b,0),mx=Math.max(...v.v),mn=Math.min(...v.v);return[
+ `Die Summe muss zwischen ${n} · ${mn} = ${n*mn} und ${n} · ${mx} = ${n*mx} liegen ✓.`,
+ `x̄ muss zwischen dem kleinsten (${mn}) und dem größten Wert (${mx}) liegen, nahe den häufigsten Werten ✓.`,
+ `R ist der Abstand zwischen ${mx} und ${mn}, also immer positiv ✓.`,
+ `Der Median liegt nah am Mittelwert ${nf(s/n)}, weil es kaum Ausreißer gibt ✓.`,
+ `Probe auf anderem Weg: Im Schnitt ${nf(s/n)} Teile von ${nf(v.N)} je Schicht sind ${nf(s/n/v.N*100)} % ✓.`,
+ `Probe: ${s} Teile · ${nf(v.ks)} € ✓. Klingt wenig, hochgerechnet auf ein Jahr wird es viel.`]},
+'Stichprobenkontrolle: Fehler je Stichprobe':v=>{const n=v.v.length,s=v.v.reduce((a,b)=>a+b,0),mx=Math.max(...v.v),mn=Math.min(...v.v);return[
+ `Die Summe muss zwischen ${n} · ${mn} = ${n*mn} und ${n} · ${mx} = ${n*mx} liegen ✓.`,
+ `x̄ liegt zwischen ${mn} und ${mx}, nahe den häufigsten Werten ✓.`,
+ `R = ${mx} − ${mn} ist positiv und nicht größer als der größte Wert ✓.`,
+ `${nf(v.fa)} Fehler auf ${nf(v.ns)} Teile: Bei 100 Teilen ist die Fehlerzahl gleich dem Prozentwert ✓.`,
+ `Probe: Etwa ${nf(v.fa)} % von ${nf(v.N)} Teilen sind ${nf(v.ft)}, gerundet ${Math.round(v.ft)} Fehler ✓.`]},
+'Dosieranlage: Prozessfähigkeit':v=>[
+ `T ist der Abstand von unterer bis oberer Grenze, also positiv ✓.`,
+ `c_p ≥ 1,33 gilt als fähig. ${nf(v.T/(6*v.sd))} ${v.T/(6*v.sd)>=1.33?'erfüllt das':'erfüllt das nicht'} ✓.`,
+ `c_pk ist nie größer als c_p, weil der Mittelwert ${nf(v.mu)} g nicht in der Toleranzmitte ${nf(v.M)} g liegt ✓.`,
+ `Probe: c_pk wäre gleich c_p, wenn der Abstand 0 wäre. Je weiter weg, desto kleiner c_pk ✓.`],
+'Zwei Heizstäbe parallel: Stromaufteilung':v=>[
+ `Probe: ${nf(v.U)} V / ${nf(v.Rp)} Ω = ${nf(v.U/v.Rp)} A = Gesamtstrom ✓.`,
+ `Eine Parallelschaltung ist kleiner als der kleinste Einzelwiderstand: ${nf(v.Rp)} Ω < ${nf(v.R2)} Ω ✓.`,
+ `Probe: Der größere Widerstand bekommt den kleineren Strom, also die kleinere Leistung. P₂ wäre ${nf(v.U*v.U/v.R2)} W, P₁ + P₂ = ${nf(v.P1+v.U*v.U/v.R2)} W = U · I ✓.`,
+ `In Reihe ist der Widerstand größer als jeder einzelne, also fließt viel weniger Strom als parallel (${nf(v.I)} A) ✓.`,
+ `In Reihe gibt es viel weniger Leistung als parallel (${nf(v.U*v.I)} W). Probe: (${nf(v.U)} V)² / ${nf(v.R1+v.R2)} Ω ≈ ${nf(v.U*v.U/(v.R1+v.R2))} W ✓.`],
+'Zwei Zugkräfte am Haken: Kräfteparallelogramm':v=>[
+ `F_Res muss größer sein als jede Einzelkraft, aber kleiner als ihre Summe ${nf(v.F1+v.F2)} N, weil die Kräfte im rechten Winkel stehen ✓.`,
+ `Der Winkel liegt näher an der größeren Kraft: ${v.F2>v.F1?'F₂ ist größer, also über 45°':'F₁ ist größer, also unter 45°'} ✓.`,
+ `Probe: ${nf(Math.max(v.F1,v.F2))} N · ${nf(1+v.pct/100)} ≈ ${nf(Math.max(v.F1,v.F2)*(1+v.pct/100))} N = F_Res ✓.`],
+'Pendelstütze mit Bohrung: Spannung und Sicherheit':v=>[
+ `Probe: ${nf(v.F)} kN sind ${nf(v.F*1000)} N. Durch etwa ${Math.round(v.A0/10)*10} mm² geteilt ergibt das gut ${nf(v.F*1000/(Math.round(v.A0/10)*10))} N/mm² ✓.`,
+ `Die Bohrung nimmt Fläche weg, also muss die Spannung steigen: ${nf(v.s1)} > ${nf(v.s0)} N/mm² ✓.`,
+ `σ_zul liegt immer unter R_e = ${nf(v.Re)} N/mm², weil die Sicherheit größer als 1 ist ✓.`,
+ `Probe: ${nf(v.Re/v.s1)} ${v.Re/v.s1>=v.nuf?'≥':'<'} geforderte ${nf(v.nuf)}. Gleichbedeutend: σ = ${nf(v.s1)} N/mm² ist ${v.s1<=v.sz?'kleiner':'größer'} als σ_zul ✓.`],
+'Gabelkopf mit Bolzen: Scherung und Flächenpressung':v=>[
+ `Zweischnittig: Der Bolzen wird an zwei Stellen abgeschert, also doppelte Kreisfläche π/4 · ${nf(v.d)}² ✓.`,
+ `Probe: ${nf(v.ta)} N/mm² · ${nf(v.S)} mm² ≈ ${nf(v.ta*v.S/1000)} kN = Kraft ✓.`,
+ `Sicherheit über 1 heißt: Der Bolzen hält. ${nf(v.tau/v.ta)} ${v.tau/v.ta>=2?'ist bequem ausreichend':'ist knapp'} ✓.`,
+ `Gerechnet wird mit der projizierten Fläche d · t = ${nf(v.d*v.t)} mm², nicht mit der halben Mantelfläche ✓.`],
+'Hydraulikpresse: Leistung, Kraft, Geschwindigkeit':v=>[
+ `Probe: 1 l/min bei 100 bar sind etwa 167 W. ${nf(v.Q)} l/min bei ${nf(v.p)} bar ≈ ${nf(v.Q*v.p/100*167*v.e)} W mit Wirkungsgrad ✓.`,
+ `Probe: Das Quadrat um den Kolben hätte ${nf((v.d/10)**2)} cm², der Kreis gut drei Viertel davon ✓.`,
+ `Faustwert: 1 bar auf 1 cm² sind 10 N. ${nf(v.A)} cm² · ${nf(v.p)} bar · 10 N · ${nf(v.e)} ≈ ${nf(v.A*v.p*10*v.e/1000)} kN ✓.`,
+ `Probe über den Volumenstrom: ${nf(v.Q)} l/min / ${nf(v.A)} cm² ≈ ${nf(v.Q*1000/60/v.A*10)} mm/s ohne Verluste, mit η etwas weniger ✓.`],
+'Pneumatikzylinder: maximal möglicher Hub':v=>[
+ `Probe: Das Quadrat um den Kolben hätte ${nf((v.d/10)**2)} cm², der Kreis gut drei Viertel davon ✓.`,
+ `Bei ${nf(v.pe)} bar Überdruck ist der absolute Druck ${nf(v.pe)} + 1 bar ✓. Mit dem Überdruck allein wäre der Faktor zu klein.`,
+ `Probe rückwärts: 2 · ${nf(v.A)} cm² · ${nf(v.s)} cm · ${nf(v.n)} · ${nf(v.pe+1)} ≈ ${nf(2*v.A*v.s*v.n*(v.pe+1)/1000)} l/min = Liefermenge ✓.`],
+'Erdgas im Heizraum: Dichte bei Betriebszustand':v=>[
+ `Kelvin ist immer Celsius + 273,15 ✓.`,
+ `Höherer Druck macht Gas dichter, höhere Temperatur dünner. Hier gleichen sich beide fast aus, ρ bleibt nahe ${nf(v.r1)} kg/m³ ✓.`,
+ `Probe: Erdgas ist leichter als Luft (1,29 kg/m³). ${nf(v.V)} m³ wiegen also weniger als ${nf(v.V*1.29)} kg ✓.`],
+'Schleifscheibe: Winkelgeschwindigkeit und Umfangsgeschwindigkeit':v=>[
+ `Faustwert: ω ≈ n / 10, mit n in U/min. ${nf(v.n)} / 10 ≈ ${nf(v.n/10)}, genau etwas mehr ✓.`,
+ `Schleifscheiben laufen typisch mit 25 bis 50 m/s. Darüber würde die Scheibe zerreißen, deshalb steht die Höchstgeschwindigkeit auf jeder Scheibe ✓.`,
+ `Probe über v: a_z = v² / r = (${nf(v.v)} m/s)² / ${nf(v.D/2000)} m ≈ ${nf(v.v*v.v/(v.D/2000))} m/s² ✓. Das ist rund ${Math.round(v.az/9.81)}-mal die Erdbeschleunigung.`,
+ `a_z wächst mit ω², also mit dem Quadrat der Drehzahl: 3² = 9 ✓.`],
+'Kühlmittelgemisch: Dichte und Masse':v=>[
+ `Wasser: 1 l wiegt 1 kg ✓.`,
+ `Glykol ist etwas schwerer als Wasser, also mehr kg als l ✓.`,
+ `Die Mischdichte liegt zwischen Wasser (1000 kg/m³) und Glykol (${nf(v.r2)} kg/m³), näher am größeren Anteil ✓.`],
+'Kohlekraftwerk: Brennstoffbedarf und Verluste':v=>[
+ `Bei η = ${nf(v.eg)} muss deutlich mehr Wärme hinein, als Strom herauskommt: ${nf(1/v.eg)}-mal so viel ✓.`,
+ `Probe: ${nf(v.m)} kg/s · ${nf(v.Hi/1000)} MJ/kg ≈ ${nf(v.m*v.Hi/1000)} MW = zugeführte Wärmeleistung ✓.`,
+ `Faustwert: kg/s mal 3,6 ergibt t/h. ${nf(v.m)} · 3,6 ≈ ${nf(v.m*3.6)} t/h ✓. Ein Güterwagen fasst etwa 50 t.`,
+ `Probe: ${nf(v.Pe)} MW + ${nf(v.Pv)} MW = ${nf(v.Pz)} MW = zugeführte Leistung ✓. Bei η = ${nf(v.eg)} geht ${v.eg<.5?'mehr als die Hälfte':'fast die Hälfte'} als Abwärme weg.`,
+ null],
+'Pumpspeicherwerk: Speichern und Zurückgewinnen':v=>[
+ `Faustwert: 1 m³ Wasser 360 m hoch gepumpt speichert etwa 1 kWh. ${nf(v.V)} Mio. m³ und ${nf(v.H)} m ergeben also rund ${nf(v.V*1e6*v.H/360/1000)} MWh ✓.`,
+ `Die Pumpe braucht mehr Strom, als oben als Lageenergie ankommt: ${nf(v.Wz)} MWh > ${nf(v.E)} MWh ✓.`,
+ `Die Turbine gibt weniger ab, als oben gespeichert ist: ${nf(v.Wa)} MWh < ${nf(v.E)} MWh ✓.`,
+ `Probe: η_P · η_T = ${nf(v.ep)} · ${nf(v.et)} = ${nf(v.ep*v.et)} ✓. Pumpspeicher erreichen etwa 70 bis 85 %.`,
+ null],
+'Windkraftanlage: Leistung und Windverhältnisse':v=>[
+ `Probe: Das Quadrat um den Rotor hätte (${nf(v.D)} m)² = ${nf(v.D*v.D)} m², der Kreis gut drei Viertel davon ✓.`,
+ `Die Windleistung wächst mit v³: Bei ${nf(v.v)} m/s steckt ${nf(v.v**3)}-mal so viel Leistung im Wind wie bei 1 m/s ✓.`,
+ `Nach Betz kann eine Anlage höchstens 59 % entnehmen. c_p = ${nf(v.cp)} liegt darunter ✓.`,
+ `Doppelte Windgeschwindigkeit, achtfache Leistung: 8 · ${nf(v.P)} kW ≈ ${nf(8*v.P)} kW ✓.`,
+ null],
+'Biogas-BHKW: Strom und Wärme aus Substrat':v=>[
+ `Methan ist nur ein Teil des Biogases (${nf(v.x)} %), also weniger m³ als die ${nf(v.V)} m³ Biogas ✓.`,
+ `Faustwert: 1 m³ Methan enthält etwa 10 kWh, so viel wie 1 l Heizöl. ${nf(v.Vm)} m³ ≈ ${nf(v.Vm*10)} kWh ✓.`,
+ `Probe: ${nf(v.Pe)} kW · 24 h ≈ ${nf(v.Pe*24)} kWh, das ist der Anteil η_el = ${nf(v.ee)} der Tagesenergie ✓.`,
+ `Strom und Wärme zusammen: ${nf(v.ee)} + ${nf(v.et)} = ${nf(v.ee+v.et)}, also werden ${Math.round((v.ee+v.et)*100)} % genutzt ✓.`,
+ null],
+'Kernkraftwerk: Brennstoffumsatz und Massendefekt':v=>[
+ `Bei η = ${nf(v.eg)} braucht es etwa ${nf(1/v.eg)}-mal so viel Wärme wie Strom ✓.`,
+ `Probe: 1 MW einen Tag lang sind 86,4 GJ. ${nf(v.Pt)} MW · 86,4 GJ ≈ ${nf(v.Pt*86.4/1000)} TJ ✓.`,
+ `Nur wenige Kilogramm am Tag, ein Kohlekraftwerk gleicher Leistung bräuchte mehrere Tausend Tonnen Kohle ✓.`,
+ `Probe: Δm ist ein winziger Bruchteil der gespaltenen Masse, etwa 1 ‰: ${nf(v.dm)} g von ${nf(v.m)} kg ✓.`,
+ null],
+'Wahrscheinlichkeitsnetz: Kennwerte und Ausschuss':v=>[
+ `P₁ liegt unter 50 %, also ist z₁ negativ ✓.`,
+ `P₂ liegt über 50 %, also ist z₂ positiv ✓.`,
+ `Probe: Zwischen z₁ und z₂ liegen ${nf(v.z2-v.z1)} Standardabweichungen, und ${nf(v.x2-v.x1)} ${v.un} / ${nf(v.z2-v.z1)} = ${nf((v.x2-v.x1)/(v.z2-v.z1))} ${v.un} ✓.`,
+ `Probe mit P₂: ${nf(v.x2)} ${v.un} − ${nf(v.z2)} · ${nf(v.sd)} ${v.un} = ${nf(v.x2-v.z2*v.sd)} ${v.un} = μ ✓.`,
+ `Der Ausschuss ist auf der Seite größer, zu der der Mittelwert verschoben ist ✓.`,
+ `Engere Grenzen bringen immer mehr Ausschuss ✓.`],
+'Wahrscheinlichkeitsnetz: Kennwerte und Prozessfähigkeit':v=>[
+ `P₁ liegt unter 50 %, also ist z₁ negativ ✓.`,
+ `P₂ liegt über 50 %, also ist z₂ positiv ✓.`,
+ `Probe: Zwischen z₁ und z₂ liegen ${nf(v.z2-v.z1)} Standardabweichungen, und ${nf(v.x2-v.x1)} ${v.un} / ${nf(v.z2-v.z1)} = ${nf((v.x2-v.x1)/(v.z2-v.z1))} ${v.un} ✓.`,
+ `Probe mit P₂: ${nf(v.x2)} ${v.un} − ${nf(v.z2)} · ${nf(v.sd)} ${v.un} = ${nf(v.x2-v.z2*v.sd)} ${v.un} = μ ✓.`,
+ `Anschaulich: Die Toleranz ${nf(v.O-v.U)} ${v.un} ist ${nf((v.O-v.U)/(6*v.sd))}-mal so breit wie die Streubreite 6σ = ${nf(6*v.sd)} ${v.un}. Genau das ist c_p ✓.`,
+ `c_pk ist nie größer als c_p, weil μ nicht genau in der Toleranzmitte liegt ✓.`,
+ null],
+'Werkzeug fällt vom Gerüst: freier Fall':v=>[
+ `Faustwert: In der ersten Sekunde fällt man 5 m, nach 2 s schon 20 m. ${nf(v.h)} m liegen dazwischen, also zwischen 1 s und 2 s ✓.`,
+ `Probe: v = √(2 · g · h) = √(2 · 9,81 m/s² · ${nf(v.h)} m) ≈ ${nf(Math.sqrt(2*9.81*v.h))} m/s ✓.`,
+ `Faustwert: m/s mal 3,6 ergibt km/h, grob mal 4. ${nf(v.v)} · 4 ≈ ${nf(v.v*4)}, genau etwas weniger ✓.`,
+ `Probe über die Lageenergie: ${nf(v.m)} kg · 9,81 m/s² · ${nf(v.h)} m ≈ ${nf(v.m*9.81*v.h)} J ✓.`,
+ `Probe: 50 km/h sind ${v.v*3.6>50?'weniger':'mehr'} als die ${nf(v.v*3.6)} km/h aus ${nf(v.h)} m, also muss die Höhe ${v.v*3.6>50?'kleiner':'größer'} als ${nf(v.h)} m sein ✓.`],
+'Salzsäure titrieren: Verbrauch an Natronlauge':v=>[
+ `Starke Säure mit c zwischen 0,01 und 0,1 mol/l: pH zwischen 1 und 2 ✓.`,
+ `Probe: ${nf(v.VS)} ml sind ${nf(v.VS/1000)} l, mal ${nf(v.cS)} mol/l ✓. Bei der Titration rechnet man fast immer in mmol.`,
+ `Die Lauge ist ${v.cB>v.cS?'stärker':'schwächer'} konzentriert als die Säure, also braucht man ${v.cB>v.cS?'weniger':'mehr'} Lauge als Säure vorlag ✓.`,
+ `Probe: 40 g/mol heißt 40 mg je mmol. ${nf(v.n*1000)} mmol · 40 mg ≈ ${nf(v.n*40000)} mg ✓.`,
+ null],
+'Aluminium verbrennen: Stoffmengen und Sauerstoff':v=>[
+ `Probe: 27 g Aluminium sind 1 mol, ${nf(v.m)} g sind also ${v.m>27?'mehr':'weniger'} als 1 mol ✓.`,
+ `4 Al + 3 O₂: Es braucht weniger Sauerstoff-Moleküle als Aluminium-Atome, genau drei Viertel ✓.`,
+ `Faustwert: 1 mol Gas sind bei Raumtemperatur etwa 24 l ✓.`,
+ `Massenerhaltung: Das Oxid wiegt so viel wie Aluminium plus Sauerstoff, ${nf(v.m)} g + ${nf(v.nO*32)} g = ${nf(v.m+v.nO*32)} g ✓.`,
+ null],
+'Verkupfern: Ladung und Schichtdicke':v=>[
+ `Probe: ${nf(v.I)} A über ${nf(v.t/60)} h, A mal h ergibt Ah ✓.`,
+ `Faustwert für Kupfer: 1,19 g je Ah. ${nf(v.Q)} Ah ergeben also etwas mehr als ${nf(v.Q)} g ✓.`,
+ `Galvanische Schichten sind meist einige bis wenige Hundert Mikrometer dick ✓. Ein Haar ist etwa 70 µm.`,
+ null],
+'Wasserhärte: Kalk im Warmwasserspeicher':v=>[
+ `Probe: ${nf(v.ca)} mg/l durch 40,1 mg/mmol ✓. Calcium kommt im Leitungswasser meist mit 20 bis 120 mg/l vor.`,
+ `Magnesium hat eine kleinere Molmasse als Calcium, darum zählen gleich viele mg mehr ✓.`,
+ `Probe: ${nf(v.dh)} °dH ist ${v.dh<8.4?'weich':v.dh<14?'mittel':'hart'} (Bereiche: unter 8,4 weich, 8,4 bis 14 mittel, über 14 hart) ✓.`,
+ `Probe: 1 mmol CaCO₃ wiegt 100 mg. ${nf(v.nc)} mmol/l · ${nf(v.V)} l ≈ ${nf(v.nc*v.V)} mmol, also gut ${nf(v.nc*v.V/10)} g ✓.`,
+ null],
+'Galvanisches Element: Spannung und Strom':v=>[
+ `Die Spannung ist der Abstand der beiden Normalpotenziale in der Spannungsreihe und immer positiv ✓.`,
+ `Probe: ${nf(v.I)} A · ${nf(v.Rl)} Ω = ${nf(v.I*v.Rl)} V = Zellspannung ✓.`,
+ null],
+'Drehstrommotor: Wirkungsgrad, Strom und Kosten':v=>[
+ `Der Motor nimmt mehr auf, als er abgibt: ${nf(v.Pz)} kW > ${nf(v.Pa)} kW ✓.`,
+ `Probe: √3 · 400 V · ${nf(v.I)} A · ${nf(v.cp)} ≈ ${nf(Math.sqrt(3)*400*v.I*v.cp/1000)} kW = P_zu ✓. Faustwert: etwa 2 A je kW.`,
+ `Probe: ${nf(v.Pz)} kW · ${nf(v.h)} h = ${nf(v.Pz*v.h)} kWh ✓.`,
+ `Überschlag: rund ${nf(Math.round(v.W/1000))} 000 kWh · ${nf(v.pr/100)} €/kWh ≈ ${nf(Math.round(v.W/1000)*v.pr*10)} € ✓.`,
+ `Besserer Wirkungsgrad, weniger Aufnahme: Die Ersparnis ist klein gegenüber ${nf(v.Pz)} kW, nur ${nf(v.dP/v.Pz*100)} % ✓.`,
+ `Probe: ${nf(v.dP)} kW · ${nf(v.h)} h · ${nf(v.pr/100)} €/kWh ≈ ${nf(v.sv)} € im Jahr. ${nf(v.dk)} € / ${nf(v.sv)} € ✓.`],
+'Kupferdrahtspule: Widerstand und Heizleistung':v=>[
+ `Probe: Das Quadrat um den Draht hätte (${nf(v.d)} mm)² = ${nf(v.d*v.d)} mm², der Kreis gut drei Viertel davon ✓.`,
+ `Ein langer, dünner Draht hat einen großen Widerstand: Doppelte Länge heißt doppelter Widerstand ✓.`,
+ `Probe: ${nf(v.I)} A · ${nf(v.R)} Ω ≈ ${nf(v.I*v.R)} V ✓.`,
+ `Probe mit P = U² / R: (${nf(v.U)} V)² / ${nf(v.R)} Ω ≈ ${nf(v.U*v.U/v.R)} W ✓.`],
+'Lastkreis mit vier Widerständen':v=>[
+ `Eine Parallelschaltung ist kleiner als der kleinste Einzelwiderstand: ${nf(v.Rp)} Ω < ${nf(Math.min(v.b,v.c))} Ω ✓.`,
+ `In Reihe wird addiert: R_ges ist größer als jeder Teil ✓.`,
+ `Probe: ${nf(v.I)} A · ${nf(v.Rg)} Ω ≈ ${nf(v.I*v.Rg)} V ✓.`,
+ `Probe: U₁ + U₂₃ + U₄ = ${nf(v.I*v.a)} V + ${nf(v.Up)} V + ${nf(v.I*v.e)} V = ${nf(v.I*(v.a+v.e)+v.Up)} V = U ✓.`,
+ `Probe: I₂ + I₃ = ${nf(v.I2)} A + ${nf(v.Up/v.c)} A = ${nf(v.I2+v.Up/v.c)} A = Gesamtstrom ✓. Der größere Widerstand bekommt den kleineren Strom.`],
+'Steuertransformator: Windungen, Ströme, Leistung':v=>[
+ `Von ${nf(v.U1)} V herunter auf ${nf(v.U2)} V: ü muss größer als 1 sein ✓.`,
+ `Probe: ${nf(v.N1)} / ${nf(v.N2)} ≈ ${nf(v.N1/v.N2)} = ü ✓. Weniger Spannung, weniger Windungen.`,
+ `Kleine Spannung, großer Strom: Sekundär fließt viel mehr Strom als primär ✓.`,
+ `Der Trafo nimmt mehr auf, als er abgibt: ${nf(v.Pz)} W > ${nf(v.P)} W, der Rest wird warm ✓.`,
+ `Probe ideal: I₂ / ü = ${nf(v.I2/v.u)} A. Mit Verlusten etwas mehr ✓.`],
+'Rampe zur Laderampe: Steigung und Winkel':v=>[
+ `Eine Rampe für Lasten ist flach, meist unter 10°. Probe: sin ${nf(v.al)}° ≈ ${nf(Math.sin(v.al*PI/180))} = ${nf(v.h)} m / ${nf(v.L)} m ✓.`,
+ `Die Grundlinie ist kürzer als die Rampe (Hypotenuse), bei flachen Rampen nur wenig ✓.`,
+ `Bei flachen Rampen sind Steigung in % und sin α fast gleich: ${nf(v.p)} % und ${nf(Math.sin(v.al*PI/180)*100)} % ✓.`,
+ `Probe: F_H ist nur ein kleiner Teil von F_G = ${nf(v.m*9.81)} N, nämlich etwa ${nf(Math.sin(v.al*PI/180)*100)} % ✓.`],
+'Durchlauferhitzer: Strom und Erwärmung':v=>[
+ `Faustwert für Drehstrom 400 V: etwa 1,45 A je kW bei cos φ = 1. ${nf(v.P)} kW · 1,45 A ≈ ${nf(v.P*1.45)} A ✓.`,
+ `${nf(v.Q)} l pro Minute sind ${nf(v.Q)} kg pro 60 s ✓.`,
+ `Probe: ${nf(v.md)} kg/s · 4,19 kJ/(kg·K) · ${nf(v.dT)} K ≈ ${nf(v.md*4.19*v.dT)} kW = Heizleistung ✓.`,
+ `Probe: ${nf(v.Ta)} °C ist warmes Duschwasser ✓.`],
+'Mehrfachsteckdose: Strom und Sicherung':v=>[
+ `Probe: ${nf(v.P2/230)} A · 230 V ≈ ${nf(v.P2)} W ✓. Faustwert: 1000 W an 230 V sind gut 4 A.`,
+ `Bei Parallelschaltung addieren sich die Leistungen ✓.`,
+ `Probe: Die Teilströme addieren sich: ${nf(v.P1/230)} A + ${nf(v.P2/230)} A + ${nf(v.P3/230)} A ≈ ${nf(v.Ig)} A ✓.`,
+ `Probe: ${nf(v.Pg)} W + ${nf(v.Rs)} W = ${nf(v.Pm)} W = 16 A · 230 V ✓.`],
+'Gabelstapler-Batterie laden: Energie und Kosten':v=>[
+ `Probe: V mal Ah ergibt Wh. ${nf(v.U)} · ${nf(v.C)} = ${nf(v.U*v.C)} Wh ✓.`,
+ `Beim Laden geht Energie als Wärme verloren, also mehr aus dem Netz als in der Batterie: ${nf(v.En)} > ${nf(v.E)} kWh ✓.`,
+ `Probe: ${nf(v.P)} kW · ${nf(v.t)} h ≈ ${nf(v.P*v.t)} kWh ✓.`,
+ `Überschlag: gut ${Math.round(v.En)} kWh zu ${nf(v.pr)} Cent ≈ ${nf(Math.round(v.En)*v.pr/100)} € ✓.`],
+'Gruppenschaltung mit vier Widerständen':v=>[
+ `In Reihe wird addiert ✓.`,
+ `In Reihe wird addiert ✓.`,
+ `Probe: Zwei gleich große Zweige parallel ergeben die Hälfte, ungleiche etwas weniger als der kleinere Zweig ✓.`,
+ `Probe: Die Zweigströme addieren sich: ${nf(v.U/v.R12)} A + ${nf(v.U/v.R34)} A = ${nf(v.U/v.R12+v.U/v.R34)} A ✓.`,
+ `Probe: U₁ + U₂ = ${nf(v.I12*v.R1)} V + ${nf(v.U2)} V = ${nf(v.U)} V ✓. Der größere Widerstand im Zweig bekommt die größere Spannung.`],
+'Heizstab am Netz: Effektivwert und Scheitelwert':v=>[
+ `Probe: (230 V)² / ${nf(v.R)} Ω ≈ ${nf(230*230/v.R)} W ✓.`,
+ `Probe: ${nf(v.I)} A · ${nf(v.R)} Ω ≈ ${nf(v.I*v.R)} V ✓.`,
+ `Faustwert: Der Scheitelwert ist etwa 1,4-mal der Effektivwert ✓.`,
+ `Die Spitzenleistung ist genau das Doppelte der Nennleistung, weil û² = 2 · U² ✓.`],
+'Materialkosten: Rabatt, Ausschuss und Prozent':v=>[
+ `Probe rückwärts: ${nf(v.K0)} € / ${nf(v.m)} kg = ${nf(v.K0/v.m)} €/kg ✓.`,
+ `Probe: 1 % von ${nf(v.K0)} € sind ${nf(v.K0/100)} €, also sind ${nf(v.rb)} % genau ${nf(v.rb*v.K0/100)} € ✓.`,
+ `Probe: ${nf(v.Z)} € + ${nf(v.Rd)} € = ${nf(v.K0)} € ✓.`,
+ `Probe: ${nf(v.Nu)} kg + ${nf(v.Au)} kg = ${nf(v.m)} kg ✓.`,
+ `Rabatt und Verschnitt wirken gegeneinander: ${v.rb===v.a?'Gleich große Prozentwerte heben sich fast auf':v.rb>v.a?'Der Rabatt ist größer, der kg-Preis sinkt':'Der Verschnitt ist größer, der kg-Preis steigt'} ✓.`],
+'Schichtplan: Dreisatz mit Maschinen':v=>[
+ `Probe: ${nf(v.n1)} Maschinen · ${nf(v.t1)} h · ${nf(v.q)} Teile = ${nf(v.N)} Teile ✓.`,
+ `Mehr Maschinen, gleiche Zeit: Die Menge steigt im gleichen Verhältnis ${nf(v.n2)} : ${nf(v.n1)} ✓.`,
+ `Probe: ${nf(v.n2)} Maschinen · ${nf(v.A/(v.n2*v.q))} h · ${nf(v.q)} Teile ≈ ${nf(v.A)} Teile ✓.`,
+ `Weniger Zeit braucht mehr Maschinen. Gebrochene Maschinen gibt es nicht, also aufrunden ✓.`],
+'Leiter an der Wand: Pythagoras und Winkel':v=>[
+ `Die Höhe muss kleiner sein als die Leiterlänge ${nf(v.L)} m ✓.`,
+ `Probe: cos ${nf(v.al)}° ≈ ${nf(Math.cos(v.al*PI/180))} = ${nf(v.d)} m / ${nf(v.L)} m ✓. Empfohlen sind 65° bis 75°.`,
+ `Faustwert: Bei 70° steht der Fuß gut ein Drittel der Leiterlänge von der Wand weg ✓.`,
+ `Probe: ${Math.abs(v.al-70)<3?'Der Unterschied ist klein, weil '+nf(v.al)+'° nah an 70° liegt':'Der Unterschied ist deutlich, weil '+nf(v.al)+'° weit von 70° entfernt ist'} ✓.`],
+'Hydraulikzylinder: Formeln umstellen':v=>[
+ `Probe: Das Quadrat um den Kolben hätte (${nf(v.d)} mm)² = ${nf(v.d*v.d)} mm², der Kreis gut drei Viertel davon ✓.`,
+ `Probe: 1 N/mm² = 10 bar. ${nf(v.p)} N/mm² = ${nf(v.p*10)} bar ✓.`,
+ `Gleicher Druck, ${nf(v.k)}-fache Kraft, also ${nf(v.k)}-fache Fläche ✓.`,
+ `Der Durchmesser wächst nur mit der Wurzel der Fläche: √${nf(v.k)} ≈ ${nf(Math.sqrt(v.k))}, also ${nf(v.d)} mm · ${nf(Math.sqrt(v.k))} ✓.`],
+'Ronden aus Blechstreifen: Schnittkraft und Ausnutzung':v=>[
+ `Faustwert: Der Umfang ist gut dreimal der Durchmesser ✓.`,
+ `Probe: ${nf(v.U)} mm · ${nf(v.t)} mm · ${nf(v.tau)} N/mm² ≈ ${nf(v.U*v.t*v.tau/1000)} kN ✓.`,
+ `Probe: ${nf(v.n)} Ronden brauchen ${nf(v.n)} · ${nf(v.p)} mm + ${nf(v.s)} mm = ${nf(v.n*v.p+v.s)} mm, das passt in ${nf(v.Ls)} mm. Eine mehr nicht ✓.`,
+ `Runde Teile aus einem Streifen: Die Ausnutzung liegt immer deutlich unter π/4 ≈ 78,5 % ✓.`],
+'Tagesspeicherbecken: Energieinhalt und Laufzeit':v=>[
+ `Faustwert: 1 m³ Wasser 360 m hoch speichert etwa 1 kWh. ${nf(v.V)} m³ bei ${nf(v.H)} m ≈ ${nf(v.V*v.H/360/1000)} MWh ✓.`,
+ `Die Turbine liefert weniger, als gespeichert ist: Faktor ${nf(v.eta)} ✓.`,
+ `Probe: ${nf(v.P)} kW · ${nf(v.t)} h ≈ ${nf(v.P*v.t/1000)} MWh ✓.`,
+ `Probe: ${nf(v.n)} Haushalte · 9 kWh ≈ ${nf(v.n*9/1000)} MWh ✓. Abgerundet, weil ein angebrochener Tag nicht reicht.`,
+ null],
+'Abfüllgewichte in Klassen: Mittelwert und Streuung':v=>[
+ `n ist die Summe aller Häufigkeiten und eine ganze Zahl ✓.`,
+ `x̄ liegt zwischen der kleinsten (${v.mid[0]} g) und der größten Klassenmitte (${v.mid[v.mid.length-1]} g), näher bei den häufigen Klassen ✓.`,
+ `Die Varianz ist immer positiv. Ihre Einheit ist g², deshalb zieht man im nächsten Schritt die Wurzel ✓.`,
+ `Faustregel: Etwa zwei Drittel der Werte liegen im Bereich x̄ ± s, also zwischen ${nf(v.mean-v.s)} g und ${nf(v.mean+v.s)} g ✓. s ist kleiner als die Spannweite ${v.mid[v.mid.length-1]-v.mid[0]} g.`],
+'Fernwärmerohr mit Kompensator: Längenänderung':v=>[
+ `Eine Temperaturdifferenz in K ist gleich groß wie in °C ✓.`,
+ `Faustwert für Stahl: 1 m wird bei 100 K um etwa 1,2 mm länger. ${nf(v.L)} m · 1,2 mm · ${nf(v.dT/100)} ≈ ${nf(v.L*1.2*v.dT/100)} mm ✓.`,
+ `Der Kompensator nimmt ${nf(v.smax)} mm auf, mehr als die ${nf(v.dl)} mm im Betrieb. Also liegt die Grenze über ${nf(v.t2)} °C ✓.`,
+ `Kupfer dehnt sich stärker aus als Stahl (16,5 statt 12), also ${nf(16.5/12)}-mal so viel ✓.`],
+'Flurförderzeug vor dem Regalgang: Anhalteweg':v=>[
+ `Faustregel: km/h durch 3,6, grob durch 4. ${nf(v.vk)} / 4 ≈ ${nf(v.vk/4)} m/s, genau etwas mehr ✓.`,
+ `Während der Reaktionszeit fährt das Fahrzeug ungebremst weiter: ${nf(v.v)} m/s · ${nf(v.tR)} s ✓.`,
+ `Probe mit der mittleren Geschwindigkeit: Bremszeit ${nf(v.v/v.a)} s, halbe Geschwindigkeit ${nf(v.v/2)} m/s, also ${nf(v.v*v.v/(2*v.a))} m ✓.`,
+ `Probe: ${nf(v.sR)} m + ${nf(v.sB)} m = ${nf(v.sA)} m, ${v.rest>=0?'weniger als':'mehr als'} die ${nf(v.s0)} m bis zum Hindernis ✓.`],
+'Werkslore auf der Gefällestrecke: Endgeschwindigkeit':v=>[
+ `Bei ${nf(v.al)}° ist sin α ≈ ${nf(Math.sin(v.al*PI/180))}: F_H ist nur ein kleiner Teil von F_G = ${nf(v.m*9.81)} N ✓.`,
+ `Rollreibung ist sehr klein: F_R ist nur ${nf(v.FR/v.FH*100)} % von F_H ✓.`,
+ `Probe: Ohne Reibung wäre a = g · sin α = ${nf(9.81*Math.sin(v.al*PI/180))} m/s². Mit Reibung etwas weniger ✓.`,
+ `Probe: √(2 · ${nf(v.a)} m/s² · ${nf(v.s)} m) ≈ ${nf(Math.sqrt(2*v.a*v.s))} m/s, mal 3,6 ≈ ${nf(Math.sqrt(2*v.a*v.s)*3.6)} km/h ✓.`],
+'LED-Meldeleuchte am Schaltschrank: Vorwiderstand':v=>[
+ `Probe: ${nf(v.UR)} V + ${nf(v.UF)} V = ${nf(v.U)} V ✓. Am Vorwiderstand fällt der größere Teil ab.`,
+ `Probe: 10 mA sind 0,01 A. ${nf(v.UR)} V / 0,01 A ≈ ${nf(v.UR/0.01)} Ω ✓.`,
+ `Wenige Hundert Milliwatt: Ein kleiner Widerstand mit ¼ W reicht ${v.PR<250?'✓':'nicht, er muss größer sein'}.`,
+ `Probe: Der Verlustanteil ist U_R / U = ${nf(v.UR)} V / ${nf(v.U)} V = ${nf(v.UR/v.U*100)} % ✓. Bei kleiner Betriebsspannung wäre er geringer.`],
+'Heizlüfter mit zwei Stufen: Leistung und Strom':v=>[
+ `Probe: ${nf(v.I1)} A · 230 V ≈ ${nf(v.P1)} W ✓.`,
+ `Eine Parallelschaltung ist kleiner als der kleinste Einzelwiderstand: ${nf(v.Rp)} Ω < ${nf(Math.min(v.R1,v.R2))} Ω ✓.`,
+ `Probe: Parallel addieren sich die Leistungen: ${nf(v.P1)} W + ${nf(230*230/v.R2)} W = ${nf(v.P1+230*230/v.R2)} W ✓.`,
+ `Probe: Der Zuwachs ist die Leistung von R₂ bezogen auf R₁: ${nf(v.R1)} Ω / ${nf(v.R2)} Ω = ${nf(v.R1/v.R2*100)} % ✓.`],
+'Anhänger beladen: Masse der Rolle und Schwerpunkt':v=>[
+ `Probe: Ein voller Zylinder hätte π/4 · (${nf(v.D*10)} dm)² · ${nf(v.h*10)} dm ≈ ${nf(PI/4*(v.D*10)**2*v.h*10)} dm³. Die Bohrung nimmt nur wenig weg ✓.`,
+ `Aluminium hat eine Dichte von 2,7 kg/dm³, also knapp drei kg je Liter ✓.`,
+ `Faustregel: Auf 1 t wirken etwa 10 kN. ${nf((v.m1+v.m2+v.m3)/1000)} t ≈ ${nf((v.m1+v.m2+v.m3)/100)} kN ✓.`,
+ `Der Schwerpunkt liegt zwischen der vordersten (${nf(v.l1)} m) und der hintersten Last (${nf(v.l3)} m), näher bei den schweren Teilen ✓.`],
+'Förderband für Schüttgut: Volumenstrom und Masse':v=>[
+ `Der tatsächliche Querschnitt ist ${nf(v.f-100)} % größer als der berechnete ✓.`,
+ `Faustwert: m³/s mal 3600 ergibt m³/h ✓.`,
+ `Schüttgut mit ${nf(v.rho)} t/m³: Die Tonnen sind ${nf(v.rho)}-mal so viele wie die Kubikmeter ✓.`,
+ `${nf(v.dp)} % weniger Volumen heißt ${nf(v.dp)} % weniger Masse ✓.`],
+'Treibgasflasche: Heizwert und Nutzenergie':v=>[
+ `Faustwert: Flüssiggas und Heizöl haben gut 40 MJ je kg ✓.`,
+ `Faustwert: 1 kWh = 3,6 MJ. ${nf(v.E)} MJ / 3,6 ≈ ${nf(v.E/3.6)} kWh ✓.`,
+ `Propan ist schwerer als Luft (gut 2 kg/m³). Darum sammelt es sich am Boden ✓.`,
+ `Probe: Ein Verbrennungsmotor nutzt etwa ein Viertel, ${nf(v.kWh)} kWh · ${nf(v.eta/100)} ≈ ${nf(v.kWh*v.eta/100)} kWh ✓.`,
+ null],
+'Wasserwerk meldet Härte: Einstufung und Kalk':v=>[
+ `Probe: 1 mmol/l sind 5,6 °dH. ${nf(v.c)} · 5,6 ≈ ${nf(v.c*5.6)} °dH ✓.`,
+ `Bereiche: unter 1,5 mmol/l weich, 1,5 bis 2,5 mittel, über 2,5 hart ✓.`,
+ `Probe: 1 mmol CaCO₃ wiegt 100 mg. ${nf(v.c)} mmol/l · ${nf(v.V)} l · 100 mg ≈ ${nf(v.c*v.V/10)} g ✓.`,
+ null],
+'Pufferspeicher mit Rohr: Wasserstand und Gasbedarf':v=>[
+ `Wasser dehnt sich beim Erwärmen um 1 bis 2 % aus: ${nf(v.dV)} dm³ von ${nf(v.V)} dm³ ✓.`,
+ `Probe: ${nf(v.dV)} dm³ auf ${nf(v.A)} dm² Fläche ergibt nur ${nf(v.dV/v.A)} dm Höhe ✓.`,
+ `Probe: 1 kg Wasser um 1 K braucht 4,19 kJ. ${nf(v.V)} kg · ${nf(v.dT)} K · 4,19 kJ ≈ ${nf(v.V*v.dT*4.19/1000)} MJ ✓.`,
+ `Ohne Verluste wären es nur ${nf(v.Q/35000)} m³. Mit ${nf(v.lo)} % Verlust muss mehr Gas verbrannt werden ✓.`],
+'Elektrokarren auf der Rampe: Steigung, Hubarbeit, Energie':v=>[
+ `Steigung = Höhe / Länge · 100 %. Bei flachen Rampen ist es egal, ob man waagerecht oder entlang der Rampe misst ✓.`,
+ `Faustregel: ${nf(v.m)} kg Ladung ≈ ${nf(v.m/100)} kN, dazu ${nf(v.F1)} kN Karren ✓.`,
+ `Probe: Hubarbeit hängt nur von der Höhe ab, nicht von der Rampenlänge ✓.`,
+ `Faustwert: 1 Wh = 3,6 kJ. ${nf(v.W)} kJ / 3,6 ≈ ${nf(v.W/3.6)} Wh, mit Verlusten mehr ✓.`],
+'Hebebühne mit Drehstromantrieb: Stromaufnahme':v=>[
+ `Überschlag mit g ≈ 10 m/s²: ${nf(v.m)} kg · 10 m/s² · ${nf(v.h)} m = ${nf(v.m*10*v.h/1000)} kJ ✓.`,
+ `Probe rückwärts: ${nf(v.Pn)} W · ${nf(v.t)} s ≈ ${nf(v.Pn*v.t/1000)} kJ ✓.`,
+ `Der Antrieb nimmt mehr auf, als er abgibt: ${nf(v.Pz)} W > ${nf(v.Pn)} W ✓.`,
+ `Probe: √3 · 400 V · ${nf(v.I)} A · ${nf(v.cp)} ≈ ${nf(Math.sqrt(3)*400*v.I*v.cp)} W ✓. Faustwert: etwa 2 A je kW.`],
+'Vierzylindermotor: Hub und Verdichtungsenddruck':v=>[
+ `Probe: ${nf(v.Vz)} cm³ · 4 Zylinder = ${nf(v.Vz*4/1000)} l ✓.`,
+ `Pkw-Motoren haben Hübe um 80 bis 95 mm ✓.`,
+ `Probe: ${nf(v.V2)} cm³ · ${nf(v.e)} = ${nf(v.V2*v.e)} cm³ ✓.`,
+ `Ohne Erwärmung wäre p₂ = ${nf(v.p1)} bar · ${nf(v.e)} = ${nf(v.p1*v.e)} bar. Die Temperatur steigt, also wird der Druck höher ✓.`],
+'Wechselstromzähler am Trockenofen: Leistung und Widerstände':v=>[
+ `Probe: ${nf(v.c)} Umdrehungen je kWh, ${nf(v.n)} Umdrehungen sind ${nf(v.n/v.c)} kWh ✓.`,
+ `Probe: ${nf(v.P/1000)} kW · ${nf(v.t)} min / 60 min/h = ${nf(v.P/1000*v.t/60)} kWh ✓.`,
+ `Probe: 230 V / ${nf(v.R)} Ω ≈ ${nf(230/v.R)} A, ${230/v.R<=16?'unter':'über'} 16 A ✓.`,
+ `Drei gleiche parallel: Jeder einzelne ist 3-mal so groß wie R_ges ✓.`,
+ `In Reihe statt parallel: Widerstand 9-mal so groß, Leistung ein Neuntel: ${nf(v.P)} W / 9 ✓.`],
+'Zwei Lampen am 24-V-Solarmodul':v=>[
+ `In Reihe teilen sich die Spannungen auf: ${nf(v.U1)} V + ${nf(v.U2)} V = 24 V ✓.`,
+ `Probe: 24 V · ${nf(v.I)} A = ${nf(24*v.I)} W ✓.`,
+ `Probe: ${nf(v.R1)} Ω · ${nf(v.I)} A = ${nf(v.R1*v.I)} V ✓.`,
+ `Der größere Widerstand bekommt in Reihe die größere Spannung ✓.`,
+ `Weniger Spannung, weniger Leistung: (12 V / ${nf(v.U2)} V)² · ${nf(v.P2)} W ≈ ${nf((12/v.U2)**2*v.P2)} W ✓.`,
+ `Probe: ${nf(v.R2)} Ω parallel ${nf(v.Rp)} Ω ergibt ${nf(v.R2*v.Rp/(v.R2+v.Rp))} Ω = R₁. Dann teilt sich die Spannung 12 V zu 12 V ✓.`],
+'Warmwasserspeicher: Wärme, Aufheizzeit und Solarunterstützung':v=>[
+ `Faustwert: 1 dm³ Wasser wiegt 1 kg. Probe: Zylinder π/4 · (${nf(v.D*10)} dm)² · ${nf(v.h*10)} dm ≈ ${nf(PI/4*(v.D*10)**2*v.h*10)} dm³ ✓.`,
+ `Probe: 1 kg Wasser um 1 K braucht 4,19 kJ. ${nf(v.V)} kg · ${nf(v.t2-v.t1)} K · 4,19 kJ ≈ ${nf(v.V*(v.t2-v.t1)*4.19/1000)} MJ ✓.`,
+ `Faustwert: 1 kWh = 3,6 MJ ✓.`,
+ `Probe: ${nf(v.P)} kW · ${nf(v.t)} h ≈ ${nf(v.P*v.t)} kWh ✓. ${v.t>24?'Mit einer Steckdose dauert das über einen Tag.':'Mit einer Steckdose dauert das viele Stunden.'}`,
+ `Die Sonne spart ${nf(v.Ws)} kWh: Probe ${nf(v.Wk-v.Ws)} kWh · ${nf(v.pr)} €/kWh ≈ ${nf((v.Wk-v.Ws)*v.pr)} € ✓.`],
+'Notstromdiesel im Probelauf: Wirkungsgrad':v=>[
+ `Diesel ist leichter als Wasser: ${nf(v.V)} l wiegen etwas weniger als ${nf(v.V)} kg ✓.`,
+ `Faustwert: 1 kg Diesel enthält etwa 42 MJ, gut 11 kWh ✓.`,
+ `Probe: ${nf(v.Pz)} kW · ${nf(v.t*60)} s ≈ ${nf(v.Pz*v.t*60/1000)} MJ ✓.`,
+ `Dieselmotoren mit Generator erreichen etwa 30 bis 40 % ✓.`],
+/*PLX2-ENDE*/
 };
 /*PLX-ENDE*/
 function plausOf(c,it){const q=c.k==='steps'?String(c.steps[c.i][0]):'',u=String(it.u||'').trim();
