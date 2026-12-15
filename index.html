@@ -2612,11 +2612,51 @@ fm(FP,HP,'Gasgesetze','Boyle-Mariotte: p · V = konstant bei gleicher Temperatur
    `<line x1="${F(X(s.T2))}" x2="${F(X(s.T2))}" y1="${y0}" y2="${F(Y(p2))}" stroke="var(--mute)" stroke-dasharray="4 5"/><circle cx="${F(X(s.T2))}" cy="${F(Y(p2))}" r="6" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.5"/>`+
    T(x0+w,296,'ϑ in °C','t2','end')+T(F(X(0)+6),56,'p in bar','t2')+TH(x0+w,74,'□ gemessen, - - - verlängert','t3','end');
   return g};
+ /* p-V-Diagramm (Boyle-Mariotte): Punkt 1 und Punkt 2 beschriftet, Pfeil 1 → 2, Isotherme(n) durch beide Zustände.
+    Kurve steigt oben aus dem Diagramm heraus statt waagrecht abgeschnitten zu werden. */
+ const PV=()=>{const x0=330,y0=270,w=280,h=200,xm=10,c1=s.p1*s.V1,c2=c1*b/a,X=v=>x0+w*v/xm,
+  same=Math.abs(s.T1-s.T2)<.5,
+  inLg=(V,p,m)=>X(V)>x0+w-165&&y0-h*p/m<(Math.abs(s.T1-s.T2)<.5?140:155);
+  let ym=LNICE(Math.max(s.p1,p2)*1.4);for(let i=0;i<4&&(inLg(s.V1,s.p1,ym)||inLg(s.V2,p2,ym));i++)ym=LNICE(ym*1.01);
+  const Y=p=>y0-h*p/ym,
+  cur=(c,st)=>{const v0=Math.max(c/ym,.05);let q='';for(let i=0;i<=80;i++){const v=v0+(xm-v0)*i/80;q+=`${F(X(v))},${F(Y(c/v))} `}return`<polyline points="${q}" fill="none" ${st}/>`};
+  let g=TICKS(xm).map(v=>`<line x1="${F(X(v))}" x2="${F(X(v))}" y1="${y0}" y2="${y0+5}" stroke="var(--wire)"/>`+(v>0&&v<xm*.8?T(F(X(v)),y0+17,nf(v),'t2 tk','middle'):'')).join('')+
+   TICKS(ym).map(v=>`<line x1="${x0+1}" x2="${x0+w}" y1="${F(Y(v))}" y2="${F(Y(v))}" stroke="var(--wire)" stroke-opacity=".25"/>`+T(x0-6,F(Y(v)+4),nf(v),'t2 tk','end')).join('')+
+   `<line x1="${x0}" x2="${x0+w}" y1="${y0}" y2="${y0}" stroke="var(--wire)"/><line x1="${x0}" x2="${x0}" y1="${y0-h}" y2="${y0}" stroke="var(--wire)"/>`;
+  /* Isotherme T₁ (nur wenn T₁ ≠ T₂, dünn gestrichelt) und Isotherme T₂ (kräftig) */
+  if(!same)g+=cur(c1,'stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"');
+  g+=cur(c2,'stroke="var(--flow)" stroke-width="3"');
+  /* Hilfslinien zu den Achsen */
+  const P1=[X(s.V1),Y(s.p1)],P2=[X(s.V2),Y(p2)];
+  [P1,P2].forEach(([x,y])=>{g+=`<path d="M${F(x)} ${y0}V${F(y)}H${x0}" fill="none" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="3 4"/>`});
+  /* Pfeil 1 → 2: bei gleicher Temperatur entlang der Isotherme, sonst gerade */
+  const d=Math.hypot(P2[0]-P1[0],P2[1]-P1[1]);
+  if(d>22){let pts=[];if(same){for(let i=0;i<=30;i++){const v=s.V1+(s.V2-s.V1)*i/30;pts.push([X(v),Y(c1/v)])}}else for(let i=0;i<=30;i++)pts.push([P1[0]+(P2[0]-P1[0])*i/30,P1[1]+(P2[1]-P1[1])*i/30]);
+   /* Anfang und Ende um den Punktradius kürzen */
+   const cut=(arr,r)=>{let i=0;while(i<arr.length-1&&Math.hypot(arr[i][0]-arr[0][0],arr[i][1]-arr[0][1])<r)i++;return arr.slice(i)};
+   /* um 9 Einheiten nach links unten versetzen (Beschriftungen stehen rechts oben), damit der Pfeil neben der Kurve sichtbar bleibt */
+   pts=pts.map((q,i)=>{const A=pts[Math.max(0,i-1)],B=pts[Math.min(pts.length-1,i+1)];let tx=B[0]-A[0],ty=B[1]-A[1];const l=Math.hypot(tx,ty)||1;let nx=-ty/l,ny=tx/l;if(nx-ny>0){nx=-nx;ny=-ny}return[q[0]+9*nx,q[1]+9*ny]});
+   pts=cut(pts,11);pts=cut(pts.reverse(),13).reverse();
+   if(pts.length>1){const e=pts[pts.length-1],f=pts[Math.max(0,pts.length-4)],an=Math.atan2(e[1]-f[1],e[0]-f[0]),hl=9;
+    g+=`<polyline points="${pts.map(q=>F(q[0])+','+F(q[1])).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`+
+     `<path d="M${F(e[0])} ${F(e[1])}L${F(e[0]-hl*Math.cos(an-.45))} ${F(e[1]-hl*Math.sin(an-.45))}L${F(e[0]-hl*Math.cos(an+.45))} ${F(e[1]-hl*Math.sin(an+.45))}Z" fill="var(--ink)"/>`}}
+  /* Punkte */
+  g+=`<circle cx="${F(P1[0])}" cy="${F(P1[1])}" r="6" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><circle cx="${F(P2[0])}" cy="${F(P2[1])}" r="6" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.5"/>`;
+  /* Punktnummern 1 und 2 außen an der Kurve (rechts oben), der Pfeil läuft innen; liegen beide Punkte fast aufeinander, steht die 2 innen */
+  const num=(V,p,c,k,inv)=>{let nx=h*c/(ym*V*V),ny=-w/xm;const l=Math.hypot(nx,ny);nx/=l;ny/=l;if(inv){nx=-nx;ny=-ny}return TH(F(X(V)+15*nx),F(Y(p)+15*ny+5),k,'t1','middle')};
+  g+=num(s.V1,s.p1,c1,'1',0)+num(s.V2,p2,c2,'2',d<24);
+  /* Legende oben rechts (unter den Knöpfen, dort ist das Diagramm immer frei) */
+  const lg=(y,st,t)=>`<line x1="${x0+w-150}" x2="${x0+w-128}" y1="${y-4}" y2="${y-4}" ${st}/>`+TH(x0+w-122,y,t,'t3','start');
+  const mk=(y,f,t)=>`<circle cx="${x0+w-139}" cy="${y-4}" r="5" fill="${f}" stroke="var(--ink)" stroke-width="1.5"/>`+TH(x0+w-122,y,t,'t3','start');
+  g+=mk(same?112:127,'var(--card)','1: Anfang (p₁, V₁)')+mk(same?126:141,'var(--amber)','2: Ende (p₂, V₂)');
+  g+=same?lg(98,'stroke="var(--flow)" stroke-width="3"','Isotherme: p · V = konst.')
+   :lg(98,'stroke="var(--flow)" stroke-width="3"','Isotherme T₂ = '+nf(s.T2)+' °C')+lg(114,'stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"','Isotherme T₁ = '+nf(s.T1)+' °C');
+  return g+T(x0+w,296,'V in L','t2','end')+T(x0,56,'p in bar','t2')};
  const NT=60;
  return{d:kol(92,s.V1,s.T1,s.p1,NT,22)+kol(248,s.V2,s.T2,p2,NT,170)+tb+l1.join('')+
   TH(92,12,'1: p₁ = '+nf(s.p1)+' bar','t3','middle')+TH(92,26,'V₁ = '+nf(s.V1)+' L','t3','middle')+TH(92,40,'T₁ = '+nf(s.T1)+' °C','t3','middle')+
-  TH(248,12,'2: p₂ = '+nf(p2,3)+' bar','t3','middle')+TH(248,26,'V₂ = '+nf(s.V2)+' L','t3','middle')+TH(248,40,'T₂ = '+nf(s.T2)+' °C','t3','middle')+(s.dg==1?PT():''),
- vb:'0 0 640 304',pl:s.dg==1?0:[x=>s.p1*s.V1*b/(a*Math.max(x,.3)),10,Math.max(p2*1.3,1),s.V2,'V in L','p in bar'],res:[[nf(p2)+' bar','Druck p₂'],[nf(n)+' mol','Stoffmenge n'],[nf(s.p1*s.V1/s.V2)+' bar','p₂ nach Boyle']],rows:[['T₁',nf(a)+' K'],['T₂',nf(b)+' K'],['p₁ · V₁',nf(s.p1*s.V1)+' bar·L']],st:[['p₂ = p₁ · V₁ · T₂ / (T₁ · V₂)',nf(p2)+' bar'],['Gasthermometer (V bleibt gleich)','Je 1 °C ändert sich p um 1/273 des Drucks bei 0 °C. Verlängert man die Gerade, wird p = 0 bei −273,15 °C (absoluter Nullpunkt). Echte Gase werden vorher flüssig.'],['Boyle-Mariotte (T₁ = T₂)','p₁ · V₁ = p₂ · V₂'],['Zustandsgleichung','p · V = n · R · T']]}},'',1);
+  TH(248,12,'2: p₂ = '+nf(p2,3)+' bar','t3','middle')+TH(248,26,'V₂ = '+nf(s.V2)+' L','t3','middle')+TH(248,40,'T₂ = '+nf(s.T2)+' °C','t3','middle')+(s.dg==1?PT():PV()),
+ vb:'0 0 640 304',pl:0,res:[[nf(p2,3)+' bar','Druck p₂'],[nf(n)+' mol','Stoffmenge n'],[nf(s.p1*s.V1/s.V2)+' bar','p₂ nach Boyle']],rows:[['T₁',nf(a)+' K'],['T₂',nf(b)+' K'],['p₁ · V₁',nf(s.p1*s.V1)+' bar·L']],st:[['p₂ = p₁ · V₁ · T₂ / (T₁ · V₂)',nf(p2)+' bar'],['Gasthermometer (V bleibt gleich)','Je 1 °C ändert sich p um 1/273 des Drucks bei 0 °C. Verlängert man die Gerade, wird p = 0 bei −273,15 °C (absoluter Nullpunkt). Echte Gase werden vorher flüssig.'],['Boyle-Mariotte (T₁ = T₂)','p₁ · V₁ = p₂ · V₂'],['Was zeigt das p-V-Diagramm?','Punkt 1 ist der Anfangszustand (p₁, V₁), Punkt 2 der Endzustand (p₂, V₂), der Pfeil zeigt die Zustandsänderung. Die blaue Kurve ist die Isotherme: alle Zustände mit gleicher Temperatur, auf ihr bleibt p · V gleich.'],['Warum steigt p₂, wenn V₁ größer wird?','p₁ bleibt fest. Mehr Volumen V₁ beim gleichen Druck p₁ heißt mehr Gas im Zylinder (Stoffmenge n steigt). Wird diese größere Gasmenge auf dasselbe V₂ zusammengedrückt, steigt p₂. Die ganze Isotherme rückt nach oben.'],['Zustandsgleichung','p · V = n · R · T']]}},'',1);
 /* Reglerbereich ρ_K je Flüssigkeit: 10 % bis 200 % der Flüssigkeitsdichte, Schweben in der Mitte; höchstens 22600 kg/m³ (Osmium, dichtester Stoff) */
 const ARK=i=>{const r=FL[i][1],a=Math.round(r/100)*10,b=Math.min(22600,2*r);return['rk','ρ_K',a,b,10,'kg/m³',Math.min(b,Math.max(a,700))]};
 /* Messanzeige rechts neben dem Becherglas: eingetaucht in %, F_G, F_A und Zustand (live) */
