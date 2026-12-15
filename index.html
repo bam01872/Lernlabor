@@ -21829,7 +21829,10 @@ function GGHL(c){const d=GGH[c.n];if(!d)return null;const T=GGHT(c.intro),L=[];
 function pxGeg(c){const o=$('#pgeg');if(o)o.remove();if(!c||c.k!=='steps'||!(c.exam||c.xp||c.px)||c.ohne)return;const s=String(c.intro||''),H=GGHL(c);let L=H;if(!L){if(s.replace(/<[^>]+>/g,'').length<450)return;L=GEG(s);if(L.length<4)return}
  const d=document.createElement('details');d.id='pgeg';d.className='pgeg';d.open=!!c.gop;d.ontoggle=()=>{c.gop=d.open};d.innerHTML=`<summary>📋 Gegeben (${L.length} ${L.length===1?'Angabe':'Angaben'} zum Nachsehen)</summary><ul></ul>${H?'':'<p class="fnote">Automatisch aus dem Aufgabentext gesammelt. Im Zweifel gilt der Text.</p>'}`;const u=d.querySelector('ul');L.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.append(li)});$('#pq').after(d);if(window.fracTxt)try{fracTxt(d)}catch(e){}}
 function pxExtras(c){if(c.k!=='steps')return;pxOhne(c);pxGeg(c);const n=c.steps.length;if(n>2&&!c.ohne&&!c.steps[c.i].txt){const z=document.createElement('p');z.id='pzt';z.className='sub pzt';z.textContent=`✍️ Diese Aufgabe hat ${n} Teilschritte. Am besten mit Zettel und Taschenrechner.`;{const q=$('#pq .pstq');if(q){const y=document.createElement('span');y.id='pzt';y.className='pzt pztq nofr';y.textContent=z.textContent;q.before(y)}else $('#ptol').after(z)}}
- if(c.exam||c.xp){const txt=c.intro+' '+c.steps.map(x=>x[0]).join(' '),g=glbBox(txt),rb=KI.readBtn(String(c.intro+' '+c.steps[c.i][0]).replace(/<[^>]+>/g,' '));if(g||rb){const d=document.createElement('div');d.id='pbg';d.className='pbg';if(rb)d.append(rb);if(g)d.insertAdjacentHTML('beforeend',g);$('#pq').after(d)}}}
+ if(c.exam||c.xp){const txt=c.intro+' '+c.steps.map(x=>x[0]).join(' '),g=glbBox(txt),rb=KI.readBtn(String(c.intro+' '+c.steps[c.i][0]).replace(/<[^>]+>/g,' '));if(g||rb){const d=document.createElement('div');d.id='pbg';d.className='pbg';if(rb)d.append(rb);if(g)d.insertAdjacentHTML('beforeend',g);pbgPlace(d)}}}
+/* Begriffe-Kasten: Platz (Markus 15.12., Vorschau): 'top' ganz oben vor Skizze und Aufgabe, 'text' direkt nach dem Aufgabentext, 'end' unten vor Hilfe/Lösungsweg */
+const PBGPOS=(()=>{try{return localStorage.getItem('ll_pbgpos')||'end'}catch(e){return'end'}})();
+function pbgPlace(d){const q=$('#pq');if(PBGPOS==='top'){const f=$('#pfig');(f&&!f.hidden?f:($('#pohn')||q)).before(d)}else if(PBGPOS==='text'){d.classList.add('pbgq');const z=q.querySelector('#pzt')||q.querySelector('.pstq');if(z)z.before(d);else q.after(d)}else{const pb=$('#practice .pb');if(pb)pb.before(d);else q.after(d)}}
 /* Nr. 7: Prüfungsaufgaben „ohne Zwischenschritte“ (nur das Endergebnis), Teilschritte einblenden kostet 2 von 10 Punkten */
 function pxOhneInit(c){if(!c||!c.exam||c.k!=='steps'||c.oi)return;c.oi=1;if(store.get('ll_ohne',false)===true&&pxLastNum(c)>0){c.ohne=c.ou=true;c.i=pxLastNum(c)}}
 function pxOhne(c){if(!c.exam||pxLastNum(c)<1||c.steps[c.i].txt)return;const on=!!c.ohne,t=document.createElement('div');t.id='pohn';t.className='pohn';t.setAttribute('role','group');t.setAttribute('aria-label','Zwischenschritte');
@@ -25779,6 +25782,7 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
 #pfb kbd{font:inherit;font-weight:700;padding:0 4px;border:1px solid currentColor;border-radius:4px;white-space:nowrap}
 /* LRN-01: aktuelle Frage mit Schrittanzeige direkt über dem Antwortfeld */
 #pq .pstq{display:block;margin-top:12px;white-space:normal}
+#pq .pbgq{white-space:normal;font-size:16px;font-weight:400;margin:12px 0 0}
 #pq .pztq{display:block;font-size:15px;line-height:1.4;font-weight:400;color:var(--mute);margin:12px 0 0;white-space:normal}
 #pq .pstc{display:inline-block;font-size:13px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;background:#1d4ed8;color:#fff;margin:0 0 6px;vertical-align:middle}
 #pq .pstq>b{display:block}
