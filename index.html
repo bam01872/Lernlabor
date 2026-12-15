@@ -20827,12 +20827,14 @@ const S=new Set(OK.flat());NEU.filter(x=>S.has(x.id)).forEach(x=>{if(x.t==='mcq'
 (()=>{
 const BCOL={g:'#2563eb',b:'#16a34a',v:'#ea580c'};
 const BNAME={g:'Gleichförmig',b:'Gleichmäßig beschleunigt',v:'Gleichmäßig verzögert'};
-function vt(ph){/* Mini-v-t-Diagramm, ph z. B. 'bgv' oder 'g' oder 'v' oder 'gv' */
- const W=64,H=34,x0=8,y0=28,n=ph.length,w=(W-x0-4)/n;let y=ph[0]==='b'?y0:10,d=`M${x0} ${y}`,segs='';
- [...ph].forEach((c,i)=>{const xa=x0+i*w,xb=xa+w,ya=y,yb=c==='b'?10:c==='v'?y0:y;segs+=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="${BCOL[c]}" stroke-width="3" stroke-linecap="round"/>`;y=yb});
- return `<svg class="bwv" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="${x0}" y1="4" x2="${x0}" y2="${y0+1}" class="bwax"/><line x1="${x0-1}" y1="${y0}" x2="${W-2}" y2="${y0}" class="bwax"/><text x="1" y="10" class="bwt">v</text><text x="${W-8}" y="${H-0.5}" class="bwt">t</text>${segs}</svg>`}
+function vt(ph,z){/* Mini-v-t-Diagramm, ph z. B. 'bgv' oder 'g' oder 'v' oder 'gv'; z = Zusatz: „nicht aus dem Stand“/„nicht bis zum Stillstand“ lässt die Linie über null (Markus 15.12.2026: Achsenpfeile, v/t abgesetzt, dünnere Linien) */
+ const W=72,H=40,x0=13,y0=31,top=8,n=ph.length,w=(W-x0-8)/n,part=/nicht (aus dem Stand|bis zum Stillstand)/.test(z||'');
+ const L=[0];[...ph].forEach(c=>L.push(L[L.length-1]+(c==='b'?1:c==='v'?-1:0)));const m=Math.min(...L),M=Math.max(...L),lo=part?.42:0;
+ const Y=l=>M===m?(y0+top)/2:y0-(lo+(l-m)/(M-m)*(1-lo))*(y0-top);let segs='';
+ [...ph].forEach((c,i)=>{const xa=x0+i*w,xb=xa+w;segs+=`<line x1="${xa}" y1="${Y(L[i])}" x2="${xb}" y2="${Y(L[i+1])}" stroke="${BCOL[c]}" stroke-width="2" stroke-linecap="round"/>`});
+ return `<svg class="bwv" viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="${x0}" y1="4" x2="${x0}" y2="${y0+1}" class="bwax"/><path d="M${x0} 1.5l-2.4 4.2h4.8z" class="bwar"/><line x1="${x0-1}" y1="${y0}" x2="${W-4}" y2="${y0}" class="bwax"/><path d="M${W-1.5} ${y0}l-4.2 -2.4v4.8z" class="bwar"/><text x="2" y="9" class="bwt">v</text><text x="${W-8}" y="${H-0.5}" class="bwt">t</text>${segs}</svg>`}
 function bwBox(o){/* o: {ph:'b', art:'b', zus:'aus dem Stand', erk, f:[...], why} */
- const a=o.art;return `<span class="bwa" style="--bc:${BCOL[a]}"><span class="bwh">${vt(o.ph||a)}<span><span class="bwk">Welche Bewegung?</span><b>${BNAME[a]}</b>${o.zus?' <span class="bwz">('+o.zus+')</span>':''}</span></span>`+
+ const a=o.art;return `<span class="bwa" style="--bc:${BCOL[a]}"><span class="bwh">${vt(o.ph||a,o.zus)}<span><span class="bwk">Welche Bewegung?</span><b>${BNAME[a]}</b>${o.zus?' <span class="bwz">('+o.zus+')</span>':''}</span></span>`+
  `<span class="bwr"><span class="bwl">Erkennen</span><span>${o.erk}</span></span>`+
  `<span class="bwr"><span class="bwl">Formel</span><span class="bwf">${o.f.map(x=>'<span>'+x+'</span>').join('')}</span></span>`+
  `<span class="bwr"><span class="bwl">Warum</span><span>${o.why}</span></span></span>`}
@@ -20857,12 +20859,12 @@ const wS=(f,R)=>r=>{const d=f(r);if(d&&d.steps){const R2=R.filter(x=>x[0]==='ste
 const wG=(f,R)=>r=>{const q=f(r);if(Array.isArray(q)){const x=R.find(x=>x[0]==='gen'&&new RegExp(x[1]).test(q[0]||''));if(x)q[3]=pre(q[3],[KB(x[3],x[4])])}return q};
 KZT.forEach(([n,R])=>{if(GEN[n])GEN[n]=wG(GEN[n],R);if(STEPS[n])STEPS[n]=wS(STEPS[n],R);(GENX[n]||[]).forEach(x=>x[1]=wG(x[1],R));(STEPSX[n]||[]).forEach(x=>x[1]=wS(x[1],R))});
 /* Kästen auch im Lösungsvideo: vor der ersten Szene eines Schritts zwei Szenen (Erkennen, Formel + Warum) */
-const KVT=(ph,x,y,w,h)=>vt(ph).replace(/^<svg class="bwv" viewBox="([^"]+)"/,`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="$1"`);
+const KVT=(ph,x,y,w,h,z)=>vt(ph,z).replace(/^<svg class="bwv" viewBox="([^"]+)"/,`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="$1"`);
 const KGI=(a,x,y,w,h)=>ico(a).replace(/^<svg class="gfi" viewBox="([^"]+)"/,`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="$1"`);
 const KTX=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const KCARD=(t,o,k,F,lab)=>{const c=t==='gf'?GCOL[o.art]:BCOL[o.art],kop=t==='gf'?(o.k||'Was passiert hier?'):'Welche Bewegung?',nm=t==='gf'?(o.t||GNAME[o.art]):BNAME[o.art];
  let h=`<rect x="14" y="10" width="452" height="250" rx="14" fill="var(--card)" stroke="${c}" stroke-width="2.5"/><rect x="14" y="10" width="452" height="250" rx="14" fill="${c}" opacity=".07"/><rect x="14" y="10" width="8" height="250" rx="4" fill="${c}"/>`;
- h+=(t==='gf'?KGI(o.art,34,26,112,60):KVT(o.ph||o.art,34,26,112,60));
+ h+=(t==='gf'?KGI(o.art,34,26,112,60):KVT(o.ph||o.art,34,26,112,60,o.zus));
  h+=`<text x="160" y="42" style="font-size:12px;font-weight:800;letter-spacing:.08em;fill:var(--mute)">${KTX(kop.toUpperCase())}</text>`;
  const nfs=Math.min(20,290/(nm.length*.6));h+=`<text x="160" y="${o.zus?68:74}" style="font-size:${nfs.toFixed(1)}px;font-weight:800;fill:${c}">${KTX(nm)}</text>`;
  if(o.zus)h+=`<text x="160" y="90" style="font-size:15px;fill:var(--mute)">(${KTX(o.zus)})</text>`;
@@ -20890,7 +20892,7 @@ const st=document.createElement('style');st.textContent=`.bwa{display:block;marg
 .bwk{display:block;font-size:.72em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .bwz{color:var(--mute);font-size:.92em}
 .bwv{flex:none;width:58px;height:31px}
-.bwax{stroke:var(--mute);stroke-width:1.2}
+.bwax{stroke:var(--mute);stroke-width:1.2}.bwar{fill:var(--mute)}
 .bwt{font-size:9px;fill:var(--mute);font-style:italic}
 .bwr{display:grid;grid-template-columns:5.6em 1fr;gap:8px;margin-top:3px;font-size:.95em}
 .bwl{font-weight:700;color:var(--mute);font-size:.9em;padding-top:1px}
@@ -21232,8 +21234,224 @@ const GEG=s=>{s=String(s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ');
   if(!L.includes(it))L.push(it)}
  return L};
 
-function pxGeg(c){const o=$('#pgeg');if(o)o.remove();if(!c||c.k!=='steps'||!(c.exam||c.xp||c.px)||c.ohne)return;const s=String(c.intro||'');if(s.replace(/<[^>]+>/g,'').length<450)return;const L=GEG(s);if(L.length<4)return;
- const d=document.createElement('details');d.id='pgeg';d.className='pgeg';d.open=!!c.gop;d.ontoggle=()=>{c.gop=d.open};d.innerHTML=`<summary>📋 Gegeben (${L.length} Werte zum Nachsehen)</summary><ul></ul><p class="fnote">Automatisch aus dem Aufgabentext gesammelt. Im Zweifel gilt der Text.</p>`;const u=d.querySelector('ul');L.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.append(li)});$('#pq').after(d);if(window.fracTxt)try{fracTxt(d)}catch(e){}}
+/* Gutachten Nr. 13 (Markus 15.12.: für alle Aufgaben, von Hand): Gegeben-Liste je Aufgabe. Eintrag „Bezeichnung|Formelzeichen|Nr. der Zahl im Aufgabentext[@Einheit]“; Bereich „a-b“ (/g = Gruppen, @ = Trenner). Werte kommen bei jedem Zufallssatz aus dem Text selbst. */
+const GGH={
+"Schaltschrank auf Transportbrett: Kippen oder Rutschen": "Masse Schaltschrank|m|0;Höhe Schwerpunkt über dem Brett|h|1;Abstand Schwerpunkt zur Kippkante|b|2;Haftreibungszahl|μ₀|3",
+"Langloch stanzen: Scherfläche und Schneidkraft": "Blechdicke|t|0;Gesamtlänge Langloch|l|1;Breite Langloch|b|2;Scherfestigkeit|τ_aB|3",
+"Hochbehälter befüllen: Pumpe und Motor": "Förderstrom|V̇|0;Förderhöhe|h|1;Wirkungsgrad Pumpe|η_P|2;Wirkungsgrad Motor|η_M|3",
+"Härteölbad aufheizen: Gasbedarf": "Masse Öl|m|0;spez. Wärmekapazität Öl|c|1@kJ/(kg·K);Anfangstemperatur|ϑ₁|2;Endtemperatur|ϑ₂|3;Wirkungsgrad Brenner|η|4;Heizwert Erdgas|H_i|5;Gaspreis je kWh||6@€",
+"Trockenschrank mit drei Heizstäben": "Heizstab in Reihe|R₁|0;Heizstab parallel|R₂|1;Heizstab parallel|R₃|2;Betriebsspannung|U|3",
+"Ölkühler an der Hydraulikanlage: Wärmeleistung und Kühlwasser": "Dichte Öl|ρ|0;spez. Wärmekapazität Öl|c_Öl|1@kJ/(kg·K);Volumenstrom Öl|V̇|2;Abkühlung Öl|Δϑ_Öl|3;spez. Wärmekapazität Wasser|c_W|4@kJ/(kg·K);Erwärmung Kühlwasser höchstens|Δϑ_W|7",
+"Heizpatronen im Salzbad: Stern- und Dreieckschaltung": "Widerstand je Heizpatrone|R|0;Außenleiterspannung|U|1",
+"Hydrauliköltank befüllen: Füllzeit": "Innenlänge|l|0;Innenbreite|b|1;Füllstand vorher|h₁|2;Füllstand höchstens|h₂|3;Förderstrom Pumpe|V̇|4",
+"Hängestange einer Lagerbühne: Spannung und zulässige Last": "Durchmesser Stange|d|0;Länge Stange|l|1;Elastizitätsmodul|E|2;Streckgrenze|R_e|3;Masse der Last|m|4",
+"Seilwinde im Lager: Hubleistung und Energie": "Masse der Last|m|0;Hubhöhe|h|1;Hubzeit|t|2;Gesamtwirkungsgrad|η|3;Hübe je Schicht|n|4",
+"Heizungsrohr: Längenänderung durch Erwärmung": "Längenausdehnungskoeffizient|α_L|0;Rohrlänge|l₀|1;Anfangstemperatur|ϑ₁|2;Endtemperatur|ϑ₂|3",
+"Hydrauliköl im Behälter: Überlauf bei Erwärmung": "Volumen bei 20 °C|V₀|1;Längenausdehnungskoeffizient Stahl|α_L|2;Volumenausdehnungskoeffizient Öl|α_V|3;Erwärmung|Δϑ|4",
+"Gabelstapler beschleunigt in der Halle": "Gesamtmasse|m|0;Beschleunigungszeit|t|1;Endgeschwindigkeit|v|2",
+"Containerzug: Reisegeschwindigkeit und Bremsung": "Masse Zug|m|0;Strecke|s|1;Fahrzeit|t|2;Bremszeit|t_B|3",
+"Handwagen im Winkel ziehen: Kraftkomponenten und Arbeit": "Zugkraft|F|0;Winkel zum Boden|α|1;Weg|s|2;Zeit|t|3",
+"Hallenbeleuchtung: LED statt Halogen": "Anzahl Strahler|n|0;Leistung Halogen je Strahler|P_H|1;Leistung LED je Strahler|P_L|2;Betriebsstunden je Jahr|t|3@h;Strompreis||4",
+"NTC-Fühler im Spannungsteiler": "Festwiderstand|R₂|0;Spannung|U|1;NTC-Tabelle (Temperatur: Widerstand R₁)||2-13/2;aktuelle Temperatur|ϑ|14",
+"Hydraulische Spannvorrichtung: Handpumpe und Spannkraft": "Handkraft|F₁|0;Hebelarm Hand|l₁|1;Durchmesser Pumpenkolben|d₁|2;Hebelarm Pumpenkolben|l₂|3;Durchmesser Spannkolben|d₂|4;Hub Pumpenkolben|s₁|5;Hub Spannkolben|s₂|6",
+"Vakuumheber für Blechtafeln": "Anzahl Sauger|n|0;Durchmesser je Sauger|d|1;Unterdruck|Δp|2;Sicherheitsfaktor|ν|3",
+"Werkstück auf dem Drehteller": "Masse Werkstück|m|0;Abstand zur Drehachse|r|1;Haftreibungszahl|μ₀|2",
+"Pneumatikzylinder: Kolbenkraft und Luftverbrauch": "Kolbendurchmesser|d|0;Hub|s|1;Überdruck|p_e|2;Hübe je Minute|n|3;Umgebungsdruck|p_amb|4",
+"Verlängerungskabel am Heizlüfter: Spannungsfall": "Bemessungsleistung|P|0;Bemessungsspannung|U|1;Kabellänge (einfach)|l|2;Querschnitt|A|3;spez. Widerstand Kupfer|ρ|4@Ω·mm²/m;zulässiger Spannungsfall||5",
+"Abschrecken im Wasserbad: Mischungstemperatur": "Masse Stahlteil|m₁|0;spez. Wärmekapazität Stahl|c₁|1@kJ/(kg·K);Temperatur Stahlteil|ϑ₁|2;Masse Wasser|m₂|3;spez. Wärmekapazität Wasser|c₂|4@kJ/(kg·K);Temperatur Wasser|ϑ₂|5",
+"Auslegerkran: Gegengewicht und Standkraft": "Masse der Last|m|0;Abstand Last zum Turm|l₁|1;Abstand Gegengewicht zum Turm|l₂|2",
+"Last an zwei Seilen: Kräftezerlegung": "Masse der Last|m|0;Winkel Seil zur Waagerechten|α|1",
+"Energiespeicher: Wirkungsgradkette": "Energie aus dem Netz|W_zu|0;Wirkungsgrad Ladegerät|η₁|1;Wirkungsgrad Batterie|η₂|2;Wirkungsgrad Wechselrichter|η₃|3;Leistung Maschine|P|4",
+"Palette im Hochregal: Lageenergie und Fall": "Masse Palette|m|0;Hubzeit|t|1;Hubhöhe|h|2",
+"Pufferfeder am Ende der Rollenbahn": "Federrate|R|0;Masse Kiste|m|1;Geschwindigkeit|v|2",
+"Notstromaggregat: Wirkungsgrad": "Dieselverbrauch je Stunde|V̇|0@l/h;Dichte Diesel|ρ|1;Heizwert Diesel|H_i|2;elektrische Leistung|P_el|3",
+"Ausschuss je Schicht: Kennwerte aus Strichliste": "Anzahl Schichten|n|0;Ausschuss je Schicht (Stück)||1-20;Teile je Schicht||21",
+"Stichprobenkontrolle: Fehler je Stichprobe": "Teile je Stichprobe|n|0;Anzahl Stichproben|k|1;Fehler je Stichprobe||2-26;Tagesproduktion (Teile)||27",
+"Dosieranlage: Prozessfähigkeit": "Sollmaß||0;untere Spezifikationsgrenze|USG|1;obere Spezifikationsgrenze|OSG|2;Mittelwert|x̄|3;Standardabweichung|s|4",
+"Zwei Heizstäbe parallel: Stromaufteilung": "Spannung|U|0;R₁ ist so oft größer als R₂||1@-mal;Gesamtstrom|I|2",
+"Zwei Zugkräfte am Haken: Kräfteparallelogramm": "Zugkraft waagerecht|F₁|1;Zugkraft senkrecht|F₂|3",
+"Pendelstütze mit Bohrung: Spannung und Sicherheit": "Streckgrenze|R_e|0;Stangendurchmesser|d|1;Zugkraft|F|2;Bohrungsdurchmesser|d_B|3;geforderte Sicherheit|ν|5",
+"Gabelkopf mit Bolzen: Scherung und Flächenpressung": "Zugkraft|F|0;Laschendicke|t|1;Bolzendurchmesser|d|2;Scherfestigkeit|τ_aB|3",
+"Hydraulikpresse: Leistung, Kraft, Geschwindigkeit": "Arbeitsdruck|p|0;Volumenstrom|V̇|1;Kolbendurchmesser|d|2;Wirkungsgrad Zylinder|η|3",
+"Pneumatikzylinder: maximal möglicher Hub": "Betriebsdruck (Überdruck)|p_e|0;Liefermenge angesaugt|V̇|1@l/min;Kolbendurchmesser|d|2;Hubzahl|n|3;Umgebungsdruck|p_amb|4",
+"Erdgas im Heizraum: Dichte bei Betriebszustand": "Normtemperatur|ϑ_n|0;Normdruck|p_n|1;Normdichte|ρ_n|2;Betriebsdruck|p|3;Betriebstemperatur|ϑ|4",
+"Schleifscheibe: Winkelgeschwindigkeit und Umfangsgeschwindigkeit": "Scheibendurchmesser|d|0;Drehzahl|n|1",
+"Personenaufzug: Anfahren, Fahren, Bremsen": "Beschleunigung|a|0;Fahrgeschwindigkeit|v|1;Fahrzeit konstant|t₂|2",
+"Kühlmittelgemisch: Dichte und Masse": "Volumen Wasser|V_W|0;Dichte Wasser|ρ_W|1;Volumen Glykol|V_G|2;Dichte Glykol|ρ_G|3",
+"Kohlekraftwerk: Brennstoffbedarf und Verluste": "elektrische Leistung|P_el|0;Gesamtwirkungsgrad|η|1;Heizwert Kohle|H_i|2",
+"Pumpspeicherwerk: Speichern und Zurückgewinnen": "gepumptes Wasservolumen|V|0@Mio. m³;Höhenunterschied|h|1;Wirkungsgrad Pumpe|η_P|2;Wirkungsgrad Turbine mit Generator|η_T|3",
+"Windkraftanlage: Leistung und Windverhältnisse": "Rotordurchmesser|d|0;Windgeschwindigkeit|v|1;Luftdichte|ρ|2;Leistungsbeiwert|c_p|3",
+"Biogas-BHKW: Strom und Wärme aus Substrat": "Substrat je Tag||0@t/d;Gasausbeute||1;Methangehalt||2;Heizwert Methan|H_i|3;elektrischer Wirkungsgrad|η_el|4;thermischer Wirkungsgrad|η_th|5",
+"Kernkraftwerk: Brennstoffumsatz und Massendefekt": "elektrische Leistung|P_el|0;Gesamtwirkungsgrad|η|1;Energie je kg Uran-235||4;Lichtgeschwindigkeit|c|5",
+"Wahrscheinlichkeitsnetz: Kennwerte und Ausschuss": "Nennmaß||0;untere Spezifikationsgrenze|USG|1;obere Spezifikationsgrenze|OSG|2;Punkt P₁||~(P₁);Punkt P₂||~(P₂)",
+"Wahrscheinlichkeitsnetz: Kennwerte und Prozessfähigkeit": "Nennmaß||0;untere Spezifikationsgrenze|USG|1;obere Spezifikationsgrenze|OSG|2;Punkt P₁||~(P₁);Punkt P₂||~(P₂)",
+"Werkzeug fällt vom Gerüst: freier Fall": "Masse Werkzeug|m|0;Fallhöhe|h|1",
+"Salzsäure titrieren: Verbrauch an Natronlauge": "Volumen Salzsäure|V_HCl|0;Konzentration Salzsäure|c_HCl|1;Konzentration Natronlauge|c_NaOH|2",
+"Verdünnen: pH-Wert von Säure und Lauge": "Konzentration Salzsäure|c|0;Verdünnung (Volumen wird …-fach)||3@-fach;Konzentration Natronlauge|c_NaOH|4;Temperatur|ϑ|5",
+"Aluminium verbrennen: Stoffmengen und Sauerstoff": "eingesetztes Aluminium|m(Al)|3;molare Masse Aluminium|M(Al)|4;molare Masse Aluminiumoxid|M(Al₂O₃)|5;Molvolumen|V_m|8",
+"Verkupfern: Ladung und Schichtdicke": "Oberfläche|A|0;Stromstärke|I|1;Zeit|t|2;Abscheidung je Amperestunde||3@g/Ah;Dichte Kupfer|ρ|4",
+"Wasserhärte: Kalk im Warmwasserspeicher": "Calcium-Ionen||0;Magnesium-Ionen||1;molare Masse Calcium|M(Ca)|2;molare Masse Magnesium|M(Mg)|3;Umrechnung: 1 mmol/l||5;Speicherinhalt|V|6;molare Masse Kalk|M(CaCO₃)|7",
+"Galvanisches Element: Spannung und Strom": "Normalpotenzial Fe|E°(Fe)|0;Normalpotenzial Cu|E°(Cu)|1;Lastwiderstand|R|2",
+"Drehstrommotor: Wirkungsgrad, Strom und Kosten": "Netzspannung|U|0@V;mechanische Leistung|P_ab|1;Wirkungsgrad|η|2;Leistungsfaktor|cos φ|3;Betriebsstunden je Jahr|t|4@h;Strompreis||5",
+"Kupferdrahtspule: Widerstand und Heizleistung": "Drahtlänge|l|0;Drahtdurchmesser|d|1;spez. Widerstand Kupfer|ρ|2@Ω·mm²/m;Spannung|U|3",
+"Lastkreis mit vier Widerständen": "Widerstand in Reihe|R₁|0;Widerstand parallel|R₂|1;Widerstand parallel|R₃|2;Widerstand in Reihe|R₄|3;Gesamtspannung|U|4",
+"Steuertransformator: Windungen, Ströme, Leistung": "Primärspannung|U₁|0;Sekundärspannung|U₂|1;Windungen primär|N₁|2;entnommene Leistung|P₂|3;Wirkungsgrad unter Last|η|4",
+"Rampe zur Laderampe: Steigung und Winkel": "Höhe Laderampe|h|0;schräge Länge|l|1;Masse der Last|m|2",
+"Durchlauferhitzer: Strom und Erwärmung": "Spannung|U|0;Heizleistung|P|2;Durchfluss||3@l/min;spez. Wärmekapazität Wasser|c|6@kJ/(kg·K);Einlauftemperatur|ϑ₁|7",
+"Mehrfachsteckdose: Strom und Sicherung": "Netzspannung|U|0;Absicherung||1;Verbraucher 1|P₁|2;Verbraucher 2|P₂|3;Verbraucher 3|P₃|4",
+"Gabelstapler-Batterie laden: Energie und Kosten": "Batteriespannung|U|0;Kapazität|Q|1;Leistung Ladegerät|P|2;Gesamtwirkungsgrad|η|3;Strompreis||4",
+"Gruppenschaltung mit vier Widerständen": "Spannung|U|0;Zweig A|R₁|1;Zweig A|R₂|2;Zweig B|R₃|3;Zweig B|R₄|4",
+"Heizstab am Netz: Effektivwert und Scheitelwert": "Nennleistung|P|0;Effektivwert Spannung|U|1;Frequenz|f|2",
+"Materialkosten: Rabatt, Ausschuss und Prozent": "Bestellmenge|m|0;Preis je kg||1@€/kg;Rabatt||2;Verschnitt||3",
+"Schichtplan: Dreisatz mit Maschinen": "Anzahl Maschinen||0;Zeit|t|1@h;Teile in dieser Zeit||2;Folgeauftrag (Teile)||3",
+"Leiter an der Wand: Pythagoras und Winkel": "Leiterlänge|l|0;Abstand Fuß zur Wand|a|1",
+"Hydraulikzylinder: Formeln umstellen": "Kolbendurchmesser|d|0;Kolbenkraft|F|1",
+"Ronden aus Blechstreifen: Schnittkraft und Ausnutzung": "Blechdicke|s|0;Rondendurchmesser|d|1;Stegbreite|e|2;Streifenlänge|l|3;Scherfestigkeit|τ_ab|4",
+"Tagesspeicherbecken: Energieinhalt und Laufzeit": "Beckenvolumen|V|0;Fallhöhe|h|1;Gesamtwirkungsgrad|η|2;elektrische Leistung|P_el|3",
+"Abfüllgewichte in Klassen: Mittelwert und Streuung": "Klassen (Klassenmitte: Anzahl)||0-9/2",
+"Fernwärmerohr mit Kompensator: Längenänderung": "Längenausdehnungskoeffizient|α_L|0;Rohrlänge|l₀|1;Verlegetemperatur|ϑ₁|2;Betriebstemperatur|ϑ₂|3;Kompensator höchstens|Δl_max|4",
+"Flurförderzeug vor dem Regalgang: Anhalteweg": "Geschwindigkeit|v|0;Abstand zum Hindernis|s|1;Reaktionszeit|t_R|2;Verzögerung|a|3",
+"Werkslore auf der Gefällestrecke: Endgeschwindigkeit": "Gesamtmasse|m|0;Neigung|α|1;Rollreibungszahl|μ_Roll|2;Streckenlänge|s|4",
+"LED-Meldeleuchte am Schaltschrank: Vorwiderstand": "Flussspannung LED|U_F|0;Nennstrom LED|I|1;Versorgungsspannung|U|2",
+"Heizlüfter mit zwei Stufen: Leistung und Strom": "Netzspannung|U|0@V;Heizwiderstand|R₁|1;Heizwiderstand|R₂|2",
+"Anhänger beladen: Masse der Rolle und Schwerpunkt": "Masse Maschinenteil 1|m₁|1;Abstand Teil 1 zur Stirnwand|l₁|2;Masse Maschinenteil 2|m₂|4;Abstand Teil 2|l₂|5;Abstand Rolle|l₃|6;Außendurchmesser Rolle|D|7;Innendurchmesser Rolle|d|8;Höhe Rolle|h|9;Dichte Aluminium|ρ|10",
+"Förderband für Schüttgut: Volumenstrom und Masse": "Bandgeschwindigkeit|v|0;Muldenquerschnitt|A|1;Füllgrad||2;Schüttdichte|ρ|3",
+"Treibgasflasche: Heizwert und Nutzenergie": "Masse Propan|m|0;Heizwert|H_i|1;Dichte im Normzustand|ρ_n|4;Anteil Nutzarbeit|η|5",
+"Wasserwerk meldet Härte: Einstufung und Kalk": "Gesamthärte||0;Grenze weich bis||1;Grenze hart über||4;molare Masse Kalk|M(CaCO₃)|5;Umrechnung: 1 mmol/l||7",
+"Pufferspeicher mit Rohr: Wasserstand und Gasbedarf": "Innendurchmesser Speicher|D|0;Wassermenge|V|1;Rohrdurchmesser|d|2;Anfangstemperatur|ϑ₁|3;Endtemperatur|ϑ₂|4;Volumenausdehnungskoeffizient|α_V|5;spez. Wärmekapazität|c|7@kJ/(kg·K);Heizwert Erdgas|H_i|8",
+"Elektrokarren auf der Rampe: Steigung, Hubarbeit, Energie": "Gewichtskraft Karren|F_G|0;Masse Ladung|m|1;Höhe Rampe|h|2;waagerechte Länge|l|3;Gesamtwirkungsgrad|η|4",
+"Hebebühne mit Drehstromantrieb: Stromaufnahme": "Masse der Last|m|0;Hubhöhe|h|1;Hubzeit|t|2;Spannung|U|3;Leistungsfaktor|cos φ|4;Gesamtwirkungsgrad|η|5",
+"Vierzylindermotor: Hub und Verdichtungsenddruck": "Hubraum gesamt|V_H|0@l;Kolbendurchmesser|d|1;Verdichtungsverhältnis||2-3/2@ : ;Ansaugtemperatur|ϑ₁|4;Endtemperatur|ϑ₂|5;Ansaugdruck|p₁|6",
+"Wechselstromzähler am Trockenofen: Leistung und Widerstände": "Spannung|U|0;Zählerkonstante||1@Umdrehungen/kWh;Messzeit|t|2@min;gezählte Umdrehungen||3",
+"Zwei Lampen am 24-V-Solarmodul": "Modulspannung|U|0@V;Lampen-Nennspannung||1;Spannung an Lampe 1|U₁|3;Strom|I|4",
+"Warmwasserspeicher: Wärme, Aufheizzeit und Solarunterstützung": "Speicherdurchmesser|d|0;Füllhöhe|h|1;Anfangstemperatur|ϑ₁|2;Endtemperatur|ϑ₂|3;Spannung|U|4;Strom|I|5;Dichte Wasser|ρ|6;spez. Wärmekapazität|c|7@kJ/(kg·K);Solarertrag je Aufheizen||8;Strompreis||9",
+"Notstromdiesel im Probelauf: Wirkungsgrad": "Nennleistung|P|0;Dauer Probelauf|t|1@min;Dieselverbrauch|V|2;Heizwert|H_i|3;Dichte Diesel|ρ|4",
+"Schwerkraft-Rollenbahn für Getränkekisten": "Bahnlänge|l|0;Masse je Kiste|m|1;Rollreibungszahl|μ_Roll|2;Höhe Bahnende|h|3;Kisten am Anschlag||4;Ankunftsgeschwindigkeit|v|5",
+"Kreiselpumpe an der Sole: Leistung und Fördervolumen": "Förderzeit|t|0@s;Dichte Sole|ρ|1;Förderhöhe|h|2;Spannung|U|3;Strom|I|4;Leistungsfaktor|cos φ|5;Motorverluste||6;Pumpenwirkungsgrad|η_P|7",
+"Fässer auf Paletten: Flächennutzungsgrad": "Fassdurchmesser|d|0;Europalette||1-2/2@ × ;Industriepalette||3-4/2@ × ",
+"Hebegeschirr mit Druckstab: Seilkräfte und Zugspannung": "Masse Ladungsträger|m|0;Winkel Seiltrum b zum Druckstab|α|1;Seilquerschnitt|S|2;zulässige Zugspannung|σ_zul|3",
+"Winkelprofil: Masse und Zugspannung mit Bohrung": "Länge|l|0;Dichte Aluminium|ρ|1;Querschnittsfläche|S|2;Schenkeldicke|s|3;Zugkraft|F|4",
+"Brückenkran mit Blechrolle: Seilspannung und Auflagerkräfte": "Dichte Aluminium|ρ|0;Außendurchmesser Rolle|D|1;Innendurchmesser Rolle|d|2;Länge Rolle|l|3;Anzahl Drähte||4;Drahtdurchmesser|d_D|5;Stützweite|l_T|6;Eigengewicht Träger|F_T|7;Gewicht Laufkatze|F_K|8;Abstand Katze zu A|x|9",
+"Transportsystem holt Förderband ein: Treffpunkt": "Bandgeschwindigkeit|v_B|0;Startverzögerung FTS|Δt|1@min;Geschwindigkeit FTS|v_F|2",
+"Drohne im Seitenwind: Geschwindigkeit und Abdrift": "Eigengeschwindigkeit nach Süden|v_D|0;Windrichtung aus Südost||1;Windgeschwindigkeit|v_W|2",
+"Kurvenfahrt: Grenzgeschwindigkeit nass und trocken": "Kurvenradius|r|0;Haftreibungszahl nass|μ₀|1;Haftreibungszahl trocken|μ₀|2",
+"Überholvorgang auf der Landstraße": "Länge Pkw|l_P|0;Geschwindigkeit Pkw|v_P|1;Länge Lkw|l_L|2;Geschwindigkeit Lkw|v_L|3;Abstand vor dem Überholen||4;Abstand nach dem Einscheren||5",
+"Reklamationen je Woche: Median, Mittelwert und Zielüberschreitung": "Anzahl Wochen|n|0;Reklamationen je Woche||1-20;Ziel höchstens||21",
+"Aufzug-Belastung: Massen von zehn Personen": "Massen der Personen||0-9@kg",
+"Rohrmessung: Modalwert, Median, Mittelwert, Standardabweichung": "Sollmaß|d|0;Anzahl Messungen|n|1;Messwerte||2-21@mm",
+"Niederhalter: Spannweite und Grenzen um den Mittelwert": "Stichprobenumfang|n|0;kleinster Wert|x_min|1;größter Wert|x_max|2;Mittelwert|x̄|3;Standardabweichung|s|4",
+"Spannpratze mit Pneumatikzylinder: Hebel und Kolbendurchmesser": "Spannkraft|F_Sp|0;Spannarm|l₁|1;Zylinderarm|l₂|2;Winkel Zylinder zur Waagerechten|α|3;Netzdruck|p_e|4;Wirkungsgrad Zylinder|η|5",
+"Riemenspanner am Kompressor: Trumkräfte, Moment und Federweg": "Trumkraft je Trum|F_T|0;Winkel zwischen den Trumen|φ|1;Abstand Spannrolle|l₁|2;Winkel F_R zur Schwinge|β|3;Abstand Feder|l₂|4;Winkel Federkraft zur Schwinge|γ|5;Federrate|R|6",
+"Schnellmontagekran: Standsicherheit und größte Ausladung": "Masse Fertigteil|m|0;Ausladung|a|1;Abstand der Abstützungen|b|2;Masse Kran ohne Ballast||3;Masse Ballast||4;Abstand Ballast|r_B|5",
+"Werkzeugschrank mit Schubladen: Kippen und Wandbefestigung": "Schranktiefe|t|0;Masse Korpus|m_K|1;Werkzeug je Schublade|m_W|2;Abstand vor der Kippkante|l_D|3",
+"Arbeitsplatte am Montageportal: Masse, Zugspannung, Auflagerkräfte": "Dichte Granit|ρ|0;Länge Platte|L|1;Breite Platte|B|2;Dicke Platte|s|3;Masse Vakuumheber|m_V|4;Masse Kettenzug|m_Z|5;Bügeldurchmesser|d|6;Stützweite|l|7;Trägergewicht je Meter||8@kg/m;Abstand Kettenzug zu A|x|9",
+"Werbeschild am Wandausleger: Seilkraft und Wandkraft": "Breite Schild|B|0;Höhe Schild|H|1;Blechdicke|s|2;Dichte Stahl|ρ|3;Länge Ausleger|l|4;Masse Ausleger|m_A|5;Seildurchmesser|d|6;Seilwinkel zum Ausleger|α|7;Abstand erste Kette|x₁|8",
+"Schweißroboter im Karosseriebau: Gewicht, Moment, Antrieb, Reibung": "Armlänge|l|0;Masse Arm|m_A|1;Masse Schweißzange|m_Z|2;Übersetzung|i|3;Wirkungsgrad Getriebe|η|4;Masse Roboter mit Schlitten|m_Rob|5;Reibungszahl Linearführung|μ_Gleit|6;Elektrodenkraft|F_E|7;Kontaktdurchmesser|d|8",
+"Deckentransport in der Chipfabrik: FOUP heben und Kurve fahren": "Masse Greifer|m_G|0;Masse FOUP leer|m_F|1;Anzahl Wafer|n|2;Hubhöhe|h|3;Waferdurchmesser|d|4;Waferdicke|s|5;Dichte Silizium|ρ|6;Breite Hubband||7;Dicke Hubband||8;Zentripetalbeschleunigung höchstens|a_z|9",
+"Betonieren im 3. Stock: Fahrmischer und Betonpumpe": "Zement|m_Z|1;Sand|m_S|4;Kies|m_K|7;Wasserzementwert|w/z|8;Dichte Zement||9;Dichte Wasser||10;Dichte Sand und Kies||11;Fahrmischer beladen||12;Fahrmischer leer||13;Fahrzeit||14;Wartezeit||15;Förderstrom Pumpe|Q|16;Förderhöhe|h|17;Leitungslänge|l|18;Reibungsverlust||19;Wirkungsgrad|η|20;spätester Einbau nach||21",
+"Pyramidenbau: Steinblock ziehen, hochziehen und anheben": "Kantenlänge Pyramide|a|0;Höhe Pyramide|h|1;Länge Block|l|4;Breite Block|b|5;Höhe Block|h_B|6;Dichte Kalkstein|ρ|7;Reibungszahl trockener Sand|μ_Gleit,T|8;Reibungszahl feuchter Sand/Lehm|μ_Gleit,N|9;Rollwiderstandszahl|μ_Roll|10;Zugkraft je Arbeiter|F_A|11;Rampenneigung|α|12",
+"Gleis und Brücke im Sommer und Winter: Längenänderung und Dehnungsfugen": "Schienenstück früher|L₀|0;Brückenlänge|L|1;Längenausdehnungskoeffizient|α_L|2;Temperatur beim Verlegen|T_V|3;Temperatur Sommer|T_S|4;Temperatur Winter|T_W|5",
+"Brücke mit LKW: Achslasten, Auflagerkräfte und Lager": "Stützweite|L|0;Breite Platte|b|1;Dicke Platte|d|2;Dichte Stahlbeton|ρ|3;Gesamtmasse Kipper|m_L|4;Achsabstand|a_R|5;Schwerpunkt hinter Vorderachse|e|6",
+"Sechser-Sesselbahn: Einfahrt und Antrieb": "Höhe Talstation||0@m ü. NN;Höhe Mittelstation||1@m ü. NN;Höhe Bergstation||2@m ü. NN;schräge Länge Abschnitt 1|L_1|4;schräge Länge Abschnitt 2|L_2|6;Sesselabstand|e|7;Seilgeschwindigkeit|v|8;Masse leerer Sessel|m_S|9;Masse Fahrgast|m_P|10;Geschwindigkeit in der Station|v_St|11;Haftreibungszahl|μ₀|12;Spannung|U|13;Leistungsfaktor|cos φ|14;Wirkungsgrad Antrieb|η|15",
+"Sitzheizung mit drei Stufen: Widerstand, Strom und Leistung": "Bordnetzspannung|U|1;Heizleiter|R_a|2;Heizleiter|R_b|3",
+"LKW mit Betonrohren: Bremsen und Ladung sichern": "Anzahl Rohre||0;Innendurchmesser|d|1;Wanddicke|s|2;Baulänge|l|3;Dichte Stahlbeton|ρ|4;Gleitreibungszahl nass|μ_Gleit|5;Gleitreibungszahl mit Matte|μ_Gleit,M|6;Geschwindigkeit|v|7;Bremsverzögerung|a|8;Reaktionszeit|t_R|9;Sicherung nach vorn||13@· F_G;Sicherung zur Seite/hinten||14@· F_G;Vorspannkraft je Gurt|F_V|15;Gurtwinkel zur Ladefläche|α|16",
+"Gepäckförderanlage am Flughafen: Haften, Kurve, Steigung und Antrieb": "Gurtgeschwindigkeit|v|0;Masse Koffer|m|1;Haftreibungszahl Stoffkoffer|μ_0,St|2;Haftreibungszahl Hartschale|μ_0,Ha|3",
+"Elektroauto im Betrieb laden: Ladesäule, Schnellladen und PV-Überschuss": "nutzbare Akkukapazität|C|0;Spannung je Stromkreis|U|1;Strom je Stromkreis|I|2;Ladewirkungsgrad|η|3",
+"Plattenwender mit Winkelhebel: Gewichtskraft, Zylinderkraft und Winkel": "Plattenmaße||0-2/3@ × ;Dichte Stahl|ρ|3;Abstand Schwerpunkt|l₁|4;Kraftarm|l₂|5;Schwenkwinkel von … bis||6-7/2@ bis ",
+"Maschinenfähigkeitsuntersuchung: Strichliste auswerten": "Nennmaß||0;untere Spezifikationsgrenze|USG|-5;obere Spezifikationsgrenze|OSG|-4;Standardabweichung|s|-3;Forderung c_m mindestens||-2;Forderung c_mk mindestens||-1",
+"Transporter beladen: Federrate, Zuladung und Anfahren": "Leermasse||0;zulässige Nutzlast||1;Prüflast|m_P|2;Einfederung durch Prüflast|Δs|3;Einfederung gesamt||4;Federweg bis Anschlag||5;Antriebskraft|F|6",
+"Anhängerkupplung: Stützlast, Querbolzen und Einfedern": "Masse Anhänger beladen|m_A|0;Schwerpunkt vor der Achse|l_S|1;Kupplung vor der Achse|l_K|2;zulässige Stützlast|m_Szul|3;Bolzendurchmesser|d|4;Scherfestigkeit|τ_aB|5;geforderte Sicherheit|ν|6;Bremsverzögerung|a_B|7;Radstand Pkw|l_R|8;Kupplung hinter Hinterachse|ü|9;Federrate je Feder Pkw|R|10;Federrate je Feder Anhänger|R_A|11",
+"Pumpspeicherkraftwerk: Wie schnell trifft das Wasser die Turbine?": "Volumen Oberbecken|V|0@Mio. m³;Dichte Wasser|ρ|1;Fallhöhe|h|2",
+"Spülbad aus Stahl aufheizen: Wasserstand, Ausdehnung und Schrumpfen": "Innendurchmesser|D|0;Innenhöhe|H|1;Fülltemperatur||2;Füllhöhe|h₀|3;Abstand zum Rand||4;Endtemperatur||5;Längenausdehnungskoeffizient Stahl|α_L|6;Volumenausdehnungskoeffizient Wasser (20 bis 80 °C)|α_V|10",
+"Arbeitsboot im Salzwasser: Opferanode, Motorleistung und Abdrift": "Nennleistung Motor|P_N|0;Wirkungsgrad Getriebe und Propeller|η|1",
+"Traktor mit Palettengabel: Hinterachse, Zwillingsreifen und Kippgrenze": "Masse Palette|m|0;Gewichtskraft Traktor|F₁|1;Schwerpunkt Traktor hinter Vorderachse|l₁|2;Last vor der Vorderachse|l₂|3;Radstand|l_H|4;Aufstandsfläche je Reifen||5-6/2@ × ;Hinterreifen einfach||7;Hinterreifen Zwilling||8",
+"Wandteppich an der Gardinenstange: Konsole, Dübel und Einbindetiefe": "Masse Wandteppich|m_T|0;Masse Stange|m_S|1;Abstand Stange zur Wand|a|2;Höhe obere Schraube über Kippkante|b|3",
+"Lkw-Stempelhebebühne: Druck, Hubzeit und Motorleistung": "Kolbendurchmesser je Stempel|d|0;Masse Lkw|m|1;Hubhöhe|h|2;Förderstrom|V̇|3;Gesamtwirkungsgrad|η|4",
+"Minibagger hebt ein Betonrohr seitlich: zulässige Last": "Masse Betonrohr|m_L|0;Abstand Kippkante|e|1;Masse Grundgerät||2;Masse Ausleger und Stiel||3;Schwerpunkt Ausleger|x_A|4;Lastabstand|r|5;zulässig von der Kipplast||6",
+"Verschneite Passstraße: Rutschen mit Sommerreifen, Halt mit Winterreifen": "Masse Pkw|m|0;Steigung||1;Haftreibungszahl Sommerreifen|μ₀|2;Gleitreibungszahl Sommerreifen|μ_Gleit|3;Haftreibungszahl Winterreifen|μ₀|4",
+"Druckluft-Schlagschrauber: Abkühlen des Kessels und Arbeitszeit": "Kesselvolumen|V|0@l;Überdruck beim Abschalten|p_e|1;Temperatur beim Abschalten|ϑ₁|2;Temperatur danach|ϑ₂|3;Mindestüberdruck Schrauber||4;Luftverbrauch Schrauber||5;Liefermenge Kompressor||7;Luftdruck|p_amb|8",
+"Anfahren auf Schnee: Frontantrieb oder Allrad": "Masse Pkw|m|0;Steigung||1;Anfahrbeschleunigung|a|2;Haftreibungszahl|μ₀|3;Rollwiderstandszahl|μ_Roll|4;Anteil Vorderachse||5",
+"Traktor mit Anhänger am Feldweg: Zugkraft und Motorleistung": "Masse Traktor|m_T|0;Masse Anhänger|m_A|1;Geschwindigkeit|v|2;Steigung||3;Rollwiderstandszahl|μ_Roll|4;Wirkungsgrad|η|5",
+"Drohne mit schrägem Gegenwind: Vorhaltewinkel und Flugzeit": "Eigengeschwindigkeit|v_D|0;Entfernung|s|1;Windgeschwindigkeit|v_W|2;Windwinkel zur Kurslinie|β|3",
+"Snowboarder auf dem flachen Ziehweg": "Masse|m|0;Anfangsgeschwindigkeit|v₀|1;Gefälle|α|2;Gleitreibungszahl ungewachst|μ_Gleit|3;Gleitreibungszahl gewachst|μ_Gleit|4",
+"Motorrad in der Kurve: Schräglage und Grenzgeschwindigkeit": "Masse mit Fahrer|m|0;Geschwindigkeit|v|1;Kurvenradius|r|2;Haftreibungszahl trocken|μ₀|3;Haftreibungszahl nass|μ₀|4",
+"Motorrad überholt Pkw: Überholweg und freie Sichtweite": "Länge Motorrad||0;Geschwindigkeit am Anfang||1;Abstand dahinter|d₁|2;Länge Pkw||3;Beschleunigung|a|4;Endgeschwindigkeit||5;Abstand davor|d₂|6;Gegenverkehr||7",
+"Werkstattkran: Zylinderkraft und Öldruck": "Masse Motor|m|0;Abstand Motor zum Gelenk|l_L|1;Masse Ausleger||2;Kolbendurchmesser|d|3;Abstand Zylinder zum Gelenk|l_Z|4;Winkel Zylinder zum Ausleger|β|5",
+"Seilwinde am Geländewagen: Bergen aus dem Graben": "Masse Geländewagen|m|0;Böschungswinkel|α|1;Rollwiderstandszahl|μ_Roll|2;Nennzugkraft (1. Lage)||3;Wickelradius 1. Lage|r₁|5;Seildurchmesser||6",
+"Tauchgang im Meer: Luftvorrat der Pressluftflasche": "Dichte Meerwasser|ρ|0;Tiefe|h|1;Flascheninhalt|V|2;Fülldruck||3;Reserve||4;Atemluft an der Oberfläche||5@l/min;Luftdruck Oberfläche|p₀|6",
+"Riesenrutsche: Reibungsverlust und Abbremsen im Becken": "Höhe|h|0;Rutschlänge|s|1;Masse|m|2;Geschwindigkeit unten|v|3;Bremsweg im Becken|s_B|4",
+"Fallschirmspringen: Höchstgeschwindigkeit und Öffnungsstoß": "Masse mit Ausrüstung|m|0;c_w · A ohne Schirm||1;Luftdichte|ρ|2;c_w · A mit Schirm||3;Bremszeit|t|4",
+"Feuerwehreinsatz, Teil 2: Pumpe und Löschwasser": "Ausgangsdruck Pumpe|p|0;Förderstrom|V̇|1;Höhe Strahlrohr|h|2;Reibungsverlust||3;Wirkungsgrad Pumpe|η|4;Löschwasser aus dem Tank||5;Tankinhalt||6",
+"Fabrikauftrag, Teil 1: Montageplatten stanzen": "Plattenlänge|a|0;Plattenbreite|b|1;Bohrungsdurchmesser (4 Stück)|d|2;Blechdicke|t|3;Scherfestigkeit|τ_aB|4;Dichte Stahl|ρ|5;höchste Auslastung||6",
+"Fabrikauftrag, Teil 3: Montageplatten galvanisch verzinken": "Plattenmaße||0-1/2@ × ;Lochdurchmesser (4 Stück)|d|2;Platten je Gestell||3;Schichtdicke je Seite||4;Dichte Zink|ρ|5;Abscheidung je Amperestunde||6@g/Ah;Stromdichte|J|7;Stromausbeute||8",
+"Badeinsel im Freibad, im Meer und im Toten Meer: Eintauchtiefe und Tragfähigkeit": "Grundfläche||0-1/2@ × ;Höhe|h|2;Masse Insel||3;Anzahl Personen||4;Masse je Person||5;Dichte Freibad||6;Dichte Meer||7;Dichte Totes Meer||8",
+"Offshore-Ölplattform: Förderung und Pipeline an Land": "Dichte Rohöl|ρ|0;Förderhöhe|h|1;Pipelinelänge|l|2;Innendurchmesser|d|3;Förderstrom|V̇|4;Reibungsverlust||5@bar/km;Druckerhöhung je Pumpstation höchstens||6",
+"Offshore-Windpark, Teil 1: Leistung und Jahresertrag einer Turbine": "Rotordurchmesser|d|0;Nennwindgeschwindigkeit|v|1;Luftdichte|ρ|2;Leistungsbeiwert|c_P|3;Wirkungsgrad Antriebsstrang|η|4;Volllaststunden je Jahr||5@h;Haushaltsverbrauch je Jahr||6",
+"Offshore-Windpark, Teil 2: Opferanoden gegen Meerwasser-Korrosion": "Rohrdurchmesser|d|0;Tiefe im Wasser und Boden|h|1;Schutzstromdichte||2;Schutzdauer||3@Jahre;Ladung je kg Aluminium||5@Ah/kg;Anteil als Schutzstrom||6",
+"Fabrikauftrag, Teil 2: Beizen mit Salzsäure und Abwasser neutralisieren": "gelöster Rost (Fe₂O₃)||0;Massenanteil Salzsäure||4@%;Dichte Beize|ρ|5;Spülwasser|V|6;Konzentration HCl im Spülwasser|c|7;M(Fe₂O₃)||10;M(HCl)||11;M(Ca(OH)₂)||12",
+"Umzug mit Klavier, Teil 3: Kräfte am Dachausleger": "Überstand Träger|a|1;Abstand Auflager bis Anker|b|2;Trägerlänge|l|3;Masse Träger||4;Last am Flaschenzug|F_G|5;Zugkraft der Packer|F_Z|6;zulässige Zugkraft je Gewindestange||7",
+"Eiskunstläuferin, Teil 5: Im Bogen über das Eis": "Masse|m|0;Geschwindigkeit|v|1;Bogenradius|r|2",
+"Leuchte in der Werkshalle, Teil 2: Unsymmetrisch am Hallenträger": "Masse Leuchte|m|0;Winkel Kette 1|α_1|2;Winkel Kette 2|α_2|4;zulässige Kettenkraft|F_zul|5",
+"Leuchte in der Werkshalle, Teil 6: Spannungsfall auf der Zuleitung": "Anzahl Leuchten|n|1;Leistung je Leuchte|P|2;Leiterquerschnitt|A|4;Leitungslänge (einfach)|l|5;spez. Widerstand Kupfer|ρ_Cu|6@Ω·mm²/m;Spannung|U|7;Spannungsfall höchstens||10",
+"Ampel schaltet auf Gelb: anhalten oder durchfahren?": "erlaubte Geschwindigkeit||0@km/h;gefahrene Geschwindigkeit|v|1;Abstand zur Haltlinie|s|2;Gelbphase|t_G|3;Reaktionszeit|t_R|4;Bremsverzögerung|a|5",
+"Berufsverkehr am Morgen: Auto, Fahrrad oder E-Scooter?": "Autostrecke||0;davon Stau||1;Geschwindigkeit im Stau||2;Geschwindigkeit sonst||3;rote Ampeln Auto||4;Wartezeit je Ampel Auto||5;Parken und Fußweg||6;Radweg||7;Geschwindigkeit Fahrrad||8;Geschwindigkeit E-Scooter||9;rote Ampeln Radweg||11;Wartezeit je Ampel Radweg||12;Zusatzzeit Fahrrad||13;Zusatzzeit E-Scooter||14",
+"Einstempel-Hebebühne: Öldruck unter dem Pkw": "Masse Pkw|m|0;Masse Tragarme und Kolbenstange||1;Kolbendurchmesser|d|2",
+"Flaschenwagenheber am Transporter: Kräfte und Pumpenhübe": "Durchmesser Hubkolben|d₂|0;Last|F_L|1;Durchmesser Pumpenkolben|d₁|2;Weg je Pumpenhub|s₁|3;Hebellänge|l_H|4;Abstand Pumpenkolben|l_K|5;Hubhöhe|h|6",
+"Kompaktlader mit Palettengabel: Kipplast und Nennlast": "Masse Kompaktlader|m|0;Schwerpunkt Maschine hinter Vorderachse|a|1;Schwerpunkt Last vor Vorderachse|b|2",
+"Radwechsel am Pkw: Drehmomentschlüssel richtig ansetzen": "Anzugsmoment|M|0;Hebelarm|l|1",
+"Lkw-Radmuttern: Drehmoment mit dem Kraftvervielfältiger": "Anzugsmoment|M|0;Handkraft dauerhaft||1;Übersetzung|i|2;Wirkungsgrad|η|3;Schlüssellänge|l|4",
+"Passstraße: Steigung in Prozent und Winkel": "Steigung||0;Masse Pkw|m|1",
+"Werkstattkompressor: Kessel füllen": "Kesselinhalt|V|0;Anfangsüberdruck||1;Endüberdruck||2;Liefermenge (angesaugt)|V̇|4;Luftdruck|p_amb|5",
+"Anfahren am Berg: Beschleunigung und Antriebskraft": "Masse Pkw|m|0;Steigung||1;Zeit|t|2;Endgeschwindigkeit|v|3",
+"Traktor zieht einen Anhänger an: Kraft an der Kupplung": "Masse Anhänger|m|0;Zeit|t|1;Endgeschwindigkeit|v|2;Rollwiderstandszahl|μ_Roll|3",
+"Staubsaugerroboter: diagonal zur Ladestation": "Zimmermaße||0-1/2@ × ;Geschwindigkeit|v|2",
+"Staubsaugerroboter: Reinigung in Bahnen und Akkulaufzeit": "Zimmerlänge|L|0;Zimmerbreite|B|1;Bahnbreite|b|2;Geschwindigkeit|v|3;Akkuspannung|U|4;Akkukapazität|Q|5;Leistungsaufnahme|P|6",
+"Lieferdrohne: Hinflug gegen den Wind, Rückflug mit dem Wind": "Eigengeschwindigkeit|v_D|0;Entfernung|s|1;Windgeschwindigkeit|v_W|2",
+"Skifahrer im Steilhang: gewachst oder ungewachst": "Masse mit Ausrüstung|m|0;Hangneigung|α|1;Strecke|s|2;Gleitreibungszahl gewachst|μ_Gleit|3;Gleitreibungszahl ungewachst|μ_Gleit|4",
+"Autobahnausfahrt: Querbeschleunigung in der Kurve": "Geschwindigkeit|v|0;Kurvenradius|r|1;Masse Fahrer|m|2",
+"Motorrad beschleunigt zum Überholen": "Zeit|t|0;Anfangsgeschwindigkeit|v₁|1;Endgeschwindigkeit|v₂|2",
+"Arbeitsweg in der Stadt: Auto, Fahrrad, E-Scooter oder zu Fuß": "Weglänge|s|0;Pkw||1;Fahrrad||2;E-Scooter||3;zu Fuß||4;Zusatzzeit Pkw||5;Zusatzzeit Fahrrad||6;Zusatzzeit E-Scooter||7",
+"Ab welcher Strecke ist das Auto schneller als das Fahrrad?": "Geschwindigkeit Pkw|v_P|0;Zusatzzeit Pkw||1;Geschwindigkeit Fahrrad|v_F|2;Zusatzzeit Fahrrad||3",
+"Motor aus dem Pkw heben: Flaschenzug": "Masse Motor|m|0;Hubhöhe|h|1;tragende Seilstränge|n|2",
+"Flaschenzug in der Garage: Wirkungsgrad und nötige Seilstränge": "Masse Elektromotor|m|0;Hubhöhe|h|1;Zugkraft höchstens|F_max|2;Wirkungsgrad|η|3",
+"Elektroseilzug in der Garage: Hubleistung und Wirkungsgrad": "Spannung|U|0;Masse der Last|m|1;Hubgeschwindigkeit|v|2;Leistungsaufnahme|P_zu|3;Hubhöhe|h|4",
+"Tauchen im Baggersee: Wasserdruck in der Tiefe": "Tiefe|h|0;Dichte Süßwasser|ρ|1;Fensterfläche|A|2;Luftdruck Oberfläche|p₀|3",
+"Wasserrutsche: Endgeschwindigkeit ohne Reibung": "Masse|m|0;Höhe|h|1",
+"Scherenwagenheber bei der Reifenpanne: Kurbelkraft": "Masse Pkw|m|0;Anteil am Hebepunkt||1;Kurbelradius|r|2;Hub je Kurbelumdrehung||3;Wirkungsgrad Spindel|η|4;nötige Hubhöhe|h|5",
+"Sackkarre mit Waschmaschine: Handkraft am Griff": "Masse Waschmaschine|m|0;Schwerpunkt hinter der Radachse|a|1;Grifflänge|l|2",
+"Feuerwehreinsatz, Teil 1: Hydrant öffnen": "Drehmoment zum Öffnen|M|0;Hebelarm je Seite|r|1;Umdrehungen||2",
+"Feuerwehreinsatz, Teil 3: Steckleiter ans Fenster": "Leiterlänge|L|0;Anstellwinkel|α|1",
+"Schwimmen im Freibad, im Meer und im Toten Meer": "Masse Schwimmer|m|0;mittlere Dichte Schwimmer|ρ_K|1;Dichte Freibad||2;Dichte Meer||3;Dichte Totes Meer||4",
+"Umzug mit Klavier, Teil 1: Abladen über die Rampe": "Masse Klavier|m|0;Höhe Ladefläche|h|1;Rampenlänge|l|2;Rollwiderstandszahl|μ_Roll|3",
+"Umzug mit Klavier, Teil 2: Mit dem Flaschenzug in den dritten Stock": "Masse Klavier|m|0;Masse lose Rolle und Gurte||2;tragende Seilstränge|n|3;Wirkungsgrad|η|4;Hubhöhe|h|5",
+"Umzug mit Klavier, Teil 4: Mit der Seilwinde schneller": "Masse der Last|m|0;Hubgeschwindigkeit|v|1;Hubhöhe|h|2;Gesamtwirkungsgrad|η|3",
+"Eiskunstläuferin, Teil 1: Pirouette mit ausgestreckten Armen": "Umdrehungen je Sekunde|n|0@1/s;Abstand Fingerspitzen|r|1",
+"Eiskunstläuferin, Teil 2: Arme angezogen, schneller drehen": "Umdrehungen je Sekunde|n|0@1/s;Abstand Hände|r|1;Dauer|t|2",
+"Eiskunstläuferin, Teil 3: Gleiten, Rollen, Rutschen": "Masse|m|0;Gleitreibungszahl Schlittschuh|μ_Gleit|1;Rollwiderstandszahl Inliner|μ_Roll|2;Gleitreibungszahl Straßenschuh|μ_Gleit|3",
+"Eiskunstläuferin, Teil 4: Ausgleiten nach dem Anlauf": "Masse|m|0;Anfangsgeschwindigkeit|v|1;Gleitreibungszahl|μ_Gleit|2",
+"Klimmzug im Fitnessstudio: Kraft in jedem Arm": "Masse Sportler|m|0;Winkel Arm zur Stange|α|1",
+"Klimmzug im Fitnessstudio: Enger und breiter Griff im Vergleich": "Masse Sportler|m|0;Schulterabstand||1;Armlänge||2;enger Griff|b|3;breiter Griff|b|4",
+"Leuchte in der Werkshalle, Teil 1: An zwei Ketten aufhängen": "Masse Leuchte|m|0;Kettenlänge|l|1;Hakenabstand|b|2",
+"Leuchte in der Werkshalle, Teil 3: Strom und Kosten einer Leuchte": "Leistung LED|P|1;Spannung|U|2;Arbeitstage||3;Stunden je Tag||4@h;Strompreis||5;Leistung alte Lampe||6",
+"Leuchte in der Werkshalle, Teil 4: Leuchtenreihe am Stromkreis": "Anzahl Leuchten|n|0;Leistung je Leuchte|P|1;Spannung|U|2;Absicherung||3",
+"Leuchte in der Werkshalle, Teil 5: Zwei Baustrahler versehentlich in Reihe": "Leistung je Strahler|P|0;Nennspannung|U_N|1;Steckdosenspannung|U|2",
+"Leuchte in der Werkshalle, Teil 7: Transfer: Hofleuchte am Querseil": "Masse Leuchte|m|0;Spannweite|L|1;Durchhang|f|2",
+"Landstraße bei Nacht: Reh auf der Fahrbahn": "Geschwindigkeit|v|0;Abstand zum Reh|s|1;Reaktionszeit|t_R|2;Bremsverzögerung|a|3"
+};
+const GGHT=s=>{s=String(s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ');
+ const U='(?:[kMGmµcdn]?(?:Wh|Pa|bar|mol|min|Hz|Ah|VA|m|g|t|s|N|W|J|V|A|Ω|l|h|K)[²³]?)',UN=`(?:km\\/h|1\\/K|°C|°dH|°|%|€|${U}(?:\\/(?:\\(${U}(?: · ${U})?\\)|${U}))?(?:⁻¹)?)(?![\\wäöüß])`;
+ const R=new RegExp(`(−?\\d+(?: \\d{3})*(?:,\\d+)?(?: · 10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?)(?: ?(${UN}))?`,'g');const L=[];let m;
+ while(m=R.exec(s)){const b=s.slice(0,m.index);if(/[\wäöü₀-₉]$/.test(b)&&!/[ (=≈]$/.test(b))continue;L.push([m[1],m[2]||''])}return L};
+const GGHV=(t,u)=>{if(!t)return'?';u=u==null?t[1]:u;return t[0]+(u?(u==='°'?'':' ')+u:'')};
+function GGHL(c){const d=GGH[c.n];if(!d)return null;const T=GGHT(c.intro),L=[];
+ for(const e of d.split(';')){const [lb,sy,ix]=e.split('|'),[ri,ov]=ix.split('@'),[rg,gs]=ri.split('/');let val;
+  if(/^\d+-\d+$/.test(rg)){const [a,b]=rg.split('-').map(Number),g=+gs||1,V=[];for(let k=a;k<=b;k+=g){const G=[];for(let j=0;j<g;j++)G.push(GGHV(T[k+j]));V.push(G.join(g>1?(ov!=null?ov:': '):''))}val=V.join('; ')+(g===1&&ov?' '+ov:'')}
+  else if(rg[0]==='~'){const x=String(c.intro).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').split(/(?<=[.:]) /).find(z=>z.includes(rg.slice(1)));val=x?x.replace(' '+rg.slice(1),'').replace(/\.$/,''):'?'}
+  else{const q=+rg;val=GGHV(T[q<0?T.length+q:q],ov)}
+  L.push(lb+': '+(sy?sy+' = ':'')+val)}
+ return L.length?L:null}
+function pxGeg(c){const o=$('#pgeg');if(o)o.remove();if(!c||c.k!=='steps'||!(c.exam||c.xp||c.px)||c.ohne)return;const s=String(c.intro||''),H=GGHL(c);let L=H;if(!L){if(s.replace(/<[^>]+>/g,'').length<450)return;L=GEG(s);if(L.length<4)return}
+ const d=document.createElement('details');d.id='pgeg';d.className='pgeg';d.open=!!c.gop;d.ontoggle=()=>{c.gop=d.open};d.innerHTML=`<summary>📋 Gegeben (${L.length} Werte zum Nachsehen)</summary><ul></ul>${H?'':'<p class="fnote">Automatisch aus dem Aufgabentext gesammelt. Im Zweifel gilt der Text.</p>'}`;const u=d.querySelector('ul');L.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.append(li)});$('#pq').after(d);if(window.fracTxt)try{fracTxt(d)}catch(e){}}
 function pxExtras(c){if(c.k!=='steps')return;pxOhne(c);pxGeg(c);const n=c.steps.length;if(n>2&&!c.ohne&&!c.steps[c.i].txt){const z=document.createElement('p');z.id='pzt';z.className='sub pzt';z.textContent=`✍️ Diese Aufgabe hat ${n} Teilschritte. Am besten mit Zettel und Taschenrechner.`;$('#ptol').after(z)}
  if(c.exam||c.xp){const txt=c.intro+' '+c.steps.map(x=>x[0]).join(' '),g=glbBox(txt),rb=KI.readBtn(String(c.intro+' '+c.steps[c.i][0]).replace(/<[^>]+>/g,' '));if(g||rb){const d=document.createElement('div');d.id='pbg';d.className='pbg';if(rb)d.append(rb);if(g)d.insertAdjacentHTML('beforeend',g);$('#pq').after(d)}}}
 /* Nr. 7: Prüfungsaufgaben „ohne Zwischenschritte“ (nur das Endergebnis), Teilschritte einblenden kostet 2 von 10 Punkten */
