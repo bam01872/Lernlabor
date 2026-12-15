@@ -6627,7 +6627,7 @@ MCQ.push(
 ['Volumen ⇄','Wie viele mm³ sind 1 cm³?',['1000 mm³','100 mm³','10 mm³','10 000 mm³'],'1 cm = 10 mm, also 1 cm³ = 10 · 10 · 10 mm³ = 1000 mm³.'],
 ['Geschwindigkeit ⇄','Wie viel km/h sind 25 m/s?',['90 km/h','25 km/h','6,9 km/h','250 km/h'],'m/s mal 3,6 ergibt km/h: 25 m/s = (25 · 3,6) km/h = 90 km/h.'],
 ['Geschwindigkeit ⇄','Wie viel m/s sind 0,57 km/min?',['9,5 m/s','57 m/s','0,95 m/s','34,2 m/s'],'0,57 km = 570 m in 60 s: 570 m / 60 s = 9,5 m/s.'],
-['Formeln umstellen (Formeldreieck)','Aus V = ⅓ · G · h soll G berechnet werden. Wie lautet die Formel?',['G = 3 · V / h','G = V / (3 · h)','G = V · h / 3','G = 3 · V · h'],'Mit 3 multiplizieren und durch h teilen: G = 3V / h.'],
+['Formeln umstellen (Formeldreieck)','Aus V = ⅓ · A · h (Pyramide, Grundfläche A) soll A berechnet werden. Wie lautet die Formel?',['A = 3 · V / h','A = V / (3 · h)','A = V · h / 3','A = 3 · V · h'],'Mit 3 multiplizieren und durch h teilen: A = 3 · V / h.'],
 ['Formeln umstellen (Formeldreieck)','Aus s = ½ · a · t² soll t berechnet werden. Wie lautet die Formel?',['t = √(2 · s / a)','t = 2 · s / a','t = √(s / (2 · a))','t = s / (2 · a)'],'Mit 2 multiplizieren, durch a teilen, dann die Wurzel ziehen.'],
 ['Formeln umstellen (Formeldreieck)','Aus n = m / M soll die Masse m berechnet werden. Wie lautet die Formel?',['m = n · M','m = n / M','m = M / n','m = n − M'],'Beide Seiten mit M multiplizieren.']
 );
@@ -15562,7 +15562,7 @@ const XFE={
 'Wandteppich an der Gardinenstange: Konsole, Dübel und Einbindetiefe':['F_Z = F · b / a','Hebelarme vertauscht','die Hebelarme vertauschen. Kraft mal ihr Arm a gleich Zugkraft mal ihr Arm b.'],
 'Betonieren im 3. Stock: Fahrmischer und Betonpumpe':['p = ρ · g · h','Reibung in der Leitung vergessen','nur den Höhendruck rechnen. Die Reibung in der Leitung kommt noch dazu.'],
 'Sechser-Sesselbahn: Einfahrt und Antrieb':['m = m_S + m_P','sechs Personen vergessen','nur eine Person rechnen. Auf dem Sessel sitzen sechs.'],
-'Pyramidenbau: Steinblock ziehen, hochziehen und anheben':['V = a² · h','durch 3 vergessen','die Pyramide wie einen Quader rechnen. Das Volumen ist ein Drittel davon.'],
+'Pyramidenbau: Steinblock ziehen, hochziehen und anheben':['V = A · h','durch 3 vergessen','die Pyramide wie einen Quader rechnen. Das Volumen ist ein Drittel davon.'],
 'Gepäckförderanlage am Flughafen: Haften, Kurve, Steigung und Antrieb':['v_max = μ₀ · g · r','Wurzel vergessen','die Wurzel vergessen. Dann stimmt schon die Einheit nicht.'],
 'Deckentransport in der Chipfabrik: FOUP heben und Kurve fahren':['F = m · g','Beschleunigung vergessen','beim Anheben nur das Gewicht rechnen. Beim Beschleunigen nach oben kommt m · a dazu.'],
 'Riesenrutsche: Reibungsverlust und Abbremsen im Becken':['W_R = E_kin − E_pot','Differenz falsch herum','die Energien vertauschen. Oben ist mehr Energie, unten weniger, die Differenz ist die Reibung.'],
@@ -17956,7 +17956,7 @@ EXV['Sechser-Sesselbahn: Einfahrt und Antrieb']=z=>{const {mS,mP,muH,v,vS,e,n1,n
 /* 8) Pyramidenbau */
 EXV['Pyramidenbau: Steinblock ziehen, hochziehen und anheben']=z=>{const {a,hP,l,b,hB,rho,muT,muN,muR,FA,al,dh,lL,lK,rT,rK,i,eta,hW,t,A,V,VB,N,m,FG,FRT,FRN,FRR,nT,nN,nR,FH,FRr,FZ,s,W,WH,FL,Fh,MT,MK,FK,W2,P}=z,fg=()=>kmFig9({a,h:hP,al,dh});return[
  XS(0,12,`Wie könnten die alten Ägypter die Steinblöcke bewegt haben? Ein Team probiert Ziehen auf Sand, eine Rampe, eine Hebelstange und zum Vergleich eine Seilwinde.`,k=>XSK12(k,fg(),[`a = ${a} m, h = ${hP} m`,`Block ${de(l)} × ${de(b)} × ${de(hB)} m`,`ρ = ${de(rho)} t/m³`,`Arbeiter ${FA} N`,`Rampe α = ${al}°`,`μ nass = ${de(muN)}`]),'Aufgabe'),
- XS(0,8,`Schritt 1: Pyramide: ein Drittel von Grundfläche mal Höhe. Die Grundfläche ist ein Quadrat.`,k=>XFX(k,[['V = a² · h / 3','h'],[`V = (${a} m)² · ${hP} m / 3`,'m'],[`V = ${nf6(V)} m³`,'r']])),
+ XS(0,8,`Schritt 1: Pyramide: ein Drittel von Grundfläche mal Höhe. Die Grundfläche A ist ein Quadrat, also A = a².`,k=>XFX(k,[[`A = a² = (${a} m)² = ${nf6(A)} m²`,'m'],['V = A · h / 3','h'],[`V = ${nf6(A)} m² · ${hP} m / 3`,'m'],[`V = ${nf6(V)} m³`,'r']])),
  XS(1,8,`Schritt 2: Pyramidenvolumen durch Blockvolumen.`,k=>XFX(k,[[`V_B = ${de(l)} m · ${de(b)} m · ${de(hB)} m = ${nf6(VB)} m³`,'m'],['n = V / V_B','h'],[`n = ${nf6(V)} m³ / ${nf6(VB)} m³`,'m'],[`n = ${nf6(N)}`,'r']])),
  XS(2,8,`Schritt 3: Eine Tonne pro Kubikmeter sind tausend Kilogramm pro Kubikmeter.`,k=>XFX(k,[[`m = ${de(rho)} t/m³ · ${nf6(VB)} m³ = ${nf6(m)} kg`,'m'],['F_G = m · g','h'],[`F_G = ${nf6(m)} kg · 9,81 m/s² = ${nf6(FG)} N`,'m'],[`F_G = ${nf6(FG/1000)} kN`,'r']])),
  XS(3,10,`Schritt 4: Auf ebenem Boden ist die Normalkraft gleich der Gewichtskraft. Wasser vor dem Schlitten senkt die Reibung deutlich, Holzrollen noch mehr.`,k=>XHBAR(k,[['trockener Sand',FRT,`${nf6(FRT)} N`,'var(--amber)'],['befeuchteter Sand',FRN,`${nf6(FRN)} N`,'var(--flow)'],['Holzrollen',FRR,`${nf6(FRR)} N`,'var(--ok)']],FRT*1.45,58,72,260,20),'Schritt 4'),
@@ -19469,7 +19469,7 @@ const EXQ={
  {at:1,f:'Wie rechnest Du die Masse eines vollen Sessels?',a:['Leergewicht + 6 · Fahrgast','6 · Leergewicht','Leergewicht + Fahrgast'],r:0,h:'Sechs Plätze.',ok:'Leergewicht plus sechsmal ein Fahrgast.'},
  {at:7,f:'Die Antriebsleistung ist bekannt. Wie rechnest Du den Drehstrom?',a:['I = P / (1,732 · U · cos φ)','I = P · 1,732 · U · cos φ','I = P / U'],r:0,h:'Drehstrom: √3 ≈ 1,732.',ok:'I = P / (√3 · U · cos φ).'}],
 'Pyramidenbau: Steinblock ziehen, hochziehen und anheben':()=>[
- {at:1,f:'Wie rechnest Du das Volumen der Pyramide?',a:['V = ⅓ · a² · h','V = a² · h','V = ½ · a² · h'],r:0,h:'Eine Pyramide ist ein Drittel des Quaders.',ok:'V = ⅓ · a² · h.'},
+ {at:1,f:'Wie rechnest Du das Volumen der Pyramide mit der Grundfläche A?',a:['V = ⅓ · A · h','V = A · h','V = ½ · A · h'],r:0,h:'Eine Pyramide ist ein Drittel des Quaders.',ok:'V = ⅓ · A · h mit A = a².'},
  {at:5,f:'Reibkraft durch die Kraft eines Arbeiters. Wie rundest Du die Zahl der Arbeiter?',a:['Aufrunden','Abrunden','Kaufmännisch runden'],r:0,h:'Die Kraft muss reichen.',ok:'Aufrunden: Ein angefangener Arbeiter zählt ganz.'}],
 'Gepäckförderanlage am Flughafen: Haften, Kurve, Steigung und Antrieb':()=>[
  {at:1,f:'Es ist keine Zeit gegeben. Welche Formel hilft beim Beschleunigen?',a:['v² − v₀² = 2 · a · s','v = a · t','s = v · t'],r:0,h:'Gegeben sind Geschwindigkeiten und Weg.',ok:'v² − v₀² = 2 · a · s.'},
@@ -21141,7 +21141,7 @@ P({id:'ru-f2',n,t:'feh',q:'Ergebnis im Taschenrechner: 12,345 678 9 N. Notiz: �
 
 n='Flächen und Körper';
 P({id:'fk-m1',n,t:'mcq',q:'Wie groß ist die Fläche eines Trapezes mit a = 8 cm, c = 4 cm und h = 5 cm?',o:['30 cm²','60 cm²','160 cm²','17 cm²'],e:'A = (a + c) / 2 · h = 6 cm · 5 cm = 30 cm².'});
-P({id:'fk-m2',n,t:'mcq',q:'Wie groß ist das Volumen eines Kegels im Vergleich zum Zylinder mit gleicher Grundfläche und Höhe?',o:['Ein Drittel','Die Hälfte','Gleich groß','Doppelt so groß'],e:'V_Kegel = ⅓ · G · h.'});
+P({id:'fk-m2',n,t:'mcq',q:'Wie groß ist das Volumen eines Kegels im Vergleich zum Zylinder mit gleicher Grundfläche und Höhe?',o:['Ein Drittel','Die Hälfte','Gleich groß','Doppelt so groß'],e:'V_Kegel = ⅓ · A · h (A = Grundfläche).'});
 P({id:'fk-m3',n,t:'mcq',q:'Wie viel Kubikzentimeter hat ein Liter?',o:['1000 cm³','100 cm³','10 cm³','1 000 000 cm³'],e:'1 l = 1 dm³ = 10 cm · 10 cm · 10 cm = 1000 cm³.'});
 P({id:'fk-g1',n,t:'gen',lv:2,f:r=>{const a=rg(r,40,120,10),c=rg(r,20,a-10,10),h=rg(r,20,60,5);return[`Ein Blech hat die Form eines Trapezes: a = ${a} mm, c = ${c} mm, h = ${h} mm. Wie groß ist die Fläche?`,(a+c)/2*h,'mm²',['A = (a + c) / 2 · h',`A = (${a} mm + ${c} mm) / 2 · ${h} mm = ${nf((a+c)/2*h)} mm²`]]}});
 P({id:'fk-g2',n,t:'gen',lv:2,f:r=>{const d=pk(r,[2,3,4,5]),h=pk(r,[1,1.2,1.5,2]);const V=PI*d*d/4*h/3;return[`Ein Sandhaufen hat die Form eines Kegels: Durchmesser ${d} m, Höhe ${de(h)} m. Wie groß ist sein Volumen?`,V,'m³',['V = ⅓ · π · d² / 4 · h',`V = ⅓ · π · (${d} m)² / 4 · ${de(h)} m = ${nf(V)} m³`]]}});
@@ -23956,6 +23956,7 @@ $('#prep').onclick=()=>{const c=PS.cur||{},inp=$('#pin').hidden?'':$('#pin').val
 // Formelzeichen: [Zeichen, Name, Bedeutung, Einheit, Fach (P/C/E/S/M), Themen]. Gleiches Zeichen mit anderer Bedeutung = eigene Zeile.
 const GL=[
 ['A','Fläche','Größe einer Fläche, z. B. Kolbenfläche oder Rotorfläche. In der Festigkeitslehre heißt der Querschnitt S.','m², cm², mm²','P',['Hydraulik','Druck','Windkraftanlage','Photovoltaik']],
+['A','Grundfläche','Fläche, auf der ein Körper steht, z. B. bei Pyramide oder Kegel: V = A · h / 3. Quadratische Grundfläche: A = a² (a = Seitenlänge).','m²','M',['Flächen und Körper','Formeln umstellen (Formeldreieck)']],
 ['A','Amplitude','Größte Auslenkung einer Schwingung aus der Ruhelage.','m','P',['Schwingung']],
 ['A','Massenzahl','Zahl der Protonen und Neutronen im Atomkern: A = Z + N.','','C',['Atommodell']],
 ['E_A','Aktivierungsenergie','Energie, die zum Start einer Reaktion nötig ist (zum Beispiel Zündfunke). Ein Katalysator senkt sie.','kJ/mol','C',['Reaktionsgleichungen & Mol']],
@@ -23992,7 +23993,6 @@ const GL=[
 ['F_z','Zentripetalkraft','Kraft, die einen Körper auf der Kreisbahn hält: F_z = m · a_z.','N','P',['Kreisbewegung']],
 ['f','Frequenz','Anzahl der Schwingungen je Sekunde: f = 1 / T. Im Stromnetz 50 Hz.','Hz','P',['Schwingung','Gleich- & Wechselstrom']],
 ['G','Grundwert','Das Ganze in der Prozentrechnung (100 %): W = G · p / 100.','','M',['Prozentrechnung']],
-['G','Grundfläche','Fläche, auf der ein Körper steht, z. B. bei Pyramide oder Kegel.','m²','M',['Formeln umstellen (Formeldreieck)']],
 ['G','Bestrahlungsstärke','Sonnenleistung je Quadratmeter: P = A · G · η. Nicht verwechseln mit der Gewichtskraft F_G.','W/m²','E',['Photovoltaik','Solarthermie']],
 ['ggT','größter gemeinsamer Teiler','Größte Zahl, durch die alle Zahlen ohne Rest teilbar sind, z. B. ggT(12, 18) = 6. Beim Ausklammern zieht man den ggT vor die Klammer.','','M',['Ausmultiplizieren & Ausklammern','Bruchrechnung']],
 ['g','Fallbeschleunigung','Beschleunigung durch die Erdanziehung: g = 9,81 m/s².','m/s²','P',['Freier Fall (mit Luftwiderstand)','Druck','Energieformen & Erhaltung']],
@@ -24480,7 +24480,7 @@ const FSD=[
 [FM,MGD,[
 ['Rechtwinkliges Dreieck',['c² = a² + b²','sin α = a / c','cos α = b / c','tan α = a / b'],'c~Hypotenuse (gegenüber dem rechten Winkel)~|a~Gegenkathete von α~|b~Ankathete von α~|α~Winkel~°','Steigung in % = Höhe / waagerechte Strecke · 100','Pythagoras & rechtwinkliges Dreieck'],
 ['Flächen',['Rechteck: A = a · b','Dreieck: A = g · h / 2','Trapez: A = (a + c) · h / 2','Kreis: A = π · d² / 4 = π · r²','Kreisring: A = π · (D² − d²) / 4','Kreisumfang: U = π · d'],'A~Fläche~m²|a, c~Seiten (Trapez: parallele Seiten)~m|b~Seite~m|g~Grundseite~m|h~Höhe~m|d, D~Innen-, Außendurchmesser~m|r~Radius~m|U~Umfang~m','','Flächen und Körper'],
-['Körper',['Prisma, Zylinder: V = G · h','Quader: V = a · b · h','Zylinder: V = π · d² / 4 · h','Pyramide, Kegel: V = G · h / 3','Kugel: V = π · d³ / 6'],'V~Volumen~m³|G~Grundfläche~m²|h~Höhe~m|a, b~Seiten~m|d~Durchmesser~m','Masse: m = ρ · V','Flächen und Körper'],
+['Körper',['Prisma, Zylinder: V = A · h','Quader: V = a · b · h','Zylinder: V = π · d² / 4 · h','Pyramide, Kegel: V = A · h / 3','Quadratische Pyramide: A = a²','Kugel: V = π · d³ / 6'],'V~Volumen~m³|A~Grundfläche~m²|h~Höhe~m|a, b~Seiten~m|d~Durchmesser~m','Masse: m = ρ · V','Flächen und Körper'],
 ['Gerade und Parabel',['y = m · x + b','m = (y₂ − y₁) / (x₂ − x₁)','y = a · x² + b · x + c','x_S = −b / (2 · a)'],'m~Steigung~|b~y-Achsenabschnitt der Geraden~|a, b, c~Zahlen der Parabel~|x_S~x-Wert des Scheitelpunkts~','a > 0: Die Parabel ist nach oben offen.','Funktionen: Gerade & Parabel']]],
 [FM,MDI,[
 ['Ableitung',['(xⁿ)′ = n · xⁿ⁻¹','f′(x) = 0: Kandidat für Hoch- oder Tiefpunkt','f′(x) = 0 und f″(x) > 0 ⇒ Tiefpunkt, f″(x) < 0 ⇒ Hochpunkt','f″(x) = 0 mit Vorzeichenwechsel von f″ ⇒ Wendepunkt','t(x) = f′(x₀) · (x − x₀) + f(x₀)','x₁,₂ = (−B ± W) / (2 · A), W = √D','D = B² − 4 · A · C'],'f′~Ableitung (Steigung)~|A, B, C~Zahlen in A · x² + B · x + C = 0 (Mitternachtsformel)~|D~Diskriminante~|W~Wurzel aus D~|f″~zweite Ableitung (Krümmung)~|x₀~Stelle der Tangente~|t~Tangente~','An einer Stelle mit f′ = 0 gilt: f″ > 0 Tiefpunkt, f″ < 0 Hochpunkt (bei f″ = 0 Vorzeichenwechsel von f′ prüfen, sonst Sattelpunkt). Geschwindigkeit v = s′(t), Beschleunigung a = v′(t).',DFN],
