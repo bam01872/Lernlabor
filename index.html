@@ -1053,22 +1053,28 @@ function KKON(s,t){
 
 /* Aggregatzustand */
 const SU=[['Wasser',0,100],['Ethanol',-114,78],['Stickstoff',-210,-196],['Quecksilber',-39,357],['Eisen',1538,2861]];
+/* v384 Richtwerte je 1 kg: c fest, q_s, c flüssig, q_v, c gasförmig (kJ/(kg·K) bzw. kJ/kg); Balken und Energieachse rechnen mit echten Energien */
+const SUE=[[2.1,334,4.19,2257,2.0],[1.0,108,2.4,840,1.4],[1.0,26,2.0,199,1.04],[0.14,11,0.14,295,0.10],[0.45,247,0.82,6090,0.45]];
 /* Reglerbereich je Stoff: Anfang und Ende der Erwärmungskurve (Schmelzpunkt − 80 K bis Siedepunkt + 80 K) */
 const AGT=i=>{const [,mp,bp]=SU[i],a=Math.max(-273,mp-80),b=bp+80;return['T','T',a,b,1,'°C',Math.min(b,Math.max(a,20))]};
-M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmig: Je höher die Temperatur, desto schneller bewegen sich die Teilchen. Bei Schmelz- und Siedepunkt bleibt die Temperatur trotz Heizen konstant.',leg:'Rechts die Erwärmungskurve des Stoffes, der Punkt zeigt den aktuellen Zustand. Das Thermometer zeigt dieselbe Temperatur. Mit „Gleichmäßig heizen“ läuft die Energiezufuhr von selbst: Beim Schmelzen und Sieden bleibt das Thermometer stehen.',
+M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmig: Je höher die Temperatur, desto schneller bewegen sich die Teilchen. Bei Schmelz- und Siedepunkt bleibt die Temperatur trotz Heizen konstant.',leg:'Rechts die Erwärmungskurve des Stoffes, der Punkt zeigt den aktuellen Zustand. Das Thermometer zeigt dieselbe Temperatur. Mit „Gleichmäßig heizen“ läuft die Energiezufuhr von selbst: Beim Schmelzen und Sieden bleibt das Thermometer stehen. Die Kurve und der Balken rechnen mit der echten Energie für 1 kg: Das Verdampfen braucht mit Abstand am meisten.',
  p:[['s','Stoff','sel',SU.map(x=>x[0]),0],AGT(0),['m','Ablauf','sel',['Temperatur einstellen','Gleichmäßig heizen'],1]],
  vis:s=>s.m==1?[]:['T'],
  sync(o,k){if(k=='m'){clock=0;return}if(k!='s')return;const q=AGT(o.s);M[cur].p.splice(1,1,q);o.T=Math.min(q[3],Math.max(q[2],o.T));build()},
  f(s,t){
-  const [nm,mp,bp]=SU[s.s],w=280,u0=.2*Math.max(0,1-(mp-Math.max(-273,mp-80))/80),hz=s.m==1;let Tc,st,f=0,u;
-  /* u: Fortschritt der Energiezufuhr entlang der Kurve (0 … 1); Abschnitte fest, schmelzen, flüssig, sieden, gasförmig */
-  if(hz){const tt=t%30;u=u0+(1-u0)*Math.min(1,tt/26);
-   if(u<.2){st=0;Tc=mp-80*(1-u/.2)}else if(u<.35){st=1.5;Tc=mp;f=(u-.2)/.15}else if(u<.65){st=1;Tc=mp+(bp-mp)*(u-.35)/.3}else if(u<.85){st=2.5;Tc=bp;f=(u-.65)/.2}else{st=2;Tc=bp+80*(u-.85)/.15}
+  const [nm,mp,bp]=SU[s.s],w=250,Ta=Math.max(-273,mp-80),hz=s.m==1,[cs,qs,cl,qv,cg]=SUE[s.s];let Tc,st,f=0,u;
+  /* v384: Abschnitte fest, schmelzen, flüssig, sieden, gasförmig so breit wie ihre echte Energie (1 kg); sehr kurze Abschnitte mindestens 4 % breit, damit man sie sieht */
+  const EN=[cs*(mp-Ta),qs,cl*(bp-mp),qv,cg*80],ES=EN.reduce((a,b)=>a+b,0),WD=EN.map(e=>Math.max(.04,e/ES)),WS=WD.reduce((a,b)=>a+b,0),U=[0];WD.forEach((d,i)=>U.push(U[i]+d/WS));U[5]=1;
+  /* u: Fortschritt der Energiezufuhr entlang der Kurve (0 … 1); beim gleichmäßigen Heizen läuft u gleichmäßig mit der Zeit */
+  if(hz){const tt=t%40;u=Math.min(1,tt/36);
+   if(u<U[1]){st=0;Tc=Ta+(mp-Ta)*u/U[1]}else if(u<U[2]){st=1.5;Tc=mp;f=(u-U[1])/(U[2]-U[1])}else if(u<U[3]){st=1;Tc=mp+(bp-mp)*(u-U[2])/(U[3]-U[2])}else if(u<U[4]){st=2.5;Tc=bp;f=(u-U[3])/(U[4]-U[3])}else{st=2;Tc=bp+80*(u-U[4])/(1-U[4])}
    Tc=Math.round(Tc)}
   else{Tc=s.T;st=Tc<mp-.5?0:Tc<=mp+.5?1.5:Tc<bp-.5?1:Tc<=bp+.5?2.5:2;f=.5;
-   u=st==0?.2*Math.max(0,1-(mp-Tc)/80):st==1.5?.275:st==1?.35+.3*(Tc-mp)/(bp-mp):st==2.5?.75:.85+.15*Math.min(1,(Tc-bp)/80)}
-  const Tk=Tc+273.15,sp=Math.sqrt(Math.max(Tk,1))/9,pts=[[340,260],[340+.2*w,200],[340+.35*w,200],[340+.65*w,100],[340+.85*w,100],[620,40]],U=[0,.2,.35,.65,.85,1];
-  let j=1;while(j<5&&u>U[j])j++;const k=(u-U[j-1])/(U[j]-U[j-1]),mx=340+w*u,my=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*k;
+   const kk=st==0?Math.max(0,(Tc-Ta)/(mp-Ta)):st==1?(Tc-mp)/(bp-mp):st==2?Math.min(1,(Tc-bp)/80):.5,jj=[0,1.5,1,2.5,2].indexOf(st);u=U[jj]+(U[jj+1]-U[jj])*kk}
+  const Tk=Tc+273.15,sp=Math.sqrt(Math.max(Tk,1))/9,PY=[260,200,200,100,100,40],pts=U.map((x,i)=>[370+w*x,PY[i]]);
+  let j=1;while(j<5&&u>U[j])j++;const k=(u-U[j-1])/(U[j]-U[j-1]),mx=370+w*u,my=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*k;
+  /* echte Energie bisher (kJ für 1 kg): Abschnitte vor j ganz, Abschnitt j zum Anteil k */
+  const Ed=EN.map((e,i)=>i<j-1?e:i==j-1?e*k:0),Ekin=Ed[0]+Ed[2]+Ed[4],Ebin=Ed[1]+Ed[3];
   const GA=GLAS(30,34,270,236,{ry:12});let h=GA.b;
   /* Teilchen: beim Schmelzen und Sieden wechselt ein wachsender Anteil f den Zustand */
   const n=Math.round(f*30),sol=i=>[60+(i%6)*37+2.5*Math.sin(t*sp*3+i*2.1),70+Math.floor(i/6)*40+2.5*Math.sin(t*sp*3+i*1.3)],
@@ -1092,15 +1098,17 @@ M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmi
   h+=`<path d="M${tx+8} ${my}H${mx-9}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>`;
   h+=TH(tx-12,17,nf(Tc,5)+' °C','t1','end');
   h+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--wire)" stroke-width="3"/><circle cx="${mx}" cy="${my}" r="8" fill="var(--red)" stroke="var(--ink)" stroke-width="2"/>`;
-  h+=T(340,285,'Energiezufuhr','t2')+T(330,40,'T','t2','end')+TH(304,196,nf(mp,5)+' °C',st==1.5?'t1':'t2')+TH(304,96,nf(bp,5)+' °C',st==2.5?'t1':'t2')+T(340+.275*w,224,'Schmelzen','t2','middle')+T(340+.75*w,124,'Sieden','t2','middle');
-  if(pl)h+=TH(340+(st==1.5?.275:.75)*w,st==1.5?178:78,'T bleibt gleich','t1','middle');
+  const sx=Math.max(370+U[3]*w+66,Math.min(370+U[4]*w-66,370+(U[3]+U[4])/2*w));
+  h+=T(340,285,'Energiezufuhr','t2')+T(330,40,'T','t2','end')+TH(304,196,nf(mp,5)+' °C',st==1.5?'t1':'t2')+TH(304,96,nf(bp,5)+' °C',st==2.5?'t1':'t2')+T(370+U[1]*w+6,224,'Schmelzen','t2')+T(sx,124,'Sieden','t2','middle');
+  /* Beschriftungen unter dem Schmelz-Plateau rechts vom Anstieg, beim Sieden über dem Plateau mittig: so kreuzt kein Text die Kurve */
+  if(pl)h+=st==1.5?TH(370+U[1]*w+6,246,'T bleibt gleich','t1'):TH(sx,78,'T bleibt gleich','t1','middle');
   const zn=st==1.5?(hz?'schmilzt':'schmilzt/erstarrt'):st==2.5?(hz?'siedet':'siedet/kondensiert'):['fest','flüssig','gasförmig'][st];
-  /* v369 Energiekonto: wohin ging die zugeführte Energie bisher? (Anteile schematisch wie die Kurve) */
-  {const cl=(x,a,b)=>Math.max(0,Math.min(b-a,x-a)),kin=cl(u,0,.2)+cl(u,.35,.65)+cl(u,.85,1),bin=cl(u,.2,.35)+cl(u,.65,.85),W=600;
-   h+=T(20,312,'Wohin geht die Energie?','t2')+T(620,312,pl?'gerade: Bindungen lösen':'gerade: Tempo der Teilchen',pl?'t1':'t2','end');
+  /* v369 Energiekonto, v384 mit echten Energien: wohin ging die zugeführte Energie bisher? Voller Balken = alles von der Starttemperatur bis zum Ende der Kurve */
+  {const kin=Ekin/ES,bin=Ebin/ES,W=600;
+   h+=T(20,312,'Wohin geht die Energie? (1 kg)','t2')+T(620,312,pl?'gerade: Bindungen lösen':'gerade: Tempo der Teilchen',pl?'t1':'t2','end');
    h+=`<rect x="20" y="320" width="${W}" height="14" rx="7" fill="var(--wire)" opacity=".35"/><rect x="20" y="320" width="${W*kin}" height="14" fill="var(--red)"/><rect x="${20+W*kin}" y="320" width="${W*bin}" height="14" fill="var(--flow)"/>`;
    h+=`<rect x="20" y="344" width="10" height="10" fill="var(--red)"/>`+T(36,353,'Tempo der Teilchen (Thermometer steigt)','t2')+`<rect x="340" y="344" width="10" height="10" fill="var(--flow)"/>`+T(356,353,'Bindungen lösen (Thermometer steht)','t2')}
-  return{vb:'0 0 640 362',svg:h,res:[[zn,'Zustand'],[nf(Tc,5)+' °C','Thermometer'],[nf(Tk,5)+' K','Temperatur'],[nm,'Stoff']],th:['Größe','Wert'],rows:[['Schmelzpunkt',mp+' °C ('+nf(mp+273.15,5)+' K)'],['Siedepunkt',bp+' °C ('+nf(bp+273.15,5)+' K)'],['Temperatur',Tc+' °C'],['Teilchen',st==0?'schwingen am Platz':st==2?'frei, sehr schnell':st==2.5?'ein Teil ist frei und sehr schnell':st==1.5?'ein Teil verschiebbar, Rest am Platz':'verschiebbar, nah'],...(pl?[['Zugeführte Energie',st==1.5?'löst die Teilchen aus dem Gitter (Schmelzwärme)':'trennt die Teilchen voneinander (Verdampfungswärme)']]:[])],
+  return{vb:'0 0 640 362',svg:h,res:[[zn,'Zustand'],[nf(Tc,5)+' °C','Thermometer'],[nf(Tk,5)+' K','Temperatur'],[nm,'Stoff']],th:['Größe','Wert'],rows:[['Schmelzpunkt',mp+' °C ('+nf(mp+273.15,5)+' K)'],['Siedepunkt',bp+' °C ('+nf(bp+273.15,5)+' K)'],['Temperatur',Tc+' °C'],['Teilchen',st==0?'schwingen am Platz':st==2?'frei, sehr schnell':st==2.5?'ein Teil ist frei und sehr schnell':st==1.5?'ein Teil verschiebbar, Rest am Platz':'verschiebbar, nah'],...(pl?[['Zugeführte Energie',st==1.5?'löst die Teilchen aus dem Gitter (Schmelzwärme)':'trennt die Teilchen voneinander (Verdampfungswärme)']]:[]),['Schmelzwärme q_s',nf(qs,5)+' kJ/kg'],['Verdampfungswärme q_v',nf(qv,5)+' kJ/kg'],['Energie bisher (1 kg)',`${nf(Math.round(Ekin),5)} kJ Tempo, ${nf(Math.round(Ebin),5)} kJ Bindungen`]],
   st:[['fest → flüssig / flüssig → fest','Schmelzen / Erstarren'],['flüssig → gasförmig / gasförmig → flüssig','Verdampfen / Kondensieren'],['fest → gasförmig / gasförmig → fest','Sublimieren / Resublimieren'],['Kelvin','T in K = T in °C + 273,15']]}}});
 /* Atommodell */
 const SY='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' '),NA='Wasserstoff,Helium,Lithium,Beryllium,Bor,Kohlenstoff,Stickstoff,Sauerstoff,Fluor,Neon,Natrium,Magnesium,Aluminium,Silicium,Phosphor,Schwefel,Chlor,Argon,Kalium,Calcium,Scandium,Titan,Vanadium,Chrom,Mangan,Eisen,Cobalt,Nickel,Kupfer,Zink,Gallium,Germanium,Arsen,Selen,Brom,Krypton,Rubidium,Strontium,Yttrium,Zirconium,Niob,Molybdän,Technetium,Ruthenium,Rhodium,Palladium,Silber,Cadmium,Indium,Zinn,Antimon,Tellur,Iod,Xenon,Cäsium,Barium,Lanthan,Cer,Praseodym,Neodym,Promethium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutetium,Hafnium,Tantal,Wolfram,Rhenium,Osmium,Iridium,Platin,Gold,Quecksilber,Thallium,Blei,Bismut,Polonium,Astat,Radon,Francium,Radium,Actinium,Thorium,Protactinium,Uran,Neptunium,Plutonium,Americium,Curium,Berkelium,Californium,Einsteinium,Fermium,Mendelevium,Nobelium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnerium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flerovium,Moscovium,Livermorium,Tenness,Oganesson'.split(',');
@@ -13570,9 +13578,9 @@ Object.assign(EIN,{
   s:'Im Teilchenmodell: Fest sitzen die Teilchen auf festen Plätzen und zittern nur. Flüssig rutschen sie aneinander vorbei. Gasförmig fliegen sie frei und weit auseinander.',
   f:(k,t)=>{let h='';[['fest',0],['flüssig',1],['gasförmig',2]].forEach(([n,i])=>{const x=30+i*150;h+=`<rect x="${x}" y="60" width="120" height="140" rx="6" fill="none" stroke="var(--line)" stroke-width="2"/>`+EFT(x+60,230,n,'ein1','middle');
    if(i==0)h+=EGIT(x+25,85,4,4,24,1.5,t);else if(i==1){for(let j=0;j<14;j++)h+=BALL(x+18+(j%5)*22+6*Math.sin(t*2+j),130+Math.floor(j/5)*22+4*Math.cos(t*2.5+j*1.3),7,'var(--flow)',1.2)}else h+=EGAS(x,60,120,140,7,t,1.5)});return h}},
- {d:11,t:'Heizt man gleichmäßig, steigt die Temperatur nicht immer: Beim Schmelzen bleibt sie bei 0 °C, beim Sieden bei 100 °C, bis alles umgewandelt ist.',
-  s:'Heizt man gleichmäßig, steigt die Temperatur nicht immer: Beim Schmelzen bleibt sie bei 0 Grad, beim Sieden bei 100 Grad, bis alles umgewandelt ist.',
-  f:k=>{const a=EINQ(k/.9);return EKRV(60,230,380,170,a,[[1,.1],[2,0],[3,.5],[6,0],[1,.1]],{lx:'Zeit',ly:'T',lab:['','schmilzt','','siedet','']})+EFT(52,230-170*.1+4,'0 °C','ein2','end')+EFT(52,230-170*.6+4,'100 °C','ein2','end')}},
+ {d:13,t:'Heizt man gleichmäßig, steigt die Temperatur nicht immer: Beim Schmelzen bleibt sie bei 0 °C, beim Sieden bei 100 °C, bis alles umgewandelt ist. Das Sieden dauert am längsten.',
+  s:'Heizt man gleichmäßig, steigt die Temperatur nicht immer: Beim Schmelzen bleibt sie bei 0 Grad, beim Sieden bei 100 Grad, bis alles umgewandelt ist. Das Sieden dauert am längsten.',
+  f:k=>{const a=EINQ(k/.9);/* v384 Zeitachse maßstäblich für 1 kg Wasser bei gleichmäßigem Heizen: Eis 20 K (42 kJ, verbreitert), Schmelzen 334 kJ, Wasser 0→100 °C 419 kJ, Verdampfen 2257 kJ, Dampf 20 K (verbreitert) */return EKRV(60,230,380,170,a,[[.6,.1],[2.4,0],[3,.5],[16.2,0],[.6,.1]],{lx:'Zeit',ly:'T',lab:['','','','siedet am längsten','']})+EFT(52,230-170*.1+4,'0 °C','ein2','end')+EFT(52,230-170*.6+4,'100 °C','ein2','end')}},
  {d:11,t:'Warum? Die zugeführte Energie löst während des Umwandelns die Bindungen zwischen den Teilchen, statt sie schneller zu machen. Erst danach steigt die Temperatur weiter.',
   s:'Warum? Die zugeführte Energie löst während des Umwandelns die Bindungen zwischen den Teilchen, statt sie schneller zu machen. Erst danach steigt die Temperatur weiter.',
   f:(k,t)=>{const a=EINQ(k/.8);let h=EQAR(100,250,170,t,3)+EGIT(60,90,4,3,26,1.5+2*a,t);
@@ -13582,7 +13590,7 @@ Object.assign(EIN,{
   f:k=>EFX(k,[['Erwärmen: Q = m · c · ΔT','h'],['Q = 1 kg · 4,19 kJ/(kg·K) · 100 K','m'],['Q = 419 kJ','r'],['Schmelzen 334 kJ, Verdampfen 2257 kJ je kg','m']],['Verdampfen: über fünfmal so viel wie Erwärmen'])},
  {d:9,t:'Merke: Fest, flüssig, gasförmig. Beim Schmelzen und Sieden bleibt die Temperatur konstant, die Energie steckt in der Umwandlung.',
   s:'Merke: Fest, flüssig, gasförmig. Beim Schmelzen und Sieden bleibt die Temperatur konstant, die Energie steckt in der Umwandlung.',
-  f:(k,t)=>EMRK(k,t,EKRV(30,210,190,140,1,[[1,.1],[2,0],[3,.5],[6,0],[1,.1]],{}),'T bleibt konstant','beim Schmelzen und Sieden')}
+  f:(k,t)=>EMRK(k,t,EKRV(30,210,190,140,1,[[.6,.1],[2.4,0],[3,.5],[16.2,0],[.6,.1]],{}),'T bleibt konstant','beim Schmelzen und Sieden')}
 ],
 'Schmelz- & Verdampfungswärme':[
  {d:11,t:'Der Wasserkocher bringt einen Liter in wenigen Minuten zum Kochen. Aber bis er leer gekocht ist, dauert es rund sechsmal so lang. Verdampfen frisst Energie.',
