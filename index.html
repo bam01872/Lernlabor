@@ -11549,7 +11549,9 @@ const KI=(()=>{
   try{const j=await sp.json(BASE+'\n\nBewerte die Antwort eines Prüflings streng aber fair anhand der Musterlösung. Aufgabe: '+task.q+'\nMusterlösung: '+task.a+'\nMaximale Punktzahl: '+max+'\nAntwort des Prüflings: '+answer+'\n\nAntworte als JSON mit: punkte (Zahl von 0 bis '+max+', halbe Punkte erlaubt), feedback (2-4 Sätze: was stimmt, was fehlt).',{cache:false});
    const p=Math.max(0,Math.min(max,Math.round((+j.punkte||0)*2)/2));box.innerHTML='<b>KI-Bewertung: '+String(p).replace('.',',')+' von '+max+' Punkten.</b> '+E(j.feedback||'')+WARN;return p}
   catch(e){box.innerHTML=E(errMsg(e));return null}}
- const readBtn=(txt,per)=>{if(!SS)return null;const b=document.createElement('button');b.className='btn sec rdb';b.type='button';b.textContent='🔊 Vorlesen';let on=false;b.onclick=()=>{if(on){stop();on=false;b.textContent='🔊 Vorlesen'}else{say(txt,per||'w');on=true;b.textContent='⏹ Stopp'}};return b};
+ /* v383 (Markus 15.12.): Vorlesen-Knöpfe überall ausgeblendet, Idee für später. Wieder an: VORLESEN=true */
+ const VORLESEN=false;
+ const readBtn=(txt,per)=>{if(!SS||!VORLESEN)return null;const b=document.createElement('button');b.className='btn sec rdb';b.type='button';b.textContent='🔊 Vorlesen';let on=false;b.onclick=()=>{if(on){stop();on=false;b.textContent='🔊 Vorlesen'}else{say(txt,per||'w');on=true;b.textContent='⏹ Stopp'}};return b};
  return{tutor,pruefer,grade,available:get,stop,say,readBtn};
 })();
 
@@ -21184,7 +21186,7 @@ function pxTxtCheck(c){const st=c.steps[c.i];if(c.tc){const n=$('#psol').querySe
 /* Fachkonsortium v269: Zettel-Hinweis (Nr. 11), Begriffe und Vorlesen bei Prüfungsaufgaben (Nr. 8), feste Reihenfolge nach einem Fehler (Nr. 9) */
 function pxClear(){['#pzt','#pbg','#prd','#pwj','#pohn','#pohs'].forEach(q=>{const e=$(q);if(e&&e.remove)e.remove()});pxUnlock();const b=$('#psh');if(b)b.hidden=false}
 function pxUnlock(){const b=$('#psh');if(b&&b.classList.contains('plock')){b.disabled=false;b.classList.remove('plock');b.textContent='Lösungsweg'}const w=$('#pwj');if(w&&w.remove)w.remove()}
-function pxExtras(c){if(c.k!=='steps')return;pxOhne(c);const n=c.steps.length;if(n>2&&!c.ohne&&!c.steps[c.i].txt){const z=document.createElement('p');z.id='pzt';z.className='sub pzt';z.textContent=`✍️ Diese Aufgabe hat ${n} Teilschritte. Am besten mit Zettel und Taschenrechner.`;$('#ptol').after(z)}
+function pxExtras(c){if(c.k!=='steps')return;pxOhne(c);const n=c.steps.length;if(n>2&&!c.ohne&&!c.steps[c.i].txt){const z=document.createElement('p');z.id='pzt';z.className='sub pzt';z.textContent=`✍️ Diese Aufgabe hat ${n} Teilschritte. Am besten mit Zettel und Taschenrechner.`;{const q=$('#pq .pstq');if(q){const y=document.createElement('span');y.id='pzt';y.className='pzt pztq nofr';y.textContent=z.textContent;q.before(y)}else $('#ptol').after(z)}}
  if(c.exam||c.xp){const txt=c.intro+' '+c.steps.map(x=>x[0]).join(' '),g=glbBox(txt),rb=KI.readBtn(String(c.intro+' '+c.steps[c.i][0]).replace(/<[^>]+>/g,' '));if(g||rb){const d=document.createElement('div');d.id='pbg';d.className='pbg';if(rb)d.append(rb);if(g)d.insertAdjacentHTML('beforeend',g);$('#pq').after(d)}}}
 /* Nr. 7: Prüfungsaufgaben „ohne Zwischenschritte“ (nur das Endergebnis), Teilschritte einblenden kostet 2 von 10 Punkten */
 function pxOhneInit(c){if(!c||!c.exam||c.k!=='steps'||c.oi)return;c.oi=1;if(store.get('ll_ohne',false)===true&&pxLastNum(c)>0){c.ohne=c.ou=true;c.i=pxLastNum(c)}}
@@ -24175,6 +24177,7 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
 #pfb kbd{font:inherit;font-weight:700;padding:0 4px;border:1px solid currentColor;border-radius:4px;white-space:nowrap}
 /* LRN-01: aktuelle Frage mit Schrittanzeige direkt über dem Antwortfeld */
 #pq .pstq{display:block;margin-top:12px;white-space:normal}
+#pq .pztq{display:block;font-size:15px;line-height:1.4;font-weight:400;color:var(--mute);margin:12px 0 0;white-space:normal}
 #pq .pstc{display:inline-block;font-size:13px;font-weight:700;line-height:1;padding:5px 9px;border-radius:999px;background:#1d4ed8;color:#fff;margin:0 0 6px;vertical-align:middle}
 #pq .pstq>b{display:block}
 /* UI-02: Fach in den Suchtreffern mit Abstand */
