@@ -21967,11 +21967,11 @@ function pxExtras(c){if(c.k!=='steps')return;pxOhne(c);pxGeg(c);const n=c.steps.
 /* Begriffe-Kasten direkt nach dem Aufgabentext, vor dem Teilschritt-Hinweis (Markus 15.12.) */
 /* Vermerke IHK-Formelsammlung (Ausgabe 2023): nur Seite + Abschnitt, je Teilschritt; null = kein Vermerk */
 const FSREF=(()=>{const M=['47','2.9.3','Momente'],WF=['36','2.4.2','Winkelfunktionen'],KP=['53','2.11.1','Kolbenpressung'],AU=['48','2.9.3','Auflagerkräfte'],SCH=['57','2.13','Scherung'],FMA=['48','2.9.4','Beschleunigungskraft'],ZY=['41','2.6','Zylinder'],AUS=['55','2.12.1','Ausdehnung'],SE=['47','2.9.2','Schiefe Ebene'];return{
-'Spannpratze mit Pneumatikzylinder: Hebel und Kolbendurchmesser':[[M],[WF],[['47','2.9.3','Winkelhebel']],[KP],null],
+'Spannpratze mit Pneumatikzylinder: Hebel und Kolbendurchmesser':[[M],[WF],[['47','2.9.3','Winkelhebel']],[KP],null,[M,WF]],
 'Betonieren im 3. Stock: Fahrmischer und Betonpumpe':[[['43','2.7','Massen']],[['48','2.9.4','Gewichtskraft']],[['26','2.1.3','Volumen']],[['54','2.11.2','Volumenstrom']],[['53','2.11.1','Hydrostatischer Druck']],[['51','2.10.6','Pumpenleistung'],['52','2.10.7','Wirkungsgrad']],null],
 'Anhängerkupplung: Stützlast und Querbolzen':[[AU],[M],[SCH],[FMA,SCH]],
-'Spülbad aus Stahl aufheizen: Wasserstand, Ausdehnung und Schrumpfen':[[ZY],[AUS,['30','2.2','Stoffwerte']],[AUS],[AUS],[ZY],[AUS],[AUS]],
-'Gepäckförderanlage am Flughafen: Haften, Kurve, Steigung und Antrieb':[[['45','2.8.2','Beschleunigte Bewegung']],[['49','2.9.4','Fliehkraft'],['48','2.9.4','Reibung']],[WF],[SE,['50','2.10.2','Arbeit, Leistung']],[['60','2.14.3','Drehstrom']],[SE,['48','2.9.4','Reibung']]]}})();
+'Spülbad aus Stahl aufheizen: Wasserstand, Ausdehnung und Schrumpfen':[[ZY],[AUS,['30','2.2','Stoffwerte']],[AUS],[AUS],[ZY],[AUS],[AUS],[['30','2.2','Stoffwerte']]],
+'Gepäckförderanlage am Flughafen: Haften, Kurve, Steigung und Antrieb':[[['45','2.8.2','Beschleunigte Bewegung']],[['49','2.9.4','Fliehkraft'],['48','2.9.4','Reibung'],['30','2.2.2','Reibungszahlen']],[WF],[SE,['50','2.10.2','Arbeit, Leistung']],[['60','2.14.3','Drehstrom']],[SE,['48','2.9.4','Reibung']],[['49','2.9.4','Fliehkraft'],['30','2.2.2','Reibungszahlen']]]}})();
 function pxFs(c){const L=FSREF[c.xp||c.px||c.n],r=L&&L[c.i];if(!r)return;const q=$('#pq .pstq');if(!q)return;const d=document.createElement('div');d.id='pfs';d.className='pfs nofr';d.title='IHK-Formelsammlung, Ausgabe 2023';d.innerHTML='<span class="pfsi">📘 Formelsammlung</span>'+r.map(x=>`<span class="pfsr">S. ${x[0]} · ${x[1]} ${x[2]}</span>`).join('');q.after(d)}
 function pbgPlace(d){const q=$('#pq');d.classList.add('pbgq');const z=q.querySelector('#pzt')||q.querySelector('.pstq');if(z)z.before(d);else q.after(d)}
 /* Nr. 7: Prüfungsaufgaben „ohne Zwischenschritte“ (nur das Endergebnis), Teilschritte einblenden kostet 2 von 10 Punkten */
