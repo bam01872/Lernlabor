@@ -501,9 +501,21 @@ const sc=v=>{const e=Math.floor(Math.log10(v));return nf(v/10**e,2)+' · 10'+sup
 const chg=n=>n==0?'':(Math.abs(n)==1?'':sup(Math.abs(n)))+(n>0?'⁺':'⁻');
 const M=[];
 /* Elektrik */
+/* Anteil-Balken (20.12.2026) unter den Schaltbildern: Anteile der Widerstände an Gesamtspannung und Gesamtstrom. Nebeneinander = teilen sich auf, Streifen übereinander = jeder dieser Widerstände hat den ganzen Abschnitt. Höchstens zwei Bahnen je Balken (obere Bahn beschriftet über, untere unter dem Balken) */
+const CBC=['#3b82f6','#0d9488','#a855f7','#ea580c'],
+CBAR=(y0,t1,t2,tot,lanes,hint)=>{const X0=138,W=482,BH=20,by=y0+18,lh=BH/lanes.length,pc=v=>{const q=Math.round(v/tot*1000)/10;return String(q).replace('.',',')+' %'};
+ let h=T(20,y0+32,t1,'t2')+T(20,y0+50,t2,'t1')+`<rect x="${X0}" y="${by}" width="${W}" height="${BH}" rx="3" fill="var(--wire)" opacity=".25"/>`;
+ lanes.forEach((ln,li)=>{let x=X0;const lab=[];
+  ln.forEach(sg=>{const w=W*sg.v/tot,sh=lh/sg.k.length;sg.k.forEach((j,n)=>h+=`<rect x="${x.toFixed(1)}" y="${(by+li*lh+n*sh).toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${sh.toFixed(1)}" fill="${CBC[j]}" stroke="var(--card)" stroke-width="1.2"/>`);
+   const nm=sg.k.map(j=>`<tspan style="fill:${CBC[j]};font-weight:700">R${sub[j]}</tspan>`).join(', '),tx=sg.k.map(j=>'R'+sub[j]).join(', ')+(sg.k.length>1?' je ':' ')+pc(sg.v)+(hint&&ln.length==1&&lanes.length==1?' – '+hint:'');
+   lab.push({c:x+w/2,w:tx.length*7.3,s:nm+(sg.k.length>1?' je ':' ')+pc(sg.v)+(hint&&ln.length==1&&lanes.length==1?' – '+hint:'')});x+=w});
+  /* Beschriftungen nebeneinander ohne Überlappung: von links schieben, dann rechts in den Rand zurückholen */
+  let e=X0-8;lab.forEach(l=>{l.x=Math.max(l.c-l.w/2,e+8);e=l.x+l.w});let r=X0+W;for(let n=lab.length-1;n>=0;n--){if(lab[n].x+lab[n].w>r)lab[n].x=r-lab[n].w;r=lab[n].x-8}
+  const ty=lanes.length>1&&li==0?by-6:by+BH+16;lab.forEach(l=>h+=`<text class="t2" x="${Math.max(X0,l.x).toFixed(1)}" y="${ty}">${l.s}</text>`)});
+ return h};
 const circ=m=>({g:'Elektrik',name:['Reihe','Parallel','Gemischt R₁+(R₂∥R₃)','Gemischt (R₁+R₂)∥R₃','Gemischt R₁+(R₂∥R₃)+R₄','Gemischt (R₁+R₂)∥(R₃+R₄)'][m],
  desc:['Überall derselbe Strom, die Spannung teilt sich auf.','An jedem Zweig liegt dieselbe Spannung, der Strom teilt sich auf.','Erst den Parallelteil zusammenfassen, dann in Reihe addieren.','Erst die Reihenzweige addieren, dann parallel zusammenfassen.','Parallelblock R₂∥R₃ zusammenfassen, dann R₁ und R₄ in Reihe addieren.','Zwei Reihenzweige (R₁+R₂) und (R₃+R₄) bilden eine Parallelschaltung.'][m],
- leg:'Blaue Punkte zeigen den Stromfluss (schneller = mehr Strom). Je dunkler Gelb, desto größer der Leistungsanteil.',
+ leg:'Blaue Punkte zeigen den Stromfluss (schneller = mehr Strom). Je dunkler Gelb, desto größer der Leistungsanteil. Balken unten: Teile nebeneinander teilen sich Spannung oder Strom auf, übereinander liegende Streifen haben jeweils den ganzen Abschnitt.',
  p:[['U','U',1,48,.5,'V',12],['R1','R₁',1,1000,1,'Ω',100],['R2','R₂',1,1000,1,'Ω',200],['R3','R₃',1,1000,1,'Ω',300]].concat(m>=4?[['R4','R₄',1,1000,1,'Ω',400]]:[]),
  f(s){
   const R=m>=4?[s.R1,s.R2,s.R3,s.R4]:[s.R1,s.R2,s.R3],[a,b,c,e4]=R,U=s.U,F=x=>fmt(x,'Ω');let Rg,I,i,u,st;
@@ -527,7 +539,11 @@ const circ=m=>({g:'Elektrik',name:['Reihe','Parallel','Gemischt R₁+(R₂∥R�
    h+=`<rect class="rb" ${q}/><rect class="ra" ${q} opacity="${(.12+.78*p[k]/P).toFixed(2)}"/><rect ${q} fill="none" stroke="var(--ink)" stroke-width="2"/>`;
    const l1=`R${sub[k]} ${fmt(R[k],'Ω')}`,l2=`${fmt(u[k],'V')} · ${fmt(i[k],'A')}`;
    h+=o=='h'?(y>200?T(x,y-48,l1,'t1','middle')+T(x,y-30,l2,'t2','middle'):T(x,y-26,l1,'t1','middle')+T(x,y+40,l2,'t2','middle')):(L=>T(L?x-22:x+22,y-8,l1,'t1',L?'end':'start')+T(L?x-22:x+22,y+10,fmt(u[k],'V'),'t2',L?'end':'start')+T(L?x-22:x+22,y+27,fmt(i[k],'A'),'t2',L?'end':'start'))((m==2||m==4)&&k==1)});
-  return{vb:'0 0 640 300',svg:h,res:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['R','Wert','U','I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(u[k],'V'),fmt(i[k],'A'),fmt(p[k],'W')]),st}}});
+  {const S=(k,v)=>({k,v}),[u0,u1,u2,u3]=u,[i0,i1,i2]=i;
+   const LU=[[[S([0],u0),S([1],u1),S([2],u2)]],[[S([0,1,2],U)]],[[S([0],u0),S([1,2],u1)]],[[S([0],u0),S([1],u1)],[S([2],U)]],[[S([0],u0),S([1,2],u1),S([3],u3)]],[[S([0],u0),S([1],u1)],[S([2],u2),S([3],u3)]]][m],
+    LI=[[[S([0,1,2],I)]],[[S([0],i0),S([1],i1),S([2],i2)]],[[S([0],I)],[S([1],i1),S([2],i2)]],[[S([0,1],i0),S([2],i2)]],[[S([0,3],I)],[S([1],i1),S([2],i2)]],[[S([0,1],i0),S([2,3],i2)]]][m];
+   h+=CBAR(296,'Anteile an','U = '+fmt(U,'V'),U,LU,'an jedem die ganze Spannung')+CBAR(372,'Anteile an','I = '+fmt(I,'A'),I,LI,'überall derselbe Strom')}
+  return{vb:'0 0 640 438',svg:h,res:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['R','Wert','U','I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(u[k],'V'),fmt(i[k],'A'),fmt(p[k],'W')]),st}}});
 [0,1,2,3,4,5].forEach(m=>M.push(circ(m)));
 /* Hydraulik, Ansicht „Pumpe & Ventile“ (v186): Handpumpe mit Saug- und Druckventil, Hubzylinder, Ablassventil. Zustand in s: mo (a = Automatik, 1 = ein Hub, x = Ablassen), t0 (Startzeit), H0 (Hubhöhe beim Start in cm) */
 const HYK=s=>{const A1=PI*s.d1*s.d1/4,A2=PI*s.d2*s.d2/4,s2=s.s1*A1/A2,N=s2>1e-9?Math.ceil(s.h/s2-1e-9):0;return{A1,A2,s2,N,P:Math.min(1.1,Math.max(.3,12/Math.max(1,N)))}};
