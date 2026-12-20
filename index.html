@@ -513,11 +513,40 @@ CBAR=(y0,t1,t2,tot,lanes,hint)=>{const X0=138,W=482,BH=20,by=y0+18,lh=BH/lanes.l
   let e=X0-8;lab.forEach(l=>{l.x=Math.max(l.c-l.w/2,e+8);e=l.x+l.w});let r=X0+W;for(let n=lab.length-1;n>=0;n--){if(lab[n].x+lab[n].w>r)lab[n].x=r-lab[n].w;r=lab[n].x-8}
   const ty=lanes.length>1&&li==0?by-6:by+BH+16;lab.forEach(l=>h+=`<text class="t2" x="${Math.max(X0,l.x).toFixed(1)}" y="${ty}">${l.s}</text>`)});
  return h};
+/* Wasser mit Gefälle (20.12.2026): Vergleich für Reihe, Parallel und R₁+(R₂∥R₃). Pumpe hebt Wasser auf die Höhe U (= Spannung), Sandfilter = Widerstände, Wasserstrom = I. Becken-Höhe ∝ Potenzial, unteres Becken = 0 V (wie vor der Pumpe). Absperrhahn zu = Schalter offen */
+const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=256,GND=394,yr=GND-10,yl=u=>Y0-HM*Math.min(u,48)/48,top=yl(c.U),F1=x=>x.toFixed(1),WC='#60a5fa',DOT='#1d4ed8',SND='#e9d5a1',pv=x=>fmt(x,'V');
+ const P=[],SP=[],Imax=Math.max(1e-9,3*Uq);let b='',h='';
+ const pipe=(d,w=10)=>`<path d="${d}" fill="none" stroke="var(--wire)" stroke-width="${w+4}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${WC}" stroke-opacity=".35" stroke-width="${w}" stroke-linejoin="round"/>`;
+ const basin=(x1,x2,lv,dep,lab,lf)=>`<path d="M${(x1+x2)/2} ${F1(lv+dep)}V${GND}" stroke="var(--wire)" stroke-width="5"/><rect x="${x1}" y="${F1(lv)}" width="${x2-x1}" height="${dep}" fill="${WC}" opacity=".55"/><path d="M${x1} ${F1(lv-14)}V${F1(lv+dep)}H${x2}V${F1(lv-14)}" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M${x1} ${F1(lv)}H${x2}" stroke="${DOT}" stroke-width="2"/>`+(lf?T(x1+2,F1(lv-18),lab,'t1'):T(x2-2,F1(lv-18),lab,'t1','end'));
+ const filt=(x1,y1,x2,y2,r,k,f=.5)=>{const mx=x1+(x2-x1)*f,my=y1+(y2-y1)*f,a=Math.atan2(y2-y1,x2-x1)*180/Math.PI,w=52,n=Math.round(8+40*Math.min(1,r/1000));let g=`<g transform="rotate(${F1(a)} ${F1(mx)} ${F1(my)})"><rect x="${F1(mx-w/2)}" y="${F1(my-9)}" width="${w}" height="18" rx="4" fill="${SND}" stroke="${CBC[k]}" stroke-width="3"/>`;
+  for(let j=0;j<n;j++){const p=Math.sin(j*12.9898+k*7)*43758.5453,q=Math.sin(j*78.233+k*3)*12345.678;g+=`<circle cx="${F1(mx-w/2+3+(p-Math.floor(p))*(w-6))}" cy="${F1(my-6+(q-Math.floor(q))*12)}" r="1.5" fill="#7c5a2a" opacity=".8"/>`}
+  return g+`</g><text class="t2" x="${F1(mx)}" y="${F1(my-14)}" text-anchor="middle" style="fill:${CBC[k]};font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px">R${sub[k]}</text>`};
+ const tube=(x1,y1,x2,y2,w,r,k,f,q)=>{b+=pipe(`M${F1(x1-4)} ${F1(y1)}L${F1(x2+4)} ${F1(y2)}`,w);h+=filt(x1,y1,x2,y2,r,k,f);P.push([[x1-4,y1],[x2+4,y2]]);SP.push(q)};
+ b+=pipe(`M570 ${Y0+60}V${yr}H112`)+pipe(`M78 ${yr}H18V${F1(top-34)}H70V${F1(top-8)}`)+`<path d="M0 ${GND}H640" stroke="var(--ink)" stroke-width="2"/>`;
+ P.push([[570,Y0+60],[570,yr],[112,yr]],[[78,yr],[18,yr],[18,top-34],[70,top-34],[70,top-6]]);SP.push(c.I,c.I);
+ if(c.I>0){const w=2+16*Math.sqrt(c.I/Imax);b+=`<rect x="${F1(70-w/2)}" y="${F1(top-8)}" width="${F1(w)}" height="10" fill="${DOT}" opacity=".75"/>`}
+ const an=(t*30*Uq)%360;h+=`<circle cx="95" cy="${yr}" r="17" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><path transform="rotate(${F1(an)} 95 ${yr})" d="M95 ${yr-13}V${yr+13}M82 ${yr}H108M86 ${yr-9}L104 ${yr+9}M86 ${yr+9}L104 ${yr-9}" stroke="${WC}" stroke-width="3"/>`+T(120,GND+15,'Pumpe hebt das Wasser wieder hoch (Spannungsquelle)','t2');
+ {const hc=hz?'#dc2626':'#16a34a';h+=`<path d="M38 ${yr-9}L58 ${yr+9}V${yr-9}L38 ${yr+9}Z" fill="${hc}" stroke="var(--ink)" stroke-width="1.5"/><path d="M48 ${yr}V${yr-20}" stroke="var(--ink)" stroke-width="2.5"/><path d="${hz?`M48 ${yr-20}v-10`:`M40 ${yr-22}h16`}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`+T(48,GND+15,hz?'Hahn zu':'Hahn auf','t2','middle')}
+ h+=basin(500,630,Y0,60,'0 V',1)+`<text class="t2" x="565" y="${Y0+24}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">wie vor der Pumpe:</text><text class="t2" x="565" y="${Y0+41}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">kein Gefälle mehr</text>`;
+ b+=`<path d="M150 ${F1(top)}H500" stroke="var(--wire)" stroke-dasharray="4 5"/>`;
+ if(!hz&&Y0-top>6)h+=`<path d="M632 ${F1(top+3)}V${Y0-3}M627 ${F1(top+11)}L632 ${F1(top+1)}L637 ${F1(top+11)}M627 ${Y0-11}L632 ${Y0-1}L637 ${Y0-11}" stroke="var(--ink)" stroke-width="2" fill="none"/>`+T(626,F1(top-(Y0-top<30?26:8)),'Höhe U = '+pv(Uq),'t1','end');
+ if(hz)h+=T(20,40,'Die Pumpe drückt mit '+pv(Uq)+' gegen den geschlossenen Hahn.','t1');
+ if(m==2){const lm=yl(c.u[1]);h+=basin(40,160,top,48,pv(c.U))+basin(250,360,lm,62,pv(c.u[1]));tube(160,top+30,250,lm+16,8,c.R[0],0,.5,c.I);
+  b+=`<path d="M360 ${F1(lm)}H500" stroke="var(--wire)" stroke-dasharray="3 4" opacity=".7"/>`;[1,2].forEach((k,j)=>tube(360,lm+22+j*22,500,Y0+18+j*22,8,c.R[k],k,.35+.3*j,c.i[k]));
+ }else if(m==1){h+=basin(40,170,top,66,pv(c.U));[0,1,2].forEach(k=>tube(170,top+16+k*20,500,Y0+14+k*20,8,c.R[k],k,.3+.2*k,c.i[k]));
+ }else{const xs=[[40,150],[215,315],[380,470]],lv=[top,yl(c.U-c.u[0]),yl(c.U-c.u[0]-c.u[1])];
+  xs.forEach(([a,e],k)=>h+=basin(a,e,lv[k],48,pv(c.U-c.u.slice(0,k).reduce((x,y)=>x+y,0))));
+  [0,1,2].forEach(k=>{const x2=k<2?xs[k+1][0]:500,y2=(k<2?lv[k+1]:Y0)+34;tube(xs[k][1],lv[k]+34,x2,y2,8,c.R[k],k,.5,c.I);b+=`<path d="M${xs[k][1]} ${F1(lv[k])}H${x2+40}" stroke="var(--wire)" stroke-dasharray="3 4" opacity=".7"/>`});
+ }
+ /* Wassertropfen auf der Rohrmitte, Tempo ∝ Wasserstrom (aus der Animationsuhr, daher ohne eigenen Zustand) */
+ let d='';P.forEach((p,k)=>{let L=0;for(let j=1;j<p.length;j++)L+=Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);const gap=15,o=(t*(240*SP[k]/Imax))%gap;
+  for(let q=o;q<L;q+=gap){let r=q,x=p[0][0],y=p[0][1];for(let j=1;j<p.length;j++){const l=Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);if(r<=l){x=p[j-1][0]+(p[j][0]-p[j-1][0])*r/l;y=p[j-1][1]+(p[j][1]-p[j-1][1])*r/l;break}r-=l}d+=`<circle cx="${F1(x)}" cy="${F1(y)}" r="2.1" fill="${DOT}"/>`}});
+ return b+d+h};
 const circ=m=>({g:'Elektrik',name:['Reihe','Parallel','Gemischt R₁+(R₂∥R₃)','Gemischt (R₁+R₂)∥R₃','Gemischt R₁+(R₂∥R₃)+R₄','Gemischt (R₁+R₂)∥(R₃+R₄)'][m],
  desc:['Überall derselbe Strom, die Spannung teilt sich auf.','An jedem Zweig liegt dieselbe Spannung, der Strom teilt sich auf.','Erst den Parallelteil zusammenfassen, dann in Reihe addieren.','Erst die Reihenzweige addieren, dann parallel zusammenfassen.','Parallelblock R₂∥R₃ zusammenfassen, dann R₁ und R₄ in Reihe addieren.','Zwei Reihenzweige (R₁+R₂) und (R₃+R₄) bilden eine Parallelschaltung.'][m],
  leg:'Blaue Punkte zeigen den Stromfluss (schneller = mehr Strom). Je dunkler Gelb, desto größer der Leistungsanteil. Balken unten: Teile nebeneinander teilen sich Spannung oder Strom auf, übereinander liegende Streifen haben jeweils den ganzen Abschnitt.',
- p:[['U','U',1,48,.5,'V',12],['R1','R₁',1,1000,1,'Ω',100],['R2','R₂',1,1000,1,'Ω',200],['R3','R₃',1,1000,1,'Ω',300]].concat(m>=4?[['R4','R₄',1,1000,1,'Ω',400]]:[]),
- f(s){
+ p:(m<=2?[['v','Ansicht','sel',['Schaltbild','Wasser mit Gefälle'],0]]:[]).concat([['U','U',1,48,.5,'V',12],['R1','R₁',1,1000,1,'Ω',100],['R2','R₂',1,1000,1,'Ω',200],['R3','R₃',1,1000,1,'Ω',300]]).concat(m>=4?[['R4','R₄',1,1000,1,'Ω',400]]:[]).concat(m<=2?[['hz','Absperrhahn','sel',['auf','zu'],0]]:[]),
+ f(s,t){
   const R=m>=4?[s.R1,s.R2,s.R3,s.R4]:[s.R1,s.R2,s.R3],[a,b,c,e4]=R,U=s.U,F=x=>fmt(x,'Ω');let Rg,I,i,u,st;
   if(m==0){Rg=a+b+c;I=U/Rg;i=[I,I,I];u=R.map(r=>I*r);st=[['R_ges = R₁ + R₂ + R₃',F(Rg)]]}
   else if(m==1){Rg=1/(1/a+1/b+1/c);i=R.map(r=>U/r);I=i[0]+i[1]+i[2];u=[U,U,U];st=[['1/R_ges = 1/R₁ + 1/R₂ + 1/R₃',F(Rg)]]}
@@ -539,12 +568,21 @@ const circ=m=>({g:'Elektrik',name:['Reihe','Parallel','Gemischt R₁+(R₂∥R�
    h+=`<rect class="rb" ${q}/><rect class="ra" ${q} opacity="${(.12+.78*p[k]/P).toFixed(2)}"/><rect ${q} fill="none" stroke="var(--ink)" stroke-width="2"/>`;
    const l1=`R${sub[k]} ${fmt(R[k],'Ω')}`,l2=`${fmt(u[k],'V')} · ${fmt(i[k],'A')}`;
    h+=o=='h'?(y>200?T(x,y-48,l1,'t1','middle')+T(x,y-30,l2,'t2','middle'):T(x,y-26,l1,'t1','middle')+T(x,y+40,l2,'t2','middle')):(L=>T(L?x-22:x+22,y-8,l1,'t1',L?'end':'start')+T(L?x-22:x+22,y+10,fmt(u[k],'V'),'t2',L?'end':'start')+T(L?x-22:x+22,y+27,fmt(i[k],'A'),'t2',L?'end':'start'))((m==2||m==4)&&k==1)});
+  const S0=(k,v)=>({k,v});
   {const S=(k,v)=>({k,v}),[u0,u1,u2,u3]=u,[i0,i1,i2]=i;
    const LU=[[[S([0],u0),S([1],u1),S([2],u2)]],[[S([0,1,2],U)]],[[S([0],u0),S([1,2],u1)]],[[S([0],u0),S([1],u1)],[S([2],U)]],[[S([0],u0),S([1,2],u1),S([3],u3)]],[[S([0],u0),S([1],u1)],[S([2],u2),S([3],u3)]]][m],
     LI=[[[S([0,1,2],I)]],[[S([0],i0),S([1],i1),S([2],i2)]],[[S([0],I)],[S([1],i1),S([2],i2)]],[[S([0,1],i0),S([2],i2)]],[[S([0,3],I)],[S([1],i1),S([2],i2)]],[[S([0,1],i0),S([2,3],i2)]]][m];
    h+=CBAR(296,'Anteile an','U = '+fmt(U,'V'),U,LU,'an jedem die ganze Spannung')+CBAR(372,'Anteile an','I = '+fmt(I,'A'),I,LI,'überall derselbe Strom')}
+  if(m<=2&&s.v==1){const hz=s.hz==1,c=hz?{U:0,u:[0,0,0],i:[0,0,0],I:0,R}:{U,u,i,I,R};
+   const LUw=[[[S0([0],u[0]),S0([1],u[1]),S0([2],u[2])]],[[S0([0,1,2],U)]],[[S0([0],u[0]),S0([1,2],u[1])]]][m],LIw=[[[S0([0,1,2],I)]],[[S0([0],i[0]),S0([1],i[1]),S0([2],i[2])]],[[S0([0],I)],[S0([1],i[1]),S0([2],i[2])]]][m];
+   const sv=WGF(m,c,U,t||0,hz)+(hz?T(20,440,'Hahn zu: kein Wasserstrom, also kein Strom (I = 0).','t1')+T(20,462,'Alle Becken gleich hoch: an keinem Filter liegt Spannung an.','t2')+T(20,482,'Die ganze Spannung '+fmt(U,'V')+' liegt am Hahn, wie am offenen Schalter.','t2'):CBAR(410,'Anteile an','U = '+fmt(U,'V'),U,LUw,'jeder Filter hat die ganze Höhe')+CBAR(476,'Anteile an','I = '+fmt(I,'A'),I,LIw,'durch jeden Filter dasselbe Wasser'));
+   return{vb:'0 0 640 542',svg:sv,res:hz?[[F(Rg),'R_ges'],['0 A','I_ges'],['0 W','P_ges']]:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['Filter = R','Wert','Gefälle = U','Wasserstrom = I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(c.u[k],'V'),fmt(c.i[k],'A'),fmt(c.u[k]*c.i[k],'W')]),st}}
   return{vb:'0 0 640 438',svg:h,res:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['R','Wert','U','I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(u[k],'V'),fmt(i[k],'A'),fmt(p[k],'W')]),st}}});
 [0,1,2,3,4,5].forEach(m=>M.push(circ(m)));
+/* Ansicht „Wasser mit Gefälle“ für die ersten drei Schaltungen: Umschalter unter dem Bild (bei Gemischt zusätzlich zu „Art der Schaltung“), Absperrhahn nur dort */
+[0,1,2].forEach(k=>{const i=M.length-6+k,m=M[i],L0=m.leg,pv=()=>{try{return S[i].v==1}catch(e){return false}};
+ Object.assign(m,{knb:'v',vis:s=>s.v==1?['U','R1','R2','R3','hz']:['U','R1','R2','R3']});
+ Object.defineProperties(m,{anim:{get:()=>pv()?1:0},leg:{get:()=>pv()?'Wasser mit Gefälle: Die Pumpe hebt das Wasser auf die Höhe U (Spannung). Es fließt durch Sandfilter (Widerstände) zurück nach unten. Mehr Höhe gibt ein steileres Gefälle und mehr Wasser pro Sekunde (I = U / R), mehr Sand bremst stärker. Das untere Becken liegt so tief wie vor der Pumpe: 0 V, kein Gefälle mehr. Absperrhahn zu = Schalter offen.':L0}})});
 /* Hydraulik, Ansicht „Pumpe & Ventile“ (v186): Handpumpe mit Saug- und Druckventil, Hubzylinder, Ablassventil. Zustand in s: mo (a = Automatik, 1 = ein Hub, x = Ablassen), t0 (Startzeit), H0 (Hubhöhe beim Start in cm) */
 const HYK=s=>{const A1=PI*s.d1*s.d1/4,A2=PI*s.d2*s.d2/4,s2=s.s1*A1/A2,N=s2>1e-9?Math.ceil(s.h/s2-1e-9):0;return{A1,A2,s2,N,P:Math.min(1.1,Math.max(.3,12/Math.max(1,N)))}};
 const HYS=(s,t)=>{const k=HYK(s);if(s.t0==null||t<s.t0){s.mo='a';s.t0=0;s.H0=0}const H0=Math.min(s.H0,s.h),dt=t-s.t0;
@@ -12352,7 +12390,7 @@ function gemCtl(){
 }
 /* Wählbares Beispiel im selben Thema (z. B. Seil / Klimmzug): Auswahl als zwei Knöpfe im Kasten unter dem Bild, wie „Art der Schaltung“; mit knbTop:1 steht der Kasten über dem Bild (z. B. Hydraulik) */
 function knbCtl(m){const k=m.knb,q=m.p.find(x=>x[0]===k),o=S[cur],se=UI[k]&&UI[k][0];if(!q||!se)return;se.closest('.ctl').hidden=true;
- const w=$('#gsw');w.innerHTML='<h3 id="gsh">'+q[1]+'</h3><div class="gsb" role="group" aria-labelledby="gsh">'+q[3].map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==o[k]}">${x}</button>`).join('')+'</div>';w.hidden=false;
+ const w=$('#gsw'),kh='<h3 id="gsh">'+q[1]+'</h3><div class="gsb" role="group" aria-labelledby="gsh">'+q[3].map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==o[k]}">${x}</button>`).join('')+'</div>';if(isGem(cur)&&w.innerHTML)w.insertAdjacentHTML('beforeend',kh);else w.innerHTML=kh;w.hidden=false;
  w.querySelectorAll('.gsb button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==o[k])return;o[k]=i;se.value=i;if(m.knbB){const y=scrollY;build();scrollTo(0,y);return}w.querySelectorAll('.gsb button').forEach(x=>x.setAttribute('aria-pressed',x===b));const y=scrollY;pvis();render();scrollTo(0,y);
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const sv=$('#svg');if(sv&&sv.animate)sv.animate([{opacity:.35},{opacity:1}],{duration:220,easing:'ease-out'})}})}
 /* „Kurz erklärt“: animierte Erklärsequenz zum Einstieg in ein Thema (statt Video-Datei, läuft offline). Je Szene Dauer d (s), Untertitel t, Sprechtext s (Vorlesen optional, Ton standardmäßig aus), Bild f(k,t) im Format 480 × 270 mit k = Fortschritt der Szene 0 … 1 */
