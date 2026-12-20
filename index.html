@@ -14246,7 +14246,7 @@ Object.assign(EIN,{
   f:(k,t)=>{const a=Math.round((40+t*30)%360);return ESIM('Sinus & Kosinus',{a,c:10},0,'0 30 250 260',0,6,250,260)+ECARD(365,135,[['Höhe a = c · sin α','ein1'],['Breite b = c · cos α','ein1'],['c = 1: sin α, cos α','ein2'],['zwischen −1 und +1','ein2']])}},
  {d:11,t:'Trägt man beide über dem Winkel auf, entstehen zwei Wellen. Der Kosinus ist der um 90° verschobene Sinus. Das ist die Grundform jeder Schwingung und jeder Wechselspannung.',
   s:'Trägt man beide über dem Winkel auf, entstehen zwei Wellen. Der Kosinus ist der um 90 Grad verschobene Sinus. Das ist die Grundform jeder Schwingung und jeder Wechselspannung.',
-  f:k=>ESIM('Sinus & Kosinus',{a:Math.round(360*EINQ(k/.85)),c:10},0,'268 0 372 290',10,8,460,258)},
+  f:k=>ESIM('Sinus & Kosinus',{a:Math.round(360*EINQ(k/.85)),c:10},0,'35 15 600 285',0,0,480,270)},
  {d:13,t:'Alles zusammen: Höhe a = 10 m · sin 40° = 10 m · 0,643 = 6,43 m. Abstand b = 10 m · cos 40° = 10 m · 0,766 = 7,66 m. Probe: 6,43² + 7,66² = 100, passt zu c².',
   s:'Alles zusammen: Höhe a gleich 10 Meter mal Sinus 40 Grad gleich 6,43 Meter. Abstand b gleich 10 Meter mal Kosinus 40 Grad gleich 7,66 Meter. Probe: 6,43 Quadrat plus 7,66 Quadrat gleich 100, passt zu c Quadrat.',
   f:k=>EFX(k,[['a = c · sin α = 10 m · sin 40° = 10 m · 0,643','m'],['a = 6,43 m','r'],['b = c · cos α = 10 m · cos 40° = 10 m · 0,766','m'],['b = 7,66 m','r']],['Probe: a² + b² = 41,3 m² + 58,7 m² = 100 m² = c²'])},
