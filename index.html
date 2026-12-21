@@ -12407,9 +12407,15 @@ function gemCtl(){
  const w=$('#gsw');w.innerHTML='<h3>Art der Schaltung</h3>';w.appendChild(d);w.hidden=false;
 }
 /* Wählbares Beispiel im selben Thema (z. B. Seil / Klimmzug): Auswahl als zwei Knöpfe im Kasten unter dem Bild, wie „Art der Schaltung“; mit knbTop:1 steht der Kasten über dem Bild (z. B. Hydraulik) */
+/* Wasserbild gibt es nur für Gemischt R₁+(R₂∥R₃) (Markus 21.12.2026): bei den anderen gemischten Schaltungen steht derselbe Umschalter, „Wasser mit Gefälle“ springt dorthin */
+const GWN='Gemischt R₁+(R₂∥R₃)';
+function gemWat(){const w=$('#gsw');if(!w||!w.innerHTML)return;const f=curF(),g=curG(),j=M.findIndex(x=>x.name===GWN);if(j<0||j===cur)return;
+ w.insertAdjacentHTML('beforeend','<h3 id="gsh2">Ansicht</h3><div class="gsb" role="group" aria-labelledby="gsh2"><button type="button" data-i="0" aria-pressed="true">Schaltbild</button><button type="button" data-i="1" aria-pressed="false">Wasser mit Gefälle</button></div>');
+ const b=w.querySelector('#gsh2+.gsb button[data-i="1"]');b.onclick=()=>{const a=S[cur],c=S[j];Object.keys(c).forEach(x=>{if(x in a&&x!=='v')c[x]=a[x]});c.v=1;c.hz=0;const y=scrollY,nx=()=>go(j,{F:f,g});window.llQuiet?llQuiet(nx):nx();scrollTo(0,y)}}
+const gemWatNote=()=>{const w=$('#gsw');if(w&&M[cur]&&M[cur].name===GWN&&S[cur].v==1&&!w.querySelector('.gwh'))w.insertAdjacentHTML('beforeend','<p class="gwh">💧 Wasserbild nur für R₁+(R₂∥R₃)</p>');else if(w&&!(M[cur]&&M[cur].name===GWN&&S[cur].v==1)){const n=w.querySelector('.gwh');if(n)n.remove()}};
 function knbCtl(m){const k=m.knb,q=m.p.find(x=>x[0]===k),o=S[cur],se=UI[k]&&UI[k][0];if(!q||!se)return;se.closest('.ctl').hidden=true;
- const w=$('#gsw'),kh='<h3 id="gsh">'+q[1]+'</h3><div class="gsb" role="group" aria-labelledby="gsh">'+q[3].map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==o[k]}">${x}</button>`).join('')+'</div>';if(isGem(cur)&&w.innerHTML)w.insertAdjacentHTML('beforeend',kh);else w.innerHTML=kh;w.hidden=false;
- w.querySelectorAll('.gsb button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==o[k])return;o[k]=i;se.value=i;if(m.knbB){const y=scrollY;build();scrollTo(0,y);return}w.querySelectorAll('.gsb button').forEach(x=>x.setAttribute('aria-pressed',x===b));const y=scrollY;pvis();render();scrollTo(0,y);
+ const w=$('#gsw'),ap=isGem(cur)&&!!w.innerHTML,hi=ap?'gsh2':'gsh',kh='<h3 id="'+hi+'">'+q[1]+'</h3><div class="gsb" role="group" aria-labelledby="'+hi+'">'+q[3].map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==o[k]}">${x}</button>`).join('')+'</div>';if(ap)w.insertAdjacentHTML('beforeend',kh);else w.innerHTML=kh;w.hidden=false;
+ w.querySelectorAll('#'+hi+'+.gsb button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==o[k])return;o[k]=i;se.value=i;if(m.knbB){const y=scrollY;build();scrollTo(0,y);return}b.closest('.gsb').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const y=scrollY;pvis();render();gemWatNote();scrollTo(0,y);
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const sv=$('#svg');if(sv&&sv.animate)sv.animate([{opacity:.35},{opacity:1}],{duration:220,easing:'ease-out'})}})}
 /* „Kurz erklärt“: animierte Erklärsequenz zum Einstieg in ein Thema (statt Video-Datei, läuft offline). Je Szene Dauer d (s), Untertitel t, Sprechtext s (Vorlesen optional, Ton standardmäßig aus), Bild f(k,t) im Format 480 × 270 mit k = Fortschritt der Szene 0 … 1 */
 const EINL=(a,b,k)=>a+(b-a)*Math.min(1,Math.max(0,k)),EINQ=k=>{k=Math.min(1,Math.max(0,k));return k<.5?2*k*k:1-(-2*k+2)**2/2};
@@ -19882,7 +19888,7 @@ function grzShow(m){let d=$('#grz');const L=GRZ[m.name];if(!L){if(d)d.hidden=tru
  d.innerHTML=`<summary>ℹ️ Was bedeuten die Größen?</summary>${rows}`;d.open=op;subify(d)}
 function build(){
  const m=M[cur];UI={};$('#ctls').innerHTML='';$('#btns').innerHTML='';
- m.p.forEach(q=>ctl(S[cur],q));grzShow(m.vk&&m.vk(S[cur])?{name:m.vk(S[cur]),p:m.p}:m);$('#gsw').innerHTML='';$('#gsw').hidden=true;if(isGem(cur))gemCtl();if(m.knb)knbCtl(m);{const w=$('#gsw'),pn=$('#svg').closest('.panel'),t=!!(m.knb&&m.knbTop);if(t)pn.before(w);else pn.after(w);w.classList.toggle('gtop',t)}pvis();if(m.init)m.init(S[cur],UI);
+ m.p.forEach(q=>ctl(S[cur],q));grzShow(m.vk&&m.vk(S[cur])?{name:m.vk(S[cur]),p:m.p}:m);$('#gsw').innerHTML='';$('#gsw').hidden=true;if(isGem(cur))gemCtl();if(m.knb)knbCtl(m);else if(isGem(cur))gemWat();gemWatNote();{const w=$('#gsw'),pn=$('#svg').closest('.panel'),t=!!(m.knb&&m.knbTop);if(t)pn.before(w);else pn.after(w);w.classList.toggle('gtop',t)}pvis();if(m.init)m.init(S[cur],UI);
  const add=(l,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=fn;$('#btns').appendChild(b);return b};
  (m.btn||[]).forEach(([l,fn])=>add(l,()=>{fn(S[cur]);build()}).classList.add('mbtn'));if((m.btn||[]).length>1){const r=document.createElement('span');r.className='mbrk';$('#btns').appendChild(r)}
  const fb=add(FAV.includes(m.name)?'★ Favorit':'☆ Favorit',()=>{toggleFav(m.name);fb.textContent=FAV.includes(m.name)?'★ Favorit':'☆ Favorit'});
@@ -25260,7 +25266,7 @@ const ctl1=ctl;ctl=function(o,q){const r=ctl1.apply(this,arguments);const n=$('#
 /* SIM-08: Art der gemischten Schaltung als Knöpfe statt Regler */
 gemCtl=function(){const f=curF(),g=curG(),gm=gIx(f,g).filter(isGem),k=gm.indexOf(cur);if(gm.length<2||k<0)return;
  const nm=j=>M[j].name.replace('Gemischt ',''),w=$('#gsw');w.innerHTML='<h3 id="gsh">Art der Schaltung</h3><div class="gsb" role="group" aria-labelledby="gsh">'+gm.map((j,i)=>`<button type="button" data-j="${j}" aria-pressed="${i===k}">${nm(j)}</button>`).join('')+'</div>';w.hidden=false;
- $$('.gsb button',w).forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===cur)return;const a=S[cur],c=S[j];Object.keys(c).forEach(x=>{if(x in a)c[x]=a[x]});/* ohne neuen Verlaufseintrag und ohne Sprung nach oben */const y=scrollY,nx=()=>go(j,{F:f,g});window.llQuiet?llQuiet(nx):nx();scrollTo(0,y);/* Kästen nicht neu einblenden, nur das Schaltbild wechselt */try{document.getAnimations().forEach(a=>{if(a.animationName==='in')a.finish()})}catch(e){}if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const sv=$('#svg');if(sv&&sv.animate)sv.animate([{opacity:.35},{opacity:1}],{duration:220,easing:'ease-out'})}const q=$(`#gsw .gsb button[data-j="${j}"]`);if(q)q.focus({preventScroll:true})})};
+ $$('.gsb button',w).forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===cur)return;const a=S[cur],c=S[j];Object.keys(c).forEach(x=>{if(x in a)c[x]=a[x]});if('v' in c)c.v=0;/* ohne neuen Verlaufseintrag und ohne Sprung nach oben */const y=scrollY,nx=()=>go(j,{F:f,g});window.llQuiet?llQuiet(nx):nx();scrollTo(0,y);/* Kästen nicht neu einblenden, nur das Schaltbild wechselt */try{document.getAnimations().forEach(a=>{if(a.animationName==='in')a.finish()})}catch(e){}if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const sv=$('#svg');if(sv&&sv.animate)sv.animate([{opacity:.35},{opacity:1}],{duration:220,easing:'ease-out'})}const q=$(`#gsw .gsb button[data-j="${j}"]`);if(q)q.focus({preventScroll:true})})};
 /* FDB-01: „Nächste Aufgabe“ erst nach Rückmeldung und Erklärung; MOT-01: Fortschrittszeile nach richtiger Antwort */
 $('#pfb').after($('#psol'));{const d=document.createElement('div');d.id='pmot';d.className='pmot';d.hidden=true;d.setAttribute('role','status');$('#pfb').after(d)}
 const pdone=()=>{const c=PS.cur,on=!!c&&!!c.done&&$('#pck').textContent==='Nächste Aufgabe';$('#practice').classList.toggle('pdone',on);if(on){$('#pnx').hidden=false;$('#pnx').textContent='Nächste Aufgabe →'}};
@@ -26004,6 +26010,12 @@ nav.glab{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px}
 <style>/* Ansicht-/Beispiel-/Schaltungs-Umschalter klein unten rechts in der Skizzenkarte, neben „mehr ▾“ */
 #pft{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 0}
 #pft>.legm{margin-right:auto}
+#pft>.legm{white-space:nowrap;flex:0 0 auto}
+/* Zwei Auswahlen (z. B. Art der Schaltung + Ansicht Wasser): eigene Zeile unter „mehr“, damit nichts gequetscht wird oder über den Rand ragt */
+#pft.pft2,#pft.pft2.pftk{flex-wrap:wrap}html body #pft.pft2>#gsw.gsw{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 10px;margin:0}
+#pft.pft2 #gsw .pfts{flex:1 1 100%}#pft.pft2 #gsw .pfts select{flex:1;max-width:none}
+#pft.pft2 #gsw .gsb:not(.pftsel){flex:1 1 100%;display:flex}#pft.pft2 #gsw .gsb:not(.pftsel) button{flex:1}
+#pft .gwh{flex:1 1 100%;margin:0;font-size:13px;color:var(--mute);text-align:right}
 #pft.pftk{flex-wrap:nowrap}#pft.pftk>#gsw.gsw{min-width:0}#pft.pftk #gsw .gsb button{min-height:30px;padding:3px 11px;font-size:13px}
 html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-width:100%;background:none;border:0;border-radius:0;box-shadow:none}
 #pft #gsw h3{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -26024,6 +26036,7 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
   f.classList.toggle('pftk',PFTK==='alle'||(cur>=0&&PFTK.includes(M[cur].name)));
   const anchor=(lb&&lb.parentElement===L.parentElement)?lb:L;if(f.parentElement!==L.parentElement||f.previousElementSibling!==anchor)anchor.after(f);
   if(lb&&lb.parentElement!==f)f.prepend(lb);if(w.parentElement!==f)f.append(w);
+  f.classList.toggle('pft2',w.querySelectorAll('.gsb').length>1);
   const g=w.querySelector('.gsb'),bs=[...g.querySelectorAll('button')];{const o=w.querySelector('.pfts');if(o)o.remove()}g.classList.remove('pftsel');
   if(bs.length>2){/* mehr als zwei Möglichkeiten: Auswahlliste statt Knopfreihe */
    const h=w.querySelector('h3'),t=(h?h.textContent:'').replace(/^Art der /,'').trim()||'Ansicht';
@@ -26034,7 +26047,7 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
  }
  const b0=build;build=function(){const r=b0.apply(this,arguments);try{place()}catch(e){}return r};
  /* Knöpfe ohne Neuaufbau (z. B. Seil/Klimmzug) ändern nur aria-pressed: Auswahlliste nachziehen */
- document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pft .gsb button'))setTimeout(()=>{const s=$('#pft .pfts select'),bs=[...document.querySelectorAll('#pft .gsb button')];if(s)s.value=Math.max(0,bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'))},0)});
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pft .gsb button'))setTimeout(()=>{const s=$('#pft .pfts select'),bs=[...document.querySelectorAll('#pft .gsb.pftsel button')];if(!bs.length)return;if(s)s.value=Math.max(0,bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'))},0)});
  try{if(typeof cur!=='undefined'&&cur>=0)place()}catch(e){}
 })();</script>
 <!-- UI-Audit v269 (umgesetzt v270) -->
