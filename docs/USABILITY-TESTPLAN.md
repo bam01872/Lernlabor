@@ -247,7 +247,7 @@ Keine Rechtsberatung. **Allgemeine Empfehlung** = guter Brauch, wenig Risiko. **
 | Löschfristen | Videos 4 Wochen nach Auswertung löschen, anonymisierte Problemliste darf bleiben | Allgemein |
 | Minderjährige | Im Pilot keine. Falls Azubis unter 18: Einwilligung der Eltern, besser ganz vermeiden | **Prüfen** |
 | Zugangsdaten / sensible Daten | Die App hat keine Passwörter. Bei Bildschirmaufnahme vorher Benachrichtigungen aus (Nicht stören), keine anderen Apps öffnen | Allgemein |
-| Eigene Kursteilnehmende | Abhängigkeit vom Dozenten: Teilnahme freiwillig, anonym, nicht im Kurs bewerten. Verschwiegenheit gegenüber RBZ (§ 5.1 Honorarvertrag): keine Namen, Zitate oder Zahlen aus dem Kurs im Pitch ohne Zustimmung | Allgemein; RBZ-Bestätigung ist noch offen |
+| Eigene Kursteilnehmende | Abhängigkeit vom Dozenten: Teilnahme freiwillig, anonym, nicht im Kurs bewerten. Verschwiegenheit gegenüber dem Bildungsträger: keine Namen, Zitate oder Zahlen aus dem Kurs im Pitch ohne Zustimmung | Allgemein; Bestätigung des Bildungsträgers ist noch offen |
 | Alternativen zu Session-Replays | Moderierter Test mit Notizen, Bordmittel-Aufnahme einzelner Testsitzungen, Lernfortschritt senden, Umfrage | Empfehlung |
 
 ---
