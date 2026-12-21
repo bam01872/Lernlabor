@@ -13058,8 +13058,8 @@ Object.assign(EIN,{
   f:k=>EFT(20,30,'α_L in 10⁻⁶ je K','ein2')+[['Stahl',12],['Kupfer',17],['Aluminium',23]].map(([n,al],i)=>{const g=EINQ((k-i*.15)/.45),y=60+i*62;return EFT(20,y+22,n,'ein2')+BAR3(120,y,al*12*g,30,i?'var(--wire)':'var(--amber)',8)+(g>.9?EFT(134+al*12,y+22,String(al),'ein1'):'')}).join('')},
  {d:11,t:'Außerdem zählen Länge und Temperaturunterschied: Doppelte Länge oder doppeltes ΔT geben doppeltes ΔL. Flüssigkeiten dehnen sich viel stärker aus.',
   s:'Außerdem zählen Länge und Temperaturunterschied. Doppelte Länge oder doppeltes Delta T geben doppeltes Delta L. Flüssigkeiten dehnen sich viel stärker aus.',
-  f:k=>{const a=EINQ(k/.6);let h='';[[1,'L₀, ΔT',1],[2,'2 · L₀',2],[1,'2 · ΔT',2]].forEach(([L,n,f],i)=>{const y=50+i*50;h+=EFT(20,y+16,n,'ein2')+BAR3(120,y,85*L,18,'#8a96a1',6)+BAR3(120+85*L,y,22*f*a,18,'var(--red)',6)+(a>.9?EFT(150+85*L+22*f,y+16,f+' · ΔL','ein1'):'')});
-   return h+ETHM(440,40,170,20+70*a,0)+EFT(440,236,'Flüssigkeit','ein2','middle')}},
+  f:k=>{const a=EINQ(k/.6);let h='';[[1,'L₀, ΔT',1],[2,'2 · L₀',2],[1,'2 · ΔT',2]].forEach(([L,n,f],i)=>{const y=50+i*50;h+=EFT(20,y+16,n,'ein2')+BAR3(95,y,85*L,18,'#8a96a1',6)+BAR3(95+85*L,y,22*f*a,18,'var(--red)',6)+(a>.9?EFT(125+85*L+22*f,y+16,f+' · ΔL','ein1'):'')});
+   return h+ETHM(425,40,170,20+70*a,0)+EFT(425,236,'Flüssigkeit','ein2','middle')}},
  {d:13,t:'Alles zusammen: ΔL = L₀ · α_L · ΔT. Beispiel: 10 m Stahl um 50 K wärmer werden 10 m · 12 · 10⁻⁶ 1/K · 50 K = 6 mm länger.',
   s:'Alles zusammen: Delta L gleich L null mal Alpha L mal Delta T. 10 Meter Stahl, um 50 Kelvin wärmer, werden 6 Millimeter länger.',
   f:k=>EFX(k,[['ΔL = L₀ · α_L · ΔT','h'],['ΔL = 10 m · 12 · 10⁻⁶ 1/K · 50 K','m'],['ΔL = 0,006 m = 6 mm','r']],['α_L: Längenausdehnungskoeffizient in 1/K','L₀: Ausgangslänge in m','ΔT: Temperaturänderung in K'])},
