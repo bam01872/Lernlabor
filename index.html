@@ -522,7 +522,7 @@ const WDYN=(m,Us,R)=>{const [a0,a1,a2]=R,pr2=(x,y)=>x*y/(x+y),now=performance.no
  const fl=h=>m==0?[[(Us-h[0])/a0,(h[0]-h[1])/a1],[(h[0]-h[1])/a1,h[1]/a2]]:m==2?[[(Us-h[0])/a0,h[0]/a1+h[0]/a2]]:[];
  const C=m==0?[1.1/pr2(a0,a1),1.1/pr2(a1,a2)]:m==2?[1.1/pr2(a0,pr2(a1,a2))]:[];
  let w=WST[m];if(!w||w.h.length!==tg.length)w=WST[m]={h:tg.slice(),t:now};let dt=now-w.t;w.t=now;
- if(!(dt>0)||dt>2.5)w.h=dt>2.5?tg.slice():w.h;else for(let n=Math.ceil(dt/.01),k=0;k<n;k++){const f=fl(w.h);w.h=w.h.map((x,j)=>x+(f[j][0]-f[j][1])/C[j]*(dt/n))}
+ if(typeof play!=='undefined'&&!play)w.h=tg.slice();else if(!(dt>0)||dt>2.5)w.h=dt>2.5?tg.slice():w.h;else for(let n=Math.ceil(dt/.01),k=0;k<n;k++){const f=fl(w.h);w.h=w.h.map((x,j)=>x+(f[j][0]-f[j][1])/C[j]*(dt/n))}
  const h=w.h,f=fl(h),tr=f.map(([zi,ab])=>{const d=zi-ab,M_=Math.max(Math.abs(zi),Math.abs(ab),1e-12);return Math.abs(d)>.03*M_&&Math.abs(d)>Us*1e-5/Math.max(a0,1)?(d>0?1:-1):0});
  if(m==0)return{U:Us,u:[Us-h[0],h[0]-h[1],h[1]],i:[f[0][0],f[0][1],f[1][1]],I:f[0][0],R,tr,fl:f};
  if(m==2)return{U:Us,u:[Us-h[0],h[0],h[0]],i:[f[0][0],h[0]/a1,h[0]/a2],I:f[0][0],R,tr,fl:f};
