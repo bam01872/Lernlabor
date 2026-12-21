@@ -26372,6 +26372,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
 /* Knopfzeile in „Werte einstellen“ unter den Ergebnis-Kästen, mittig (Markus 18.11.2026) */.btns.simbtns{margin:-2px 0 4px;justify-content:center}
 /* „Mehr“-Menü liegt über „Nachschlagen“ */.panel:has(>#btns .more[open]){position:relative;z-index:40}
 #res,#steps{box-sizing:border-box}
+/* Bild-Box und „Werte einstellen“ enden am Desktop auf gleicher Höhe; Bild steht mittig in der Box (Markus 21.12.2026) */@media(min-width:900px){#app>div:first-child{display:flex;flex-direction:column}#app>div:first-child>.panel:has(>#svg){flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}#app>div:first-child>.panel:has(>#svg)>*{flex:0 0 auto}#app>div:first-child:has(>#steps:not(:empty))>.panel:has(>#svg){flex-grow:0}#app>div:first-child>#steps{flex:1 0 auto}}
 </style>
 <script>/* v333 RUHIG: Während eine Simulation läuft, wechseln die Werte ständig. Damit Kästen und Rechenweg nicht wachsen und schrumpfen
    (und alles darunter springt), merkt sich jeder Bereich seine größte Höhe (nach spätestens einem Durchlauf steht alles still). Neues Thema, losgelassener Regler oder andere Fensterbreite setzt zurück. */
