@@ -23100,11 +23100,11 @@ const PLX={
  `Die Summe muss zwischen ${n} · ${mn} = ${n*mn} und ${n} · ${mx} = ${n*mx} liegen ✓.`,
  `x̄ liegt zwischen ${mn} und ${mx}, nahe den häufigsten Werten ✓.`,
  `R = ${mx} − ${mn} ist positiv und nicht größer als der größte Wert ✓.`,
- `${nf(v.fa)} Fehler auf ${nf(v.ns)} Teile: Bei 100 Teilen ist die Fehlerzahl gleich dem Prozentwert ✓.`,
+ `Probe: ${nf(v.d.m)} Fehler auf ${nf(v.ns)} Teile sind ${nf(v.d.m)} · 100 / ${nf(v.ns)} = ${nf(v.fa)} Fehler auf 100 Teile. Bei 100 Teilen ist die Fehlerzahl gleich dem Prozentwert ✓.`,
  `Probe: Etwa ${nf(v.fa)} % von ${nf(v.N)} Teilen sind ${nf(v.ft)}, gerundet ${Math.round(v.ft)} Fehler ✓.`]},
 'Dosieranlage: Prozessfähigkeit':v=>[
  `T ist der Abstand von unterer bis oberer Grenze, also positiv ✓.`,
- `c_p ≥ 1,33 gilt als fähig. ${nf(v.T/(6*v.sd))} ${v.T/(6*v.sd)>=1.33?'erfüllt das':'erfüllt das nicht'} ✓.`,
+ `Ab c_p = 1,67 gilt der Prozess als qualitätsfähig, ab 1,00 als bedingt fähig. ${nf(v.T/(6*v.sd))} ${v.T/(6*v.sd)>=1.67?'ist qualitätsfähig':v.T/(6*v.sd)>=1?'ist bedingt fähig':'ist nicht fähig'} ✓.`,
  `c_pk ist nie größer als c_p, weil der Mittelwert ${nf(v.mu)} g nicht in der Toleranzmitte ${nf(v.M)} g liegt ✓.`,
  `Probe: c_pk wäre gleich c_p, wenn der Abstand 0 wäre. Je weiter weg, desto kleiner c_pk ✓.`],
 'Zwei Heizstäbe parallel: Stromaufteilung':v=>[
