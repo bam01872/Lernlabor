@@ -529,7 +529,7 @@ const WDYN=(m,Us,R)=>{const [a0,a1,a2]=R,pr2=(x,y)=>x*y/(x+y),now=performance.no
  return null};
 /* Wasserbild: zwei Nachkommastellen (Markus 22.12.2026), ganze Zahlen ohne Komma */
 const F2=(v,u)=>{if(!isFinite(v))return '–';const a=Math.abs(v);if(a<5e-7)return '0 '+u;const p=PRE.find(x=>a>=x[1]*.9995)||PRE[4],r=Math.round(v/p[1]*100)/100;return (Math.abs(r-Math.round(r))<1e-9?String(Math.round(r)):r.toFixed(2)).replace('.',',').replace('-','−')+' '+p[0]+u};
-const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=205,GND=394,yr=GND-10,yl=u=>Y0-HM*Math.min(u,48)/48,top=yl(c.U),F1=x=>x.toFixed(1),WC='#60a5fa',DOT='#1d4ed8',SND='#e9d5a1',pv=x=>F2(x,'V');
+const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=171,GND=394,yr=GND-10,yl=u=>Y0-HM*Math.min(u,48)/48,top=yl(c.U),F1=x=>x.toFixed(1),WC='#60a5fa',DOT='#1d4ed8',SND='#e9d5a1',pv=x=>F2(x,'V');
  const P=[],SP=[],Imax=Math.max(1e-9,3*Uq);let b='',h='';
  const pipe=(d,w=10)=>`<path d="${d}" fill="none" stroke="var(--wire)" stroke-width="${w+4}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${WC}" stroke-opacity=".35" stroke-width="${w}" stroke-linejoin="round"/>`;
  const basin=(x1,x2,lv,dep,lab,lf)=>`<path d="M${(x1+x2)/2} ${F1(lv+dep)}V${GND}" stroke="var(--wire)" stroke-width="5"/><rect x="${x1}" y="${F1(lv)}" width="${x2-x1}" height="${dep}" fill="${WC}" opacity=".55"/><path d="M${x1} ${F1(lv-14)}V${F1(lv+dep)}H${x2}V${F1(lv-14)}" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M${x1} ${F1(lv)}H${x2}" stroke="${DOT}" stroke-width="2"/>`+(lf?T(x1+2,F1(lv-18),lab,'t1'):T(x2-2,F1(lv-18),lab,'t1','end'));
