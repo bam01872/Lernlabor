@@ -2913,11 +2913,72 @@ fm(FP,ET,'Grundlagen: Stromkreis','Ein Stromkreis braucht eine Spannungsquelle, 
     ['Im Verbraucher: P = U · I',on?`${fmt(P,'W')}. Die Elektronen stoßen an die schwingenden Atomrümpfe und geben dabei Energie ab, als Wärme${lamp?' und Licht':''}. Je mehr Leistung, desto stärker schwingen die Atomrümpfe: Der Draht wird heiß.`:'0 W'],
     ['Was wird verbraucht?','Nicht die Elektronen: Es fließen genauso viele zurück, wie hineinfließen. Verbraucht wird elektrische Energie.']]}},
  'Blaue Punkte: freie Elektronen (e⁻), stark verlangsamt. Graue Kugeln in der Lupe: Atomrümpfe (positive Metallionen), sie schwingen stärker, je wärmer der Draht ist. Gelbe Blitze: Stöße, bei denen Energie als Wärme frei wird.',1);
+/* Ohmsches Gesetz, Ansicht „Elektronen im Leiter“: U = Antrieb (Gefälle oben), R = Gitterdichte, I = Elektronenfluss (Zeitlupe). Am Handy schmaleres Bild (400 breit), damit die Schrift lesbar bleibt */
+const OHMN=()=>typeof matchMedia=='function'&&matchMedia('(max-width:599px)').matches;
+const OHME=(s,t,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),W=nw?400:640,a=nw?70:100,b=nw?W-46:560,xr=nw?W-18:590,cm=(a+b)/2,L=b-a-20,sp=Math.min(230,420*I)*(nw?.7:1),on=s.U>0,dens=Math.log10(s.R)/3,nc=Math.round((nw?2:2)+(nw?6:10)*dens),x1=Math.round(a+(b-a)*.326),x2=Math.round(a+(b-a)*.717),yw=nw?246:258;
+ let h=`<rect x="${a}" y="80" width="${b-a}" height="70" rx="35" fill="var(--flow)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.5"/>`;
+ h+=`<rect x="${x1}" y="82" width="${x2-x1}" height="66" fill="var(--red)" opacity="${(.08+.22*dens).toFixed(2)}"/><path d="M${x1} 82V148M${x2} 82V148" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ /* Spannungsquelle, Füllstand ∝ U */
+ const bx=nw?8:22,bc=bx+23,fh=110*s.U/48;h+=`<rect x="${bx}" y="94" width="46" height="112" rx="8" class="rb"/><rect x="${bx+3}" y="${F(203-fh*.97)}" width="40" height="${F(fh*.97)}" rx="5" fill="var(--amber)" opacity=".8"/><rect x="${bc-9}" y="86" width="18" height="8" rx="2" fill="var(--ink)"/>`+T(bx+52,104,'−','t1')+T(bx+52,206,'+','t1')+T(bc,226,fmt(s.U,'V'),'t1','middle');
+ h+=`<path class="w" d="M${bc} 86V64H${a-14}V115H${a}M${b} 115H${xr}V${yw}H${bc}V206"/>`;
+ /* Strommesser im Rückleiter */
+ h+=`<circle cx="${xr}" cy="190" r="17" class="rb"/>`+T(xr,196,'A','t1','middle')+(nw?T(xr-8,yw-10,'I = '+fmt(I,'A'),'t1','end'):T(xr-24,196,'I = '+fmt(I,'A'),'t1','end'));
+ /* Gefälle der Spannung über dem Leiter */
+ if(on){const yb=68,hU=Math.max(3,40*s.U/48);h+=`<path d="M${a} ${yb}H${b}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 4"/><polyline points="${a},${F(yb-hU)} ${x1},${F(yb-hU)} ${x2},${yb} ${b},${yb}" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linejoin="round"/>`+T(a+2,F(yb-hU-7),'Antrieb U = '+fmt(s.U,'V'),nw?'t1':'t2')+(nw?T(b,yb-7,'fällt ab','t2','end'):T(x2+8,yb-7,'U fällt am Widerstand ab','t2'))}
+ /* Atomrümpfe im Widerstand */
+ const dx=(x2-x1)/nc,A=1+4*Math.min(1,s.U*I/50);for(let r=0;r<2;r++)for(let c=0;c<nc;c++){const x=x1+dx*(c+.5)+(r?dx*.25:-dx*.25),y=r?131:99,X=x+A*Math.sin(t*23+c*1.3+r),Y=y+A*Math.cos(t*19+c*2.1);h+=`<circle cx="${F(X)}" cy="${F(Y)}" r="${dx<16?6:7.5}" fill="var(--wire)" stroke="var(--ink)" stroke-width="1"/>`}
+ /* Elektronen: überall derselbe Strom, im Gitter Zickzack */
+ const lanes=[92,115,138],LL=L+20,nl=Math.round(LL/33),gp=LL/nl;for(let i=0;i<3*nl;i++){const j=i%3,ln=lanes[j],u=((Math.floor(i/3)*gp+j*gp*.37+t*sp)%LL+LL)%LL,x=a+10+u*(L/LL);let y=ln;if(x>x1&&x<x2)y+=(2+6*dens)*Math.sin(x/(6+8*(1-dens))+i);else if(!on)y+=Math.sin(t*5+i);h+=`<circle cx="${F(x)}" cy="${F(y)}" r="4.5" fill="var(--flow)"/>`}
+ const LV=yw-130,LH=xr-bc,LT=LV+LH,nr=Math.round(LT/38);for(let i=0;i<nr;i++){const u=((i*38+t*sp)%LT+LT)%LT,x=u<LV?xr:xr-(u-LV),y=u<LV?130+u:yw;h+=`<circle cx="${F(x)}" cy="${F(y)}" r="3" fill="var(--flow)" opacity=".7"/>`}
+ h+=T(cm,172,'Widerstand R = '+fmt(s.R,'Ω'),'t1','middle')+T(cm,nw?192:192,s.R>=300?'dichtes Gitter: bremst stark':s.R>=30?'mittleres Gitter':'lockeres Gitter: bremst wenig',nw?'t1':'t2','middle');
+ if(!nw)h+=AR(130,232,70,0,'var(--flow)')+T(210,237,'Elektronen e⁻','t2');else h+=AR(a,yw-14,46,0,'var(--flow)')+T(a+54,yw-9,'e⁻','t1');
+ /* Formel live */
+ const c=(x,col)=>`<tspan style="fill:${col};font-weight:700">${x}</tspan>`,y=yw+44;
+ h+=`<text x="${W/2}" y="${y}" text-anchor="middle" style="font-size:30px;fill:var(--ink)">${c('U','var(--amber)')} = ${c('R','var(--red)')} · ${c('I','var(--flow)')}</text>`;
+ h+=`<text x="${W/2}" y="${y+34}" text-anchor="middle" style="font-size:${nw?22:21}px;fill:var(--ink)">${c(fmt(s.U,'V'),'var(--amber)')} = ${c(fmt(s.R,'Ω'),'var(--red)')} · ${c(fmt(I,'A'),'var(--flow)')}</text>`;
+ const tip=on?(sp>=230*(nw?.7:1)?'Zeitlupe, Tempo ab hier begrenzt. ':'Zeitlupe. ')+'Doppelte Spannung: doppelt so viele Elektronen pro Sekunde.':'U = 0: kein Antrieb, die Elektronen bleiben stehen.';
+ if(nw){const k=tip.lastIndexOf(' ',tip.length/2+12);h+=T(W/2,y+62,tip.slice(0,k),'t2','middle')+T(W/2,y+80,tip.slice(k+1),'t2','middle')}else h+=T(W/2,y+62,tip,'t2','middle');
+ return{vb:`0 0 ${W} ${y+(nw?90:72)}`,d:h}};
+/* Ohmsches Gesetz, Ansicht „Kennlinienfeld“: Schaltung mit Spannungs- und Strommesser (Zeiger), I-U-Geraden für 50 Ω, 200 Ω und Dein R, Steigungsdreieck. Am Handy untereinander */
+const OHMK=(s,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),ym=NICE(48/Math.min(s.R,50)),x0=nw?52:360,y0=nw?208:210,w=nw?300:230,hh=nw?171:170,X=u=>x0+w*u/48,Y=i=>y0-hh*Math.min(i/ym,1);
+ /* Schaltung (Grundmaß 300 × 170), rechts neben den Messgeräten */
+ let g=`<path class="w" d="M40 30H118M202 30H280V79M280 111V160H40V104M40 86V30"/><rect x="118" y="20" width="84" height="20" rx="3" class="rb"/><rect x="118" y="20" width="84" height="20" rx="3" fill="var(--red)" opacity=".25"/>`+T(160,12,'R = '+fmt(s.R,'Ω'),'t1','middle');
+ g+=`<line x1="20" x2="60" y1="86" y2="86" stroke="var(--ink)" stroke-width="3"/><line x1="30" x2="50" y1="104" y2="104" stroke="var(--ink)" stroke-width="7"/>`+T(64,100,'U','t1');
+ g+=`<path class="w" d="M106 30V80H144M176 80H214V30"/><circle cx="106" cy="30" r="3.5" fill="var(--ink)"/><circle cx="214" cy="30" r="3.5" fill="var(--ink)"/><circle cx="160" cy="80" r="16" class="rb"/><circle cx="280" cy="95" r="16" class="rb"/>`+T(160,86,'V','t1','middle')+T(280,101,'A','t1','middle')+T(160,138,'V parallel, A in Reihe','t2','middle');
+ let lo=`<g transform="translate(${nw?128:130} ${nw?42:36}) scale(${nw?.88:.68})">${g}</g>`;
+ /* Zeigermessgeräte, klein und übereinander */
+ const dial=(cx,cy,v,mx,u,col,lab)=>{const r=36,an=Math.PI*(1-Math.min(v/mx,1.02)),tk=TICKS(mx);let q=`<path d="M${cx-r-7} ${cy+8}V${cy}A${r+7} ${r+7} 0 0 1 ${cx+r+7} ${cy}V${cy+8}Z" class="rb"/>`;
+  tk.forEach((k,j)=>{const bb=Math.PI*(1-k/mx),c=Math.cos(bb),d=Math.sin(bb);q+=`<line x1="${F(cx+c*r)}" y1="${F(cy-d*r)}" x2="${F(cx+c*(r-6))}" y2="${F(cy-d*(r-6))}" stroke="var(--ink)" stroke-width="1.5"/>`});
+  q+=`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.cos(an)*(r-3))}" y2="${F(cy-Math.sin(an)*(r-3))}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ink)"/>`+T(cx,cy+26,lab,'t1','middle')+T(cx,cy+44,u,'t2','middle');return q};
+ const dx=62,dy=nw?84:66;lo+=dial(dx,dy,s.U,48,'Spannungsmesser','var(--amber)',fmt(s.U,'V'))+dial(dx,dy+112,I,ym,'Strommesser','var(--flow)',fmt(I,'A'));
+ /* Messgeräte + Schaltplan zusammen um 20 % verkleinert (Markus 22.12.) */
+ let h=`<g transform="translate(${nw?10:4} ${nw?y0+30:8}) scale(.8)">${lo}</g>`;
+ /* Achsen */
+ h+=TICKS(48).map(u=>`<line x1="${F(X(u))}" x2="${F(X(u))}" y1="${y0}" y2="${y0+5}" stroke="var(--wire)"/>`+(u>0&&u<48?T(F(X(u)),y0+18,nf(u),'t2 tk','middle'):'')).join('')+TICKS(ym).map(i=>`<line x1="${x0}" x2="${x0+w}" y1="${F(Y(i))}" y2="${F(Y(i))}" stroke="var(--wire)" stroke-opacity=".25"/>`+T(x0-6,F(Y(i)+4),nf(i),'t2 tk','end')).join('');
+ h+=`<line x1="${x0}" x2="${x0+w}" y1="${y0}" y2="${y0}" stroke="var(--wire)"/><line x1="${x0}" x2="${x0}" y1="${y0-hh}" y2="${y0}" stroke="var(--wire)"/>`+T(x0+w,y0+34,'U in V','t2','end')+T(x0,y0-hh-10,'I in A','t2');
+ const ln=(R,st,dash)=>{const ue=Math.min(48,ym*R),xe=X(ue),ye=Y(ue/R);return{g:`<line x1="${x0}" y1="${y0}" x2="${F(xe)}" y2="${F(ye)}" stroke="${st}" stroke-width="${dash?2:3.5}" ${dash?'stroke-dasharray="7 5"':''}/>`,xe,ye,top:ue<48}};
+ const labs=[];[50,200].forEach(R=>{if(Math.abs(s.R-R)/R<.04)return;const q=ln(R,'var(--mute)',1);h+=q.g;labs.push([q,fmt(R,'Ω'),'var(--mute)'])});
+ const q=ln(s.R,'var(--flow)',0);h+=q.g;labs.push([q,fmt(s.R,'Ω'),'var(--flow)']);
+ /* Beschriftung am Geradenende, nicht übereinander */
+ labs.sort((p,r)=>p[0].ye-r[0].ye);let last=-99,lt=-99;labs.forEach(([p,tx,c])=>{let x,y,an;if(p.top){x=Math.max(p.xe,lt+46);y=p.ye-6;an='middle';lt=x}else{x=x0+w+10;y=Math.max(p.ye+5,last+15);an='start';last=y}h+=`<text class="t2" x="${F(x)}" y="${F(y)}" text-anchor="${an}" style="fill:${c};font-weight:700">${tx}</text>`});
+ /* Steigungsdreieck an Deiner Geraden (die Steigung ist überall gleich): zwischen halbem und ganzem sichtbaren Ende */
+ {const ub=Math.min(48,ym*s.R),ua=ub/2,xa=X(ua),xb=X(ub),ya=Y(ua/s.R),yb=Y(ub/s.R);if(ya-yb>14)h+=`<path d="M${F(xa)} ${F(ya)}H${F(xb)}V${F(yb)}" fill="none" stroke="var(--ok)" stroke-width="2.5"/>`+`<text class="t2" x="${F((xa+xb)/2)}" y="${F(ya+16)}" text-anchor="middle" paint-order="stroke" stroke="var(--card)" stroke-width="4" style="fill:var(--ok);font-weight:700">ΔU = ${fmt(ub-ua,'V')}</text>`+`<text class="t2" x="${F(xb-6)}" y="${F(ya-7)}" text-anchor="end" paint-order="stroke" stroke="var(--card)" stroke-width="4" style="fill:var(--ok);font-weight:700">ΔI = ${fmt((ub-ua)/s.R,'A')}</text>`}
+ if(s.U>0)h+=`<line x1="${F(X(s.U))}" x2="${F(X(s.U))}" y1="${y0}" y2="${F(Y(I))}" stroke="var(--mute)" stroke-dasharray="4 5"/><circle cx="${F(X(s.U))}" cy="${F(Y(I))}" r="6" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ /* Steigung als echter Bruch, klein oben links im Diagramm (dort liegt nie eine Gerade) */
+ const fr=(x,y,p,r)=>`<text class="t2" x="${x}" y="${y-5}" text-anchor="middle" style="fill:var(--ok);font-weight:700">${p}</text><line x1="${x-11}" x2="${x+11}" y1="${y}" y2="${y}" stroke="var(--ok)" stroke-width="1.3"/><text class="t2" x="${x}" y="${y+14}" text-anchor="middle" style="fill:var(--ok);font-weight:700">${r}</text>`,fx=x0+10,fy=y0-hh+26;
+ h+=`<text class="t2" x="${fx}" y="${fy+5}" style="fill:var(--ok);font-weight:700">Steigung</text>`+fr(fx+80,fy,'ΔI','ΔU')+`<text class="t2" x="${fx+101}" y="${fy+5}" style="fill:var(--ok)">=</text>`+fr(fx+122,fy,'1','R');
+ /* Merksatz direkt unter dem Schaltplan, auf Höhe Strommesser; senkrechter Strich statt Punkt (kein Produkt) */
+ h+=`<text x="${nw?232:222}" y="${nw?y0+196:146}" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--ink)">steil = kleiner R | flach = großer R</text>`;
+ return{vb:nw?`0 0 400 ${y0+226}`:`0 0 640 ${y0+40}`,d:h}};
 fm(FP,ET,'Ohmsches Gesetz','U = R · I: Bei konstantem Widerstand ist der Strom proportional zur Spannung. Schaltungen mit mehreren Widerständen zeigen die Reiter daneben.',
- [['U','U',0,48,.5,'V',12],['R','R',1,1000,1,'Ω',100]],
- s=>{const I=s.U/s.R;
- return{d:`<polygon points="170,60 70,230 270,230" fill="none" stroke="var(--ink)" stroke-width="3"/><line x1="100" x2="240" y1="170" y2="170" stroke="var(--ink)" stroke-width="2"/>`+T(170,155,'U','t1','middle')+T(130,210,'R','t1','middle')+T(210,210,'I','t1','middle'),
- pl:[x=>x/s.R,48,NICE(48/s.R),s.U,'U in V','I in A'],res:[[fmt(I,'A'),'Strom I'],[fmt(s.U,'V'),'Spannung U'],[fmt(s.R,'Ω'),'Widerstand R']],rows:[['P = U · I',fmt(s.U*I,'W')]],st:[['U = R · I',`${nf(s.R)} Ω · ${fmt(I,'A')} = ${fmt(s.U,'V')}`],['I = U / R',fmt(I,'A')],['R = U / I',fmt(s.R,'Ω')]]}});
+ [['v','Ansicht','sel',['Formeldreieck','Elektronen im Leiter','Kennlinienfeld'],0],['U','U',0,48,.5,'V',12],['R','R',1,750,1,'Ω',100]],
+ (s,t)=>{const I=s.U/s.R,base={res:[[fmt(I,'A'),'Strom I'],[fmt(s.U,'V'),'Spannung U'],[fmt(s.R,'Ω'),'Widerstand R']],rows:[['P = U · I',fmt(s.U*I,'W')]],st:[['U = R · I',`${nf(s.R)} Ω · ${fmt(I,'A')} = ${fmt(s.U,'V')}`],['I = U / R',fmt(I,'A')],['R = U / I',fmt(s.R,'Ω')]]};
+ if(s.v==1)return Object.assign(OHME(s,t,I),base);
+ if(s.v==2)return Object.assign(OHMK(s,I),base);
+ return Object.assign({d:`<polygon points="170,60 70,230 270,230" fill="none" stroke="var(--ink)" stroke-width="3"/><line x1="100" x2="240" y1="170" y2="170" stroke="var(--ink)" stroke-width="2"/>`+T(170,155,'U','t1','middle')+T(130,210,'R','t1','middle')+T(210,210,'I','t1','middle'),
+ pl:[x=>x/s.R,48,NICE(48/s.R),s.U,'U in V','I in A']},base)},'',1);
+{const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}};m.knb='v';
+ Object.defineProperties(m,{anim:{get:()=>vv()==1?1:0},leg:{get:()=>vv()==1?'Blaue Punkte: freie Elektronen (stark verlangsamt). Graue Kugeln: Atomrümpfe im Widerstand, je größer R, desto dichter das Gitter. Gelbe Linie oben: Die Spannung U treibt an und fällt am Widerstand ganz ab. Überall im Kreis fließt derselbe Strom I.':vv()==2?'Blaue Gerade: Dein Widerstand. Gestrichelt: Vergleichswiderstände 50 Ω und 200 Ω. Steigungsdreieck: ΔI durch ΔU = 1 durch R. Je steiler die Gerade, desto kleiner der Widerstand.':''}})}
 /* Leitungswiderstand: Ansicht Draht (R = ρ · l / A) und Zuleitung (ΔU, P_V am Verbraucher) */
 const RHO=[['Kupfer',.0178,'#c8743a'],['Aluminium',.028,'#b9c3cc'],['Silber',.016,'#e2e6ea'],['Eisen',.1,'#6f7b85'],['Konstantan',.49,'#a8905a']],RQA=[.75,1,1.5,2.5,4,6,10,16],RQN=a=>String(a).replace('.',',');
 fm(FP,ET,'Leitungswiderstand','Jede Leitung hat einen Widerstand: R = ρ · l / A. Der spezifische Widerstand ρ ist der Widerstand eines Drahts mit 1 m Länge und 1 mm² Querschnitt. Fließt Strom, geht auf der Leitung Spannung verloren (Spannungsfall ΔU = I · R_L) und sie wird warm (Verlustleistung P_V = I² · R_L). Bei einer Zuleitung zählen Hin- und Rückleiter.',
@@ -26070,6 +26131,9 @@ html body #gsw.gsw.gtop.gwt{display:flex;flex-wrap:wrap;align-items:center;gap:6
 #gsw.gwt .pfts{flex:1 1 100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 #gsw.gwt .pfts select{flex:1;min-height:40px;padding:4px 30px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
 #gsw.gwt .gwh{flex:1 1 100%;margin:0;font-size:13px;color:var(--mute);text-align:center}#gsw.gwt .gwh.gwa{color:#92400e;font-weight:600}:root[data-theme="dark"] #gsw.gwt .gwh.gwa{color:#fbbf24}
+/* 22.12.2026: „Ansicht:“ und „mehr/weniger“ nie umbrechen, lieber die Auswahlliste schmaler (Ohmsches Gesetz) */
+#pft .legm,#pft .pfts{white-space:nowrap}#pft .pfts{min-width:0;flex:0 1 auto}#pft .pfts select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}
+@media(max-width:599px){#pft .pfts{gap:6px;font-size:13px}#pft .pfts select{min-height:36px;max-width:min(190px,calc(100vw - 196px));padding:3px 26px 3px 10px;font-size:13px}}
 </style>
 <script>(function(){
  const $=s=>document.querySelector(s);
