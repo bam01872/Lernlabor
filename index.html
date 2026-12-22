@@ -2875,18 +2875,18 @@ const ALTA=(cx,cy,r,P,Pm,col,nw)=>{const F=F1,tk=TICKS(Pm),an=v=>PI*(1-Math.min(
  const b=an(P);q+=`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.cos(b)*(r-4))}" y2="${F(cy-Math.sin(b)*(r-4))}" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>`;
  q+=`<text x="${cx-r-6}" y="${cy+21}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">0</text><text x="${cx+r+6}" y="${cy+21}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">${fmt(Pm,'W')}</text>`;
  return q};
-/* Ansicht 2: gleiche Arbeit, unterschiedlich schnell. Oben Mensch (zieht mit etwa 1 m/s), unten Elektroschlepper mit der Zeit t vom Regler */
-const ALV=(s,t)=>{const nw=ALN(),W=nw?400:640,ar=rad(s.a),ca=cz(Math.cos(ar)),Wt=s.F*ca*s.s,st=ca<.02,tM=s.s/1,PM=Wt/tM,PS=Wt/s.t,Pm=NICE(Math.max(PM,PS,1)*1.05),z=nw?15:16;
+/* Ansicht 2: gleiche Arbeit, unterschiedlich schnell. Oben Mensch (zieht mit etwa 0,5 m/s, schwere Kiste: bei 200 N rund 100 W Dauerleistung), unten Elektroschlepper mit der Zeit t vom Regler */
+const ALV=(s,t)=>{const nw=ALN(),W=nw?400:640,ar=rad(s.a),ca=cz(Math.cos(ar)),Wt=s.F*ca*s.s,st=ca<.02,tM=s.s/.5,PM=Wt/tM,PS=Wt/s.t,Pm=NICE(Math.max(PM,PS,1)*1.05),z=nw?15:16;
  const tr=ALTR(Math.max(tM,s.t),t),G0=150,x0=16,L=640-x0-64-150-110;
  const lane=(y0,who,tt,P,col,nm)=>{const u=st?0:Math.min(tr.ts/tt,1),mov=play&&!st&&u>0&&u<1,sz=nw?24:19;
   let sg=`<line x1="6" x2="634" y1="${G0}" y2="${G0}" stroke="var(--ink)" stroke-width="2.5"/>`+Array.from({length:32},(_,i)=>`<line x1="${8+i*20}" y1="${G0+1}" x2="${i*20}" y2="${G0+9}" stroke="var(--mute)" stroke-width="1.2"/>`).join('')+
    `<path d="M${x0+L+64} ${G0-62}V${G0+14}" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 4"/>`+ALT(x0+L+60,G0+30,'Ziel',sz,'end','var(--ok)',700)+`<path d="M${x0} ${G0-62}V${G0+14}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 4"/>`+ALT(x0+4,G0+30,'Start',sz,'start','var(--mute)',700)+ALSC(s,u,x0,L,G0,t,mov,who,col,sz,1).g;
   const ks=nw?.6:.74,ty=y0+(nw?20:20);let h=ALT(nw?8:10,ty,nm,nw?15:17,'start',col,700);
-  h+=`<g transform="translate(${nw?2:0} ${ty-30}) scale(${ks})">${sg}</g>`;
+  h+=`<g transform="translate(${nw?2:0} ${ty-(nw?16:30)}) scale(${ks})">${sg}</g>`;
   /* Stoppuhr + Zeit */
   const ux=nw?W-24:478,uy=ty-4;h+=ALU(ux,uy+(nw?0:2),nw?14:16,Math.min(tr.ts,tt),col)+ALT(ux-(nw?20:24),uy+6,nf(Math.min(tr.ts,tt),2)+' s'+(u>=1?' ✓':''),nw?14:15,'end');
   /* Arbeitsbalken (gleich lang am Ziel) */
-  const by=ty+(G0+14)*ks-14,bx=nw?10:12,bw=nw?220:440;
+  const by=ty+(G0+14)*ks-14+(nw?14:0),bx=nw?10:12,bw=nw?220:440;
   h+=ALT(bx,by+16,'W = '+fmt(Wt*u,'J'),z,'start','var(--ink)',700)+`<rect x="${bx}" y="${by+24}" width="${bw}" height="18" rx="4" fill="none" stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="5 4"/>`+(bw*u>1?BAR3(bx,by+24,bw*u,18,'var(--amber)',6):'');
   /* Tacho */
   const tx=nw?320:566,tyy=nw?by+22:ty+80,r=nw?31:36;h+=ALTA(tx,tyy,r,u>0||(!play&&t===0)?P:0,Pm,col,nw)+(nw?ALT(tx,tyy+38,'P = '+fmt(P,'W')+' ≈ '+nf(P/735.5,3)+' PS',13,'middle',col,700):ALT(tx,tyy+40,'P = '+fmt(P,'W'),15,'middle',col,700)+ALT(tx,tyy+57,'≈ '+nf(P/735.5,3)+' PS',13,'middle','var(--mute)',500));
@@ -2895,18 +2895,19 @@ const ALV=(s,t)=>{const nw=ALN(),W=nw?400:640,ar=rad(s.a),ca=cz(Math.cos(ar)),Wt
  let h=a.h+`<line x1="8" x2="${W-8}" y1="${a.yEnd+6}" y2="${a.yEnd+6}" stroke="var(--mute)" stroke-opacity=".5"/>`+b.h;
  const r=PS/PM,y=b.yEnd+(nw?26:28),txt=st?'α = 90°: Keine Kraft in Wegrichtung, beide verrichten keine Arbeit.':Math.abs(r-1)<.005?'Gleiche Zeit: gleiche Arbeit und gleiche Leistung.':`Gleiche Arbeit W = ${fmt(Wt,'J')}. ${r>1?'Der Schlepper':'Der Mensch'} ist ${nf(Math.max(r,1/r),3)}-mal so schnell, also ${nf(Math.max(r,1/r),3)}-fache Leistung.`;
  h+=nw?(()=>{const k=txt.lastIndexOf(' ',txt.length/2+8);return ALT(W/2,y,txt.slice(0,k),13,'middle','var(--ink)',600)+ALT(W/2,y+18,txt.slice(k+1),13,'middle','var(--ink)',600)})():ALT(W/2,y,txt,15,'middle','var(--ink)',600);
- if(tr.zr)h+=ALT(W-8,y+(nw?38:22),'Zeitraffer, die Stoppuhren zeigen die echte Zeit',nw?11:12,'end','var(--mute)',500);
- return{vb:`0 0 ${W} ${y+(nw?46:30)}`,d:h}};
+ const sl=!st&&r<.995,y2=y+(sl?(nw?44:22):0);if(sl){const q='Hinweis: Der Schlepper ist hier langsamer als der Mensch.',q2='Stell t kleiner als '+nf(tM)+' s ein.';h+=nw?ALT(W/2,y2-4,q,12,'middle','var(--red)',600)+ALT(W/2,y2+12,q2,12,'middle','var(--red)',600):ALT(W/2,y2,q+' '+q2,13,'middle','var(--red)',600)}
+ if(tr.zr)h+=ALT(W-8,y2+(nw?(sl?32:38):22),'Zeitraffer, die Stoppuhren zeigen die echte Zeit',nw?11:12,'end','var(--mute)',500);
+ return{vb:`0 0 ${W} ${y2+(nw?(sl?40:46):30)}`,d:h}};
 fm(FP,AE,'Arbeit & Leistung','Mechanische Arbeit W = F · s · cos α (Kraft in Wegrichtung). Leistung P = W / t ist die Arbeit pro Zeit.',
  [['v','Ansicht','sel',['Formel & Diagramm','Kiste am Seil','Mensch gegen Motor'],0],['F','F',1,1000,1,'N',200],['s','s',.1,50,.1,'m',10],['a','α',0,90,1,'°',0],['t','t',.5,60,.5,'s',10]],
  (s,t)=>{const ar=rad(s.a),W=s.F*s.s*cz(Math.cos(ar)),P=W/s.t;
- if(s.v==1||s.v==2){const o=s.v==1?ALK(s,t):ALV(s,t),PM=W/s.s;return Object.assign(o,{res:[[fmt(W,'J'),'Arbeit W'],[fmt(P,'W'),s.v==2?'Leistung Schlepper':'Leistung P'],[nf(P/735.5)+' PS','Pferdestärken']],
-  rows:s.v==2?[['Leistung Mensch (1 m/s)',fmt(PM,'W')+' in '+nf(s.s)+' s'],['Leistung Schlepper',fmt(P,'W')+' in '+nf(s.t)+' s'],['Kraft in Wegrichtung',fmt(s.F*cz(Math.cos(ar)),'N')],['Merke','Gleiche Arbeit, wer schneller ist, hat die größere Leistung']]:[['W in kWh',nf(W/3.6e6)+' kWh'],['Kraft in Wegrichtung F · cos α',fmt(s.F*cz(Math.cos(ar)),'N')],['Kraft senkrecht F · sin α',fmt(s.F*Math.sin(ar),'N')+', verrichtet keine Arbeit']],
-  st:[['W = F · s · cos α',`${nf(s.F)} N · ${nf(s.s)} m · cos ${nf(s.a)}° = ${fmt(W,'J')}`],['P = W / t',`${fmt(W,'J')} / ${nf(s.t)} s = ${fmt(P,'W')}`]].concat(s.v==2?[['Mensch: P = W / t',`${fmt(W,'J')} / ${nf(s.s)} s = ${fmt(PM,'W')}`]]:[]).concat([['1 PS','≈ 735,5 W']])})}
+ if(s.v==1||s.v==2){const o=s.v==1?ALK(s,t):ALV(s,t),PM=W/(s.s/.5);return Object.assign(o,{res:[[fmt(W,'J'),'Arbeit W'],[fmt(P,'W'),s.v==2?'Leistung Schlepper':'Leistung P'],[nf(P/735.5)+' PS','Pferdestärken']],
+  rows:s.v==2?[['Leistung Mensch (0,5 m/s)',fmt(PM,'W')+' in '+nf(s.s/.5)+' s'],['Leistung Schlepper',fmt(P,'W')+' in '+nf(s.t)+' s'],['Kraft in Wegrichtung',fmt(s.F*cz(Math.cos(ar)),'N')],['Merke','Gleiche Arbeit, wer schneller ist, hat die größere Leistung']]:[['W in kWh',nf(W/3.6e6)+' kWh'],['Kraft in Wegrichtung F · cos α',fmt(s.F*cz(Math.cos(ar)),'N')],['Kraft senkrecht F · sin α',fmt(s.F*Math.sin(ar),'N')+', verrichtet keine Arbeit']],
+  st:[['W = F · s · cos α',`${nf(s.F)} N · ${nf(s.s)} m · cos ${nf(s.a)}° = ${fmt(W,'J')}`],['P = W / t',`${fmt(W,'J')} / ${nf(s.t)} s = ${fmt(P,'W')}`]].concat(s.v==2?[['Mensch: P = W / t',`${fmt(W,'J')} / ${nf(s.s/.5)} s = ${fmt(PM,'W')}`]]:[]).concat([['1 PS','≈ 735,5 W']])})}
  return{d:`<line x1="30" x2="300" y1="200" y2="200" stroke="var(--ink)" stroke-width="3"/><rect class="box" x="60" y="160" width="60" height="40" rx="3"/>`+AR(120,175,FLIN(s.F,1000,16,90)*Math.cos(ar),-FLIN(s.F,1000,16,90)*Math.sin(ar),'var(--flow)','F')+`<line x1="60" x2="260" y1="225" y2="225" stroke="var(--mute)"/>`+T(160,248,'s = '+nf(s.s)+' m','t2','middle'),
  pl:[u=>W/Math.max(u,.5),60,Math.max(W/2,1),s.t,'t in s','P in W'],res:[[fmt(W,'J'),'Arbeit W'],[fmt(P,'W'),'Leistung P'],[nf(P/735.5)+' PS','Pferdestärken']],rows:[['W in kWh',nf(W/3.6e6)+' kWh'],['Kraft in Wegrichtung',fmt(s.F*cz(Math.cos(ar)),'N')]],st:[['W = F · s · cos α',`${nf(s.F)} N · ${nf(s.s)} m · cos ${nf(s.a)}° = ${fmt(W,'J')}`],['P = W / t',`${fmt(W,'J')} / ${nf(s.t)} s = ${fmt(P,'W')}`],['1 PS','≈ 735,5 W']]}});
 {const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}};m.knb='v';
- Object.defineProperties(m,{anim:{get:()=>vv()==1||vv()==2?1:0},leg:{get:()=>vv()==1?'Rot: Seilkraft F unter dem Winkel α. Blau: F · cos α zieht in Wegrichtung und verrichtet die Arbeit. Grau: F · sin α steht senkrecht zum Weg und verrichtet keine Arbeit. Gelber Balken: Arbeit W, gestrichelt der Wert, wenn die ganze Kraft nach vorn zöge.':vv()==2?'Beide ziehen dieselbe Kiste mit derselben Kraft dieselbe Strecke: Die Arbeitsbalken enden gleich lang. Der Tacho zeigt die Leistung P = W / t. Der Mensch schafft etwa 1 m/s, die Zeit des Elektroschleppers stellst Du mit t ein.':''}})}
+ Object.defineProperties(m,{anim:{get:()=>vv()==1||vv()==2?1:0},leg:{get:()=>vv()==1?'Rot: Seilkraft F unter dem Winkel α. Blau: F · cos α zieht in Wegrichtung und verrichtet die Arbeit. Grau: F · sin α steht senkrecht zum Weg und verrichtet keine Arbeit. Gelber Balken: Arbeit W, gestrichelt der Wert, wenn die ganze Kraft nach vorn zöge.':vv()==2?'Beide ziehen dieselbe Kiste mit derselben Kraft dieselbe Strecke: Die Arbeitsbalken enden gleich lang. Der Tacho zeigt die Leistung P = W / t. Der Mensch schafft mit der schweren Kiste etwa 0,5 m/s, die Zeit des Elektroschleppers stellst Du mit t ein.':''}})}
 fm(FP,AE,'Energieformen & Erhaltung','Lageenergie E = m · g · h, Bewegungsenergie E = ½ · m · v², Spannenergie E = ½ · R · x² (Reiter Hooke). Ohne Reibung bleibt die Summe konstant.',
  [['m','m',.1,100,.1,'kg',2],['h0','h₀',.5,50,.5,'m',10],['p','Fall',0,100,1,'%',40]],
  s=>{const h=s.h0*(1-s.p/100),Ep=s.m*G*h,Ek=s.m*G*(s.h0-h),E=s.m*G*s.h0,v=Math.sqrt(2*G*(s.h0-h));
