@@ -2816,7 +2816,7 @@ fm(FP,AE,'Arbeit & Leistung','Mechanische Arbeit W = F · s · cos α (Kraft in 
 /* OHMN (Handy-Breite) steht beim Ohmschen Gesetz; hier eigene Kopie, falls der Ohm-Branch nicht dabei ist */
 const ENN=()=>typeof matchMedia=='function'&&matchMedia('(max-width:599px)').matches;
 /* Energieformen & Erhaltung, Ansicht „Achterbahn“ (22.12.2026): Wagen rollt über Hügel, Balken E_pot/E_kin/Wärme, Tacho. Bahn ist in Einheiten von h₀ gebaut (Form gleich für jedes h₀), die Bewegung wird einmal je Reibungsfall vorgerechnet */
-const ACHP=[[0,1],[.55,0],[.95,.6],[1.35,.06],[1.7,.38],[2.05,0],[2.5,1.08]],ACHL=2.5;
+const ACHP=[[0,1],[.55,0],[.95,.6],[1.35,.06],[1.7,.38],[2.05,0],[2.5,1.03]],ACHL=2.5;
 const ACHY=x=>{const P=ACHP;x=Math.max(0,Math.min(ACHL,x));let i=0;while(i<P.length-2&&x>P[i+1][0])i++;const[a,b]=[P[i],P[i+1]],u=(x-a[0])/(b[0]-a[0]);return{y:a[1]+(b[1]-a[1])*(1-Math.cos(Math.PI*u))/2,d:(b[1]-a[1])*Math.PI*Math.sin(Math.PI*u)/2/(b[0]-a[0])}};
 const ACHK=.06,ACHS={};
 const ACHSIM=r=>{if(ACHS[r])return ACHS[r];const g=9.81,k=r?ACHK:0,dt=.0002,K=75,tab=[];let x=0,v=.12,q=0,t=0,stop=-1,T=0;
@@ -2842,14 +2842,14 @@ const ACH=(s,t)=>{const F=v=>(+v).toFixed(1),nw=ENN(),W=nw?400:640,sim=ACHSIM(s.
  for(let i=1;i<14;i++){const u=ACHL*i/14,py=Y(ACHY(u).y);if(yb-py>8)o+=`<line x1="${F(X(u))}" x2="${F(X(u))}" y1="${F(py+2)}" y2="${yb+8}" stroke="var(--wire)" stroke-width="1.5"/>`}
  o+=`<line x1="${x0-6}" x2="${x0+bw+6}" y1="${yb+8}" y2="${yb+8}" stroke="var(--ink)" stroke-width="2"/>`;
  /* Starthöhe gestrichelt: ohne Reibung erreicht der Wagen sie wieder */
- o+=`<line x1="${x0}" x2="${x0+bw}" y1="${F(Y(1))}" y2="${F(Y(1))}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 5"/>`+T(x0+44,F(Y(1)-8),(nw?'':'Starthöhe ')+'h₀ = '+fmt(s.h0,'m'),'t2');
+ o+=`<line x1="${x0}" x2="${x0+bw}" y1="${F(Y(1))}" y2="${F(Y(1))}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 5"/>`+T(x0+30,F(Y(1)+18),(nw?'':'Starthöhe ')+'h₀ = '+fmt(s.h0,'m'),'t2');
  /* Höhenpfeil am Wagen */
  const cx=X(x),cy=Y(y),an=Math.atan(d)*180/Math.PI;
  if(h>s.h0*.04)o+=`<line x1="${F(cx)}" x2="${F(cx)}" y1="${F(cy+6)}" y2="${yb+6}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 3"/>`;
  o+=`<g transform="translate(${F(cx)} ${F(cy)}) rotate(${F(-an)})"><rect x="-17" y="-22" width="34" height="16" rx="4" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/><rect x="-11" y="-29" width="10" height="8" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/><circle cx="-10" cy="-5" r="5" fill="var(--ink)"/><circle cx="10" cy="-5" r="5" fill="var(--ink)"/></g>`;
  /* Tacho */
  /* Tacho klein, steht auf der Starthöhen-Linie, Wert rechts daneben (Markus 22.12.) */
- const vm=NICE(Math.sqrt(2*G*s.h0)*1.02),tr=nw?18:20,tcx=nw?168:232,tcy=Y(1)-11,ang=Math.PI*(1-Math.min(v/vm,1));
+ const vm=NICE(Math.sqrt(2*G*s.h0)*1.02),tr=nw?18:20,tcx=nw?136:232,tcy=Y(1)-11,ang=Math.PI*(1-Math.min(v/vm,1));
  o+=`<path d="M${tcx-tr-5} ${tcy+5}V${tcy}A${tr+5} ${tr+5} 0 0 1 ${tcx+tr+5} ${tcy}V${tcy+5}Z" class="rb"/>`+TICKS(vm).map(k=>{const b=Math.PI*(1-k/vm),c=Math.cos(b),e=Math.sin(b);return`<line x1="${F(tcx+c*tr)}" y1="${F(tcy-e*tr)}" x2="${F(tcx+c*(tr-5))}" y2="${F(tcy-e*(tr-5))}" stroke="var(--ink)" stroke-width="1.3"/>`}).join('')+`<line x1="${tcx}" y1="${tcy}" x2="${F(tcx+Math.cos(ang)*(tr-2))}" y2="${F(tcy-Math.sin(ang)*(tr-2))}" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${tcx}" cy="${tcy}" r="3" fill="var(--ink)"/>`+T(tcx+tr+12,tcy-2,'v = '+nf(v)+' m/s','t1');
  /* Energiebalken */
  const cols=[['E_pot','var(--amber)',Ep],['E_kin','var(--red)',Ek],['Wärme','#f08a24',Q]];
@@ -2860,7 +2860,7 @@ const ACH=(s,t)=>{const F=v=>(+v).toFixed(1),nw=ENN(),W=nw?400:640,sim=ACHSIM(s.
   cols.forEach(([n,c,e],i)=>{const yy=bt+6+i*(bh+10),ww=bl*e/E;o+=T(bx-8,yy+14,n,'t1','end')+`<rect x="${bx}" y="${yy}" width="${bl}" height="${bh}" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/>`+(ww>.5?`<rect x="${bx}" y="${yy}" width="${F(ww)}" height="${bh}" rx="3" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/>`:'')+T(bx+bl+8,yy+14,Math.round(100*e/E)+' %','t2')})}
  const ye=nw?yb+30+3*28+26:yb+62,tip=s.r?(Q>E*.97?'Mit Reibung: Am Ende ist alles Wärme, der Wagen steht.':'Mit Reibung: Ein Teil wird Wärme, der Wagen kommt nicht mehr so hoch.'):'Ohne Reibung: Der Wagen erreicht wieder genau die Starthöhe.';
  if(nw){const k=tip.indexOf(':')+1;o+=T(W/2,ye,tip.slice(0,k),'t2','middle')+T(W/2,ye+18,tip.slice(k+1),'t2','middle')}else o+=T(W/2,ye,tip,'t2','middle');
- return{vb:`0 0 ${W} ${ye+(nw?28:16)}`,d:o,Ep,Ek,Q,v,h,E}};
+ /* oben nur so viel Rand wie Tacho, Wagen und Knöpfe brauchen (Markus 22.12.) */const top=Math.round(Math.max(0,Y(1)-(nw?58:72)));return{vb:`0 ${top} ${W} ${ye+(nw?28:16)-top}`,d:o,Ep,Ek,Q,v,h,E}};
 /* Energieformen & Erhaltung, Ansicht „Energiefluss“ (22.12.2026): Pumpspeicher-Abfluss bis zur Lampe als Flussbild; Breite ∝ Energie, je Stufe ein Wärme-Abzweig. Rohrreibung fest 5 % */
 const ENFL=['LED','Glühlampe'],ENFLL=[.35,.05];
 const ENF=(s,t)=>{const F=v=>(+v).toFixed(1),nw=ENN(),W=nw?400:640,E0=s.m*G*s.h0,eR=.95,eT=s.eT/100,eG=s.eG/100,eL=ENFLL[s.lp];
