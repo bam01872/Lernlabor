@@ -2871,9 +2871,9 @@ const F1=v=>(+v).toFixed(1);
 /* Tacho für die Leistung: Halbkreis, Zeiger auf P */
 const ALTA=(cx,cy,r,P,Pm,col,nw)=>{const F=F1,tk=TICKS(Pm),an=v=>PI*(1-Math.min(v/Pm,1.03));let q=`<path d="M${cx-r-8} ${cy+8}V${cy}A${r+8} ${r+8} 0 0 1 ${cx+r+8} ${cy}V${cy+8}Z" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;
  q+=`<path d="M${F(cx-r)} ${cy}A${r} ${r} 0 0 1 ${F(cx+r*Math.cos(an(P)))} ${F(cy-r*Math.sin(an(P)))}" fill="none" stroke="${col}" stroke-width="5" stroke-opacity=".35"/>`;
- tk.forEach(v=>{const b=an(v),c=Math.cos(b),d=Math.sin(b);q+=`<line x1="${F(cx+c*r)}" y1="${F(cy-d*r)}" x2="${F(cx+c*(r-7))}" y2="${F(cy-d*(r-7))}" stroke="var(--ink)" stroke-width="1.5"/>`+(v>0&&v<Pm?`<text x="${F(cx+c*(r-17))}" y="${F(cy-d*(r-17)+4)}" text-anchor="middle" style="font-size:${nw?10:10.5}px;fill:var(--mute)">${nf(Pm>=5000?v/1000:v)}</text>`:'')});
+ tk.forEach(v=>{const b=an(v),c=Math.cos(b),d=Math.sin(b);q+=`<line x1="${F(cx+c*r)}" y1="${F(cy-d*r)}" x2="${F(cx+c*(r-7))}" y2="${F(cy-d*(r-7))}" stroke="var(--ink)" stroke-width="1.5"/>`});/* kleiner Tacho (Markus 22.12.: 30 % kleiner): nur Anfang und Ende der Skala beschriftet */
  const b=an(P);q+=`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.cos(b)*(r-4))}" y2="${F(cy-Math.sin(b)*(r-4))}" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>`;
- q+=`<text x="${F(cx+r*.62)}" y="${cy-3}" text-anchor="middle" style="font-size:10px;fill:var(--mute)">${Pm>=5000?'kW':'W'}</text>`;
+ q+=`<text x="${cx-r-6}" y="${cy+21}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">0</text><text x="${cx+r+6}" y="${cy+21}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">${fmt(Pm,'W')}</text>`;
  return q};
 /* Ansicht 2: gleiche Arbeit, unterschiedlich schnell. Oben Mensch (zieht mit etwa 1 m/s), unten Elektroschlepper mit der Zeit t vom Regler */
 const ALV=(s,t)=>{const nw=ALN(),W=nw?400:640,ar=rad(s.a),ca=cz(Math.cos(ar)),Wt=s.F*ca*s.s,st=ca<.02,tM=s.s/1,PM=Wt/tM,PS=Wt/s.t,Pm=NICE(Math.max(PM,PS,1)*1.05),z=nw?15:16;
@@ -2889,8 +2889,8 @@ const ALV=(s,t)=>{const nw=ALN(),W=nw?400:640,ar=rad(s.a),ca=cz(Math.cos(ar)),Wt
   const by=ty+(G0+14)*ks-14,bx=nw?10:12,bw=nw?220:440;
   h+=ALT(bx,by+16,'W = '+fmt(Wt*u,'J'),z,'start','var(--ink)',700)+`<rect x="${bx}" y="${by+24}" width="${bw}" height="18" rx="4" fill="none" stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="5 4"/>`+(bw*u>1?BAR3(bx,by+24,bw*u,18,'var(--amber)',6):'');
   /* Tacho */
-  const tx=nw?318:566,tyy=nw?by+48:ty+96,r=nw?44:52;h+=ALTA(tx,tyy,r,u>0||(!play&&t===0)?P:0,Pm,col,nw)+ALT(tx,tyy+(nw?26:28),'P = '+fmt(P,'W'),nw?14:16,'middle',col,700)+ALT(tx,tyy+(nw?43:47),'≈ '+nf(P/735.5,3)+' PS',nw?12:13,'middle','var(--mute)',500);
-  return{h,yEnd:Math.max(by+44,tyy+(nw?48:52))}};
+  const tx=nw?320:566,tyy=nw?by+22:ty+80,r=nw?31:36;h+=ALTA(tx,tyy,r,u>0||(!play&&t===0)?P:0,Pm,col,nw)+(nw?ALT(tx,tyy+38,'P = '+fmt(P,'W')+' ≈ '+nf(P/735.5,3)+' PS',13,'middle',col,700):ALT(tx,tyy+40,'P = '+fmt(P,'W'),15,'middle',col,700)+ALT(tx,tyy+57,'≈ '+nf(P/735.5,3)+' PS',13,'middle','var(--mute)',500));
+  return{h,yEnd:Math.max(by+44,tyy+(nw?44:46))}};
  const a=lane(0,'p',tM,PM,'#2563eb','👤 Mensch zu Fuß · t = '+nf(tM)+' s'),b=lane(a.yEnd+14,'s',s.t,PS,'#ea580c','🔋 Elektroschlepper · t = '+nf(s.t)+' s');
  let h=a.h+`<line x1="8" x2="${W-8}" y1="${a.yEnd+6}" y2="${a.yEnd+6}" stroke="var(--mute)" stroke-opacity=".5"/>`+b.h;
  const r=PS/PM,y=b.yEnd+(nw?26:28),txt=st?'α = 90°: Keine Kraft in Wegrichtung, beide verrichten keine Arbeit.':Math.abs(r-1)<.005?'Gleiche Zeit: gleiche Arbeit und gleiche Leistung.':`Gleiche Arbeit W = ${fmt(Wt,'J')}. ${r>1?'Der Schlepper':'Der Mensch'} ist ${nf(Math.max(r,1/r),3)}-mal so schnell, also ${nf(Math.max(r,1/r),3)}-fache Leistung.`;
