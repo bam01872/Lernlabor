@@ -542,7 +542,14 @@ const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=256,GND=394,yr=GND-10,yl=u=>Y0-HM*Math
  {const hc=hz?'#dc2626':'#16a34a';h+=`<path d="M38 ${yr-9}L58 ${yr+9}V${yr-9}L38 ${yr+9}Z" fill="${hc}" stroke="var(--ink)" stroke-width="1.5"/><path d="M48 ${yr}V${yr-20}" stroke="var(--ink)" stroke-width="2.5"/><path d="${hz?`M48 ${yr-20}v-10`:`M40 ${yr-22}h16`}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`+T(48,GND+15,hz?'Hahn zu':'Hahn auf','t2','middle')}
  h+=basin(500,630,Y0,60,'0 V',1)+`<text class="t2" x="565" y="${Y0+24}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">wie vor der Pumpe:</text><text class="t2" x="565" y="${Y0+41}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">kein Gefälle mehr</text>`;
  b+=`<path d="M150 ${F1(top)}H500" stroke="var(--wire)" stroke-dasharray="4 5"/>`;
- if(!hz&&Y0-top>6)h+=`<path d="M632 ${F1(top+3)}V${Y0-3}M627 ${F1(top+11)}L632 ${F1(top+1)}L637 ${F1(top+11)}M627 ${Y0-11}L632 ${Y0-1}L637 ${Y0-11}" stroke="var(--ink)" stroke-width="2" fill="none"/>`+T(626,F1(top-(Y0-top<30?26:8)),'Höhe U = '+pv(Uq),'t1','end');
+ if(!hz&&Y0-top>6){/* Gefälle-Leiste (Markus 22.12.2026): die Höhe U geteilt in das Gefälle über jedem Filter = Spannung an jedem Widerstand */
+  const X=614,W=16,tl=(y,s,col)=>`<text class="t2" x="${X-6}" y="${F1(y)}" text-anchor="end" style="fill:${col};font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px">${s}</text>`,
+   lab=(y1,y2,n,v,col)=>{const d=y2-y1,c=(y1+y2)/2;return d>=36?tl(c-3,n,col)+tl(c+14,v,col):d>=16?tl(c+5,v,col):''},
+   seg=(y1,y2,ks)=>ks.map((k,j)=>`<rect x="${F1(X+j*W/ks.length)}" y="${F1(y1)}" width="${F1(W/ks.length)}" height="${F1(Math.max(0,y2-y1))}" fill="${CBC[k]}"/>`).join('')+`<path d="M${X} ${F1(y2)}h${W}" stroke="var(--card)" stroke-width="1.5"/>`;
+  const L=m==0?[c.U,c.U-c.u[0],c.U-c.u[0]-c.u[1],0]:m==2?[c.U,c.U-c.u[0],0]:[c.U,0],G=m==0?[[0],[1],[2]]:m==2?[[0],[1,2]]:[[0,1,2]];
+  let g='',tx='';G.forEach((ks,j)=>{const y1=yl(L[j]),y2=yl(L[j+1]);g+=seg(y1,y2,ks);tx+=lab(y1,y2,ks.map(k=>'U'+sub[k]).join(' = '),pv(L[j]-L[j+1]),CBC[ks[0]])});
+  h+=g+`<rect x="${X}" y="${F1(top)}" width="${W}" height="${F1(Y0-top)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+tx+T(X+W,F1(top-(Y0-top<30?26:8)),'Höhe U = '+pv(Uq),'t1','end')}
+ h+=`<g><rect x="536" y="-30" width="94" height="22" rx="11" fill="#fef3c7" stroke="#d97706"/><text class="t2" x="583" y="-14" text-anchor="middle" style="fill:#92400e;font-size:13px;font-weight:700">💡 Analogie</text></g>`;
  if(hz)h+=T(20,40,'Die Pumpe drückt mit '+pv(Uq)+' gegen den geschlossenen Hahn.','t1');
  const TR=c.tr||[],ar=k=>TR[k]>0?' ↑':TR[k]<0?' ↓':'';
  if(!hz&&!TR.some(x=>x))h+=T(20,-14,m==1?'Tipp: Mehr Sand bremst nur das eigene Rohr, jeder Filter hat die ganze Höhe.':'Tipp: Gib mehr Sand in einen Filter und beobachte das Becken davor.','t2');
@@ -597,8 +604,8 @@ const circ=m=>({g:'Elektrik',name:['Reihe','Parallel','Gemischt R₁+(R₂∥R�
 [0,1,2,3,4,5].forEach(m=>M.push(circ(m)));
 /* Ansicht „Wasser mit Gefälle“ für die ersten drei Schaltungen: Umschalter unter dem Bild (bei Gemischt zusätzlich zu „Art der Schaltung“), Absperrhahn nur dort */
 [0,1,2].forEach(k=>{const i=M.length-6+k,m=M[i],L0=m.leg,pv=()=>{try{return S[i].v==1}catch(e){return false}};
- Object.assign(m,{knb:'v',vis:s=>s.v==1?['U','R1','R2','R3','hz']:['U','R1','R2','R3']});
- Object.defineProperties(m,{anim:{get:()=>pv()?1:0},leg:{get:()=>pv()?'Wasser mit Gefälle: Die Pumpe hebt das Wasser auf die Höhe U (Spannung). Es fließt durch Sandfilter (Widerstände) zurück nach unten. Mehr Höhe gibt ein steileres Gefälle und mehr Wasser pro Sekunde (I = U / R), mehr Sand bremst stärker. Mehr Sand in einem Filter: Davor staut sich das Wasser, das Becken vor dem Filter steigt, bis wieder so viel abläuft wie zuläuft (wie ein Waschbecken mit halb verstopftem Abfluss). Darum bekommt der größere Widerstand den größeren Teil der Spannung. Das untere Becken liegt so tief wie vor der Pumpe: 0 V, kein Gefälle mehr. Absperrhahn zu = Schalter offen.':L0}})});
+ Object.assign(m,{wat:1,knb:'v',vis:s=>s.v==1?['U','R1','R2','R3','hz']:['U','R1','R2','R3']});
+ Object.defineProperties(m,{anim:{get:()=>pv()?1:0},leg:{get:()=>pv()?'Bildhafter Vergleich (Analogie), nur zur Anschauung. Die Pumpe hebt das Wasser auf die Höhe U (Spannung), es fließt durch Sandfilter (Widerstände) zurück nach unten. Wichtig: Die Spannung an einem Widerstand ist das Gefälle über seinem Filter, also der Höhenunterschied zwischen dem Becken davor und dem dahinter (farbige Leiste rechts), nicht die Höhe eines Beckens. Mehr Sand braucht mehr Gefälle, damit Wasser durchkommt: Es staut sich vor dem Filter, bis wieder so viel abläuft wie zuläuft (wie ein Waschbecken mit halb verstopftem Abfluss). Darum bekommt der größere Widerstand den größeren Teil der Spannung, alle Teile zusammen ergeben immer U. Mehr Höhe gibt mehr Wasser pro Sekunde (I = U / R). Das untere Becken liegt so tief wie vor der Pumpe: 0 V. Absperrhahn zu = Schalter offen. Grenzen des Vergleichs: Elektronen fließen nicht wegen der Schwerkraft, und im echten Stromkreis stellt sich alles in Sekundenbruchteilen ein, das Aufstauen ist hier stark verlangsamt.':L0}})});
 /* Hydraulik, Ansicht „Pumpe & Ventile“ (v186): Handpumpe mit Saug- und Druckventil, Hubzylinder, Ablassventil. Zustand in s: mo (a = Automatik, 1 = ein Hub, x = Ablassen), t0 (Startzeit), H0 (Hubhöhe beim Start in cm) */
 const HYK=s=>{const A1=PI*s.d1*s.d1/4,A2=PI*s.d2*s.d2/4,s2=s.s1*A1/A2,N=s2>1e-9?Math.ceil(s.h/s2-1e-9):0;return{A1,A2,s2,N,P:Math.min(1.1,Math.max(.3,12/Math.max(1,N)))}};
 const HYS=(s,t)=>{const k=HYK(s);if(s.t0==null||t<s.t0){s.mo='a';s.t0=0;s.H0=0}const H0=Math.min(s.H0,s.h),dt=t-s.t0;
@@ -12427,7 +12434,8 @@ const GWN='Gemischt R₁+(R₂∥R₃)';
 function gemWat(){const w=$('#gsw');if(!w||!w.innerHTML)return;const f=curF(),g=curG(),j=M.findIndex(x=>x.name===GWN);if(j<0||j===cur)return;
  w.insertAdjacentHTML('beforeend','<h3 id="gsh2">Ansicht</h3><div class="gsb" role="group" aria-labelledby="gsh2"><button type="button" data-i="0" aria-pressed="true">Schaltbild</button><button type="button" data-i="1" aria-pressed="false">Wasser mit Gefälle</button></div>');
  const b=w.querySelector('#gsh2+.gsb button[data-i="1"]');b.onclick=()=>{const a=S[cur],c=S[j];Object.keys(c).forEach(x=>{if(x in a&&x!=='v')c[x]=a[x]});c.v=1;c.hz=0;const y=scrollY,nx=()=>go(j,{F:f,g});window.llQuiet?llQuiet(nx):nx();scrollTo(0,y)}}
-const gemWatNote=()=>{const w=$('#gsw');if(w&&M[cur]&&M[cur].name===GWN&&S[cur].v==1&&!w.querySelector('.gwh'))w.insertAdjacentHTML('beforeend','<p class="gwh">💧 Wasserbild nur für R₁+(R₂∥R₃)</p>');else if(w&&!(M[cur]&&M[cur].name===GWN&&S[cur].v==1)){const n=w.querySelector('.gwh');if(n)n.remove()}};
+const gemWatNote=()=>{const w=$('#gsw');if(!w)return;w.querySelectorAll('.gwh').forEach(n=>n.remove());const m=M[cur];if(!m||!m.wat||S[cur].v!=1)return;
+ w.insertAdjacentHTML('beforeend','<p class="gwh gwa">💡 Bildhafter Vergleich, nur zur Anschauung</p>'+(m.name===GWN?'<p class="gwh">💧 Wasserbild nur für R₁+(R₂∥R₃)</p>':''))};
 function knbCtl(m){const k=m.knb,q=m.p.find(x=>x[0]===k),o=S[cur],se=UI[k]&&UI[k][0];if(!q||!se)return;se.closest('.ctl').hidden=true;
  const w=$('#gsw'),ap=isGem(cur)&&!!w.innerHTML,hi=ap?'gsh2':'gsh',kh='<h3 id="'+hi+'">'+q[1]+'</h3><div class="gsb" role="group" aria-labelledby="'+hi+'">'+q[3].map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==o[k]}">${x}</button>`).join('')+'</div>';if(ap)w.insertAdjacentHTML('beforeend',kh);else w.innerHTML=kh;w.hidden=false;
  w.querySelectorAll('#'+hi+'+.gsb button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==o[k])return;o[k]=i;se.value=i;if(m.knbB){const y=scrollY;build();scrollTo(0,y);return}b.closest('.gsb').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const y=scrollY;pvis();render();gemWatNote();scrollTo(0,y);
@@ -26030,7 +26038,7 @@ nav.glab{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px}
 #pft.pft2,#pft.pft2.pftk{flex-wrap:wrap}html body #pft.pft2>#gsw.gsw{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 10px;margin:0}
 #pft.pft2 #gsw .pfts{flex:1 1 100%}#pft.pft2 #gsw .pfts select{flex:1;max-width:none}
 #pft.pft2 #gsw .gsb:not(.pftsel){flex:1 1 100%;display:flex}#pft.pft2 #gsw .gsb:not(.pftsel) button{flex:1}
-#pft .gwh{flex:1 1 100%;margin:0;font-size:13px;color:var(--mute);text-align:right}
+#pft .gwh{flex:1 1 100%;margin:0;font-size:13px;color:var(--mute);text-align:right}#pft .gwh.gwa{color:#92400e;font-weight:600}:root[data-theme="dark"] #pft .gwh.gwa{color:#fbbf24}
 #pft.pftk{flex-wrap:nowrap}#pft.pftk>#gsw.gsw{min-width:0}#pft.pftk #gsw .gsb button{min-height:30px;padding:3px 11px;font-size:13px}
 html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-width:100%;background:none;border:0;border-radius:0;box-shadow:none}
 #pft #gsw h3{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -26051,7 +26059,7 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
   f.classList.toggle('pftk',PFTK==='alle'||(cur>=0&&PFTK.includes(M[cur].name)));
   const anchor=(lb&&lb.parentElement===L.parentElement)?lb:L;if(f.parentElement!==L.parentElement||f.previousElementSibling!==anchor)anchor.after(f);
   if(lb&&lb.parentElement!==f)f.prepend(lb);if(w.parentElement!==f)f.append(w);
-  f.classList.toggle('pft2',w.querySelectorAll('.gsb').length>1);
+  f.classList.toggle('pft2',w.querySelectorAll('.gsb').length>1||!!(cur>=0&&M[cur].wat));
   const g=w.querySelector('.gsb'),bs=[...g.querySelectorAll('button')];{const o=w.querySelector('.pfts');if(o)o.remove()}g.classList.remove('pftsel');
   if(bs.length>2){/* mehr als zwei Möglichkeiten: Auswahlliste statt Knopfreihe */
    const h=w.querySelector('h3'),t=(h?h.textContent:'').replace(/^Art der /,'').trim()||'Ansicht';
