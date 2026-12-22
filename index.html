@@ -12749,6 +12749,18 @@ const ELAD=(deg,L,lc,la,lb,a=1,xw=330)=>{const c=Math.cos(deg*PI/180),s=Math.sin
  `<path d="M${F(x0+40)} ${fy}A40 40 0 0 0 ${F(x0+40*c)} ${F(fy-40*s)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+EFT(x0+46,fy-10,deg+'°','ein2')+
  `<g transform="rotate(${-deg} ${F(mx)} ${F(my)})">${EFT(F(mx),F(my),lc,'ein1','middle')}</g>`+
  `<g opacity="${a.toFixed(2)}">`+AR(xw+52,fy,0,-(fy-y1),'var(--red)')+EFT(xw+62,(fy+y1)/2+8,la,'ein1')+AR(x0,fy+28,xw-x0,0,'var(--flow)')+EFT(x0-8,fy+34,lb,'ein1','end')+'</g>'};
+/* Elektromotor-Skizze fürs Erklärvideo Wirkungsgrad (Markus 22.12.2026): Gehäuse mit Kühlrippen, Kabel rein, Welle mit drehendem Rad, Wärme steigt auf. e = Strom fließt (0–1), r = dreht + Wärme (0–1) */
+const EWMO=(t,e,r)=>{const cx=400,cy=140,ang=r>0?(t*200)%360:0,ws=[0,1,2].map(i=>{const x=212+i*34,ph=((t*.9+i*.33)%1);return`<path d="M${x} 74q9 -9 0 -18q-9 -9 0 -18" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linecap="round" opacity="${(r*(.35+.65*(1-ph))).toFixed(2)}" transform="translate(0 ${(-ph*12).toFixed(1)})"/>`}).join('');
+ let h=`<path d="M8 140H170" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M8 140H170" stroke="#3a3f45" stroke-width="5"/>`;
+ if(e>0)h+=`<path d="M8 140H${(8+162*e).toFixed(1)}" stroke="var(--flow)" stroke-width="18" stroke-linecap="round" opacity=".45"/><path d="M8 140H${(8+162*e).toFixed(1)}" stroke="var(--flow)" stroke-width="4" stroke-dasharray="10 12" stroke-dashoffset="${(-t*60%22).toFixed(1)}"/>`;
+ h+=`<path d="M186 186l-8 16h134l-8-16z" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.5"/><rect x="164" y="202" width="164" height="8" rx="2" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.5"/>`+
+ `<rect x="320" y="132" width="${cx-320}" height="16" fill="#9aa4ad"/><rect x="320" y="132" width="${cx-320}" height="16" fill="url(#g-rodh)" stroke="var(--ink)" stroke-width="1.5"/>`+
+ `<rect x="170" y="95" width="150" height="90" fill="var(--wire)"/><rect x="170" y="95" width="150" height="90" fill="url(#g-rodh)"/>`+[0,1,2,3,4,5,6,7,8].map(i=>`<line x1="${184+i*15}" x2="${184+i*15}" y1="97" y2="183" stroke="var(--ink)" stroke-width="1.2" opacity=".35"/>`).join('')+
+ `<rect x="170" y="95" width="150" height="90" fill="none" stroke="var(--ink)" stroke-width="1.8"/><ellipse cx="170" cy="140" rx="10" ry="45" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.8"/><path d="M320 95q12 0 12 45t-12 45" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.8"/>`+
+ (r>0?`<rect x="170" y="95" width="150" height="90" fill="var(--red)" opacity="${(.18*r).toFixed(2)}"/>`:'')+BAR3(226,78,38,17,'var(--wire)',6)+EFT(245,150,'Motor','ein1','middle')+ws+
+ `<g transform="rotate(${ang.toFixed(1)} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="40" fill="var(--card)" stroke="var(--ink)" stroke-width="7"/><circle cx="${cx}" cy="${cy}" r="40" fill="none" stroke="#9aa4ad" stroke-width="4"/>`+[0,120,240].map(a=>`<line x1="${cx}" y1="${cy}" x2="${(cx+36*Math.cos(a*Math.PI/180)).toFixed(1)}" y2="${(cy+36*Math.sin(a*PI/180)).toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`).join('')+`<circle cx="${cx+40}" cy="${cy}" r="6" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.5"/></g><circle cx="${cx}" cy="${cy}" r="9" fill="#9aa4ad" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(r>0)h+=`<path d="M${cx-30} ${cy-58}A62 62 0 0 1 ${cx+50} ${cy-40}" fill="none" stroke="var(--amber)" stroke-width="7" stroke-linecap="round" opacity="${r.toFixed(2)}"/><path d="M${cx+60} ${cy-48}l-4 22l-18 -12z" fill="var(--amber)" opacity="${r.toFixed(2)}"/>`;
+ return h};
 const EIN={
 'Wärmekapazität':[
  {d:12,t:'Gleiche Herdplatte, gleiche Zeit, je 1 kg: Das Eisen wird viel schneller heiß als das Wasser.',
@@ -12912,12 +12924,11 @@ Object.assign(EIN,{
 'Wirkungsgrad':[
  {d:11,t:'Kein Gerät wandelt Energie vollständig in Nutzen um. Ein Elektromotor nimmt zum Beispiel 1000 W auf.',
   s:'Kein Gerät wandelt Energie vollständig in Nutzen um. Ein Elektromotor nimmt zum Beispiel 1000 Watt auf.',
-  f:k=>{const a=EINQ(k/.6);return `<rect x="20" y="90" width="${(170*a).toFixed(1)}" height="100" fill="var(--flow)" opacity=".5"/>`+BAR3(190,80,90,120,'var(--wire)',12)+EFT(240,148,'Motor','ein1','middle')+EFT(100,80,'zugeführt','ein2','middle')+(a>.5?EFT(100,146,'1000 W','ein1','middle'):'')}},
+  f:(k,t)=>{const a=EINQ(k/.6);return EWMO(t,a,0)+EFT(80,104,'zugeführt','ein2','middle')+(a>.5?EFT(80,182,'1000 W','ein1','middle'):'')}},
  {d:11,t:'Davon kommen 900 W als Bewegung heraus. Die restlichen 100 W werden zu Wärme und sind Verlust.',
   s:'Davon kommen 900 Watt als Bewegung heraus. Die restlichen 100 Watt werden zu Wärme und sind Verlust.',
-  f:k=>{const a=EINQ(k/.6);return `<rect x="20" y="90" width="170" height="100" fill="var(--flow)" opacity=".5"/>`+EFT(100,146,'1000 W','ein1','middle')+
-   `<rect x="292" y="90" width="${(170*a).toFixed(1)}" height="90" fill="var(--amber)" opacity=".85"/><path d="M292 180h${(20*a).toFixed(1)}q30 0 30 30v${(40*a).toFixed(1)}h-10v${(-40*a).toFixed(1)}q0 -20 -20 -20h${(-20*a).toFixed(1)}z" fill="var(--red)" opacity=".7"/>`+BAR3(190,80,90,120,'var(--wire)',12)+EFT(240,148,'Motor','ein1','middle')+
-   (a>.6?EFT(380,142,'Nutzen 900 W','ein1','middle')+EFT(316,256,'Verlust 100 W','ein2'):'')}},
+  f:(k,t)=>{const a=EINQ(k/.6);return EWMO(t,1,a)+EFT(80,182,'1000 W','ein1','middle')+
+   (a>.6?EFT(400,250,'Nutzen 900 W','ein1','middle')+EFT(196,46,'Verlust 100 W','ein2','end')+EFT(196,68,'als Wärme','ein2','end'):'')}},
  {d:11,t:'Der Wirkungsgrad η sagt, welcher Anteil genutzt wird: Nutzen geteilt durch Aufwand.',
   s:'Der Wirkungsgrad Eta sagt, welcher Anteil genutzt wird: Nutzen geteilt durch Aufwand.',
   f:k=>{const a=EINQ(k/.6);return BAR3(40,70,300*.9*a,40,'var(--amber)',10)+EFT(40,50,'Nutzen 900 W','ein2')+`<line x1="40" x2="${(350).toFixed(0)}" y1="130" y2="130" stroke="var(--ink)" stroke-width="3"/>`+BAR3(40,150,300*a,40,'var(--flow)',10,{op:.5})+EFT(40,215,'Aufwand 1000 W','ein2')+
