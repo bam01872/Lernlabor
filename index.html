@@ -552,10 +552,10 @@ const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=171,GND=394,yr=GND-10,yl=u=>Y0-HM*Math
   let g='',tx='';G.forEach((ks,j)=>{const y1=yl(L[j]),y2=yl(L[j+1]);g+=seg(y1,y2,ks);tx+=lab(y1,y2,ks.map(k=>'U'+sub[k]).join(' = '),pv(L[j]-L[j+1]),CBC[ks[0]])});
   h+=g+`<rect x="${X}" y="${F1(top)}" width="${W}" height="${F1(Y0-top)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+tx+T(X+W,F1(top-(Y0-top<30?26:8)),'Höhe U = '+pv(Uq),'t1','end')}
 
- if(hz)h+=T(20,40,'Die Pumpe drückt mit '+pv(Uq)+' gegen den geschlossenen Hahn.','t1');
+ if(hz)h+=T(20,108,'Die Pumpe drückt mit '+pv(Uq)+' gegen den geschlossenen Hahn.','t1');
  const TR=c.tr||[],ar=k=>TR[k]>0?' ↑':TR[k]<0?' ↓':'';
  
- if(c.fl){let y=hz?64:22;c.fl.forEach(([zi,ab],k)=>{if(!TR[k])return;const nm=m==2?'Mittelbecken':'Becken '+(k+2),fa=x=>F2(Math.max(0,x),'A');h+=T(20,y,`${nm}: Zulauf ${fa(zi)} ${TR[k]>0?'>':'<'} Ablauf ${fa(ab)} → ${TR[k]>0?'Rückstau, es steigt':'es sinkt'}`,'t2');y+=18})}
+
  if(m==2){const lm=yl(c.u[1]);h+=basin(40,160,top,48,pv(c.U))+basin(250,360,lm,62,pv(c.u[1])+ar(0));tube(160,top+30,250,lm+16,8,c.R[0],0,.5,c.I);
   b+=`<path d="M360 ${F1(lm)}H500" stroke="var(--wire)" stroke-dasharray="3 4" opacity=".7"/>`;[1,2].forEach((k,j)=>tube(360,lm+22+j*22,500,Y0+18+j*22,8,c.R[k],k,.35+.3*j,c.i[k]));
  }else if(m==1){h+=basin(40,170,top,66,pv(c.U));[0,1,2].forEach(k=>tube(170,top+16+k*20,500,Y0+14+k*20,8,c.R[k],k,.3+.2*k,c.i[k]));
@@ -598,10 +598,10 @@ const circ=m=>({g:'Elektrik',name:['Reihe','Parallel','Gemischt R₁+(R₂∥R�
    const LU=[[[S([0],u0),S([1],u1),S([2],u2)]],[[S([0,1,2],U)]],[[S([0],u0),S([1,2],u1)]],[[S([0],u0),S([1],u1)],[S([2],U)]],[[S([0],u0),S([1,2],u1),S([3],u3)]],[[S([0],u0),S([1],u1)],[S([2],u2),S([3],u3)]]][m],
     LI=[[[S([0,1,2],I)]],[[S([0],i0),S([1],i1),S([2],i2)]],[[S([0],I)],[S([1],i1),S([2],i2)]],[[S([0,1],i0),S([2],i2)]],[[S([0,3],I)],[S([1],i1),S([2],i2)]],[[S([0,1],i0),S([2,3],i2)]]][m];
    h+=CBAR(296,'Anteile an','U = '+fmt(U,'V'),U,LU,'an jedem die ganze Spannung')+CBAR(372,'Anteile an','I = '+fmt(I,'A'),I,LI,'überall derselbe Strom')}
-  if(m<=2&&s.v==1){const hz=s.hz==1,c=WDYN(m,hz?0:U,R)||(hz?{U:0,u:[0,0,0],i:[0,0,0],I:0,R}:{U,u,i,I,R});
+  if(m<=2&&s.v==1){const hz=s.hz==1,c=(s.snap?null:WDYN(m,hz?0:U,R))||(hz?{U:0,u:[0,0,0],i:[0,0,0],I:0,R}:{U,u,i,I,R});
    const LUw=[[[S0([0],u[0]),S0([1],u[1]),S0([2],u[2])]],[[S0([0,1,2],U)]],[[S0([0],u[0]),S0([1,2],u[1])]]][m],LIw=[[[S0([0,1,2],I)]],[[S0([0],i[0]),S0([1],i[1]),S0([2],i[2])]],[[S0([0],I)],[S0([1],i[1]),S0([2],i[2])]]][m];
    const sv=WGF(m,c,U,t||0,hz)+(hz?T(20,440,'Hahn zu: kein Wasserstrom, also kein Strom (I = 0).','t1')+T(20,462,'Alle Becken gleich hoch: an keinem Filter liegt Spannung an.','t2')+T(20,482,'Die ganze Spannung '+fmt(U,'V')+' liegt am Hahn, wie am offenen Schalter.','t2'):CBAR(410,'Anteile an','U = '+F2(U,'V'),U,LUw,'jeder Filter hat die ganze Höhe')+CBAR(476,'Anteile an','I = '+F2(I,'A'),I,LIw,'durch jeden Filter dasselbe Wasser'));
-   return{vb:'0 0 640 542',svg:sv,res:hz?[[F(Rg),'R_ges'],['0 A','I_ges'],['0 W','P_ges']]:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['Filter = R','Wert','Gefälle = U','Wasserstrom = I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(c.u[k],'V'),fmt(c.i[k],'A'),fmt(c.u[k]*c.i[k],'W')]),st}}
+   return{vb:'0 82 640 460',svg:sv,res:hz?[[F(Rg),'R_ges'],['0 A','I_ges'],['0 W','P_ges']]:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['Filter = R','Wert','Gefälle = U','Wasserstrom = I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(c.u[k],'V'),fmt(c.i[k],'A'),fmt(c.u[k]*c.i[k],'W')]),st}}
   return{vb:'0 0 640 438',svg:h,res:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['R','Wert','U','I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(u[k],'V'),fmt(i[k],'A'),fmt(p[k],'W')]),st}}});
 [0,1,2,3,4,5].forEach(m=>M.push(circ(m)));
 /* Ansicht „Wasser mit Gefälle“ für die ersten drei Schaltungen: Umschalter unter dem Bild (bei Gemischt zusätzlich zu „Art der Schaltung“), Absperrhahn nur dort */
@@ -13173,6 +13173,9 @@ Object.assign(EIN,{
  {d:13,t:'Alles zusammen: R_ges = 10 Ω + 20 Ω = 30 Ω. Strom I = 12 V / 30 Ω = 0,4 A. An R₁: U₁ = 0,4 A · 10 Ω = 4 V.',
   s:'Alles zusammen: R gesamt gleich 10 Ohm plus 20 Ohm gleich 30 Ohm. Strom I gleich 12 Volt durch 30 Ohm gleich 0,4 Ampere. An R eins: U eins gleich 0,4 Ampere mal 10 Ohm gleich 4 Volt.',
   f:k=>EFX(k,[[ESB('R','ges')+' = R₁ + R₂ = 10 Ω + 20 Ω = 30 Ω','m'],['I = U / '+ESB('R','ges')+' = 12 V / 30 Ω = 0,4 A','m'],['U₁ = I · R₁ = 0,4 A · 10 Ω = 4 V','m'],['U₂ = 0,4 A · 20 Ω = 8 V','r']],['Probe: 4 V + 8 V = 12 V'])},
+ {d:13,t:'Zum Vergleich als Bild: Die Pumpe hebt das Wasser auf die Höhe U. Es fließt nacheinander durch alle Sandfilter. Der Filter mit dem meisten Sand braucht das größte Gefälle, so wie der größte Widerstand die größte Spannung bekommt.',
+  s:'Zum Vergleich als Bild: Die Pumpe hebt das Wasser auf die Höhe U. Es fließt nacheinander durch alle Sandfilter. Der Filter mit dem meisten Sand braucht das größte Gefälle, so wie der größte Widerstand die größte Spannung bekommt.',
+  f:(k,t)=>ESIM('Reihe',{v:1,snap:1,U:24,R1:100,R2:500,R3:100},t,'0 80 640 340',0,24,480,246)+ETAG(240,16,'💡 Bildhafter Vergleich: Wasser mit Gefälle','middle','ein2')},
  {d:9,t:'Merke: In Reihe ist der Strom überall gleich, die Spannungen addieren sich, die Widerstände addieren sich.',
   s:'Merke: In Reihe ist der Strom überall gleich, die Spannungen addieren sich, die Widerstände addieren sich.',
   f:(k,t)=>EMRK(k,t,`<g transform="translate(-20 20) scale(.72)">${ESER(t,1)}</g>`,ESB('R','ges')+' = R₁ + R₂','I gleich, U teilt sich auf')}
@@ -13326,6 +13329,9 @@ Object.assign(EIN,{
  {d:13,t:'Alles zusammen: I₁ = 12 V / 20 Ω = 0,6 A, I₂ = 12 V / 30 Ω = 0,4 A, I = 1 A. R_ges = 12 V / 1 A = 12 Ω.',
   s:'Alles zusammen: I eins gleich 12 Volt durch 20 Ohm gleich 0,6 Ampere, I zwei gleich 0,4 Ampere, I gleich 1 Ampere. R gesamt gleich 12 Volt durch 1 Ampere gleich 12 Ohm.',
   f:k=>EFX(k,[['I₁ = U / R₁ = 12 V / 20 Ω = 0,6 A','m'],['I₂ = U / R₂ = 12 V / 30 Ω = 0,4 A','m'],['I = I₁ + I₂ = 1 A','m'],[ESB('R','ges')+' = U / I = 12 V / 1 A = 12 Ω','r']],['Probe: 1/'+'20 + 1/30 = 1/12'])},
+ {d:13,t:'Zum Vergleich als Bild: Jedes Rohr führt vom oberen zum unteren Becken, jeder Filter hat also die ganze Höhe U. Durch den Filter mit wenig Sand fließt am meisten Wasser. So teilt sich der Strom auf.',
+  s:'Zum Vergleich als Bild: Jedes Rohr führt vom oberen zum unteren Becken, jeder Filter hat also die ganze Höhe U. Durch den Filter mit wenig Sand fließt am meisten Wasser. So teilt sich der Strom auf.',
+  f:(k,t)=>ESIM('Parallel',{v:1,snap:1,U:12,R1:100,R2:200,R3:300},t,'0 80 640 340',0,24,480,246)+ETAG(240,16,'💡 Bildhafter Vergleich: Wasser mit Gefälle','middle','ein2')},
  {d:9,t:'Merke: Parallel ist die Spannung überall gleich, die Ströme addieren sich, der Gesamtwiderstand wird kleiner.',
   s:'Merke: Parallel ist die Spannung überall gleich, die Ströme addieren sich, der Gesamtwiderstand wird kleiner.',
   f:(k,t)=>EMRK(k,t,`<g transform="translate(-10 20) scale(.7)">${EPAR(t,.6,.4)}</g>`,'1/'+ESB('R','ges')+' = 1/R₁ + 1/R₂','U gleich, I teilt sich auf')}
@@ -14217,6 +14223,9 @@ Object.assign(EIN,{
  {d:13,t:'Alles zusammen: R₂₃ = 12 Ω, R_ges = 20 Ω, I = 1,2 A. U₁ = 1,2 A · 8 Ω = 9,6 V, U₂₃ = 24 V − 9,6 V = 14,4 V, I₂ = 14,4 V / 20 Ω = 0,72 A.',
   s:'Alles zusammen: R zwei drei gleich 12 Ohm, R gesamt gleich 20 Ohm, I gleich 1,2 Ampere. U eins gleich 9,6 Volt, U zwei drei gleich 14,4 Volt, I zwei gleich 0,72 Ampere.',
   f:k=>EFX(k,[['R₂₃ = 20 Ω · 30 Ω / (20 Ω + 30 Ω) = 12 Ω','m'],[ESB('R','ges')+' = 8 Ω + 12 Ω = 20 Ω, I = 24 V / 20 Ω = 1,2 A','m'],['U₁ = 1,2 A · 8 Ω = 9,6 V, U₂₃ = 24 V − 9,6 V = 14,4 V','m'],['I₂ = 14,4 V / 20 Ω = 0,72 A, I₃ = 0,48 A','r']],['Probe: 0,72 A + 0,48 A = 1,2 A'])},
+ {d:13,t:'Zum Vergleich als Bild: Das Wasser fließt erst durch R₁ in ein Mittelbecken und von dort durch R₂ und R₃ nach unten. Beide haben dasselbe Gefälle, das ist die Spannung am Parallelteil.',
+  s:'Zum Vergleich als Bild: Das Wasser fließt erst durch R eins in ein Mittelbecken und von dort durch R zwei und R drei nach unten. Beide haben dasselbe Gefälle, das ist die Spannung am Parallelteil.',
+  f:(k,t)=>ESIM('Gemischt R₁+(R₂∥R₃)',{v:1,snap:1,U:24,R1:100,R2:200,R3:300},t,'0 80 640 340',0,24,480,246)+ETAG(240,16,'💡 Bildhafter Vergleich: Wasser mit Gefälle','middle','ein2')},
  {d:9,t:'Merke: Erst den Parallelteil zu einem Widerstand zusammenfassen, dann in Reihe addieren, dann zurück in die Zweige rechnen.',
   s:'Merke: Erst den Parallelteil zu einem Widerstand zusammenfassen, dann in Reihe addieren, dann zurück in die Zweige rechnen.',
   f:(k,t)=>EMRK(k,t,ESIM('Gemischt R₁+(R₂∥R₃)',{U:24,R1:8,R2:20,R3:30},t,'20 20 560 250',0,40,220,98),'R₂₃ → '+ESB('R','ges')+' → I','dann zurück in die Zweige')}
