@@ -14250,6 +14250,17 @@ Object.assign(EIN,{
    h+=`<path d="M${x0} ${y0-A-8}V${y0+A+8}M${x0} ${y0}H${x0+W+6}" fill="none" stroke="var(--ink)" stroke-width="1.6"/><path d="${d1}" fill="none" stroke="var(--red)" stroke-width="3"/><path d="${d2}" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="7 5"/>`;
    if(g2>.9)h+=DST(x0+6,y0-A-10,'L1',14,'start',700,'var(--red)')+DST(x0+60,y0-A-10,'gegenüber: −L1',14,'start',700,'var(--red)');
    return h+(k>.75?EFT(362,222,'nur 3 verschiedene,','ein2','middle')+EFT(362,250,'aber 6 Leiter','ein1','middle'):'')}},
+ {d:13,t:'Drehstrom geht auch ohne Generator. Solarmodul und Akku liefern Gleichspannung. Ein Wechselrichter macht daraus elektronisch drei Wechselspannungen, wieder um 120° versetzt. So speisen Photovoltaik-Anlagen ins Drehstromnetz ein.',
+  s:'Drehstrom geht auch ohne Generator. Solarmodul und Akku liefern Gleichspannung. Ein Wechselrichter macht daraus elektronisch drei Wechselspannungen, wieder um 120 Grad versetzt. So speisen Photovoltaik-Anlagen ins Drehstromnetz ein.',
+  f:k=>{let h='';const g1=EINQ(k/.25),g2=EINQ((k-.25)/.25),g3=EINQ((k-.5)/.3);
+   h+=`<g transform="translate(22 40) skewX(-12)"><rect width="92" height="62" rx="4" fill="#2f5d9e" stroke="var(--ink)" stroke-width="2"/>`+[1,2,3].map(i=>`<line x1="${i*23}" x2="${i*23}" y1="0" y2="62" stroke="#9cc0f0" stroke-width="1.2"/>`).join('')+`<line x1="0" x2="92" y1="31" y2="31" stroke="#9cc0f0" stroke-width="1.2"/></g>`+EFT(62,124,'Solarmodul','ein2','middle');
+   h+=`<rect x="34" y="152" width="56" height="40" rx="5" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><rect x="40" y="158" width="${(36*Math.min(1,.4+k)).toFixed(1)}" height="28" fill="var(--ok)"/><rect x="90" y="164" width="6" height="16" fill="var(--ink)"/>`+EFT(62,216,'Akku','ein2','middle');
+   h+=EFT(62,250,'Gleichspannung','ein2','middle');
+   if(g1>0)h+=`<g opacity="${g1.toFixed(2)}">`+AR(126,124,40,0,'var(--ink)')+`<rect x="170" y="92" width="96" height="66" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><path d="M182 112H206" stroke="var(--ink)" stroke-width="2.5"/><path d="M${[0,1,2,3,4,5,6,7,8,9,10,11,12].map(j=>(226+j*2.5)+' '+(140-8*Math.sin(j/12*2*PI)).toFixed(1)).join('L')}" fill="none" stroke="var(--red)" stroke-width="2.5"/><line x1="184" x2="252" y1="150" y2="102" stroke="var(--mute)" stroke-width="1.5"/></g>`+EFT(218,182,'Wechselrichter','ein2','middle')+EFT(218,206,'(Elektronik)','ein2','middle');
+   if(g2>0)h+=`<g opacity="${g2.toFixed(2)}">`+AR(272,124,28,0,'var(--ink)')+'</g>';
+   if(g2>0)h+=DSPLT(322,124,140,52,null,{fs:12,ly:'u',k:g2,ticks:0,br:0});
+   if(g3>0)h+=`<g opacity="${g3.toFixed(2)}">`+EFT(392,48,'wieder 120°','ein1','middle')+EFT(392,222,'Drehstrom','ein1','middle')+EFT(392,248,'ohne Generator','ein2','middle')+'</g>';
+   return h}},
  {d:13,t:'Erster Vorteil: Die drei Ströme ergeben zu jedem Zeitpunkt zusammen null. Was in einem Leiter hinfließt, fließt über die anderen zurück. Statt sechs Leitungen reichen drei.',
   s:'Erster Vorteil: Die drei Ströme ergeben zu jedem Zeitpunkt zusammen null. Was in einem Leiter hinfließt, fließt über die anderen zurück. Statt sechs Leitungen reichen drei.',
   f:(k,t)=>{const th=t*Math.PI/2.5;let h=EFT(20,44,'3 einzelne Kreise:','ein2')+EFT(20,68,'6 Leiter','ein1');
@@ -19324,7 +19335,7 @@ const EXQ={
 'Drehstrom (Stern & Dreieck)':()=>[
  {at:1,f:'Die drei Spulen sind gleichmäßig im Kreis verteilt. Um wie viel Grad sind ihre Spannungen gegeneinander versetzt?',a:['180°','120°','90°'],r:1,h:'Ein voller Kreis hat 360°, es sind drei Spulen.',ok:'360° / 3 = 120°.'},
  {at:2,f:'Man baut sechs Spulen gleichmäßig in den Kreis. Was liefert die Spule, die L1 genau gegenüberliegt?',a:['Eine ganz neue, vierte Spannung','Dieselbe Spannung wie L1, nur umgedreht','Gar keine Spannung'],r:1,h:'Gegenüber heißt 180° weiter: Der Magnet zeigt mit dem anderen Pol hin.',ok:'Sie liefert −u₁. Neue Spannungen gibt es nicht, nur mehr Leiter.'},
- {at:9,f:'Im Stern liegt jeder Strang zwischen Außenleiter und Sternpunkt. Wie groß ist die Strangspannung bei U_L = 400 V?',a:['400 V','231 V','133 V'],r:1,h:'U_Str = U_L / √3',ok:'U_Str = 400 V / 1,732 = 231 V.'}],
+ {at:10,f:'Im Stern liegt jeder Strang zwischen Außenleiter und Sternpunkt. Wie groß ist die Strangspannung bei U_L = 400 V?',a:['400 V','231 V','133 V'],r:1,h:'U_Str = U_L / √3',ok:'U_Str = 400 V / 1,732 = 231 V.'}],
 'Gleich- & Wechselstrom':()=>[
  {at:2,f:'Das Netz hat f = 50 Hz. Wie lange dauert eine Periode?',a:['50 s','20 ms','2 ms'],r:1,h:'T = 1 / f',ok:'T = 1 / 50 Hz = 0,02 s = 20 ms.'},
  {at:3,f:'Auf der Steckdose stehen 230 V, der Scheitelwert ist 325 V. Was für ein Wert sind die 230 V?',a:['Der Scheitelwert','Der Effektivwert','Der Mittelwert'],r:1,h:'Er heizt genauso stark wie dieselbe Gleichspannung.',ok:'230 V ist der Effektivwert, der Scheitelwert ist √2-mal größer.'}],
