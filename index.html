@@ -2813,11 +2813,98 @@ fm(FP,AE,'Arbeit & Leistung','Mechanische Arbeit W = F · s · cos α (Kraft in 
  s=>{const ar=rad(s.a),W=s.F*s.s*cz(Math.cos(ar)),P=W/s.t;
  return{d:`<line x1="30" x2="300" y1="200" y2="200" stroke="var(--ink)" stroke-width="3"/><rect class="box" x="60" y="160" width="60" height="40" rx="3"/>`+AR(120,175,FLIN(s.F,1000,16,90)*Math.cos(ar),-FLIN(s.F,1000,16,90)*Math.sin(ar),'var(--flow)','F')+`<line x1="60" x2="260" y1="225" y2="225" stroke="var(--mute)"/>`+T(160,248,'s = '+nf(s.s)+' m','t2','middle'),
  pl:[u=>W/Math.max(u,.5),60,Math.max(W/2,1),s.t,'t in s','P in W'],res:[[fmt(W,'J'),'Arbeit W'],[fmt(P,'W'),'Leistung P'],[nf(P/735.5)+' PS','Pferdestärken']],rows:[['W in kWh',nf(W/3.6e6)+' kWh'],['Kraft in Wegrichtung',fmt(s.F*cz(Math.cos(ar)),'N')]],st:[['W = F · s · cos α',`${nf(s.F)} N · ${nf(s.s)} m · cos ${nf(s.a)}° = ${fmt(W,'J')}`],['P = W / t',`${fmt(W,'J')} / ${nf(s.t)} s = ${fmt(P,'W')}`],['1 PS','≈ 735,5 W']]}});
+/* OHMN (Handy-Breite) steht beim Ohmschen Gesetz; hier eigene Kopie, falls der Ohm-Branch nicht dabei ist */
+const ENN=()=>typeof matchMedia=='function'&&matchMedia('(max-width:599px)').matches;
+/* Energieformen & Erhaltung, Ansicht „Achterbahn“ (22.12.2026): Wagen rollt über Hügel, Balken E_pot/E_kin/Wärme, Tacho. Bahn ist in Einheiten von h₀ gebaut (Form gleich für jedes h₀), die Bewegung wird einmal je Reibungsfall vorgerechnet */
+const ACHP=[[0,1],[.55,0],[.95,.6],[1.35,.06],[1.7,.38],[2.05,0],[2.5,1.08]],ACHL=2.5;
+const ACHY=x=>{const P=ACHP;x=Math.max(0,Math.min(ACHL,x));let i=0;while(i<P.length-2&&x>P[i+1][0])i++;const[a,b]=[P[i],P[i+1]],u=(x-a[0])/(b[0]-a[0]);return{y:a[1]+(b[1]-a[1])*(1-Math.cos(Math.PI*u))/2,d:(b[1]-a[1])*Math.PI*Math.sin(Math.PI*u)/2/(b[0]-a[0])}};
+const ACHK=.06,ACHS={};
+const ACHSIM=r=>{if(ACHS[r])return ACHS[r];const g=9.81,k=r?ACHK:0,dt=.0002,K=75,tab=[];let x=0,v=.12,q=0,t=0,stop=-1,T=0;
+ for(let n=0;n<600000;n++){const{d}=ACHY(x),c=1/Math.sqrt(1+d*d),sn=d*c;if(n%K==0)tab.push([t,x,v,q]);
+  if(stop>=0){if(t-stop>2.5){T=t;break}t+=dt;continue}
+  /* steht der Wagen und schafft die Hangabtriebskraft die Reibung nicht, bleibt er stehen */
+  if(k&&v===0&&Math.abs(sn)<=k*c){stop=t;continue}
+  const dir=v!==0?Math.sign(v):-Math.sign(sn),a=-g*sn-dir*k*g*c;let v1=v+a*dt;
+  /* Umkehrpunkt mit Reibung: erst anhalten, im nächsten Schritt neu entscheiden */
+  if(k&&v!==0&&Math.sign(v1)!==Math.sign(v))v1=0;
+  const ds=v1*dt;x+=ds*c;q+=k*g*c*Math.abs(ds);t+=dt;v=v1;
+  if(x<0){x=-x;v=Math.abs(v);if(!k){T=t;break}}
+  if(x>ACHL){x=ACHL;v=-Math.abs(v)}}
+ if(!T)T=t;return ACHS[r]={tab,T,dt:dt*K}};
+let ACHT0=null;
+const ACH=(s,t)=>{const F=v=>(+v).toFixed(1),nw=ENN(),W=nw?400:640,sim=ACHSIM(s.r),key=s.r+'|'+s.v;
+ if(!ACHT0||ACHT0.k!==key)ACHT0={k:key,t};let tt=(t-ACHT0.t)%sim.T;if(tt<0)tt=0;const row=sim.tab[Math.min(sim.tab.length-1,Math.floor(tt/sim.dt))],x=row[1],{y,d}=ACHY(x);
+ /* zurück in Meter: Höhe y · h₀, Geschwindigkeit √h₀ · v, Wärme in J */
+ const h=y*s.h0,E=s.m*G*s.h0,Ep=s.m*G*h,Q=Math.min(E-Ep,s.m*row[3]*s.h0),Ek=Math.max(0,E-Ep-Q),v=Math.sqrt(2*Ek/s.m);
+ const x0=nw?16:20,bw=nw?368:410,sc=bw/ACHL,yb=nw?262:250,X=u=>x0+u*sc,Y=u=>yb-u*sc;
+ let pts=[];for(let i=0;i<=120;i++){const u=ACHL*i/120;pts.push(F(X(u))+','+F(Y(ACHY(u).y)))}
+ let o=`<polygon points="${F(X(0))},${yb+8} ${pts.join(' ')} ${F(X(ACHL))},${yb+8}" fill="var(--wire)" fill-opacity=".14"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>`;
+ for(let i=1;i<14;i++){const u=ACHL*i/14,py=Y(ACHY(u).y);if(yb-py>8)o+=`<line x1="${F(X(u))}" x2="${F(X(u))}" y1="${F(py+2)}" y2="${yb+8}" stroke="var(--wire)" stroke-width="1.5"/>`}
+ o+=`<line x1="${x0-6}" x2="${x0+bw+6}" y1="${yb+8}" y2="${yb+8}" stroke="var(--ink)" stroke-width="2"/>`;
+ /* Starthöhe gestrichelt: ohne Reibung erreicht der Wagen sie wieder */
+ o+=`<line x1="${x0}" x2="${x0+bw}" y1="${F(Y(1))}" y2="${F(Y(1))}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 5"/>`+T(x0+44,F(Y(1)-8),(nw?'':'Starthöhe ')+'h₀ = '+fmt(s.h0,'m'),'t2');
+ /* Höhenpfeil am Wagen */
+ const cx=X(x),cy=Y(y),an=Math.atan(d)*180/Math.PI;
+ if(h>s.h0*.04)o+=`<line x1="${F(cx)}" x2="${F(cx)}" y1="${F(cy+6)}" y2="${yb+6}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 3"/>`;
+ o+=`<g transform="translate(${F(cx)} ${F(cy)}) rotate(${F(-an)})"><rect x="-17" y="-22" width="34" height="16" rx="4" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/><rect x="-11" y="-29" width="10" height="8" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/><circle cx="-10" cy="-5" r="5" fill="var(--ink)"/><circle cx="10" cy="-5" r="5" fill="var(--ink)"/></g>`;
+ /* Tacho */
+ const vm=NICE(Math.sqrt(2*G*s.h0)*1.02),tcx=nw?206:292,tcy=nw?66:112,tr=nw?30:34,ang=Math.PI*(1-Math.min(v/vm,1));
+ o+=`<path d="M${tcx-tr-6} ${tcy+6}V${tcy}A${tr+6} ${tr+6} 0 0 1 ${tcx+tr+6} ${tcy}V${tcy+6}Z" class="rb"/>`+TICKS(vm).map(k=>{const b=Math.PI*(1-k/vm),c=Math.cos(b),e=Math.sin(b);return`<line x1="${F(tcx+c*tr)}" y1="${F(tcy-e*tr)}" x2="${F(tcx+c*(tr-6))}" y2="${F(tcy-e*(tr-6))}" stroke="var(--ink)" stroke-width="1.5"/>`}).join('')+`<line x1="${tcx}" y1="${tcy}" x2="${F(tcx+Math.cos(ang)*(tr-3))}" y2="${F(tcy-Math.sin(ang)*(tr-3))}" stroke="var(--red)" stroke-width="3" stroke-linecap="round"/><circle cx="${tcx}" cy="${tcy}" r="3.5" fill="var(--ink)"/>`+T(tcx,tcy+24,'v = '+nf(v)+' m/s','t1','middle');
+ /* Energiebalken */
+ const cols=[['E_pot','var(--amber)',Ep],['E_kin','var(--red)',Ek],['Wärme','#f08a24',Q]];
+ if(!nw){const bx=468,bt=64,bh=172,bwid=38,gap=18;o+=`<line x1="${bx-8}" x2="${bx+3*bwid+2*gap+8}" y1="${bt}" y2="${bt}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`+T(bx+(3*bwid+2*gap)/2,bt-24,'Summe immer '+fmt(E,'J'),'t2','middle');
+  cols.forEach(([n,c,e],i)=>{const hh=bh*e/E,xx=bx+i*(bwid+gap);o+=`<rect x="${xx}" y="${bt}" width="${bwid}" height="${bh}" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/>`+(hh>.5?`<rect x="${xx}" y="${F(bt+bh-hh)}" width="${bwid}" height="${F(hh)}" rx="3" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/>`:'')+T(xx+bwid/2,bt+bh+20,n,'t1','middle')+T(xx+bwid/2,bt+bh+38,Math.round(100*e/E)+' %','t2','middle')});
+  if(!s.r)o+=T(bx+bwid*2.5+gap*2,bt+bh-8,'aus','t3','middle')}
+ else{const bx=58,bt=yb+30,bl=W-bx-70,bh=18;o+=T(W/2,bt-6,'Summe immer '+fmt(E,'J'),'t2','middle');
+  cols.forEach(([n,c,e],i)=>{const yy=bt+6+i*(bh+10),ww=bl*e/E;o+=T(bx-8,yy+14,n,'t1','end')+`<rect x="${bx}" y="${yy}" width="${bl}" height="${bh}" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/>`+(ww>.5?`<rect x="${bx}" y="${yy}" width="${F(ww)}" height="${bh}" rx="3" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/>`:'')+T(bx+bl+8,yy+14,Math.round(100*e/E)+' %','t2')})}
+ const ye=nw?yb+30+3*28+26:yb+52,tip=s.r?(Q>E*.97?'Mit Reibung: Am Ende ist alles Wärme, der Wagen steht.':'Mit Reibung: Ein Teil wird Wärme, der Wagen kommt nicht mehr so hoch.'):'Ohne Reibung: Der Wagen erreicht wieder genau die Starthöhe.';
+ if(nw){const k=tip.indexOf(':')+1;o+=T(W/2,ye,tip.slice(0,k),'t2','middle')+T(W/2,ye+18,tip.slice(k+1),'t2','middle')}else o+=T(W/2,ye,tip,'t2','middle');
+ return{vb:`0 0 ${W} ${ye+(nw?28:16)}`,d:o,Ep,Ek,Q,v,h,E}};
+/* Energieformen & Erhaltung, Ansicht „Energiefluss“ (22.12.2026): Pumpspeicher-Abfluss bis zur Lampe als Flussbild; Breite ∝ Energie, je Stufe ein Wärme-Abzweig. Rohrreibung fest 5 % */
+const ENFL=['LED','Glühlampe'],ENFLL=[.35,.05];
+const ENF=(s,t)=>{const F=v=>(+v).toFixed(1),nw=ENN(),W=nw?400:640,E0=s.m*G*s.h0,eR=.95,eT=s.eT/100,eG=s.eG/100,eL=ENFLL[s.lp];
+ const E=[E0,E0*eR,E0*eR*eT,E0*eR*eT*eG,E0*eR*eT*eG*eL],nm=['Lageenergie','Bewegungsenergie','Rotationsenergie','elektr. Energie','Licht'],nmK=['Lage','Bewegung','Rotation','elektrisch','Licht'],
+ col=['var(--amber)','var(--red)','#8b5cf6','var(--flow)','#facc15'],lossN=nw?['Rohr','Turbine','Generator','Lampe']:['Rohrreibung','Turbine','Generator','Lampe'],st=['Wasser oben','Druckrohr','Turbine','Generator',ENFL[s.lp]];
+ /* Koordinaten: f = Flussrichtung (Laptop nach rechts, Handy nach unten), w = Bandbreite (Laptop nach unten, Handy nach rechts) */
+ const BH=nw?80:74,hb=e=>Math.max(2,BH*e/E0),wD=BH+(nw?52:48),O=nw?{f:22,w:176}:{f:24,w:188};
+ const Lw=BH*(E[3]-E[4])/E0,RH=nw?74:(W-24-30)/5,len=i=>i<4?RH:Math.max(RH,nw?Lw+40:RH),Fp=i=>{let f=O.f;for(let k=0;k<i;k++)f+=len(k);return f};
+ const P=(f,w)=>nw?F(O.w+w)+' '+F(f):F(f)+' '+F(O.w+w),poly=(pts,fill,ex='')=>`<path d="M${pts.map(p=>P(p[0],p[1])).join('L')}Z" fill="${fill}" stroke="var(--ink)" stroke-width="1" stroke-linejoin="round"${ex}/>`,rect=(f1,f2,w1,w2,fill)=>poly([[f1,w1],[f2,w1],[f2,w2],[f1,w2]],fill);
+ const dash=(f1,f2,w)=>{const[a,b]=[P(f1+4,w).split(' '),P(f2-4,w).split(' ')];return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-dasharray="8 10" stroke-dashoffset="${F(-(t*30)%18)}"/>`};
+ let o='';
+ /* Bildchen der Stationen */
+ const ic=(i,cx,y,sc)=>{const g=(q)=>`<g transform="translate(${F(cx)} ${F(y)}) scale(${sc})">${q}</g>`;
+  if(i==0)return g(`<path d="M-30 -26L-24 22H24L30 -26" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M-28.5 -12L-24 22H24L28.5 -12Z" fill="#7cc4f0" opacity=".8"/><path d="M-28 -12H28" stroke="var(--flow)" stroke-width="2"/>`+`<text x="0" y="8" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--ink)">h₀</text>`);
+  if(i==1){let q=`<path d="M-26 -22L26 20" stroke="var(--wire)" stroke-width="16" stroke-linecap="round"/><path d="M-26 -22L26 20" stroke="#7cc4f0" stroke-width="10" stroke-linecap="round"/>`;for(let k=0;k<4;k++){const u=((k/4+t*.9)%1),px=-26+52*u,py=-22+42*u;q+=`<circle cx="${F(px)}" cy="${F(py)}" r="3" fill="var(--flow)"/>`}return g(q)}
+  if(i==2){let q=`<circle r="26" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;const w=t*4*eT;for(let k=0;k<6;k++){const a=w+k*Math.PI/3,c=Math.cos(a),d=Math.sin(a);q+=`<path d="M${F(c*6)} ${F(d*6)}Q${F(c*14-d*8)} ${F(d*14+c*8)} ${F(c*22)} ${F(d*22)}" stroke="#8b5cf6" stroke-width="4" fill="none" stroke-linecap="round"/>`}return g(q+`<circle r="6" fill="var(--ink)"/>`)}
+  if(i==3)return g(`<rect x="-26" y="-22" width="52" height="44" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="0" y="8" text-anchor="middle" style="font-size:22px;font-weight:700;fill:var(--flow)">G</text><path d="M30 -30L22 -16H30L24 -4" stroke="var(--flow)" stroke-width="2.5" fill="none"/>`);
+  const gl=.45+.55*(.5+.5*Math.sin(t*3)),rays=[0,1,2,3,4,5,6].map(k=>{const a=Math.PI*(1.1+.8*k/6),c=Math.cos(a),d=Math.sin(a);return`<line x1="${F(c*24)}" y1="${F(d*24-6)}" x2="${F(c*32)}" y2="${F(d*32-6)}" stroke="#facc15" stroke-width="3" stroke-linecap="round" opacity="${F(gl)}"/>`}).join('');
+  return g(rays+`<circle cy="-6" r="17" fill="#fde68a" stroke="var(--ink)" stroke-width="2"/><rect x="-8" y="10" width="16" height="12" rx="2" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.5"/>`+(s.lp?`<path d="M-6 -4Q0 -16 6 -4" stroke="var(--red)" stroke-width="2" fill="none"/>`:`<rect x="-5" y="-10" width="10" height="7" rx="1" fill="var(--flow)"/>`))};
+ /* Bänder und Wärme-Abzweige */
+ for(let i=0;i<5;i++){const f1=Fp(i),f2=Fp(i+1),Ein=i?(i<4?E[i-1]:E[3]):E0,Eout=E[i],ho=hb(Eout),fe=i==4?f2-14:f2;
+  o+=rect(f1,fe,0,ho,col[i]);
+  if(i==4)o+=poly([[fe,-6],[f2+4,ho/2],[fe,ho+6]],col[4]);
+  o+=ho>10?dash(f1,fe,ho/2):'';
+  if(i){const L=Ein-Eout,lh=Math.max(1.5,BH*L/E0),fa=f1+6;
+   o+=poly([[f1,ho],[fa+lh,ho],[fa+lh,wD],[fa+lh+5,wD],[fa+lh/2,wD+10],[fa-5,wD],[fa,wD],[fa,hb(Ein)],[f1,hb(Ein)]],'#f08a24');
+   const pc=nf(100*L/E0,2)+' %';
+   if(nw)o+=T(F(O.w+wD+16),F(fa+lh/2-1),pc,'t2')+T(F(O.w+wD+16),F(fa+lh/2+15),lossN[i-1],'t3');
+   else o+=T(F(fa+lh/2),F(O.w+wD+26),pc,'t2','middle')+T(F(fa+lh/2),F(O.w+wD+42),lossN[i-1],'t3','middle')}
+  /* Station: Bild, Name, Energieform, Wert */
+  const ev=fmt(Eout,'J');
+  if(nw){const fc=f1+Math.min(len(i),RH)/2;o+=ic(i,30,fc,.62)+T(64,F(fc-14),st[i],'t1')+T(64,F(fc+3),nmK[i],'t3')+T(64,F(fc+20),ev,'t2')}
+  else{const cx=(f1+f2)/2;o+=ic(i,cx,80,1)+T(F(cx),132,st[i],'t1','middle')+T(F(cx),O.w-30,nm[i],'t3','middle')+T(F(cx),O.w-11,ev,'t1','middle')}}
+ const yE=nw?Fp(5)+34:O.w+wD+70;
+ o+=T(nw?14:24,yE,'Orange: Wärme (Verlust)','t2')+T(W-(nw?12:24),yE,'η gesamt = '+nf(E[4]/E0*100)+' %','t1','end');
+ return{vb:`0 0 ${W} ${yE+12}`,d:o,E}};
 fm(FP,AE,'Energieformen & Erhaltung','Lageenergie E = m · g · h, Bewegungsenergie E = ½ · m · v², Spannenergie E = ½ · R · x² (Reiter Hooke). Ohne Reibung bleibt die Summe konstant.',
- [['m','m',.1,100,.1,'kg',2],['h0','h₀',.5,50,.5,'m',10],['p','Fall',0,100,1,'%',40]],
- s=>{const h=s.h0*(1-s.p/100),Ep=s.m*G*h,Ek=s.m*G*(s.h0-h),E=s.m*G*s.h0,v=Math.sqrt(2*G*(s.h0-h));
+ [['v','Ansicht','sel',['Fallender Ball','Achterbahn','Energiefluss'],0],['m','m',.1,100,.1,'kg',2],['h0','h₀',.5,50,.5,'m',10],['p','Fall',0,100,1,'%',40],['r','Reibung','sel',['aus','an'],0],['eT','η Turbine',50,95,1,'%',90],['eG','η Generator',80,99,1,'%',95],['lp','Lampe','sel',ENFL,0]],
+ (s,t)=>{if(s.v==1){const a=ACH(s,t);return{vb:a.vb,d:a.d,res:[[fmt(a.Ep,'J'),'E_pot'],[fmt(a.Ek,'J'),'E_kin'],[nf(a.v)+' m/s','Geschwindigkeit']],rows:[['E gesamt',fmt(a.E,'J')],['Höhe jetzt',nf(a.h)+' m'],['Wärme durch Reibung',fmt(a.Q,'J')]],st:[['E_pot = m · g · h',`${nf(s.m)} kg · 9,81 m/s² · ${nf(a.h)} m = ${fmt(a.Ep,'J')}`],['E_kin = ½ · m · v²',`${fmt(a.Ek,'J')} bei v = ${nf(a.v)} m/s`],['Energieerhaltung',s.r?'E_pot + E_kin + Wärme = konstant':'E_pot + E_kin = konstant (ohne Reibung)'],['Unten am schnellsten',`v_max = √(2 · g · h₀) = ${nf(Math.sqrt(2*G*s.h0))} m/s (ohne Reibung)`]]}}
+ if(s.v==2){const a=ENF(s,t),E=a.E;return{vb:a.vb,d:a.d,res:[[fmt(E[0],'J'),'E_pot oben'],[fmt(E[3],'J'),'elektrische Energie'],[nf(E[4]/E[0]*100)+' %','η gesamt (Licht)']],rows:[['Bewegungsenergie (5 % Rohrreibung)',fmt(E[1],'J')],['Rotationsenergie',fmt(E[2],'J')],['Licht',fmt(E[4],'J')],['Wärme gesamt',fmt(E[0]-E[4],'J')]],st:[['E_pot = m · g · h₀',`${nf(s.m)} kg · 9,81 m/s² · ${nf(s.h0)} m = ${fmt(E[0],'J')}`],['Hintereinander',`η_ges = η_Rohr · η_T · η_G · η_Lampe = 0,95 · ${nf(s.eT/100)} · ${nf(s.eG/100)} · ${nf(ENFLL[s.lp])} = ${nf(E[4]/E[0])}`],['Energieerhaltung','Nichts geht verloren: Was nicht Licht wird, wird Wärme.']]}}
+ const h=s.h0*(1-s.p/100),Ep=s.m*G*h,Ek=s.m*G*(s.h0-h),E=s.m*G*s.h0,v=Math.sqrt(2*G*(s.h0-h));
  return{d:`<line x1="100" x2="100" y1="40" y2="260" stroke="var(--ink)" stroke-width="3"/><circle cx="130" cy="${260-220*h/s.h0}" r="14" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`+BAR3(330,110,280*Ep/E,36,'var(--amber)',10,{s:Ek/E>.002?0:1})+BAR3(330+280*Ep/E,110,280*Ek/E,36,'var(--red)',10)+T(330,92,'E_pot (gelb) + E_kin (rot) = '+fmt(E,'J'),'t2')+T(100,284,'h = '+nf(h)+' m','t2','middle'),
- res:[[fmt(Ep,'J'),'E_pot'],[fmt(Ek,'J'),'E_kin'],[nf(v)+' m/s','Geschwindigkeit']],rows:[['E gesamt',fmt(E,'J')],['Höhe',nf(h)+' m']],st:[['E_pot = m · g · h',fmt(Ep,'J')],['E_kin = ½ · m · v²',`${fmt(Ek,'J')} bei v = ${nf(v)} m/s`],['Energieerhaltung','E_pot + E_kin = konstant (ohne Reibung)'],['Spannenergie','E = ½ · R · x²']]}});
+ res:[[fmt(Ep,'J'),'E_pot'],[fmt(Ek,'J'),'E_kin'],[nf(v)+' m/s','Geschwindigkeit']],rows:[['E gesamt',fmt(E,'J')],['Höhe',nf(h)+' m']],st:[['E_pot = m · g · h',fmt(Ep,'J')],['E_kin = ½ · m · v²',`${fmt(Ek,'J')} bei v = ${nf(v)} m/s`],['Energieerhaltung','E_pot + E_kin = konstant (ohne Reibung)'],['Spannenergie','E = ½ · R · x²']]}},'',1);
+{const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}};m.knb='v';m.vis=s=>s.v==1?['m','h0','r']:s.v==2?['m','h0','eT','eG','lp']:['m','h0','p'];
+ Object.defineProperties(m,{anim:{get:()=>vv()?1:0},leg:{get:()=>vv()==1?'Gelb: Lageenergie E_pot, rot: Bewegungsenergie E_kin, orange: Wärme durch Reibung. Die gestrichelte Linie über den Balken ist die Gesamtenergie, sie bleibt immer gleich. Der Ablauf ist zeitlich so angepasst, dass er bei jeder Starthöhe gleich lang dauert, der Tacho zeigt die echte Geschwindigkeit.':vv()==2?'Die Breite jedes Bandes zeigt, wie viel Energie in dieser Form steckt (Lage, Bewegung, Rotation, elektrisch, Licht). Orange zweigt bei jeder Umwandlung als Wärme ab. Die Summe aus Licht und allen orangen Pfeilen ist genau die Lageenergie oben.':''}})}
 fm(FP,AE,'Wirkungsgrad','η = W_ab / W_zu = P_ab / P_zu. Aufgewendete Arbeit = Nutzarbeit + Reibungsarbeit: W_zu = W_ab + W_Reib. Die Reibungsarbeit wird zu Wärme, η ist immer kleiner als 1.',
  [['W','W_zu',10,1000,10,'J',500],['e','η',1,100,1,'%',35]],
  s=>{const Wn=s.W*s.e/100,Wv=s.W-Wn;
@@ -26014,6 +26101,9 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
 #pft .pfts{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 #pft .pfts select{min-height:40px;max-width:60vw;padding:4px 30px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
 @media(max-width:340px){#pft #gsw .gsb button{padding:4px 10px;font-size:13px}}
+/* 22.12.2026: „Ansicht:“ und „mehr/weniger“ nie umbrechen, lieber die Auswahlliste schmaler (Ohmsches Gesetz) */
+#pft .legm,#pft .pfts{white-space:nowrap}#pft .pfts{min-width:0;flex:0 1 auto}#pft .pfts select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}
+@media(max-width:599px){#pft .pfts{gap:6px;font-size:13px}#pft .pfts select{min-height:36px;max-width:min(190px,calc(100vw - 196px));padding:3px 26px 3px 10px;font-size:13px}}
 </style>
 <script>(function(){
  const $=s=>document.querySelector(s);
