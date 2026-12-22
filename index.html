@@ -2916,34 +2916,33 @@ const OHME=(s,t,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),W=nw?400:640,a=nw?70:1
  if(nw){const k=tip.lastIndexOf(' ',tip.length/2+12);h+=T(W/2,y+62,tip.slice(0,k),'t2','middle')+T(W/2,y+80,tip.slice(k+1),'t2','middle')}else h+=T(W/2,y+62,tip,'t2','middle');
  return{vb:`0 0 ${W} ${y+(nw?90:72)}`,d:h}};
 /* Ohmsches Gesetz, Ansicht „Kennlinienfeld“: Schaltung mit Spannungs- und Strommesser (Zeiger), I-U-Geraden für 50 Ω, 200 Ω und Dein R, Steigungsdreieck. Am Handy untereinander */
-const OHMK=(s,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),ym=NICE(48/Math.min(s.R,50)),x0=nw?52:350,y0=nw?300:310,w=nw?290:240,hh=nw?210:220,X=u=>x0+w*u/48,Y=i=>y0-hh*Math.min(i/ym,1);
- /* Schaltung (Grundmaß 300 × 170), am Handy unten */
- const sc=nw?`translate(50 ${y0+215})`:'';
+const OHMK=(s,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),ym=NICE(48/Math.min(s.R,50)),x0=nw?52:372,y0=nw?256:252,w=nw?300:214,hh=nw?214:212,X=u=>x0+w*u/48,Y=i=>y0-hh*Math.min(i/ym,1);
+ /* Schaltung (Grundmaß 300 × 170), rechts neben den Messgeräten */
  let g=`<path class="w" d="M40 30H118M202 30H280V79M280 111V160H40V104M40 86V30"/><rect x="118" y="20" width="84" height="20" rx="3" class="rb"/><rect x="118" y="20" width="84" height="20" rx="3" fill="var(--red)" opacity=".25"/>`+T(160,12,'R = '+fmt(s.R,'Ω'),'t1','middle');
  g+=`<line x1="20" x2="60" y1="86" y2="86" stroke="var(--ink)" stroke-width="3"/><line x1="30" x2="50" y1="104" y2="104" stroke="var(--ink)" stroke-width="7"/>`+T(64,100,'U','t1');
- g+=`<path class="w" d="M106 30V80H144M176 80H214V30"/><circle cx="106" cy="30" r="3.5" fill="var(--ink)"/><circle cx="214" cy="30" r="3.5" fill="var(--ink)"/><circle cx="160" cy="80" r="16" class="rb"/><circle cx="280" cy="95" r="16" class="rb"/>`+T(160,86,'V','t1','middle')+T(280,101,'A','t1','middle')+T(160,130,'V parallel, A in Reihe','t2','middle');
- let h=`<g transform="${sc}">${g}</g>`;
- /* Zeigermessgeräte */
- const dial=(cx,cy,v,mx,u,col,lab)=>{const r=56,an=Math.PI*(1-Math.min(v/mx,1.02));let q=`<path d="M${cx-r-8} ${cy+12}V${cy}A${r+8} ${r+8} 0 0 1 ${cx+r+8} ${cy}V${cy+12}Z" class="rb"/>`;
-  TICKS(mx).forEach(k=>{const bb=Math.PI*(1-k/mx),c=Math.cos(bb),d=Math.sin(bb);q+=`<line x1="${F(cx+c*r)}" y1="${F(cy-d*r)}" x2="${F(cx+c*(r-8))}" y2="${F(cy-d*(r-8))}" stroke="var(--ink)" stroke-width="1.5"/>`+T(F(cx+c*(r-20)),F(cy-d*(r-20)+4),nf(k),'t2 tk','middle')});
-  q+=`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.cos(an)*(r-4))}" y2="${F(cy-Math.sin(an)*(r-4))}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>`+T(cx,cy+34,lab,'t1','middle')+T(cx,cy+54,u,'t2','middle');return q};
- h+=nw?dial(105,y0+130,s.U,48,'Spannungsmesser','var(--amber)',fmt(s.U,'V'))+dial(295,y0+130,I,ym,'Strommesser','var(--flow)',fmt(I,'A')):dial(85,262,s.U,48,'Spannungsmesser','var(--amber)',fmt(s.U,'V'))+dial(240,262,I,ym,'Strommesser','var(--flow)',fmt(I,'A'));
+ g+=`<path class="w" d="M106 30V80H144M176 80H214V30"/><circle cx="106" cy="30" r="3.5" fill="var(--ink)"/><circle cx="214" cy="30" r="3.5" fill="var(--ink)"/><circle cx="160" cy="80" r="16" class="rb"/><circle cx="280" cy="95" r="16" class="rb"/>`+T(160,86,'V','t1','middle')+T(280,101,'A','t1','middle')+T(160,138,'V parallel, A in Reihe','t2','middle');
+ let h=nw?`<g transform="translate(128 ${y0+62}) scale(.88)">${g}</g>`:`<g transform="translate(116 66) scale(.72)">${g}</g>`;
+ /* Zeigermessgeräte, klein und übereinander */
+ const dial=(cx,cy,v,mx,u,col,lab)=>{const r=36,an=Math.PI*(1-Math.min(v/mx,1.02)),tk=TICKS(mx);let q=`<path d="M${cx-r-7} ${cy+8}V${cy}A${r+7} ${r+7} 0 0 1 ${cx+r+7} ${cy}V${cy+8}Z" class="rb"/>`;
+  tk.forEach((k,j)=>{const bb=Math.PI*(1-k/mx),c=Math.cos(bb),d=Math.sin(bb);q+=`<line x1="${F(cx+c*r)}" y1="${F(cy-d*r)}" x2="${F(cx+c*(r-6))}" y2="${F(cy-d*(r-6))}" stroke="var(--ink)" stroke-width="1.5"/>`});
+  q+=`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.cos(an)*(r-3))}" y2="${F(cy-Math.sin(an)*(r-3))}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ink)"/>`+T(cx,cy+26,lab,'t1','middle')+T(cx,cy+44,u,'t2','middle');return q};
+ const dx=nw?62:62,dy=nw?y0+90:70;h+=dial(dx,dy,s.U,48,'Spannungsmesser','var(--amber)',fmt(s.U,'V'))+dial(dx,dy+112,I,ym,'Strommesser','var(--flow)',fmt(I,'A'));
  /* Achsen */
  h+=TICKS(48).map(u=>`<line x1="${F(X(u))}" x2="${F(X(u))}" y1="${y0}" y2="${y0+5}" stroke="var(--wire)"/>`+(u>0&&u<48?T(F(X(u)),y0+18,nf(u),'t2 tk','middle'):'')).join('')+TICKS(ym).map(i=>`<line x1="${x0}" x2="${x0+w}" y1="${F(Y(i))}" y2="${F(Y(i))}" stroke="var(--wire)" stroke-opacity=".25"/>`+T(x0-6,F(Y(i)+4),nf(i),'t2 tk','end')).join('');
- h+=`<line x1="${x0}" x2="${x0+w}" y1="${y0}" y2="${y0}" stroke="var(--wire)"/><line x1="${x0}" x2="${x0}" y1="${y0-hh}" y2="${y0}" stroke="var(--wire)"/>`+T(x0+w,y0+36,'U in V','t2','end')+T(x0,y0-hh-14,'I in A','t2');
+ h+=`<line x1="${x0}" x2="${x0+w}" y1="${y0}" y2="${y0}" stroke="var(--wire)"/><line x1="${x0}" x2="${x0}" y1="${y0-hh}" y2="${y0}" stroke="var(--wire)"/>`+T(x0+w,y0+34,'U in V','t2','end')+T(x0,y0-hh-10,'I in A','t2');
  const ln=(R,st,dash)=>{const ue=Math.min(48,ym*R),xe=X(ue),ye=Y(ue/R);return{g:`<line x1="${x0}" y1="${y0}" x2="${F(xe)}" y2="${F(ye)}" stroke="${st}" stroke-width="${dash?2:3.5}" ${dash?'stroke-dasharray="7 5"':''}/>`,xe,ye,top:ue<48}};
  const labs=[];[50,200].forEach(R=>{if(Math.abs(s.R-R)/R<.04)return;const q=ln(R,'var(--mute)',1);h+=q.g;labs.push([q,fmt(R,'Ω'),'var(--mute)'])});
  const q=ln(s.R,'var(--flow)',0);h+=q.g;labs.push([q,fmt(s.R,'Ω'),'var(--flow)']);
- /* Beschriftung am Geradenende, nicht übereinander; oben angestoßene Geraden: Beschriftung über dem Ende */
+ /* Beschriftung am Geradenende, nicht übereinander */
  labs.sort((p,r)=>p[0].ye-r[0].ye);let last=-99,lt=-99;labs.forEach(([p,tx,c])=>{let x,y,an;if(p.top){x=Math.max(p.xe,lt+46);y=p.ye-6;an='middle';lt=x}else{x=x0+w+10;y=Math.max(p.ye+5,last+15);an='start';last=y}h+=`<text class="t2" x="${F(x)}" y="${F(y)}" text-anchor="${an}" style="fill:${c};font-weight:700">${tx}</text>`});
  /* Steigungsdreieck an Deiner Geraden (die Steigung ist überall gleich): zwischen halbem und ganzem sichtbaren Ende */
  {const ub=Math.min(48,ym*s.R),ua=ub/2,xa=X(ua),xb=X(ub),ya=Y(ua/s.R),yb=Y(ub/s.R);if(ya-yb>14)h+=`<path d="M${F(xa)} ${F(ya)}H${F(xb)}V${F(yb)}" fill="none" stroke="var(--ok)" stroke-width="2.5"/>`+`<text class="t2" x="${F((xa+xb)/2)}" y="${F(ya+16)}" text-anchor="middle" paint-order="stroke" stroke="var(--card)" stroke-width="4" style="fill:var(--ok);font-weight:700">ΔU = ${fmt(ub-ua,'V')}</text>`+`<text class="t2" x="${F(xb-6)}" y="${F(ya-7)}" text-anchor="end" paint-order="stroke" stroke="var(--card)" stroke-width="4" style="fill:var(--ok);font-weight:700">ΔI = ${fmt((ub-ua)/s.R,'A')}</text>`}
  if(s.U>0)h+=`<line x1="${F(X(s.U))}" x2="${F(X(s.U))}" y1="${y0}" y2="${F(Y(I))}" stroke="var(--mute)" stroke-dasharray="4 5"/><circle cx="${F(X(s.U))}" cy="${F(Y(I))}" r="6" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.5"/>`;
- /* Steigung als echter Bruch */
- const fr=(x,y,p,r)=>`<text class="t1" x="${x}" y="${y-7}" text-anchor="middle">${p}</text><line x1="${x-16}" x2="${x+16}" y1="${y-1}" y2="${y-1}" stroke="var(--ink)" stroke-width="1.5"/><text class="t1" x="${x}" y="${y+16}" text-anchor="middle">${r}</text>`,fx=nw?x0+30:x0+10;
- h+=T(fx,y0-hh-50,'Steigung','t1')+fr(fx+104,y0-hh-50,'ΔI','ΔU')+T(fx+128,y0-hh-45,'=','t1')+fr(fx+156,y0-hh-50,'1','R');
- const yt=nw?y0+410:368;h+=nw?T(200,yt,'steil = kleiner Widerstand','t1','middle')+T(200,yt+22,'flach = großer Widerstand','t1','middle'):T(320,yt,'steile Gerade = kleiner Widerstand · flache Gerade = großer Widerstand','t1','middle');
- return{vb:nw?`0 0 400 ${yt+36}`:'0 0 640 380',d:h}};
+ /* Steigung als echter Bruch, klein oben links im Diagramm (dort liegt nie eine Gerade) */
+ const fr=(x,y,p,r)=>`<text class="t2" x="${x}" y="${y-5}" text-anchor="middle" style="fill:var(--ok);font-weight:700">${p}</text><line x1="${x-11}" x2="${x+11}" y1="${y}" y2="${y}" stroke="var(--ok)" stroke-width="1.3"/><text class="t2" x="${x}" y="${y+14}" text-anchor="middle" style="fill:var(--ok);font-weight:700">${r}</text>`,fx=x0+10,fy=y0-hh+26;
+ h+=`<text class="t2" x="${fx}" y="${fy+5}" style="fill:var(--ok);font-weight:700">Steigung</text>`+fr(fx+80,fy,'ΔI','ΔU')+`<text class="t2" x="${fx+101}" y="${fy+5}" style="fill:var(--ok)">=</text>`+fr(fx+122,fy,'1','R');
+ const yt=nw?y0+292:y0+60;h+=nw?T(200,yt,'steil = kleiner R · flach = großer R','t1','middle'):T(320,yt,'steile Gerade = kleiner Widerstand · flache Gerade = großer Widerstand','t1','middle');
+ return{vb:nw?`0 0 400 ${yt+14}`:`0 0 640 ${yt+12}`,d:h}};
 fm(FP,ET,'Ohmsches Gesetz','U = R · I: Bei konstantem Widerstand ist der Strom proportional zur Spannung. Schaltungen mit mehreren Widerständen zeigen die Reiter daneben.',
  [['v','Ansicht','sel',['Formeldreieck','Elektronen im Leiter','Kennlinienfeld'],0],['U','U',0,48,.5,'V',12],['R','R',1,1000,1,'Ω',100]],
  (s,t)=>{const I=s.U/s.R,base={res:[[fmt(I,'A'),'Strom I'],[fmt(s.U,'V'),'Spannung U'],[fmt(s.R,'Ω'),'Widerstand R']],rows:[['P = U · I',fmt(s.U*I,'W')]],st:[['U = R · I',`${nf(s.R)} Ω · ${fmt(I,'A')} = ${fmt(s.U,'V')}`],['I = U / R',fmt(I,'A')],['R = U / I',fmt(s.R,'Ω')]]};
@@ -26073,6 +26072,9 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
 #pft .pfts{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 #pft .pfts select{min-height:40px;max-width:60vw;padding:4px 30px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
 @media(max-width:340px){#pft #gsw .gsb button{padding:4px 10px;font-size:13px}}
+/* 22.12.2026: „Ansicht:“ und „mehr/weniger“ nie umbrechen, lieber die Auswahlliste schmaler (Ohmsches Gesetz) */
+#pft .legm,#pft .pfts{white-space:nowrap}#pft .pfts{min-width:0;flex:0 1 auto}#pft .pfts select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}
+@media(max-width:599px){#pft .pfts{gap:6px;font-size:13px}#pft .pfts select{min-height:36px;max-width:min(190px,calc(100vw - 196px));padding:3px 26px 3px 10px;font-size:13px}}
 </style>
 <script>(function(){
  const $=s=>document.querySelector(s);
