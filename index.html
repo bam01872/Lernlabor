@@ -14261,14 +14261,18 @@ Object.assign(EIN,{
    if(g2>0)h+=DSPLT(322,124,140,52,null,{fs:12,ly:'u',k:g2,ticks:0,br:0});
    if(g3>0)h+=`<g opacity="${g3.toFixed(2)}">`+EFT(392,48,'wieder 120°','ein1','middle')+EFT(392,222,'Drehstrom','ein1','middle')+EFT(392,248,'ohne Generator','ein2','middle')+'</g>';
    return h}},
- {d:13,t:'Erster Vorteil: Die drei Ströme ergeben zu jedem Zeitpunkt zusammen null. Was in einem Leiter hinfließt, fließt über die anderen zurück. Statt sechs Leitungen reichen drei.',
-  s:'Erster Vorteil: Die drei Ströme ergeben zu jedem Zeitpunkt zusammen null. Was in einem Leiter hinfließt, fließt über die anderen zurück. Statt sechs Leitungen reichen drei.',
-  f:(k,t)=>{const th=t*Math.PI/2.5;let h=EFT(20,44,'3 einzelne Kreise:','ein2')+EFT(20,68,'6 Leiter','ein1');
-   for(let i=0;i<6;i++)h+=`<line x1="20" x2="200" y1="${84+i*9}" y2="${84+i*9}" stroke="${DSC[i>>1]}" stroke-width="3"/>`;
-   const g=EINQ((k-.3)/.3);if(g>0){h+=`<g opacity="${g.toFixed(2)}">`+EFT(20,176,'Drehstrom:','ein2')+EFT(20,200,'3 Leiter (+ N)','ein1');for(let i=0;i<3;i++)h+=`<line x1="20" x2="200" y1="${216+i*9}" y2="${216+i*9}" stroke="${DSC[i]}" stroke-width="3"/>`;h+=`<line x1="20" x2="200" y1="243" y2="243" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/></g>`}
-   const y0=150,A=62;h+=EFT(350,44,'Ströme jetzt','ein1','middle')+`<line x1="250" x2="465" y1="${y0}" y2="${y0}" stroke="var(--ink)" stroke-width="1.5"/>`;
-   const v=DSA.map(a=>Math.cos(th-a));v.forEach((u,i)=>{const x=262+i*46,hh=A*u;h+=`<rect x="${x}" y="${(hh>0?y0-hh:y0).toFixed(1)}" width="30" height="${Math.abs(hh).toFixed(1)}" fill="${DSC[i]}" opacity=".8"/>`+EFT(x+15,y0+A+30,ESB('i',String(i+1)),'ein2','middle')});
-   h+=EFT(406,y0+6,'=','ein1','middle')+`<rect x="420" y="${y0-2}" width="36" height="4" fill="var(--ok)"/>`+EFT(438,y0+A+30,'0','ein1','middle');return h}},
+ {d:21,t:'Erster Vorteil: Jeder Stromkreis braucht einen Hinleiter und einen Rückleiter, drei Kreise also sechs Leiter. Legt man die drei Rückleiter zusammen, fließt darin i₁ + i₂ + i₃. Diese Summe ist zu jedem Zeitpunkt null. Der gemeinsame Rückleiter bleibt stromlos und kann wegfallen: drei Leiter statt sechs, halb so viel Kupfer für dieselbe Leistung.',
+  s:'Erster Vorteil: Jeder Stromkreis braucht einen Hinleiter und einen Rückleiter, drei Kreise also sechs Leiter. Legt man die drei Rückleiter zusammen, fließt darin i 1 plus i 2 plus i 3. Diese Summe ist zu jedem Zeitpunkt null. Der gemeinsame Rückleiter bleibt stromlos und kann wegfallen: drei Leiter statt sechs, halb so viel Kupfer für dieselbe Leistung.',
+  f:(k,t)=>{const th=t*Math.PI/2.5,Y=[52,122,192],g1=1-EINQ((k-.3)/.12),g2=EINQ((k-.3)/.12),g3=EINQ((k-.62)/.12);let h='';
+   const src=(y,i)=>`<circle cx="44" cy="${y}" r="13" fill="var(--card)" stroke="${DSC[i]}" stroke-width="2.5"/><path d="M36 ${y}q4 -7 8 0t8 0" fill="none" stroke="${DSC[i]}" stroke-width="2"/>`,res=y=>`<rect x="168" y="${y-9}" width="34" height="18" rx="3" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;
+   if(g1>0){h+=`<g opacity="${g1.toFixed(2)}">`;Y.forEach((y,i)=>{h+=`<path d="M57 ${y}H168M202 ${y}H222V${y+30}H20V${y}H31" fill="none" stroke="${DSC[i]}" stroke-width="2.5"/>`+src(y,i)+res(y)});h+=EFT(120,252,'3 Kreise = 6 Leiter','ein2','middle')+'</g>'}
+   if(g2>0){const z=g3>0;h+=`<g opacity="${g2.toFixed(2)}">`;Y.forEach((y,i)=>{h+=`<path d="M57 ${y}H168M202 ${y}H228M20 ${y}H31" fill="none" stroke="${DSC[i]}" stroke-width="2.5"/>`+src(y,i)+res(y)});
+    h+=`<path d="M228 ${Y[0]}V${Y[2]}M20 ${Y[0]}V${Y[2]}" stroke="var(--ink)" stroke-width="2.5"/><circle cx="228" cy="${Y[2]}" r="3.5" fill="var(--ink)"/><circle cx="20" cy="${Y[2]}" r="3.5" fill="var(--ink)"/><path d="M228 ${Y[2]}V226H20V${Y[2]}" fill="none" stroke="${z?'var(--mute)':'var(--amber)'}" stroke-width="${z?2:4}" ${z?'stroke-dasharray="6 5"':''}/>`+EFT(124,250,z?'stromlos → kann weg':'gemeinsamer Rückleiter',z?'ein1':'ein2','middle')+'</g>'}
+   const y0=96,A=46;h+=EFT(362,30,'Ströme jetzt','ein2','middle')+`<line x1="262" x2="466" y1="${y0}" y2="${y0}" stroke="var(--ink)" stroke-width="1.5"/>`;
+   DSA.map(a=>Math.cos(th-a)).forEach((u,i)=>{const x=270+i*44,hh=A*u;h+=`<rect x="${x}" y="${(hh>0?y0-hh:y0).toFixed(1)}" width="28" height="${Math.abs(hh).toFixed(1)}" fill="${DSC[i]}" opacity=".8"/>`+EFT(x+14,y0+A+22,ESB('i',String(i+1)),'ein2','middle')});
+   h+=EFT(410,y0+6,'=','ein1','middle')+`<rect x="424" y="${y0-2}" width="34" height="4" fill="var(--ok)"/>`+EFT(441,y0+A+22,'0','ein1','middle');
+   if(g3>0)h+=`<g opacity="${g3.toFixed(2)}">`+EFT(364,200,'3 statt 6 Leiter','ein1','middle')+EFT(364,226,'halb so viel Kupfer','ein2','middle')+'</g>';
+   return h}},
  {d:12,t:'Zweiter Vorteil: Bei einer Phase pulsiert die Leistung, 100-mal je Sekunde. Mit drei versetzten Phasen bleibt die Summe immer gleich. Motoren laufen ruhig, ohne Rütteln.',
   s:'Zweiter Vorteil: Bei einer Phase pulsiert die Leistung, 100 mal je Sekunde. Mit drei versetzten Phasen bleibt die Summe immer gleich. Motoren laufen ruhig, ohne Rütteln.',
   f:k=>{const x0=50,y0=220,W=215,S=58,gm=720*Math.min(1,k/.7),X=g=>x0+W*g/720;let h=EAX(x0,y0,W+10,170,'t','p');
