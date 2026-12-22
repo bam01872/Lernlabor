@@ -529,6 +529,8 @@ const WDYN=(m,Us,R)=>{const [a0,a1,a2]=R,pr2=(x,y)=>x*y/(x+y),now=performance.no
  return null};
 /* Wasserbild: zwei Nachkommastellen (Markus 22.12.2026), ganze Zahlen ohne Komma */
 const F2=(v,u)=>{if(!isFinite(v))return '–';const a=Math.abs(v);if(a<5e-7)return '0 '+u;const p=PRE.find(x=>a>=x[1]*.9995)||PRE[4],r=Math.round(v/p[1]*100)/100;return (Math.abs(r-Math.round(r))<1e-9?String(Math.round(r)):r.toFixed(2)).replace('.',',').replace('-','−')+' '+p[0]+u};
+/* Tempo der Wasserteilchen (22.12.2026): vorher 240·I/(3·U) px/s, bei mA-Strömen praktisch Stillstand. Jetzt fest auf Ampere bezogen: mehr Strom = schneller, Wurzel-Skala, 12 bis 120 px/s */
+const WSPD=i=>i>0?12+108*Math.sqrt(Math.min(1,i/.5)):0;
 const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=171,GND=394,yr=GND-10,yl=u=>Y0-HM*Math.min(u,48)/48,top=yl(c.U),F1=x=>x.toFixed(1),WC='#60a5fa',DOT='#1d4ed8',SND='#e9d5a1',pv=x=>F2(x,'V');
  const P=[],SP=[],Imax=Math.max(1e-9,3*Uq);let b='',h='';
  const pipe=(d,w=10)=>`<path d="${d}" fill="none" stroke="var(--wire)" stroke-width="${w+4}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${WC}" stroke-opacity=".35" stroke-width="${w}" stroke-linejoin="round"/>`;
@@ -564,7 +566,7 @@ const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=171,GND=394,yr=GND-10,yl=u=>Y0-HM*Math
   [0,1,2].forEach(k=>{const x2=k<2?xs[k+1][0]:500,y2=(k<2?lv[k+1]:Y0)+34;tube(xs[k][1],lv[k]+34,x2,y2,8,c.R[k],k,.5,c.I);b+=`<path d="M${xs[k][1]} ${F1(lv[k])}H${x2+40}" stroke="var(--wire)" stroke-dasharray="3 4" opacity=".7"/>`});
  }
  /* Wassertropfen auf der Rohrmitte, Tempo ∝ Wasserstrom (aus der Animationsuhr, daher ohne eigenen Zustand) */
- let d='';P.forEach((p,k)=>{let L=0;for(let j=1;j<p.length;j++)L+=Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);const gap=15,o=(t*(240*SP[k]/Imax))%gap;
+ let d='';P.forEach((p,k)=>{let L=0;for(let j=1;j<p.length;j++)L+=Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);const gap=15,o=(t*WSPD(SP[k]))%gap;
   for(let q=o;q<L;q+=gap){let r=q,x=p[0][0],y=p[0][1];for(let j=1;j<p.length;j++){const l=Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]);if(r<=l){x=p[j-1][0]+(p[j][0]-p[j-1][0])*r/l;y=p[j-1][1]+(p[j][1]-p[j-1][1])*r/l;break}r-=l}d+=`<circle cx="${F1(x)}" cy="${F1(y)}" r="2.1" fill="${DOT}"/>`}});
  return b+d+h};
 const circ=m=>({g:'Elektrik',name:['Reihe','Parallel','Gemischt R₁+(R₂∥R₃)','Gemischt (R₁+R₂)∥R₃','Gemischt R₁+(R₂∥R₃)+R₄','Gemischt (R₁+R₂)∥(R₃+R₄)'][m],
