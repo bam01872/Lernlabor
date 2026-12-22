@@ -515,7 +515,21 @@ CBAR=(y0,t1,t2,tot,lanes,hint)=>{const X0=138,W=482,BH=20,by=y0+18,lh=BH/lanes.l
   const ty=lanes.length>1&&li==0?by-6:by+BH+16;lab.forEach(l=>h+=`<text class="t2" x="${Math.max(X0,l.x).toFixed(1)}" y="${ty}">${l.s}</text>`)});
  return h};
 /* Wasser mit Gefälle (20.12.2026): Vergleich für Reihe, Parallel und R₁+(R₂∥R₃). Pumpe hebt Wasser auf die Höhe U (= Spannung), Sandfilter = Widerstände, Wasserstrom = I. Becken-Höhe ∝ Potenzial, unteres Becken = 0 V (wie vor der Pumpe). Absperrhahn zu = Schalter offen */
-const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=256,GND=394,yr=GND-10,yl=u=>Y0-HM*Math.min(u,48)/48,top=yl(c.U),F1=x=>x.toFixed(1),WC='#60a5fa',DOT='#1d4ed8',SND='#e9d5a1',pv=x=>fmt(x,'V');
+/* Rückstau im Wasserbild (Markus 21.12.2026): Zwischenbecken springen nicht auf den neuen Stand, sie füllen oder leeren sich, bis Zulauf = Ablauf. Becken = kleiner Speicher, Zeitkonstante etwa 1 s (Echtzeit, damit eine Pause den Stand nicht einfriert) */
+const WST={};
+const WDYN=(m,Us,R)=>{const [a0,a1,a2]=R,pr2=(x,y)=>x*y/(x+y),now=performance.now()/1000;
+ const tg=m==0?(I=>[Us-I*a0,I*a2])(Us/(a0+a1+a2)):m==2?[Us*pr2(a1,a2)/(a0+pr2(a1,a2))]:[];
+ const fl=h=>m==0?[[(Us-h[0])/a0,(h[0]-h[1])/a1],[(h[0]-h[1])/a1,h[1]/a2]]:m==2?[[(Us-h[0])/a0,h[0]/a1+h[0]/a2]]:[];
+ const C=m==0?[0.45/pr2(a0,a1),0.45/pr2(a1,a2)]:m==2?[0.45/pr2(a0,pr2(a1,a2))]:[];
+ let w=WST[m];if(!w||w.h.length!==tg.length)w=WST[m]={h:tg.slice(),t:now};let dt=now-w.t;w.t=now;
+ if(typeof play!=='undefined'&&!play)w.h=tg.slice();else if(!(dt>0)||dt>2.5)w.h=dt>2.5?tg.slice():w.h;else for(let n=Math.ceil(dt/.01),k=0;k<n;k++){const f=fl(w.h);w.h=w.h.map((x,j)=>x+(f[j][0]-f[j][1])/C[j]*(dt/n))}
+ const h=w.h,f=fl(h),tr=f.map(([zi,ab])=>{const d=zi-ab,M_=Math.max(Math.abs(zi),Math.abs(ab),1e-12);return Math.abs(d)>.03*M_&&Math.abs(d)>Us*1e-5/Math.max(a0,1)?(d>0?1:-1):0});
+ if(m==0)return{U:Us,u:[Us-h[0],h[0]-h[1],h[1]],i:[f[0][0],f[0][1],f[1][1]],I:f[0][0],R,tr,fl:f};
+ if(m==2)return{U:Us,u:[Us-h[0],h[0],h[0]],i:[f[0][0],h[0]/a1,h[0]/a2],I:f[0][0],R,tr,fl:f};
+ return null};
+/* Wasserbild: zwei Nachkommastellen (Markus 22.12.2026), ganze Zahlen ohne Komma */
+const F2=(v,u)=>{if(!isFinite(v))return '–';const a=Math.abs(v);if(a<5e-7)return '0 '+u;const p=PRE.find(x=>a>=x[1]*.9995)||PRE[4],r=Math.round(v/p[1]*100)/100;return (Math.abs(r-Math.round(r))<1e-9?String(Math.round(r)):r.toFixed(2)).replace('.',',').replace('-','−')+' '+p[0]+u};
+const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=171,GND=394,yr=GND-10,yl=u=>Y0-HM*Math.min(u,48)/48,top=yl(c.U),F1=x=>x.toFixed(1),WC='#60a5fa',DOT='#1d4ed8',SND='#e9d5a1',pv=x=>F2(x,'V');
  const P=[],SP=[],Imax=Math.max(1e-9,3*Uq);let b='',h='';
  const pipe=(d,w=10)=>`<path d="${d}" fill="none" stroke="var(--wire)" stroke-width="${w+4}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${WC}" stroke-opacity=".35" stroke-width="${w}" stroke-linejoin="round"/>`;
  const basin=(x1,x2,lv,dep,lab,lf)=>`<path d="M${(x1+x2)/2} ${F1(lv+dep)}V${GND}" stroke="var(--wire)" stroke-width="5"/><rect x="${x1}" y="${F1(lv)}" width="${x2-x1}" height="${dep}" fill="${WC}" opacity=".55"/><path d="M${x1} ${F1(lv-14)}V${F1(lv+dep)}H${x2}V${F1(lv-14)}" fill="none" stroke="var(--ink)" stroke-width="3"/><path d="M${x1} ${F1(lv)}H${x2}" stroke="${DOT}" stroke-width="2"/>`+(lf?T(x1+2,F1(lv-18),lab,'t1'):T(x2-2,F1(lv-18),lab,'t1','end'));
@@ -530,13 +544,23 @@ const WGF=(m,c,Uq,t,hz)=>{const Y0=290,HM=256,GND=394,yr=GND-10,yl=u=>Y0-HM*Math
  {const hc=hz?'#dc2626':'#16a34a';h+=`<path d="M38 ${yr-9}L58 ${yr+9}V${yr-9}L38 ${yr+9}Z" fill="${hc}" stroke="var(--ink)" stroke-width="1.5"/><path d="M48 ${yr}V${yr-20}" stroke="var(--ink)" stroke-width="2.5"/><path d="${hz?`M48 ${yr-20}v-10`:`M40 ${yr-22}h16`}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`+T(48,GND+15,hz?'Hahn zu':'Hahn auf','t2','middle')}
  h+=basin(500,630,Y0,60,'0 V',1)+`<text class="t2" x="565" y="${Y0+24}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">wie vor der Pumpe:</text><text class="t2" x="565" y="${Y0+41}" text-anchor="middle" style="font-size:12px;fill:var(--ink)">kein Gefälle mehr</text>`;
  b+=`<path d="M150 ${F1(top)}H500" stroke="var(--wire)" stroke-dasharray="4 5"/>`;
- if(!hz&&Y0-top>6)h+=`<path d="M632 ${F1(top+3)}V${Y0-3}M627 ${F1(top+11)}L632 ${F1(top+1)}L637 ${F1(top+11)}M627 ${Y0-11}L632 ${Y0-1}L637 ${Y0-11}" stroke="var(--ink)" stroke-width="2" fill="none"/>`+T(626,F1(top-(Y0-top<30?26:8)),'Höhe U = '+pv(Uq),'t1','end');
- if(hz)h+=T(20,40,'Die Pumpe drückt mit '+pv(Uq)+' gegen den geschlossenen Hahn.','t1');
- if(m==2){const lm=yl(c.u[1]);h+=basin(40,160,top,48,pv(c.U))+basin(250,360,lm,62,pv(c.u[1]));tube(160,top+30,250,lm+16,8,c.R[0],0,.5,c.I);
+ if(!hz&&Y0-top>6){/* Gefälle-Leiste (Markus 22.12.2026): die Höhe U geteilt in das Gefälle über jedem Filter = Spannung an jedem Widerstand */
+  const X=614,W=16,tl=(y,s,col)=>`<text class="t2" x="${X-6}" y="${F1(y)}" text-anchor="end" style="fill:${col};font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px">${s}</text>`,
+   lab=(y1,y2,n,v,col)=>{const d=y2-y1,c=(y1+y2)/2;return d>=36?tl(c-3,n,col)+tl(c+14,v,col):d>=16?tl(c+5,v,col):''},
+   seg=(y1,y2,ks)=>ks.map((k,j)=>`<rect x="${F1(X+j*W/ks.length)}" y="${F1(y1)}" width="${F1(W/ks.length)}" height="${F1(Math.max(0,y2-y1))}" fill="${CBC[k]}"/>`).join('')+`<path d="M${X} ${F1(y2)}h${W}" stroke="var(--card)" stroke-width="1.5"/>`;
+  const L=m==0?[c.U,c.U-c.u[0],c.U-c.u[0]-c.u[1],0]:m==2?[c.U,c.U-c.u[0],0]:[c.U,0],G=m==0?[[0],[1],[2]]:m==2?[[0],[1,2]]:[[0,1,2]];
+  let g='',tx='';G.forEach((ks,j)=>{const y1=yl(L[j]),y2=yl(L[j+1]);g+=seg(y1,y2,ks);tx+=lab(y1,y2,ks.map(k=>'U'+sub[k]).join(' = '),pv(L[j]-L[j+1]),CBC[ks[0]])});
+  h+=g+`<rect x="${X}" y="${F1(top)}" width="${W}" height="${F1(Y0-top)}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+tx+T(X+W,F1(top-(Y0-top<30?26:8)),'Höhe U = '+pv(Uq),'t1','end')}
+
+ if(hz)h+=T(20,108,'Die Pumpe drückt mit '+pv(Uq)+' gegen den geschlossenen Hahn.','t1');
+ const TR=c.tr||[],ar=k=>TR[k]>0?' ↑':TR[k]<0?' ↓':'';
+ 
+
+ if(m==2){const lm=yl(c.u[1]);h+=basin(40,160,top,48,pv(c.U))+basin(250,360,lm,62,pv(c.u[1])+ar(0));tube(160,top+30,250,lm+16,8,c.R[0],0,.5,c.I);
   b+=`<path d="M360 ${F1(lm)}H500" stroke="var(--wire)" stroke-dasharray="3 4" opacity=".7"/>`;[1,2].forEach((k,j)=>tube(360,lm+22+j*22,500,Y0+18+j*22,8,c.R[k],k,.35+.3*j,c.i[k]));
  }else if(m==1){h+=basin(40,170,top,66,pv(c.U));[0,1,2].forEach(k=>tube(170,top+16+k*20,500,Y0+14+k*20,8,c.R[k],k,.3+.2*k,c.i[k]));
  }else{const xs=[[40,150],[215,315],[380,470]],lv=[top,yl(c.U-c.u[0]),yl(c.U-c.u[0]-c.u[1])];
-  xs.forEach(([a,e],k)=>h+=basin(a,e,lv[k],48,pv(c.U-c.u.slice(0,k).reduce((x,y)=>x+y,0))));
+  xs.forEach(([a,e],k)=>h+=basin(a,e,lv[k],48,pv(c.U-c.u.slice(0,k).reduce((x,y)=>x+y,0))+(k?ar(k-1):'')));
   [0,1,2].forEach(k=>{const x2=k<2?xs[k+1][0]:500,y2=(k<2?lv[k+1]:Y0)+34;tube(xs[k][1],lv[k]+34,x2,y2,8,c.R[k],k,.5,c.I);b+=`<path d="M${xs[k][1]} ${F1(lv[k])}H${x2+40}" stroke="var(--wire)" stroke-dasharray="3 4" opacity=".7"/>`});
  }
  /* Wassertropfen auf der Rohrmitte, Tempo ∝ Wasserstrom (aus der Animationsuhr, daher ohne eigenen Zustand) */
@@ -574,16 +598,16 @@ const circ=m=>({g:'Elektrik',name:['Reihe','Parallel','Gemischt R₁+(R₂∥R�
    const LU=[[[S([0],u0),S([1],u1),S([2],u2)]],[[S([0,1,2],U)]],[[S([0],u0),S([1,2],u1)]],[[S([0],u0),S([1],u1)],[S([2],U)]],[[S([0],u0),S([1,2],u1),S([3],u3)]],[[S([0],u0),S([1],u1)],[S([2],u2),S([3],u3)]]][m],
     LI=[[[S([0,1,2],I)]],[[S([0],i0),S([1],i1),S([2],i2)]],[[S([0],I)],[S([1],i1),S([2],i2)]],[[S([0,1],i0),S([2],i2)]],[[S([0,3],I)],[S([1],i1),S([2],i2)]],[[S([0,1],i0),S([2,3],i2)]]][m];
    h+=CBAR(296,'Anteile an','U = '+fmt(U,'V'),U,LU,'an jedem die ganze Spannung')+CBAR(372,'Anteile an','I = '+fmt(I,'A'),I,LI,'überall derselbe Strom')}
-  if(m<=2&&s.v==1){const hz=s.hz==1,c=hz?{U:0,u:[0,0,0],i:[0,0,0],I:0,R}:{U,u,i,I,R};
+  if(m<=2&&s.v==1){const hz=s.hz==1,c=(s.snap?null:WDYN(m,hz?0:U,R))||(hz?{U:0,u:[0,0,0],i:[0,0,0],I:0,R}:{U,u,i,I,R});
    const LUw=[[[S0([0],u[0]),S0([1],u[1]),S0([2],u[2])]],[[S0([0,1,2],U)]],[[S0([0],u[0]),S0([1,2],u[1])]]][m],LIw=[[[S0([0,1,2],I)]],[[S0([0],i[0]),S0([1],i[1]),S0([2],i[2])]],[[S0([0],I)],[S0([1],i[1]),S0([2],i[2])]]][m];
-   const sv=WGF(m,c,U,t||0,hz)+(hz?T(20,440,'Hahn zu: kein Wasserstrom, also kein Strom (I = 0).','t1')+T(20,462,'Alle Becken gleich hoch: an keinem Filter liegt Spannung an.','t2')+T(20,482,'Die ganze Spannung '+fmt(U,'V')+' liegt am Hahn, wie am offenen Schalter.','t2'):CBAR(410,'Anteile an','U = '+fmt(U,'V'),U,LUw,'jeder Filter hat die ganze Höhe')+CBAR(476,'Anteile an','I = '+fmt(I,'A'),I,LIw,'durch jeden Filter dasselbe Wasser'));
-   return{vb:'0 0 640 542',svg:sv,res:hz?[[F(Rg),'R_ges'],['0 A','I_ges'],['0 W','P_ges']]:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['Filter = R','Wert','Gefälle = U','Wasserstrom = I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(c.u[k],'V'),fmt(c.i[k],'A'),fmt(c.u[k]*c.i[k],'W')]),st}}
+   const sv=WGF(m,c,U,t||0,hz)+(hz?T(20,440,'Hahn zu: kein Wasserstrom, also kein Strom (I = 0).','t1')+T(20,462,'Alle Becken gleich hoch: an keinem Filter liegt Spannung an.','t2')+T(20,482,'Die ganze Spannung '+fmt(U,'V')+' liegt am Hahn, wie am offenen Schalter.','t2'):CBAR(410,'Anteile an','U = '+F2(U,'V'),U,LUw,'jeder Filter hat die ganze Höhe')+CBAR(476,'Anteile an','I = '+F2(I,'A'),I,LIw,'durch jeden Filter dasselbe Wasser'));
+   return{vb:'0 82 640 460',svg:sv,res:hz?[[F(Rg),'R_ges'],['0 A','I_ges'],['0 W','P_ges']]:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['Filter = R','Wert','Gefälle = U','Wasserstrom = I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(c.u[k],'V'),fmt(c.i[k],'A'),fmt(c.u[k]*c.i[k],'W')]),st}}
   return{vb:'0 0 640 438',svg:h,res:[[F(Rg),'R_ges'],[fmt(I,'A'),'I_ges'],[fmt(P,'W'),'P_ges']],th:['R','Wert','U','I','P'],rows:R.map((r,k)=>[`R${sub[k]}`,F(r),fmt(u[k],'V'),fmt(i[k],'A'),fmt(p[k],'W')]),st}}});
 [0,1,2,3,4,5].forEach(m=>M.push(circ(m)));
 /* Ansicht „Wasser mit Gefälle“ für die ersten drei Schaltungen: Umschalter unter dem Bild (bei Gemischt zusätzlich zu „Art der Schaltung“), Absperrhahn nur dort */
 [0,1,2].forEach(k=>{const i=M.length-6+k,m=M[i],L0=m.leg,pv=()=>{try{return S[i].v==1}catch(e){return false}};
- Object.assign(m,{knb:'v',vis:s=>s.v==1?['U','R1','R2','R3','hz']:['U','R1','R2','R3']});
- Object.defineProperties(m,{anim:{get:()=>pv()?1:0},leg:{get:()=>pv()?'Wasser mit Gefälle: Die Pumpe hebt das Wasser auf die Höhe U (Spannung). Es fließt durch Sandfilter (Widerstände) zurück nach unten. Mehr Höhe gibt ein steileres Gefälle und mehr Wasser pro Sekunde (I = U / R), mehr Sand bremst stärker. Das untere Becken liegt so tief wie vor der Pumpe: 0 V, kein Gefälle mehr. Absperrhahn zu = Schalter offen.':L0}})});
+ Object.assign(m,{wat:1,knb:'v',vis:s=>s.v==1?['U','R1','R2','R3','hz']:['U','R1','R2','R3']});
+ Object.defineProperties(m,{anim:{get:()=>pv()?1:0},leg:{get:()=>pv()?'Bildhafter Vergleich (Analogie), nur zur Anschauung. Die Pumpe hebt das Wasser auf die Höhe U (Spannung), es fließt durch Sandfilter (Widerstände) zurück nach unten. Wichtig: Die Spannung an einem Widerstand ist das Gefälle über seinem Filter, also der Höhenunterschied zwischen dem Becken davor und dem dahinter (farbige Leiste rechts), nicht die Höhe eines Beckens. Mehr Sand braucht mehr Gefälle, damit Wasser durchkommt: Es staut sich vor dem Filter, bis wieder so viel abläuft wie zuläuft (wie ein Waschbecken mit halb verstopftem Abfluss). Darum bekommt der größere Widerstand den größeren Teil der Spannung, alle Teile zusammen ergeben immer U. Mehr Höhe gibt mehr Wasser pro Sekunde (I = U / R). Das untere Becken liegt so tief wie vor der Pumpe: 0 V. Absperrhahn zu = Schalter offen. Grenzen des Vergleichs: Elektronen fließen nicht wegen der Schwerkraft, und im echten Stromkreis stellt sich alles in Sekundenbruchteilen ein, das Aufstauen ist hier stark verlangsamt.':L0}})});
 /* Hydraulik, Ansicht „Pumpe & Ventile“ (v186): Handpumpe mit Saug- und Druckventil, Hubzylinder, Ablassventil. Zustand in s: mo (a = Automatik, 1 = ein Hub, x = Ablassen), t0 (Startzeit), H0 (Hubhöhe beim Start in cm) */
 const HYK=s=>{const A1=PI*s.d1*s.d1/4,A2=PI*s.d2*s.d2/4,s2=s.s1*A1/A2,N=s2>1e-9?Math.ceil(s.h/s2-1e-9):0;return{A1,A2,s2,N,P:Math.min(1.1,Math.max(.3,12/Math.max(1,N)))}};
 const HYS=(s,t)=>{const k=HYK(s);if(s.t0==null||t<s.t0){s.mo='a';s.t0=0;s.H0=0}const H0=Math.min(s.H0,s.h),dt=t-s.t0;
@@ -2808,16 +2832,200 @@ fm(FP,KD,'Kraftgesetz F = m · a','Die Beschleunigung ist proportional zur Netto
  return{d:`<line x1="30" x2="300" y1="200" y2="200" stroke="var(--ink)" stroke-width="3"/><rect class="box" x="${bx}" y="150" width="50" height="50" rx="3"/>`+AR(bx+50,175,Math.min(s.F/6,90),0,'var(--flow)','F')+AR(bx,190,-Math.min(s.FR/6,90),0,'var(--red)','F_R'),
  pl:[u=>a*u,20,Math.max(a*20,1),s.t,'t in s','v in m/s'],res:[[nf(a)+' m/s²','Beschleunigung a'],[nf(v)+' m/s','v nach t'],[nf(x)+' m','Weg s']],rows:[['F_netto',fmt(Fn,'N')],['v',nf(v*3.6)+' km/h']],st:[['F = m · a',`a = ${fmt(Fn,'N')} / ${nf(s.m)} kg = ${nf(a)} m/s²`],['v = a · t, s = ½ · a · t²',`${nf(v)} m/s, ${nf(x)} m`],['Freier Fall','F = m · 9,81 m/s²']]}});
 /* Arbeit, Leistung, Energie */
+/* Arbeit & Leistung, Ansichten „Kiste am Seil“ und „Mensch gegen Motor“ (Entwurf 22.12.2026).
+ Gemeinsame Geometrie: Kiste 64 × 56, das Seil greift vorn an der Kiste an (Höhe ha) und läuft unter α zur Hand bzw. zum Zughaken (Höhe hh, Abstand dx).
+ Kleiner Winkel: Seil oben an der Kiste, Hand auf Hüfthöhe. Großer Winkel: Seil unten an der Kiste, Hand über Kopf, Person rückt an die Kiste heran. */
+const ALN=()=>typeof matchMedia=='function'&&matchMedia('(max-width:599px)').matches;
+const ALGEO=a=>{const r=rad(Math.min(a,89.999)),tn=Math.tan(r);let dx=150-110*Math.sin(r),R=dx*tn;if(R>109){R=109;dx=R/tn}let hh=Math.min(115,52+.6*R),ha=hh-R;if(ha<6){ha=6;hh=6+R}return{dx:Math.max(dx,0),ha,hh}};
+/* Person in Seitenansicht, Blick nach links zur Kiste, lehnt sich zurück und geht rückwärts; Hände bei (hx,hy) am Seil */
+const ALP=(hx,hy,G0,ph,mov,lean,col)=>{const F=v=>(+v).toFixed(1),I='var(--ink)',K='#f1c27d',Pn='#1e3a5f',Pd='#14263f',hipY=G0-44,tor=36,arm=46;
+ const sY=hipY-tor*Math.cos(lean),dy=sY-hy,dxs=Math.sqrt(Math.max(64,arm*arm-dy*dy)),sh=Math.max(0,hx+40-(hx+dxs-tor*Math.sin(lean))),Sx=hx+dxs+sh,H=[Sx-tor*Math.sin(lean),hipY],S=[Sx,sY];/* steiles Seil: Person bleibt neben der Kiste stehen */
+ const st=mov?11*Math.sin(ph):0,lift=q=>mov?Math.max(0,Math.sin(q))*5:0;
+ const Fa=[H[0]-10+st,G0-lift(ph)],Fb=[H[0]-10-st,G0-lift(ph+PI)];
+ const kn=(A,B)=>{const dX=B[0]-A[0],dY=B[1]-A[1],L=Math.hypot(dX,dY)||1,d=Math.min(L,45.7),h=Math.sqrt(Math.max(0,23*23-d*d/4)),m=[A[0]+dX*.5,A[1]+dY*.5];let px=dY/L,py=-dX/L;if(px>0){px=-px;py=-py}return[m[0]+px*h,m[1]+py*h]};/* Knie zeigt nach links (Blickrichtung) */
+ const seg=(A,M,B,w,c)=>{const p=`M${F(A[0])} ${F(A[1])}L${F(M[0])} ${F(M[1])}L${F(B[0])} ${F(B[1])}`;return`<path d="${p}" fill="none" stroke="${I}" stroke-width="${w+2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`};
+ const shoe=P=>`<path d="M${F(P[0]+5)} ${F(P[1]-5)}h-8q-6 0 -7 5h15z" fill="#1f2937" stroke="${I}" stroke-width="1.2" stroke-linejoin="round"/>`;
+ const leg=(P,c)=>{const Pa=[P[0],P[1]-4];return seg(H,kn(H,Pa),Pa,8,c)+shoe(P)};
+ const el=(A,B)=>{const dX=B[0]-A[0],dY=B[1]-A[1],L=Math.hypot(dX,dY)||1,d=Math.min(L,arm-.3),h=Math.sqrt(Math.max(0,23*23-d*d/4));return[A[0]+dX/2,A[1]+dY/2+h]};
+ const armP=(dx0,c)=>{const A=[S[0]+dx0,S[1]+4],B=[hx,hy];return seg(A,el(A,B),B,6.5,c)+`<circle cx="${F(hx)}" cy="${F(hy)}" r="3.8" fill="${K}" stroke="${I}" stroke-width="1.2"/>`};
+ const body=`<path d="M${F(H[0]-7)} ${F(H[1]+2)}L${F(S[0]-9)} ${F(S[1]+2)}Q${F(S[0]-8)} ${F(S[1]-5)} ${F(S[0])} ${F(S[1]-5)}Q${F(S[0]+9)} ${F(S[1]-5)} ${F(S[0]+8)} ${F(S[1]+3)}L${F(H[0]+7)} ${F(H[1]+2)}Z" fill="${col}" stroke="${I}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${F(H[0]-7.5)} ${F(H[1]-1)}h15v5h-15z" fill="${Pn}" stroke="${I}" stroke-width="1.2"/>`;
+ const hx2=S[0]+14*Math.sin(lean)-2,hy2=S[1]-14*Math.cos(lean),head=`<circle cx="${F(hx2)}" cy="${F(hy2)}" r="8.5" fill="${K}" stroke="${I}" stroke-width="1.5"/><path d="M${F(hx2+8.6)} ${F(hy2+1)}Q${F(hx2+9.5)} ${F(hy2-10)} ${F(hx2-1)} ${F(hy2-9.4)}Q${F(hx2-8.6)} ${F(hy2-8.6)} ${F(hx2-8.4)} ${F(hy2-3)}Q${F(hx2-2)} ${F(hy2-5.5)} ${F(hx2+3)} ${F(hy2-2)}Q${F(hx2+5)} ${F(hy2+2)} ${F(hx2+8.6)} ${F(hy2+1)}Z" fill="#4b3621"/><circle cx="${F(hx2-4.2)}" cy="${F(hy2-.6)}" r="1.1" fill="${I}"/>`;
+ return `<ellipse cx="${F(H[0]-8)}" cy="${G0+4}" rx="26" ry="5" fill="url(#g-shad)"/>`+leg(Fb,Pd)+armP(4,'#64748b')+leg(Fa,Pn)+body+head+armP(-2,col)};
+/* Elektroschlepper fährt nach rechts, Zughaken oben am Mast (Höhe hh) */
+const ALS=(hx,hy,G0,t,mov)=>{const F=v=>(+v).toFixed(1),I='var(--ink)',x=hx-4,w=96,whl=(cx)=>{const a=mov?t*6:0;let s=`<circle cx="${F(cx)}" cy="${G0-11}" r="11" fill="#1f2937" stroke="${I}" stroke-width="1.5"/><circle cx="${F(cx)}" cy="${G0-11}" r="4.5" fill="#cbd5e1"/>`;for(let k=0;k<3;k++){const b=a+k*2.094;s+=`<line x1="${F(cx)}" y1="${G0-11}" x2="${F(cx+7.5*Math.cos(b))}" y2="${F(G0-11+7.5*Math.sin(b))}" stroke="#cbd5e1" stroke-width="1.6"/>`}return s};
+ return `<ellipse cx="${x+w/2}" cy="${G0+4}" rx="${w/2+8}" ry="5" fill="url(#g-shad)"/><rect x="${x-2}" y="${F(hy-4)}" width="7" height="${F(G0-14-hy+4)}" rx="2" fill="#64748b" stroke="${I}" stroke-width="1.4"/><path d="M${x+3} ${F(hy)}a4 4 0 1 1 0 .1" fill="none" stroke="${I}" stroke-width="2"/>`+
+  BOX3(x,G0-44,w,30,8,'#f5b400','#ffd54a','#c98f00',1.5)+`<rect x="${x+52}" y="${G0-74}" width="38" height="30" rx="4" fill="#bfe3f2" fill-opacity=".7" stroke="${I}" stroke-width="1.5"/><path d="M${x+48} ${G0-74}h46" stroke="${I}" stroke-width="3" stroke-linecap="round"/>`+
+  `<rect x="${x+12}" y="${G0-36}" width="26" height="14" rx="2" fill="#1f2937" opacity=".85"/><text x="${x+25}" y="${G0-25.5}" text-anchor="middle" style="font-size:11px;font-weight:800;fill:#facc15">⚡</text>`+whl(x+20)+whl(x+w-14)};
+/* Kiste, Seil, Kräfte. u = Anteil des Wegs (0 … 1), L = Bahnlänge in px, x0 = Start der Kiste. Gibt {g, A, H} zurück */
+const ALSC=(s,u,x0,L,G0,t,mov,who,col,sz,few)=>{const F=v=>(+v).toFixed(1),ar=rad(s.a),ca=cz(Math.cos(ar)),sa=Math.sin(ar),geo=ALGEO(s.a),bw=64,bh=56,bx=x0+L*u,Ax=bx+bw,Ay=G0-geo.ha,Hx=Ax+geo.dx,Hy=G0-geo.hh;
+ let g=`<ellipse cx="${F(bx+bw/2+6)}" cy="${G0+4}" rx="${bw/2+10}" ry="5" fill="url(#g-shad)"/>`+BOX3(bx,G0-bh,bw,bh,12,'#d9a55b','#ebc488','#b07c3a',1.6)+`<path d="M${F(bx+5)} ${G0-bh+18}h${bw-10}M${F(bx+5)} ${G0-bh+37}h${bw-10}" stroke="#8a5a22" stroke-width="1.4" opacity=".7"/><path d="M${F(bx+6)} ${G0-6}L${F(bx+bw-6)} ${G0-bh+6}" stroke="#8a5a22" stroke-width="2" opacity=".55"/>`;
+ g+=`<line x1="${F(Ax)}" y1="${F(Ay)}" x2="${F(Hx)}" y2="${F(Hy)}" stroke="#8b6b3d" stroke-width="3.2" stroke-linecap="round"/><circle cx="${F(Ax)}" cy="${F(Ay)}" r="4" fill="none" stroke="${'var(--ink)'}" stroke-width="2"/>`;
+ g+=who=='s'?ALS(Hx,Hy,G0,t,mov):ALP(Hx,Hy,G0,t*7.5,mov,.12+.22*Math.min(1,s.F/1000)*ca+.05,col);
+ /* Kraftpfeile am Angriffspunkt: F (rot, entlang dem Seil), F · cos α (blau, in Wegrichtung), F · sin α (grau, senkrecht dazu) */
+ const Lf=FLIN(s.F,1000,34,92),fx=Lf*ca;let fy=Lf*sa;const lb=(x,y,tx,c,a='start')=>`<text x="${F(x)}" y="${F(y)}" text-anchor="${a}" paint-order="stroke" stroke="var(--card)" stroke-width="5" stroke-linejoin="round" style="font-size:${sz}px;font-weight:700;fill:${c}">${tx}</text>`;
+ if(fy>6&&fx>6)g+=`<path d="M${F(Ax+fx)} ${F(Ay)}V${F(Ay-fy)}M${F(Ax)} ${F(Ay-fy)}H${F(Ax+fx)}" stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+ if(few)fy=0;g+=AR(Ax,Ay,fx,0,'var(--flow)')+(few?'':AR(Ax,Ay,0,-fy,'#94a3b8'))+AR(Ax,Ay,fx,-Lf*sa,'var(--red)');
+ if(s.a>2&&s.a<88){const r=26;g+=`<path d="M${F(Ax+r)} ${F(Ay)}A${r} ${r} 0 0 0 ${F(Ax+r*ca)} ${F(Ay-r*sa)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+lb(Ax+r+5,Ay-5,'α','var(--ink)')}
+ g+=lb(Ax+fx+(Lf*sa>20?4:8),Ay-Lf*sa-8,'F','var(--red)')+(fx>6?lb(Ax+Math.max(fx,30)/2+2,Ay+sz+4,'F · cos α','var(--flow)','middle'):'')+(fy>6?lb(Ax-6,Ay-Math.max(fy,24)/2+5,'F · sin α','#64748b','end'):'');
+ return{g,bx}};
+/* Stoppuhr */
+const ALU=(cx,cy,r,tt,col='var(--ink)')=>{const F=v=>(+v).toFixed(1),b=2*PI*(tt%60)/60;return`<rect x="${cx-4}" y="${cy-r-8}" width="8" height="6" rx="1.5" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card)" stroke="var(--ink)" stroke-width="2.2"/>`+[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>{const q=k*PI/6;return`<line x1="${F(cx+Math.sin(q)*r*.78)}" y1="${F(cy-Math.cos(q)*r*.78)}" x2="${F(cx+Math.sin(q)*r*.92)}" y2="${F(cy-Math.cos(q)*r*.92)}" stroke="var(--ink)" stroke-width="1.2"/>`}).join('')+`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.sin(b)*r*.8)}" y2="${F(cy-Math.cos(b)*r*.8)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--ink)"/>`};
+/* Zeitraffer: lange Vorgänge laufen in höchstens rund 9 s ab, die Stoppuhr zeigt die echte Zeit */
+const ALTR=(Tm,t)=>{const D=Tm<=6?Tm:Math.min(9,6+(Tm-6)*.08),C=D+2.5,tau=(!play&&t===0)?D:Math.min(t%C,D);return{k:Tm/D,ts:tau*Tm/D,zr:D<Tm-1e-9}};
+const ALT=(x,y,s,z,a='start',c='var(--ink)',w=600)=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:${z}px;font-weight:${w};fill:${c}">${s}</text>`;
+/* Ansicht 1: Kiste am Seil */
+const ALK=(s,t)=>{const nw=ALN(),W=nw?400:640,k=nw?.625:1,ar=rad(s.a),ca=cz(Math.cos(ar)),Wt=s.F*ca*s.s,P=Wt/s.t,st=ca<.02,z=nw?15:16;
+ const tr=ALTR(s.t,t),u=st?0:Math.min(tr.ts/s.t,1),mov=play&&!st&&u>0&&u<1,G0=196,x0=26,L=640-x0-64-150-56;
+ const sc=ALSC(s,u,x0,L,G0,t,mov,'p','#2563eb',nw?22:15);
+ let sg=`<line x1="10" x2="630" y1="${G0}" y2="${G0}" stroke="var(--ink)" stroke-width="2.5"/>`+Array.from({length:31},(_,i)=>`<line x1="${12+i*20}" y1="${G0+1}" x2="${4+i*20}" y2="${G0+9}" stroke="var(--mute)" stroke-width="1.2"/>`).join('')+
+  `<rect x="${x0}" y="${G0-56}" width="64" height="56" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="5 4"/><path d="M${x0} ${G0+18}v14M${x0+L} ${G0+18}v14" stroke="var(--ink)" stroke-width="1.5"/>`+AR(x0+L/2,G0+25,L/2-2,0,'var(--ink)')+AR(x0+L/2,G0+25,-L/2+2,0,'var(--ink)')+sc.g;
+ let h=`<g transform="translate(${nw?0:0} ${nw?36:6}) scale(${k})">${sg}</g>`,yb=nw?G0*k+36:G0+6;
+ h+=`<text x="${x0*k+L*k/2}" y="${F1(yb+46*k+(nw?8:6))}" text-anchor="middle" paint-order="stroke" stroke="var(--card)" stroke-width="5" style="font-size:${z}px;font-weight:700;fill:var(--ink)">s = ${nf(s.s)} m</text>`;
+ /* Stoppuhr oben rechts */
+ const ux=nw?W-34:W-40,uy=nw?30:38;h+=ALU(ux,uy,nw?18:22,tr.ts,'var(--red)')+ALT(ux-(nw?26:32),uy+6,'t = '+nf(tr.ts,2)+' s',z,'end')+(tr.zr?ALT(ux-(nw?26:32),uy+(nw?24:26),'Zeitraffer',nw?12:13,'end','var(--mute)',500):'');
+ /* Arbeitsbalken: voll = F · s (ganze Kraft in Wegrichtung), gefüllt bis F · cos α · s */
+ const by=yb+46*k+(nw?30:30),bx=nw?14:26,bw=W-2*bx,wf=bw*ca;
+ h+=ALT(bx,by,'Arbeit W = F · cos α · s = '+fmt(Wt*u,'J')+(u>=1||st?'':' …'),z,'start','var(--ink)',700);
+ h+=`<rect x="${bx}" y="${by+9}" width="${bw}" height="20" rx="4" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="5 4"/>`+(wf*u>1?BAR3(bx,by+9,wf*u,20,'var(--amber)',7):'')+(wf>2?`<line x1="${F1(bx+wf)}" x2="${F1(bx+wf)}" y1="${by+4}" y2="${by+34}" stroke="var(--ink)" stroke-width="2"/>`:'');
+ {const tx=st?'α = 90°: F steht senkrecht zum Weg. Die Kiste bewegt sich nicht, W = 0.':`Gestrichelt: F · s = ${fmt(s.F*s.s,'J')}, wenn die ganze Kraft nach vorn zöge. cos α = ${nf(ca,3)}, also ${nf(ca*100,3)} % davon.`;
+ if(nw){const k=tx.lastIndexOf(' ',tx.length/2+6);h+=ALT(bx,by+50,tx.slice(0,k),12,'start','var(--mute)',500)+ALT(bx,by+66,tx.slice(k+1),12,'start','var(--mute)',500)}else h+=ALT(bx,by+50,tx,13,'start','var(--mute)',500)}
+ const yp=by+(nw?94:80);h+=`<text x="${W/2}" y="${yp}" text-anchor="middle" style="font-size:${nw?17:19}px;font-weight:700;fill:var(--ink)">Leistung P = W / t = ${fmt(Wt,'J')} / ${nf(s.t)} s = <tspan style="fill:var(--red)">${fmt(P,'W')}</tspan></text>`;
+ return{vb:`0 0 ${W} ${yp+(nw?14:16)}`,d:h}};
+const F1=v=>(+v).toFixed(1);
+/* Tacho für die Leistung: Halbkreis, Zeiger auf P */
+const ALTA=(cx,cy,r,P,Pm,col,nw)=>{const F=F1,tk=TICKS(Pm),an=v=>PI*(1-Math.min(v/Pm,1.03));let q=`<path d="M${cx-r-8} ${cy+8}V${cy}A${r+8} ${r+8} 0 0 1 ${cx+r+8} ${cy}V${cy+8}Z" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;
+ q+=`<path d="M${F(cx-r)} ${cy}A${r} ${r} 0 0 1 ${F(cx+r*Math.cos(an(P)))} ${F(cy-r*Math.sin(an(P)))}" fill="none" stroke="${col}" stroke-width="5" stroke-opacity=".35"/>`;
+ tk.forEach(v=>{const b=an(v),c=Math.cos(b),d=Math.sin(b);q+=`<line x1="${F(cx+c*r)}" y1="${F(cy-d*r)}" x2="${F(cx+c*(r-7))}" y2="${F(cy-d*(r-7))}" stroke="var(--ink)" stroke-width="1.5"/>`});/* kleiner Tacho (Markus 22.12.: 30 % kleiner): nur Anfang und Ende der Skala beschriftet */
+ const b=an(P);q+=`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.cos(b)*(r-4))}" y2="${F(cy-Math.sin(b)*(r-4))}" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>`;
+ q+=`<text x="${cx-r-6}" y="${cy+21}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">0</text><text x="${cx+r+6}" y="${cy+21}" text-anchor="middle" style="font-size:11px;fill:var(--mute)">${fmt(Pm,'W')}</text>`;
+ return q};
+/* Ansicht 2: gleiche Arbeit, unterschiedlich schnell. Oben Mensch (zieht mit etwa 0,5 m/s, schwere Kiste: bei 200 N rund 100 W Dauerleistung), unten Elektroschlepper mit der Zeit t vom Regler */
+const ALV=(s,t)=>{const nw=ALN(),W=nw?400:640,ar=rad(s.a),ca=cz(Math.cos(ar)),Wt=s.F*ca*s.s,st=ca<.02,tM=s.s/.5,PM=Wt/tM,PS=Wt/s.t,Pm=NICE(Math.max(PM,PS,1)*1.05),z=nw?15:16;
+ const tr=ALTR(Math.max(tM,s.t),t),G0=150,x0=16,L=640-x0-64-150-110;
+ const lane=(y0,who,tt,P,col,nm)=>{const u=st?0:Math.min(tr.ts/tt,1),mov=play&&!st&&u>0&&u<1,sz=nw?24:19;
+  let sg=`<line x1="6" x2="634" y1="${G0}" y2="${G0}" stroke="var(--ink)" stroke-width="2.5"/>`+Array.from({length:32},(_,i)=>`<line x1="${8+i*20}" y1="${G0+1}" x2="${i*20}" y2="${G0+9}" stroke="var(--mute)" stroke-width="1.2"/>`).join('')+
+   `<path d="M${x0+L+64} ${G0-62}V${G0+14}" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 4"/>`+ALT(x0+L+60,G0+30,'Ziel',sz,'end','var(--ok)',700)+`<path d="M${x0} ${G0-62}V${G0+14}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 4"/>`+ALT(x0+4,G0+30,'Start',sz,'start','var(--mute)',700)+ALSC(s,u,x0,L,G0,t,mov,who,col,sz,1).g;
+  const ks=nw?.6:.74,ty=y0+(nw?20:20);let h=ALT(nw?8:10,ty,nm,nw?15:17,'start',col,700);
+  h+=`<g transform="translate(${nw?2:0} ${ty-(nw?16:30)}) scale(${ks})">${sg}</g>`;
+  /* Stoppuhr + Zeit */
+  const ux=nw?W-24:478,uy=ty-4;h+=ALU(ux,uy+(nw?0:2),nw?14:16,Math.min(tr.ts,tt),col)+ALT(ux-(nw?20:24),uy+6,nf(Math.min(tr.ts,tt),2)+' s'+(u>=1?' ✓':''),nw?14:15,'end');
+  /* Arbeitsbalken (gleich lang am Ziel) */
+  const by=ty+(G0+14)*ks-14+(nw?14:0),bx=nw?10:12,bw=nw?220:440;
+  h+=ALT(bx,by+16,'W = '+fmt(Wt*u,'J'),z,'start','var(--ink)',700)+`<rect x="${bx}" y="${by+24}" width="${bw}" height="18" rx="4" fill="none" stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="5 4"/>`+(bw*u>1?BAR3(bx,by+24,bw*u,18,'var(--amber)',6):'');
+  /* Tacho */
+  const tx=nw?320:566,tyy=nw?by+22:ty+80,r=nw?31:36;h+=ALTA(tx,tyy,r,u>0||(!play&&t===0)?P:0,Pm,col,nw)+(nw?ALT(tx,tyy+38,'P = '+fmt(P,'W')+' ≈ '+nf(P/735.5,3)+' PS',13,'middle',col,700):ALT(tx,tyy+40,'P = '+fmt(P,'W'),15,'middle',col,700)+ALT(tx,tyy+57,'≈ '+nf(P/735.5,3)+' PS',13,'middle','var(--mute)',500));
+  return{h,yEnd:Math.max(by+44,tyy+(nw?44:46))}};
+ const a=lane(0,'p',tM,PM,'#2563eb','👤 Mensch zu Fuß · t = '+nf(tM)+' s'),b=lane(a.yEnd+14,'s',s.t,PS,'#ea580c','🔋 Elektroschlepper · t = '+nf(s.t)+' s');
+ let h=a.h+`<line x1="8" x2="${W-8}" y1="${a.yEnd+6}" y2="${a.yEnd+6}" stroke="var(--mute)" stroke-opacity=".5"/>`+b.h;
+ const r=PS/PM,y=b.yEnd+(nw?26:28),txt=st?'α = 90°: Keine Kraft in Wegrichtung, beide verrichten keine Arbeit.':Math.abs(r-1)<.005?'Gleiche Zeit: gleiche Arbeit und gleiche Leistung.':`Gleiche Arbeit W = ${fmt(Wt,'J')}. ${r>1?'Der Schlepper':'Der Mensch'} ist ${nf(Math.max(r,1/r),3)}-mal so schnell, also ${nf(Math.max(r,1/r),3)}-fache Leistung.`;
+ h+=nw?(()=>{const k=txt.lastIndexOf(' ',txt.length/2+8);return ALT(W/2,y,txt.slice(0,k),13,'middle','var(--ink)',600)+ALT(W/2,y+18,txt.slice(k+1),13,'middle','var(--ink)',600)})():ALT(W/2,y,txt,15,'middle','var(--ink)',600);
+ const sl=!st&&r<.995,y2=y+(sl?(nw?44:22):0);if(sl){const q='Hinweis: Der Schlepper ist hier langsamer als der Mensch.',q2='Stell t kleiner als '+nf(tM)+' s ein.';h+=nw?ALT(W/2,y2-4,q,12,'middle','var(--red)',600)+ALT(W/2,y2+12,q2,12,'middle','var(--red)',600):ALT(W/2,y2,q+' '+q2,13,'middle','var(--red)',600)}
+ if(tr.zr)h+=ALT(W-8,y2+(nw?(sl?32:38):22),'Zeitraffer, die Stoppuhren zeigen die echte Zeit',nw?11:12,'end','var(--mute)',500);
+ return{vb:`0 0 ${W} ${y2+(nw?(sl?40:46):30)}`,d:h}};
 fm(FP,AE,'Arbeit & Leistung','Mechanische Arbeit W = F · s · cos α (Kraft in Wegrichtung). Leistung P = W / t ist die Arbeit pro Zeit.',
- [['F','F',1,1000,1,'N',200],['s','s',.1,50,.1,'m',10],['a','α',0,90,1,'°',0],['t','t',.5,60,.5,'s',10]],
- s=>{const ar=rad(s.a),W=s.F*s.s*cz(Math.cos(ar)),P=W/s.t;
+ [['v','Ansicht','sel',['Formel & Diagramm','Kiste am Seil','Mensch gegen Motor'],0],['F','F',1,1000,1,'N',200],['s','s',.1,50,.1,'m',10],['a','α',0,90,1,'°',0],['t','t',.5,60,.5,'s',10]],
+ (s,t)=>{const ar=rad(s.a),W=s.F*s.s*cz(Math.cos(ar)),P=W/s.t;
+ if(s.v==1||s.v==2){const o=s.v==1?ALK(s,t):ALV(s,t),PM=W/(s.s/.5);return Object.assign(o,{res:[[fmt(W,'J'),'Arbeit W'],[fmt(P,'W'),s.v==2?'Leistung Schlepper':'Leistung P'],[nf(P/735.5)+' PS','Pferdestärken']],
+  rows:s.v==2?[['Leistung Mensch (0,5 m/s)',fmt(PM,'W')+' in '+nf(s.s/.5)+' s'],['Leistung Schlepper',fmt(P,'W')+' in '+nf(s.t)+' s'],['Kraft in Wegrichtung',fmt(s.F*cz(Math.cos(ar)),'N')],['Merke','Gleiche Arbeit, wer schneller ist, hat die größere Leistung']]:[['W in kWh',nf(W/3.6e6)+' kWh'],['Kraft in Wegrichtung F · cos α',fmt(s.F*cz(Math.cos(ar)),'N')],['Kraft senkrecht F · sin α',fmt(s.F*Math.sin(ar),'N')+', verrichtet keine Arbeit']],
+  st:[['W = F · s · cos α',`${nf(s.F)} N · ${nf(s.s)} m · cos ${nf(s.a)}° = ${fmt(W,'J')}`],['P = W / t',`${fmt(W,'J')} / ${nf(s.t)} s = ${fmt(P,'W')}`]].concat(s.v==2?[['Mensch: P = W / t',`${fmt(W,'J')} / ${nf(s.s/.5)} s = ${fmt(PM,'W')}`]]:[]).concat([['1 PS','≈ 735,5 W']])})}
  return{d:`<line x1="30" x2="300" y1="200" y2="200" stroke="var(--ink)" stroke-width="3"/><rect class="box" x="60" y="160" width="60" height="40" rx="3"/>`+AR(120,175,FLIN(s.F,1000,16,90)*Math.cos(ar),-FLIN(s.F,1000,16,90)*Math.sin(ar),'var(--flow)','F')+`<line x1="60" x2="260" y1="225" y2="225" stroke="var(--mute)"/>`+T(160,248,'s = '+nf(s.s)+' m','t2','middle'),
  pl:[u=>W/Math.max(u,.5),60,Math.max(W/2,1),s.t,'t in s','P in W'],res:[[fmt(W,'J'),'Arbeit W'],[fmt(P,'W'),'Leistung P'],[nf(P/735.5)+' PS','Pferdestärken']],rows:[['W in kWh',nf(W/3.6e6)+' kWh'],['Kraft in Wegrichtung',fmt(s.F*cz(Math.cos(ar)),'N')]],st:[['W = F · s · cos α',`${nf(s.F)} N · ${nf(s.s)} m · cos ${nf(s.a)}° = ${fmt(W,'J')}`],['P = W / t',`${fmt(W,'J')} / ${nf(s.t)} s = ${fmt(P,'W')}`],['1 PS','≈ 735,5 W']]}});
+{const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}};m.knb='v';
+ Object.defineProperties(m,{anim:{get:()=>vv()==1||vv()==2?1:0},leg:{get:()=>vv()==1?'Rot: Seilkraft F unter dem Winkel α. Blau: F · cos α zieht in Wegrichtung und verrichtet die Arbeit. Grau: F · sin α steht senkrecht zum Weg und verrichtet keine Arbeit. Gelber Balken: Arbeit W, gestrichelt der Wert, wenn die ganze Kraft nach vorn zöge.':vv()==2?'Beide ziehen dieselbe Kiste mit derselben Kraft dieselbe Strecke: Die Arbeitsbalken enden gleich lang. Der Tacho zeigt die Leistung P = W / t. Der Mensch schafft mit der schweren Kiste etwa 0,5 m/s, die Zeit des Elektroschleppers stellst Du mit t ein.':''}})}
+/* OHMN (Handy-Breite) steht beim Ohmschen Gesetz; hier eigene Kopie, falls der Ohm-Branch nicht dabei ist */
+const ENN=()=>typeof matchMedia=='function'&&matchMedia('(max-width:599px)').matches;
+/* Energieformen & Erhaltung, Ansicht „Achterbahn“ (22.12.2026): Wagen rollt über Hügel, Balken E_pot/E_kin/Wärme, Tacho. Bahn ist in Einheiten von h₀ gebaut (Form gleich für jedes h₀), die Bewegung wird einmal je Reibungsfall vorgerechnet */
+const ACHP=[[0,1],[.55,0],[.95,.6],[1.35,.06],[1.7,.38],[2.05,0],[2.5,1.03]],ACHL=2.5;
+const ACHY=x=>{const P=ACHP;x=Math.max(0,Math.min(ACHL,x));let i=0;while(i<P.length-2&&x>P[i+1][0])i++;const[a,b]=[P[i],P[i+1]],u=(x-a[0])/(b[0]-a[0]);return{y:a[1]+(b[1]-a[1])*(1-Math.cos(Math.PI*u))/2,d:(b[1]-a[1])*Math.PI*Math.sin(Math.PI*u)/2/(b[0]-a[0])}};
+const ACHK=.06,ACHS={};
+const ACHSIM=r=>{if(ACHS[r])return ACHS[r];const g=9.81,k=r?ACHK:0,dt=.0002,K=75,tab=[];let x=0,v=.12,q=0,t=0,stop=-1,T=0;
+ for(let n=0;n<600000;n++){const{d}=ACHY(x),c=1/Math.sqrt(1+d*d),sn=d*c;if(n%K==0)tab.push([t,x,v,q]);
+  if(stop>=0){if(t-stop>2.5){T=t;break}t+=dt;continue}
+  /* steht der Wagen und schafft die Hangabtriebskraft die Reibung nicht, bleibt er stehen */
+  if(k&&v===0&&Math.abs(sn)<=k*c){stop=t;continue}
+  const dir=v!==0?Math.sign(v):-Math.sign(sn),a=-g*sn-dir*k*g*c;let v1=v+a*dt;
+  /* Umkehrpunkt mit Reibung: erst anhalten, im nächsten Schritt neu entscheiden */
+  if(k&&v!==0&&Math.sign(v1)!==Math.sign(v))v1=0;
+  const ds=v1*dt;x+=ds*c;q+=k*g*c*Math.abs(ds);t+=dt;v=v1;
+  if(x<0){x=-x;v=Math.abs(v);if(!k){T=t;break}}
+  if(x>ACHL){x=ACHL;v=-Math.abs(v)}}
+ if(!T)T=t;return ACHS[r]={tab,T,dt:dt*K}};
+let ACHT0=null;
+const ACH=(s,t)=>{const F=v=>(+v).toFixed(1),nw=ENN(),W=nw?400:640,sim=ACHSIM(s.r),key=s.r+'|'+s.v;
+ if(!ACHT0||ACHT0.k!==key)ACHT0={k:key,t};/* langsamer abspielen (Markus 22.12.: zu schnell) */let tt=((t-ACHT0.t)*.4)%sim.T;if(tt<0)tt=0;const row=sim.tab[Math.min(sim.tab.length-1,Math.floor(tt/sim.dt))],x=row[1],{y,d}=ACHY(x);
+ /* zurück in Meter: Höhe y · h₀, Geschwindigkeit √h₀ · v, Wärme in J */
+ const h=y*s.h0,E=s.m*G*s.h0,Ep=s.m*G*h,Q=Math.min(E-Ep,s.m*row[3]*s.h0),Ek=Math.max(0,E-Ep-Q),v=Math.sqrt(2*Ek/s.m);
+ const x0=nw?16:20,bw=nw?368:410,sc=bw/ACHL,yb=nw?240:238,X=u=>x0+u*sc,Y=u=>yb-u*sc;
+ let pts=[];for(let i=0;i<=120;i++){const u=ACHL*i/120;pts.push(F(X(u))+','+F(Y(ACHY(u).y)))}
+ let o=`<polygon points="${F(X(0))},${yb+8} ${pts.join(' ')} ${F(X(ACHL))},${yb+8}" fill="var(--wire)" fill-opacity=".14"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>`;
+ for(let i=1;i<14;i++){const u=ACHL*i/14,py=Y(ACHY(u).y);if(yb-py>8)o+=`<line x1="${F(X(u))}" x2="${F(X(u))}" y1="${F(py+2)}" y2="${yb+8}" stroke="var(--wire)" stroke-width="1.5"/>`}
+ o+=`<line x1="${x0-6}" x2="${x0+bw+6}" y1="${yb+8}" y2="${yb+8}" stroke="var(--ink)" stroke-width="2"/>`;
+ /* Starthöhe gestrichelt: ohne Reibung erreicht der Wagen sie wieder */
+ o+=`<line x1="${x0}" x2="${x0+bw}" y1="${F(Y(1))}" y2="${F(Y(1))}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="6 5"/>`+T(x0+30,F(Y(1)+18),(nw?'':'Starthöhe ')+'h₀ = '+fmt(s.h0,'m'),'t2');
+ /* Höhenpfeil am Wagen */
+ const cx=X(x),cy=Y(y),an=Math.atan(d)*180/Math.PI;
+ if(h>s.h0*.04)o+=`<line x1="${F(cx)}" x2="${F(cx)}" y1="${F(cy+6)}" y2="${yb+6}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 3"/>`;
+ o+=`<g transform="translate(${F(cx)} ${F(cy)}) rotate(${F(-an)})"><rect x="-17" y="-22" width="34" height="16" rx="4" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/><rect x="-11" y="-29" width="10" height="8" rx="2" fill="var(--card)" stroke="var(--ink)" stroke-width="1.2"/><circle cx="-10" cy="-5" r="5" fill="var(--ink)"/><circle cx="10" cy="-5" r="5" fill="var(--ink)"/></g>`;
+ /* Tacho */
+ /* Tacho klein, steht auf der Starthöhen-Linie, Wert rechts daneben (Markus 22.12.) */
+ const vm=NICE(Math.sqrt(2*G*s.h0)*1.02),tr=nw?18:20,tcx=nw?136:232,tcy=Y(1)-11,ang=Math.PI*(1-Math.min(v/vm,1));
+ o+=`<path d="M${tcx-tr-5} ${tcy+5}V${tcy}A${tr+5} ${tr+5} 0 0 1 ${tcx+tr+5} ${tcy}V${tcy+5}Z" class="rb"/>`+TICKS(vm).map(k=>{const b=Math.PI*(1-k/vm),c=Math.cos(b),e=Math.sin(b);return`<line x1="${F(tcx+c*tr)}" y1="${F(tcy-e*tr)}" x2="${F(tcx+c*(tr-5))}" y2="${F(tcy-e*(tr-5))}" stroke="var(--ink)" stroke-width="1.3"/>`}).join('')+`<line x1="${tcx}" y1="${tcy}" x2="${F(tcx+Math.cos(ang)*(tr-2))}" y2="${F(tcy-Math.sin(ang)*(tr-2))}" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round"/><circle cx="${tcx}" cy="${tcy}" r="3" fill="var(--ink)"/>`+T(tcx+tr+12,tcy-2,'v = '+nf(v)+' m/s','t1');
+ /* Energiebalken */
+ const cols=[['E_pot','var(--amber)',Ep],['E_kin','var(--red)',Ek],['Wärme','#f08a24',Q]];
+ if(!nw){const bx=468,bt=yb-172,bh=172,bwid=38,gap=18;o+=`<line x1="${bx-8}" x2="${bx+3*bwid+2*gap+8}" y1="${bt}" y2="${bt}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`+T(bx+(3*bwid+2*gap)/2,bt-24,'Summe immer '+fmt(E,'J'),'t2','middle');
+  cols.forEach(([n,c,e],i)=>{const hh=bh*e/E,xx=bx+i*(bwid+gap);o+=`<rect x="${xx}" y="${bt}" width="${bwid}" height="${bh}" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/>`+(hh>.5?`<rect x="${xx}" y="${F(bt+bh-hh)}" width="${bwid}" height="${F(hh)}" rx="3" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/>`:'')+T(xx+bwid/2,bt+bh+20,n,'t1','middle')+T(xx+bwid/2,bt+bh+38,Math.round(100*e/E)+' %','t2','middle')});
+  if(!s.r)o+=T(bx+bwid*2.5+gap*2,bt+bh-8,'aus','t3','middle')}
+ else{const bx=74,bt=yb+30,bl=W-bx-62,bh=18;o+=T(W/2,bt-6,'Summe immer '+fmt(E,'J'),'t2','middle');
+  cols.forEach(([n,c,e],i)=>{const yy=bt+6+i*(bh+10),ww=bl*e/E;o+=T(bx-8,yy+14,n,'t1','end')+`<rect x="${bx}" y="${yy}" width="${bl}" height="${bh}" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/>`+(ww>.5?`<rect x="${bx}" y="${yy}" width="${F(ww)}" height="${bh}" rx="3" fill="${c}" stroke="var(--ink)" stroke-width="1.2"/>`:'')+T(bx+bl+8,yy+14,Math.round(100*e/E)+' %','t2')})}
+ const ye=nw?yb+30+3*28+26:yb+62,tip=s.r?(Q>E*.97?'Mit Reibung: Am Ende ist alles Wärme, der Wagen steht.':'Mit Reibung: Ein Teil wird Wärme, der Wagen kommt nicht mehr so hoch.'):'Ohne Reibung: Der Wagen erreicht wieder genau die Starthöhe.';
+ if(nw){const k=tip.indexOf(':')+1;o+=T(W/2,ye,tip.slice(0,k),'t2','middle')+T(W/2,ye+18,tip.slice(k+1),'t2','middle')}else o+=T(W/2,ye,tip,'t2','middle');
+ /* oben nur so viel Rand wie Tacho, Wagen und Knöpfe brauchen (Markus 22.12.) */const top=Math.round(Math.max(0,Y(1)-(nw?58:72)));return{vb:`0 ${top} ${W} ${ye+(nw?28:16)-top}`,d:o,Ep,Ek,Q,v,h,E}};
+/* Energieformen & Erhaltung, Ansicht „Energiefluss“ (22.12.2026): Pumpspeicher-Abfluss bis zur Lampe als Flussbild; Breite ∝ Energie, je Stufe ein Wärme-Abzweig. Rohrreibung fest 5 % */
+const ENFL=['LED','Glühlampe'],ENFLL=[.35,.05];
+const ENF=(s,t)=>{const F=v=>(+v).toFixed(1),nw=ENN(),W=nw?400:640,E0=s.m*G*s.h0,eR=.95,eT=s.eT/100,eG=s.eG/100,eL=ENFLL[s.lp];
+ const E=[E0,E0*eR,E0*eR*eT,E0*eR*eT*eG,E0*eR*eT*eG*eL],nm=['Lageenergie','Bewegungsenergie','Rotationsenergie','elektr. Energie','Licht'],nmK=['Lage','Bewegung','Rotation','elektrisch','Licht'],
+ col=['var(--amber)','var(--red)','#8b5cf6','var(--flow)','#facc15'],lossN=nw?['Rohr','Turbine','Generator','Lampe']:['Rohrreibung','Turbine','Generator','Lampe'],st=['Wasser oben','Druckrohr','Turbine','Generator',ENFL[s.lp]];
+ /* Koordinaten: f = Flussrichtung (Laptop nach rechts, Handy nach unten), w = Bandbreite (Laptop nach unten, Handy nach rechts) */
+ const BH=nw?80:74,hb=e=>Math.max(2,BH*e/E0),wD=BH+(nw?52:48),O=nw?{f:22,w:176}:{f:24,w:188};
+ const Lw=BH*(E[3]-E[4])/E0,RH=nw?74:(W-24-30)/5,len=i=>i<4?RH:Math.max(RH,nw?Lw+40:RH),Fp=i=>{let f=O.f;for(let k=0;k<i;k++)f+=len(k);return f};
+ const P=(f,w)=>nw?F(O.w+w)+' '+F(f):F(f)+' '+F(O.w+w),poly=(pts,fill,ex='')=>`<path d="M${pts.map(p=>P(p[0],p[1])).join('L')}Z" fill="${fill}" stroke="var(--ink)" stroke-width="1" stroke-linejoin="round"${ex}/>`,rect=(f1,f2,w1,w2,fill)=>poly([[f1,w1],[f2,w1],[f2,w2],[f1,w2]],fill);
+ const dash=(f1,f2,w)=>{const[a,b]=[P(f1+4,w).split(' '),P(f2-4,w).split(' ')];return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-dasharray="8 10" stroke-dashoffset="${F(-(t*30)%18)}"/>`};
+ let o='';
+ /* Bildchen der Stationen */
+ const ic=(i,cx,y,sc)=>{const g=(q)=>`<g transform="translate(${F(cx)} ${F(y)}) scale(${sc})">${q}</g>`;
+  if(i==0)return g(`<path d="M-30 -26L-24 22H24L30 -26" fill="none" stroke="var(--ink)" stroke-width="2.5"/><path d="M-28.5 -12L-24 22H24L28.5 -12Z" fill="#7cc4f0" opacity=".8"/><path d="M-28 -12H28" stroke="var(--flow)" stroke-width="2"/>`+`<text x="0" y="8" text-anchor="middle" style="font-size:14px;font-weight:700;fill:var(--ink)">h₀</text>`);
+  if(i==1){let q=`<path d="M-26 -22L26 20" stroke="var(--wire)" stroke-width="16" stroke-linecap="round"/><path d="M-26 -22L26 20" stroke="#7cc4f0" stroke-width="10" stroke-linecap="round"/>`;for(let k=0;k<4;k++){const u=((k/4+t*.9)%1),px=-26+52*u,py=-22+42*u;q+=`<circle cx="${F(px)}" cy="${F(py)}" r="3" fill="var(--flow)"/>`}return g(q)}
+  if(i==2){let q=`<circle r="26" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;const w=t*4*eT;for(let k=0;k<6;k++){const a=w+k*Math.PI/3,c=Math.cos(a),d=Math.sin(a);q+=`<path d="M${F(c*6)} ${F(d*6)}Q${F(c*14-d*8)} ${F(d*14+c*8)} ${F(c*22)} ${F(d*22)}" stroke="#8b5cf6" stroke-width="4" fill="none" stroke-linecap="round"/>`}return g(q+`<circle r="6" fill="var(--ink)"/>`)}
+  if(i==3)return g(`<rect x="-26" y="-22" width="52" height="44" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><text x="0" y="8" text-anchor="middle" style="font-size:22px;font-weight:700;fill:var(--flow)">G</text><path d="M30 -30L22 -16H30L24 -4" stroke="var(--flow)" stroke-width="2.5" fill="none"/>`);
+  const gl=.45+.55*(.5+.5*Math.sin(t*3)),rays=[0,1,2,3,4,5,6].map(k=>{const a=Math.PI*(1.1+.8*k/6),c=Math.cos(a),d=Math.sin(a);return`<line x1="${F(c*24)}" y1="${F(d*24-6)}" x2="${F(c*32)}" y2="${F(d*32-6)}" stroke="#facc15" stroke-width="3" stroke-linecap="round" opacity="${F(gl)}"/>`}).join('');
+  return g(rays+`<circle cy="-6" r="17" fill="#fde68a" stroke="var(--ink)" stroke-width="2"/><rect x="-8" y="10" width="16" height="12" rx="2" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.5"/>`+(s.lp?`<path d="M-6 -4Q0 -16 6 -4" stroke="var(--red)" stroke-width="2" fill="none"/>`:`<rect x="-5" y="-10" width="10" height="7" rx="1" fill="var(--flow)"/>`))};
+ /* Bänder und Wärme-Abzweige */
+ for(let i=0;i<5;i++){const f1=Fp(i),f2=Fp(i+1),Ein=i?(i<4?E[i-1]:E[3]):E0,Eout=E[i],ho=hb(Eout),fe=i==4?f2-14:f2;
+  o+=rect(f1,fe,0,ho,col[i]);
+  if(i==4)o+=poly([[fe,-6],[f2+4,ho/2],[fe,ho+6]],col[4]);
+  o+=ho>10?dash(f1,fe,ho/2):'';
+  if(i){const L=Ein-Eout,lh=Math.max(1.5,BH*L/E0),fa=f1+6;
+   o+=poly([[f1,ho],[fa+lh,ho],[fa+lh,wD],[fa+lh+5,wD],[fa+lh/2,wD+10],[fa-5,wD],[fa,wD],[fa,hb(Ein)],[f1,hb(Ein)]],'#f08a24');
+   const pc=nf(100*L/E0,2)+' %';
+   if(nw)o+=T(F(O.w+wD+16),F(fa+lh/2-1),pc,'t2')+T(F(O.w+wD+16),F(fa+lh/2+15),lossN[i-1],'t3');
+   else o+=T(F(fa+lh/2),F(O.w+wD+26),pc,'t2','middle')+T(F(fa+lh/2),F(O.w+wD+42),lossN[i-1],'t3','middle')}
+  /* Station: Bild, Name, Energieform, Wert */
+  const ev=fmt(Eout,'J');
+  if(nw){const fc=f1+Math.min(len(i),RH)/2;o+=ic(i,30,fc,.62)+T(64,F(fc-14),st[i],'t1')+T(64,F(fc+3),nmK[i],'t3')+T(64,F(fc+20),ev,'t2')}
+  else{const cx=(f1+f2)/2;o+=ic(i,cx,80,1)+T(F(cx),132,st[i],'t1','middle')+T(F(cx),O.w-30,nm[i],'t3','middle')+T(F(cx),O.w-11,ev,'t1','middle')}}
+ const yE=nw?Fp(5)+34:O.w+wD+70;
+ o+=T(nw?14:24,yE,'Orange: Wärme (Verlust)','t2')+T(W-(nw?12:24),yE,'η gesamt = '+nf(E[4]/E0*100)+' %','t1','end');
+ return{vb:`0 0 ${W} ${yE+12}`,d:o,E}};
 fm(FP,AE,'Energieformen & Erhaltung','Lageenergie E = m · g · h, Bewegungsenergie E = ½ · m · v², Spannenergie E = ½ · R · x² (Reiter Hooke). Ohne Reibung bleibt die Summe konstant.',
- [['m','m',.1,100,.1,'kg',2],['h0','h₀',.5,50,.5,'m',10],['p','Fall',0,100,1,'%',40]],
- s=>{const h=s.h0*(1-s.p/100),Ep=s.m*G*h,Ek=s.m*G*(s.h0-h),E=s.m*G*s.h0,v=Math.sqrt(2*G*(s.h0-h));
+ [['v','Ansicht','sel',['Fallender Ball','Achterbahn','Energiefluss'],0],['m','m',.1,100,.1,'kg',2],['h0','h₀',.5,50,.5,'m',10],['p','Fall',0,100,1,'%',40],['r','Reibung','sel',['aus','an'],0],['eT','η_T',50,95,1,'%',90],['eG','η_G',80,99,1,'%',95],['lp','Lampe','sel',ENFL,0]],
+ (s,t)=>{if(s.v==1){const a=ACH(s,t);return{vb:a.vb,d:a.d,res:[[fmt(a.Ep,'J'),'E_pot'],[fmt(a.Ek,'J'),'E_kin'],[nf(a.v)+' m/s','Geschwindigkeit']],rows:[['E gesamt',fmt(a.E,'J')],['Höhe jetzt',nf(a.h)+' m'],['Wärme durch Reibung',fmt(a.Q,'J')]],st:[['E_pot = m · g · h',`${nf(s.m)} kg · 9,81 m/s² · ${nf(a.h)} m = ${fmt(a.Ep,'J')}`],['E_kin = ½ · m · v²',`${fmt(a.Ek,'J')} bei v = ${nf(a.v)} m/s`],['Energieerhaltung',s.r?'E_pot + E_kin + Wärme = konstant':'E_pot + E_kin = konstant (ohne Reibung)'],['Unten am schnellsten',`v_max = √(2 · g · h₀) = ${nf(Math.sqrt(2*G*s.h0))} m/s (ohne Reibung)`]]}}
+ if(s.v==2){const a=ENF(s,t),E=a.E;return{vb:a.vb,d:a.d,res:[[fmt(E[0],'J'),'E_pot oben'],[fmt(E[3],'J'),'elektrische Energie'],[nf(E[4]/E[0]*100)+' %','η gesamt (Licht)']],rows:[['Bewegungsenergie (5 % Rohrreibung)',fmt(E[1],'J')],['Rotationsenergie',fmt(E[2],'J')],['Licht',fmt(E[4],'J')],['Wärme gesamt',fmt(E[0]-E[4],'J')]],st:[['E_pot = m · g · h₀',`${nf(s.m)} kg · 9,81 m/s² · ${nf(s.h0)} m = ${fmt(E[0],'J')}`],['Hintereinander',`η_ges = η_Rohr · η_T · η_G · η_Lampe = 0,95 · ${nf(s.eT/100)} · ${nf(s.eG/100)} · ${nf(ENFLL[s.lp])} = ${nf(E[4]/E[0])}`],['Energieerhaltung','Nichts geht verloren: Was nicht Licht wird, wird Wärme.']]}}
+ const h=s.h0*(1-s.p/100),Ep=s.m*G*h,Ek=s.m*G*(s.h0-h),E=s.m*G*s.h0,v=Math.sqrt(2*G*(s.h0-h));
  return{d:`<line x1="100" x2="100" y1="40" y2="260" stroke="var(--ink)" stroke-width="3"/><circle cx="130" cy="${260-220*h/s.h0}" r="14" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`+BAR3(330,110,280*Ep/E,36,'var(--amber)',10,{s:Ek/E>.002?0:1})+BAR3(330+280*Ep/E,110,280*Ek/E,36,'var(--red)',10)+T(330,92,'E_pot (gelb) + E_kin (rot) = '+fmt(E,'J'),'t2')+T(100,284,'h = '+nf(h)+' m','t2','middle'),
- res:[[fmt(Ep,'J'),'E_pot'],[fmt(Ek,'J'),'E_kin'],[nf(v)+' m/s','Geschwindigkeit']],rows:[['E gesamt',fmt(E,'J')],['Höhe',nf(h)+' m']],st:[['E_pot = m · g · h',fmt(Ep,'J')],['E_kin = ½ · m · v²',`${fmt(Ek,'J')} bei v = ${nf(v)} m/s`],['Energieerhaltung','E_pot + E_kin = konstant (ohne Reibung)'],['Spannenergie','E = ½ · R · x²']]}});
+ res:[[fmt(Ep,'J'),'E_pot'],[fmt(Ek,'J'),'E_kin'],[nf(v)+' m/s','Geschwindigkeit']],rows:[['E gesamt',fmt(E,'J')],['Höhe',nf(h)+' m']],st:[['E_pot = m · g · h',fmt(Ep,'J')],['E_kin = ½ · m · v²',`${fmt(Ek,'J')} bei v = ${nf(v)} m/s`],['Energieerhaltung','E_pot + E_kin = konstant (ohne Reibung)'],['Spannenergie','E = ½ · R · x²']]}},'',1);
+{const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}};m.knb='v';m.vis=s=>s.v==1?['m','h0','r']:s.v==2?['m','h0','eT','eG','lp']:['m','h0','p'];
+ m.vis2=(s,U)=>{[['r',1],['lp',2]].forEach(([k,v])=>{const d=U[k]&&U[k][0].closest('.ctl');if(d)d.hidden=s.v!=v})};
+ Object.defineProperties(m,{anim:{get:()=>vv()?1:0},leg:{get:()=>vv()==1?'Gelb: Lageenergie E_pot, rot: Bewegungsenergie E_kin, orange: Wärme durch Reibung. Die gestrichelte Linie über den Balken ist die Gesamtenergie, sie bleibt immer gleich. Der Ablauf ist zeitlich so angepasst, dass er bei jeder Starthöhe gleich lang dauert, der Tacho zeigt die echte Geschwindigkeit.':vv()==2?'η_T: Wirkungsgrad der Turbine, η_G: Wirkungsgrad des Generators. Die Breite jedes Bandes zeigt, wie viel Energie in dieser Form steckt (Lage, Bewegung, Rotation, elektrisch, Licht). Orange zweigt bei jeder Umwandlung als Wärme ab. Die Summe aus Licht und allen orangen Pfeilen ist genau die Lageenergie oben.':''}})}
 fm(FP,AE,'Wirkungsgrad','η = W_ab / W_zu = P_ab / P_zu. Aufgewendete Arbeit = Nutzarbeit + Reibungsarbeit: W_zu = W_ab + W_Reib. Die Reibungsarbeit wird zu Wärme, η ist immer kleiner als 1.',
  [['W','W_zu',10,1000,10,'J',500],['e','η',1,100,1,'%',35]],
  s=>{const Wn=s.W*s.e/100,Wv=s.W-Wn;
@@ -2889,11 +3097,72 @@ fm(FP,ET,'Grundlagen: Stromkreis','Ein Stromkreis braucht eine Spannungsquelle, 
     ['Im Verbraucher: P = U · I',on?`${fmt(P,'W')}. Die Elektronen stoßen an die schwingenden Atomrümpfe und geben dabei Energie ab, als Wärme${lamp?' und Licht':''}. Je mehr Leistung, desto stärker schwingen die Atomrümpfe: Der Draht wird heiß.`:'0 W'],
     ['Was wird verbraucht?','Nicht die Elektronen: Es fließen genauso viele zurück, wie hineinfließen. Verbraucht wird elektrische Energie.']]}},
  'Blaue Punkte: freie Elektronen (e⁻), stark verlangsamt. Graue Kugeln in der Lupe: Atomrümpfe (positive Metallionen), sie schwingen stärker, je wärmer der Draht ist. Gelbe Blitze: Stöße, bei denen Energie als Wärme frei wird.',1);
+/* Ohmsches Gesetz, Ansicht „Elektronen im Leiter“: U = Antrieb (Gefälle oben), R = Gitterdichte, I = Elektronenfluss (Zeitlupe). Am Handy schmaleres Bild (400 breit), damit die Schrift lesbar bleibt */
+const OHMN=()=>typeof matchMedia=='function'&&matchMedia('(max-width:599px)').matches;
+const OHME=(s,t,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),W=nw?400:640,a=nw?70:100,b=nw?W-46:560,xr=nw?W-18:590,cm=(a+b)/2,L=b-a-20,sp=Math.min(230,420*I)*(nw?.7:1),on=s.U>0,dens=Math.log10(s.R)/3,nc=Math.round((nw?2:2)+(nw?6:10)*dens),x1=Math.round(a+(b-a)*.326),x2=Math.round(a+(b-a)*.717),yw=nw?246:258;
+ let h=`<rect x="${a}" y="80" width="${b-a}" height="70" rx="35" fill="var(--flow)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.5"/>`;
+ h+=`<rect x="${x1}" y="82" width="${x2-x1}" height="66" fill="var(--red)" opacity="${(.08+.22*dens).toFixed(2)}"/><path d="M${x1} 82V148M${x2} 82V148" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ /* Spannungsquelle, Füllstand ∝ U */
+ const bx=nw?8:22,bc=bx+23,fh=110*s.U/48;h+=`<rect x="${bx}" y="94" width="46" height="112" rx="8" class="rb"/><rect x="${bx+3}" y="${F(203-fh*.97)}" width="40" height="${F(fh*.97)}" rx="5" fill="var(--amber)" opacity=".8"/><rect x="${bc-9}" y="86" width="18" height="8" rx="2" fill="var(--ink)"/>`+T(bx+52,104,'−','t1')+T(bx+52,206,'+','t1')+T(bc,226,fmt(s.U,'V'),'t1','middle');
+ h+=`<path class="w" d="M${bc} 86V64H${a-14}V115H${a}M${b} 115H${xr}V${yw}H${bc}V206"/>`;
+ /* Strommesser im Rückleiter */
+ h+=`<circle cx="${xr}" cy="190" r="17" class="rb"/>`+T(xr,196,'A','t1','middle')+(nw?T(xr-8,yw-10,'I = '+fmt(I,'A'),'t1','end'):T(xr-24,196,'I = '+fmt(I,'A'),'t1','end'));
+ /* Gefälle der Spannung über dem Leiter */
+ if(on){const yb=68,hU=Math.max(3,40*s.U/48);h+=`<path d="M${a} ${yb}H${b}" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 4"/><polyline points="${a},${F(yb-hU)} ${x1},${F(yb-hU)} ${x2},${yb} ${b},${yb}" fill="none" stroke="var(--amber)" stroke-width="4" stroke-linejoin="round"/>`+T(a+2,F(yb-hU-7),'Antrieb U = '+fmt(s.U,'V'),nw?'t1':'t2')+(nw?T(b,yb-7,'fällt ab','t2','end'):T(x2+8,yb-7,'U fällt am Widerstand ab','t2'))}
+ /* Atomrümpfe im Widerstand */
+ const dx=(x2-x1)/nc,A=1+4*Math.min(1,s.U*I/50);for(let r=0;r<2;r++)for(let c=0;c<nc;c++){const x=x1+dx*(c+.5)+(r?dx*.25:-dx*.25),y=r?131:99,X=x+A*Math.sin(t*23+c*1.3+r),Y=y+A*Math.cos(t*19+c*2.1);h+=`<circle cx="${F(X)}" cy="${F(Y)}" r="${dx<16?6:7.5}" fill="var(--wire)" stroke="var(--ink)" stroke-width="1"/>`}
+ /* Elektronen: überall derselbe Strom, im Gitter Zickzack */
+ const lanes=[92,115,138],LL=L+20,nl=Math.round(LL/33),gp=LL/nl;for(let i=0;i<3*nl;i++){const j=i%3,ln=lanes[j],u=((Math.floor(i/3)*gp+j*gp*.37+t*sp)%LL+LL)%LL,x=a+10+u*(L/LL);let y=ln;if(x>x1&&x<x2)y+=(2+6*dens)*Math.sin(x/(6+8*(1-dens))+i);else if(!on)y+=Math.sin(t*5+i);h+=`<circle cx="${F(x)}" cy="${F(y)}" r="4.5" fill="var(--flow)"/>`}
+ const LV=yw-130,LH=xr-bc,LT=LV+LH,nr=Math.round(LT/38);for(let i=0;i<nr;i++){const u=((i*38+t*sp)%LT+LT)%LT,x=u<LV?xr:xr-(u-LV),y=u<LV?130+u:yw;h+=`<circle cx="${F(x)}" cy="${F(y)}" r="3" fill="var(--flow)" opacity=".7"/>`}
+ h+=T(cm,172,'Widerstand R = '+fmt(s.R,'Ω'),'t1','middle')+T(cm,nw?192:192,s.R>=300?'dichtes Gitter: bremst stark':s.R>=30?'mittleres Gitter':'lockeres Gitter: bremst wenig',nw?'t1':'t2','middle');
+ if(!nw)h+=AR(130,232,70,0,'var(--flow)')+T(210,237,'Elektronen e⁻','t2');else h+=AR(a,yw-14,46,0,'var(--flow)')+T(a+54,yw-9,'e⁻','t1');
+ /* Formel live */
+ const c=(x,col)=>`<tspan style="fill:${col};font-weight:700">${x}</tspan>`,y=yw+44;
+ h+=`<text x="${W/2}" y="${y}" text-anchor="middle" style="font-size:30px;fill:var(--ink)">${c('U','var(--amber)')} = ${c('R','var(--red)')} · ${c('I','var(--flow)')}</text>`;
+ h+=`<text x="${W/2}" y="${y+34}" text-anchor="middle" style="font-size:${nw?22:21}px;fill:var(--ink)">${c(fmt(s.U,'V'),'var(--amber)')} = ${c(fmt(s.R,'Ω'),'var(--red)')} · ${c(fmt(I,'A'),'var(--flow)')}</text>`;
+ const tip=on?(sp>=230*(nw?.7:1)?'Zeitlupe, Tempo ab hier begrenzt. ':'Zeitlupe. ')+'Doppelte Spannung: doppelt so viele Elektronen pro Sekunde.':'U = 0: kein Antrieb, die Elektronen bleiben stehen.';
+ if(nw){const k=tip.lastIndexOf(' ',tip.length/2+12);h+=T(W/2,y+62,tip.slice(0,k),'t2','middle')+T(W/2,y+80,tip.slice(k+1),'t2','middle')}else h+=T(W/2,y+62,tip,'t2','middle');
+ return{vb:`0 0 ${W} ${y+(nw?90:72)}`,d:h}};
+/* Ohmsches Gesetz, Ansicht „Kennlinienfeld“: Schaltung mit Spannungs- und Strommesser (Zeiger), I-U-Geraden für 50 Ω, 200 Ω und Dein R, Steigungsdreieck. Am Handy untereinander */
+const OHMK=(s,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),ym=NICE(48/Math.min(s.R,50)),x0=nw?52:360,y0=nw?208:210,w=nw?300:230,hh=nw?171:170,X=u=>x0+w*u/48,Y=i=>y0-hh*Math.min(i/ym,1);
+ /* Schaltung (Grundmaß 300 × 170), rechts neben den Messgeräten */
+ let g=`<path class="w" d="M40 30H118M202 30H280V79M280 111V160H40V104M40 86V30"/><rect x="118" y="20" width="84" height="20" rx="3" class="rb"/><rect x="118" y="20" width="84" height="20" rx="3" fill="var(--red)" opacity=".25"/>`+T(160,12,'R = '+fmt(s.R,'Ω'),'t1','middle');
+ g+=`<line x1="20" x2="60" y1="86" y2="86" stroke="var(--ink)" stroke-width="3"/><line x1="30" x2="50" y1="104" y2="104" stroke="var(--ink)" stroke-width="7"/>`+T(64,100,'U','t1');
+ g+=`<path class="w" d="M106 30V80H144M176 80H214V30"/><circle cx="106" cy="30" r="3.5" fill="var(--ink)"/><circle cx="214" cy="30" r="3.5" fill="var(--ink)"/><circle cx="160" cy="80" r="16" class="rb"/><circle cx="280" cy="95" r="16" class="rb"/>`+T(160,86,'V','t1','middle')+T(280,101,'A','t1','middle')+T(160,138,'V parallel, A in Reihe','t2','middle');
+ let lo=`<g transform="translate(${nw?128:130} ${nw?42:36}) scale(${nw?.88:.68})">${g}</g>`;
+ /* Zeigermessgeräte, klein und übereinander */
+ const dial=(cx,cy,v,mx,u,col,lab)=>{const r=36,an=Math.PI*(1-Math.min(v/mx,1.02)),tk=TICKS(mx);let q=`<path d="M${cx-r-7} ${cy+8}V${cy}A${r+7} ${r+7} 0 0 1 ${cx+r+7} ${cy}V${cy+8}Z" class="rb"/>`;
+  tk.forEach((k,j)=>{const bb=Math.PI*(1-k/mx),c=Math.cos(bb),d=Math.sin(bb);q+=`<line x1="${F(cx+c*r)}" y1="${F(cy-d*r)}" x2="${F(cx+c*(r-6))}" y2="${F(cy-d*(r-6))}" stroke="var(--ink)" stroke-width="1.5"/>`});
+  q+=`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.cos(an)*(r-3))}" y2="${F(cy-Math.sin(an)*(r-3))}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ink)"/>`+T(cx,cy+26,lab,'t1','middle')+T(cx,cy+44,u,'t2','middle');return q};
+ const dx=62,dy=nw?84:66;lo+=dial(dx,dy,s.U,48,'Spannungsmesser','var(--amber)',fmt(s.U,'V'))+dial(dx,dy+112,I,ym,'Strommesser','var(--flow)',fmt(I,'A'));
+ /* Messgeräte + Schaltplan zusammen um 20 % verkleinert (Markus 22.12.) */
+ let h=`<g transform="translate(${nw?10:4} ${nw?y0+30:8}) scale(.8)">${lo}</g>`;
+ /* Achsen */
+ h+=TICKS(48).map(u=>`<line x1="${F(X(u))}" x2="${F(X(u))}" y1="${y0}" y2="${y0+5}" stroke="var(--wire)"/>`+(u>0&&u<48?T(F(X(u)),y0+18,nf(u),'t2 tk','middle'):'')).join('')+TICKS(ym).map(i=>`<line x1="${x0}" x2="${x0+w}" y1="${F(Y(i))}" y2="${F(Y(i))}" stroke="var(--wire)" stroke-opacity=".25"/>`+T(x0-6,F(Y(i)+4),nf(i),'t2 tk','end')).join('');
+ h+=`<line x1="${x0}" x2="${x0+w}" y1="${y0}" y2="${y0}" stroke="var(--wire)"/><line x1="${x0}" x2="${x0}" y1="${y0-hh}" y2="${y0}" stroke="var(--wire)"/>`+T(x0+w,y0+34,'U in V','t2','end')+T(x0,y0-hh-10,'I in A','t2');
+ const ln=(R,st,dash)=>{const ue=Math.min(48,ym*R),xe=X(ue),ye=Y(ue/R);return{g:`<line x1="${x0}" y1="${y0}" x2="${F(xe)}" y2="${F(ye)}" stroke="${st}" stroke-width="${dash?2:3.5}" ${dash?'stroke-dasharray="7 5"':''}/>`,xe,ye,top:ue<48}};
+ const labs=[];[50,200].forEach(R=>{if(Math.abs(s.R-R)/R<.04)return;const q=ln(R,'var(--mute)',1);h+=q.g;labs.push([q,fmt(R,'Ω'),'var(--mute)'])});
+ const q=ln(s.R,'var(--flow)',0);h+=q.g;labs.push([q,fmt(s.R,'Ω'),'var(--flow)']);
+ /* Beschriftung am Geradenende, nicht übereinander */
+ labs.sort((p,r)=>p[0].ye-r[0].ye);let last=-99,lt=-99;labs.forEach(([p,tx,c])=>{let x,y,an;if(p.top){x=Math.max(p.xe,lt+46);y=p.ye-6;an='middle';lt=x}else{x=x0+w+10;y=Math.max(p.ye+5,last+15);an='start';last=y}h+=`<text class="t2" x="${F(x)}" y="${F(y)}" text-anchor="${an}" style="fill:${c};font-weight:700">${tx}</text>`});
+ /* Steigungsdreieck an Deiner Geraden (die Steigung ist überall gleich): zwischen halbem und ganzem sichtbaren Ende */
+ {const ub=Math.min(48,ym*s.R),ua=ub/2,xa=X(ua),xb=X(ub),ya=Y(ua/s.R),yb=Y(ub/s.R);if(ya-yb>14)h+=`<path d="M${F(xa)} ${F(ya)}H${F(xb)}V${F(yb)}" fill="none" stroke="var(--ok)" stroke-width="2.5"/>`+`<text class="t2" x="${F((xa+xb)/2)}" y="${F(ya+16)}" text-anchor="middle" paint-order="stroke" stroke="var(--card)" stroke-width="4" style="fill:var(--ok);font-weight:700">ΔU = ${fmt(ub-ua,'V')}</text>`+`<text class="t2" x="${F(xb-6)}" y="${F(ya-7)}" text-anchor="end" paint-order="stroke" stroke="var(--card)" stroke-width="4" style="fill:var(--ok);font-weight:700">ΔI = ${fmt((ub-ua)/s.R,'A')}</text>`}
+ if(s.U>0)h+=`<line x1="${F(X(s.U))}" x2="${F(X(s.U))}" y1="${y0}" y2="${F(Y(I))}" stroke="var(--mute)" stroke-dasharray="4 5"/><circle cx="${F(X(s.U))}" cy="${F(Y(I))}" r="6" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ /* Steigung als echter Bruch, klein oben links im Diagramm (dort liegt nie eine Gerade) */
+ const fr=(x,y,p,r)=>`<text class="t2" x="${x}" y="${y-5}" text-anchor="middle" style="fill:var(--ok);font-weight:700">${p}</text><line x1="${x-11}" x2="${x+11}" y1="${y}" y2="${y}" stroke="var(--ok)" stroke-width="1.3"/><text class="t2" x="${x}" y="${y+14}" text-anchor="middle" style="fill:var(--ok);font-weight:700">${r}</text>`,fx=x0+10,fy=y0-hh+26;
+ h+=`<text class="t2" x="${fx}" y="${fy+5}" style="fill:var(--ok);font-weight:700">Steigung</text>`+fr(fx+80,fy,'ΔI','ΔU')+`<text class="t2" x="${fx+101}" y="${fy+5}" style="fill:var(--ok)">=</text>`+fr(fx+122,fy,'1','R');
+ /* Merksatz direkt unter dem Schaltplan, auf Höhe Strommesser; senkrechter Strich statt Punkt (kein Produkt) */
+ h+=`<text x="${nw?232:222}" y="${nw?y0+196:146}" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--ink)">steil = kleiner R | flach = großer R</text>`;
+ return{vb:nw?`0 0 400 ${y0+226}`:`0 0 640 ${y0+40}`,d:h}};
 fm(FP,ET,'Ohmsches Gesetz','U = R · I: Bei konstantem Widerstand ist der Strom proportional zur Spannung. Schaltungen mit mehreren Widerständen zeigen die Reiter daneben.',
- [['U','U',0,48,.5,'V',12],['R','R',1,1000,1,'Ω',100]],
- s=>{const I=s.U/s.R;
- return{d:`<polygon points="170,60 70,230 270,230" fill="none" stroke="var(--ink)" stroke-width="3"/><line x1="100" x2="240" y1="170" y2="170" stroke="var(--ink)" stroke-width="2"/>`+T(170,155,'U','t1','middle')+T(130,210,'R','t1','middle')+T(210,210,'I','t1','middle'),
- pl:[x=>x/s.R,48,NICE(48/s.R),s.U,'U in V','I in A'],res:[[fmt(I,'A'),'Strom I'],[fmt(s.U,'V'),'Spannung U'],[fmt(s.R,'Ω'),'Widerstand R']],rows:[['P = U · I',fmt(s.U*I,'W')]],st:[['U = R · I',`${nf(s.R)} Ω · ${fmt(I,'A')} = ${fmt(s.U,'V')}`],['I = U / R',fmt(I,'A')],['R = U / I',fmt(s.R,'Ω')]]}});
+ [['v','Ansicht','sel',['Formeldreieck','Elektronen im Leiter','Kennlinienfeld'],0],['U','U',0,48,.5,'V',12],['R','R',1,750,1,'Ω',100]],
+ (s,t)=>{const I=s.U/s.R,base={res:[[fmt(I,'A'),'Strom I'],[fmt(s.U,'V'),'Spannung U'],[fmt(s.R,'Ω'),'Widerstand R']],rows:[['P = U · I',fmt(s.U*I,'W')]],st:[['U = R · I',`${nf(s.R)} Ω · ${fmt(I,'A')} = ${fmt(s.U,'V')}`],['I = U / R',fmt(I,'A')],['R = U / I',fmt(s.R,'Ω')]]};
+ if(s.v==1)return Object.assign(OHME(s,t,I),base);
+ if(s.v==2)return Object.assign(OHMK(s,I),base);
+ return Object.assign({d:`<polygon points="170,60 70,230 270,230" fill="none" stroke="var(--ink)" stroke-width="3"/><line x1="100" x2="240" y1="170" y2="170" stroke="var(--ink)" stroke-width="2"/>`+T(170,155,'U','t1','middle')+T(130,210,'R','t1','middle')+T(210,210,'I','t1','middle'),
+ pl:[x=>x/s.R,48,NICE(48/s.R),s.U,'U in V','I in A']},base)},'',1);
+{const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}};m.knb='v';
+ Object.defineProperties(m,{anim:{get:()=>vv()==1?1:0},leg:{get:()=>vv()==1?'Blaue Punkte: freie Elektronen (stark verlangsamt). Graue Kugeln: Atomrümpfe im Widerstand, je größer R, desto dichter das Gitter. Gelbe Linie oben: Die Spannung U treibt an und fällt am Widerstand ganz ab. Überall im Kreis fließt derselbe Strom I.':vv()==2?'Blaue Gerade: Dein Widerstand. Gestrichelt: Vergleichswiderstände 50 Ω und 200 Ω. Steigungsdreieck: ΔI durch ΔU = 1 durch R. Je steiler die Gerade, desto kleiner der Widerstand.':''}})}
 /* Leitungswiderstand: Ansicht Draht (R = ρ · l / A) und Zuleitung (ΔU, P_V am Verbraucher) */
 const RHO=[['Kupfer',.0178,'#c8743a'],['Aluminium',.028,'#b9c3cc'],['Silber',.016,'#e2e6ea'],['Eisen',.1,'#6f7b85'],['Konstantan',.49,'#a8905a']],RQA=[.75,1,1.5,2.5,4,6,10,16],RQN=a=>String(a).replace('.',',');
 fm(FP,ET,'Leitungswiderstand','Jede Leitung hat einen Widerstand: R = ρ · l / A. Der spezifische Widerstand ρ ist der Widerstand eines Drahts mit 1 m Länge und 1 mm² Querschnitt. Fließt Strom, geht auf der Leitung Spannung verloren (Spannungsfall ΔU = I · R_L) und sie wird warm (Verlustleistung P_V = I² · R_L). Bei einer Zuleitung zählen Hin- und Rückleiter.',
@@ -12407,9 +12676,16 @@ function gemCtl(){
  const w=$('#gsw');w.innerHTML='<h3>Art der Schaltung</h3>';w.appendChild(d);w.hidden=false;
 }
 /* Wählbares Beispiel im selben Thema (z. B. Seil / Klimmzug): Auswahl als zwei Knöpfe im Kasten unter dem Bild, wie „Art der Schaltung“; mit knbTop:1 steht der Kasten über dem Bild (z. B. Hydraulik) */
+/* Wasserbild gibt es nur für Gemischt R₁+(R₂∥R₃) (Markus 21.12.2026): bei den anderen gemischten Schaltungen steht derselbe Umschalter, „Wasser mit Gefälle“ springt dorthin */
+const GWN='Gemischt R₁+(R₂∥R₃)';
+function gemWat(){const w=$('#gsw');if(!w||!w.innerHTML)return;const f=curF(),g=curG(),j=M.findIndex(x=>x.name===GWN);if(j<0||j===cur)return;
+ w.insertAdjacentHTML('beforeend','<h3 id="gsh2">Ansicht</h3><div class="gsb" role="group" aria-labelledby="gsh2"><button type="button" data-i="0" aria-pressed="true">Schaltbild</button><button type="button" data-i="1" aria-pressed="false">Wasser mit Gefälle</button></div>');
+ const b=w.querySelector('#gsh2+.gsb button[data-i="1"]');b.onclick=()=>{const a=S[cur],c=S[j];Object.keys(c).forEach(x=>{if(x in a&&x!=='v')c[x]=a[x]});c.v=1;c.hz=0;const y=scrollY,nx=()=>go(j,{F:f,g});window.llQuiet?llQuiet(nx):nx();scrollTo(0,y)}}
+const gemWatNote=()=>{const w=$('#gsw');if(!w)return;w.querySelectorAll('.gwh').forEach(n=>n.remove());const m=M[cur];if(!m||!m.wat||S[cur].v!=1)return;
+ w.insertAdjacentHTML('beforeend','<p class="gwh gwa">💡 Bildhafter Vergleich, nur zur Anschauung</p>'+(m.name===GWN?'<p class="gwh">💧 Wasserbild nur für R₁+(R₂∥R₃)</p>':''))};
 function knbCtl(m){const k=m.knb,q=m.p.find(x=>x[0]===k),o=S[cur],se=UI[k]&&UI[k][0];if(!q||!se)return;se.closest('.ctl').hidden=true;
- const w=$('#gsw'),kh='<h3 id="gsh">'+q[1]+'</h3><div class="gsb" role="group" aria-labelledby="gsh">'+q[3].map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==o[k]}">${x}</button>`).join('')+'</div>';if(isGem(cur)&&w.innerHTML)w.insertAdjacentHTML('beforeend',kh);else w.innerHTML=kh;w.hidden=false;
- w.querySelectorAll('.gsb button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==o[k])return;o[k]=i;se.value=i;if(m.knbB){const y=scrollY;build();scrollTo(0,y);return}w.querySelectorAll('.gsb button').forEach(x=>x.setAttribute('aria-pressed',x===b));const y=scrollY;pvis();render();scrollTo(0,y);
+ const w=$('#gsw'),ap=isGem(cur)&&!!w.innerHTML,hi=ap?'gsh2':'gsh',kh='<h3 id="'+hi+'">'+q[1]+'</h3><div class="gsb" role="group" aria-labelledby="'+hi+'">'+q[3].map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==o[k]}">${x}</button>`).join('')+'</div>';if(ap)w.insertAdjacentHTML('beforeend',kh);else w.innerHTML=kh;w.hidden=false;
+ w.querySelectorAll('#'+hi+'+.gsb button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i==o[k])return;o[k]=i;se.value=i;if(m.knbB){const y=scrollY;build();scrollTo(0,y);return}b.closest('.gsb').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const y=scrollY;pvis();render();gemWatNote();scrollTo(0,y);
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const sv=$('#svg');if(sv&&sv.animate)sv.animate([{opacity:.35},{opacity:1}],{duration:220,easing:'ease-out'})}})}
 /* „Kurz erklärt“: animierte Erklärsequenz zum Einstieg in ein Thema (statt Video-Datei, läuft offline). Je Szene Dauer d (s), Untertitel t, Sprechtext s (Vorlesen optional, Ton standardmäßig aus), Bild f(k,t) im Format 480 × 270 mit k = Fortschritt der Szene 0 … 1 */
 const EINL=(a,b,k)=>a+(b-a)*Math.min(1,Math.max(0,k)),EINQ=k=>{k=Math.min(1,Math.max(0,k));return k<.5?2*k*k:1-(-2*k+2)**2/2};
@@ -12749,6 +13025,18 @@ const ELAD=(deg,L,lc,la,lb,a=1,xw=330)=>{const c=Math.cos(deg*PI/180),s=Math.sin
  `<path d="M${F(x0+40)} ${fy}A40 40 0 0 0 ${F(x0+40*c)} ${F(fy-40*s)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+EFT(x0+46,fy-10,deg+'°','ein2')+
  `<g transform="rotate(${-deg} ${F(mx)} ${F(my)})">${EFT(F(mx),F(my),lc,'ein1','middle')}</g>`+
  `<g opacity="${a.toFixed(2)}">`+AR(xw+52,fy,0,-(fy-y1),'var(--red)')+EFT(xw+62,(fy+y1)/2+8,la,'ein1')+AR(x0,fy+28,xw-x0,0,'var(--flow)')+EFT(x0-8,fy+34,lb,'ein1','end')+'</g>'};
+/* Elektromotor-Skizze fürs Erklärvideo Wirkungsgrad (Markus 22.12.2026): Gehäuse mit Kühlrippen, Kabel rein, Welle mit drehendem Rad, Wärme steigt auf. e = Strom fließt (0–1), r = dreht + Wärme (0–1) */
+const EWMO=(t,e,r)=>{const cx=400,cy=140,ang=r>0?(t*200)%360:0,ws=[0,1,2].map(i=>{const x=212+i*34,ph=((t*.9+i*.33)%1);return`<path d="M${x} 74q9 -9 0 -18q-9 -9 0 -18" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linecap="round" opacity="${(r*(.35+.65*(1-ph))).toFixed(2)}" transform="translate(0 ${(-ph*12).toFixed(1)})"/>`}).join('');
+ let h=`<path d="M8 140H170" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="M8 140H170" stroke="#3a3f45" stroke-width="5"/>`;
+ if(e>0)h+=`<path d="M8 140H${(8+162*e).toFixed(1)}" stroke="var(--flow)" stroke-width="18" stroke-linecap="round" opacity=".45"/><path d="M8 140H${(8+162*e).toFixed(1)}" stroke="var(--flow)" stroke-width="4" stroke-dasharray="10 12" stroke-dashoffset="${(-t*60%22).toFixed(1)}"/>`;
+ h+=`<path d="M186 186l-8 16h134l-8-16z" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.5"/><rect x="164" y="202" width="164" height="8" rx="2" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.5"/>`+
+ `<rect x="320" y="132" width="${cx-320}" height="16" fill="#9aa4ad"/><rect x="320" y="132" width="${cx-320}" height="16" fill="url(#g-rodh)" stroke="var(--ink)" stroke-width="1.5"/>`+
+ `<rect x="170" y="95" width="150" height="90" fill="var(--wire)"/><rect x="170" y="95" width="150" height="90" fill="url(#g-rodh)"/>`+[0,1,2,3,4,5,6,7,8].map(i=>`<line x1="${184+i*15}" x2="${184+i*15}" y1="97" y2="183" stroke="var(--ink)" stroke-width="1.2" opacity=".35"/>`).join('')+
+ `<rect x="170" y="95" width="150" height="90" fill="none" stroke="var(--ink)" stroke-width="1.8"/><ellipse cx="170" cy="140" rx="10" ry="45" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.8"/><path d="M320 95q12 0 12 45t-12 45" fill="var(--wire)" stroke="var(--ink)" stroke-width="1.8"/>`+
+ (r>0?`<rect x="170" y="95" width="150" height="90" fill="var(--red)" opacity="${(.18*r).toFixed(2)}"/>`:'')+BAR3(226,78,38,17,'var(--wire)',6)+EFT(245,150,'Motor','ein1','middle')+ws+
+ `<g transform="rotate(${ang.toFixed(1)} ${cx} ${cy})"><circle cx="${cx}" cy="${cy}" r="40" fill="var(--card)" stroke="var(--ink)" stroke-width="7"/><circle cx="${cx}" cy="${cy}" r="40" fill="none" stroke="#9aa4ad" stroke-width="4"/>`+[0,120,240].map(a=>`<line x1="${cx}" y1="${cy}" x2="${(cx+36*Math.cos(a*Math.PI/180)).toFixed(1)}" y2="${(cy+36*Math.sin(a*PI/180)).toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`).join('')+`<circle cx="${cx+40}" cy="${cy}" r="6" fill="var(--amber)" stroke="var(--ink)" stroke-width="1.5"/></g><circle cx="${cx}" cy="${cy}" r="9" fill="#9aa4ad" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(r>0)h+=`<path d="M${cx-30} ${cy-58}A62 62 0 0 1 ${cx+50} ${cy-40}" fill="none" stroke="var(--amber)" stroke-width="7" stroke-linecap="round" opacity="${r.toFixed(2)}"/><path d="M${cx+60} ${cy-48}l-4 22l-18 -12z" fill="var(--amber)" opacity="${r.toFixed(2)}"/>`;
+ return h};
 const EIN={
 'Wärmekapazität':[
  {d:12,t:'Gleiche Herdplatte, gleiche Zeit, je 1 kg: Das Eisen wird viel schneller heiß als das Wasser.',
@@ -12912,12 +13200,11 @@ Object.assign(EIN,{
 'Wirkungsgrad':[
  {d:11,t:'Kein Gerät wandelt Energie vollständig in Nutzen um. Ein Elektromotor nimmt zum Beispiel 1000 W auf.',
   s:'Kein Gerät wandelt Energie vollständig in Nutzen um. Ein Elektromotor nimmt zum Beispiel 1000 Watt auf.',
-  f:k=>{const a=EINQ(k/.6);return `<rect x="20" y="90" width="${(170*a).toFixed(1)}" height="100" fill="var(--flow)" opacity=".5"/>`+BAR3(190,80,90,120,'var(--wire)',12)+EFT(240,148,'Motor','ein1','middle')+EFT(100,80,'zugeführt','ein2','middle')+(a>.5?EFT(100,146,'1000 W','ein1','middle'):'')}},
+  f:(k,t)=>{const a=EINQ(k/.6);return EWMO(t,a,0)+EFT(80,104,'zugeführt','ein2','middle')+(a>.5?EFT(80,182,'1000 W','ein1','middle'):'')}},
  {d:11,t:'Davon kommen 900 W als Bewegung heraus. Die restlichen 100 W werden zu Wärme und sind Verlust.',
   s:'Davon kommen 900 Watt als Bewegung heraus. Die restlichen 100 Watt werden zu Wärme und sind Verlust.',
-  f:k=>{const a=EINQ(k/.6);return `<rect x="20" y="90" width="170" height="100" fill="var(--flow)" opacity=".5"/>`+EFT(100,146,'1000 W','ein1','middle')+
-   `<rect x="292" y="90" width="${(170*a).toFixed(1)}" height="90" fill="var(--amber)" opacity=".85"/><path d="M292 180h${(20*a).toFixed(1)}q30 0 30 30v${(40*a).toFixed(1)}h-10v${(-40*a).toFixed(1)}q0 -20 -20 -20h${(-20*a).toFixed(1)}z" fill="var(--red)" opacity=".7"/>`+BAR3(190,80,90,120,'var(--wire)',12)+EFT(240,148,'Motor','ein1','middle')+
-   (a>.6?EFT(380,142,'Nutzen 900 W','ein1','middle')+EFT(316,256,'Verlust 100 W','ein2'):'')}},
+  f:(k,t)=>{const a=EINQ(k/.6);return EWMO(t,1,a)+EFT(80,182,'1000 W','ein1','middle')+
+   (a>.6?EFT(400,250,'Nutzen 900 W','ein1','middle')+EFT(196,46,'Verlust 100 W','ein2','end')+EFT(196,68,'als Wärme','ein2','end'):'')}},
  {d:11,t:'Der Wirkungsgrad η sagt, welcher Anteil genutzt wird: Nutzen geteilt durch Aufwand.',
   s:'Der Wirkungsgrad Eta sagt, welcher Anteil genutzt wird: Nutzen geteilt durch Aufwand.',
   f:k=>{const a=EINQ(k/.6);return BAR3(40,70,300*.9*a,40,'var(--amber)',10)+EFT(40,50,'Nutzen 900 W','ein2')+`<line x1="40" x2="${(350).toFixed(0)}" y1="130" y2="130" stroke="var(--ink)" stroke-width="3"/>`+BAR3(40,150,300*a,40,'var(--flow)',10,{op:.5})+EFT(40,215,'Aufwand 1000 W','ein2')+
@@ -13142,6 +13429,9 @@ Object.assign(EIN,{
  {d:13,t:'Alles zusammen: R_ges = 10 Ω + 20 Ω = 30 Ω. Strom I = 12 V / 30 Ω = 0,4 A. An R₁: U₁ = 0,4 A · 10 Ω = 4 V.',
   s:'Alles zusammen: R gesamt gleich 10 Ohm plus 20 Ohm gleich 30 Ohm. Strom I gleich 12 Volt durch 30 Ohm gleich 0,4 Ampere. An R eins: U eins gleich 0,4 Ampere mal 10 Ohm gleich 4 Volt.',
   f:k=>EFX(k,[[ESB('R','ges')+' = R₁ + R₂ = 10 Ω + 20 Ω = 30 Ω','m'],['I = U / '+ESB('R','ges')+' = 12 V / 30 Ω = 0,4 A','m'],['U₁ = I · R₁ = 0,4 A · 10 Ω = 4 V','m'],['U₂ = 0,4 A · 20 Ω = 8 V','r']],['Probe: 4 V + 8 V = 12 V'])},
+ {d:13,t:'Zum Vergleich als Bild: Die Pumpe hebt das Wasser auf die Höhe U. Es fließt nacheinander durch alle Sandfilter. Der Filter mit dem meisten Sand braucht das größte Gefälle, so wie der größte Widerstand die größte Spannung bekommt.',
+  s:'Zum Vergleich als Bild: Die Pumpe hebt das Wasser auf die Höhe U. Es fließt nacheinander durch alle Sandfilter. Der Filter mit dem meisten Sand braucht das größte Gefälle, so wie der größte Widerstand die größte Spannung bekommt.',
+  f:(k,t)=>ESIM('Reihe',{v:1,snap:1,U:24,R1:100,R2:500,R3:100},t,'0 80 640 340',0,24,480,246)+ETAG(240,16,'💡 Bildhafter Vergleich: Wasser mit Gefälle','middle','ein2')},
  {d:9,t:'Merke: In Reihe ist der Strom überall gleich, die Spannungen addieren sich, die Widerstände addieren sich.',
   s:'Merke: In Reihe ist der Strom überall gleich, die Spannungen addieren sich, die Widerstände addieren sich.',
   f:(k,t)=>EMRK(k,t,`<g transform="translate(-20 20) scale(.72)">${ESER(t,1)}</g>`,ESB('R','ges')+' = R₁ + R₂','I gleich, U teilt sich auf')}
@@ -13295,6 +13585,9 @@ Object.assign(EIN,{
  {d:13,t:'Alles zusammen: I₁ = 12 V / 20 Ω = 0,6 A, I₂ = 12 V / 30 Ω = 0,4 A, I = 1 A. R_ges = 12 V / 1 A = 12 Ω.',
   s:'Alles zusammen: I eins gleich 12 Volt durch 20 Ohm gleich 0,6 Ampere, I zwei gleich 0,4 Ampere, I gleich 1 Ampere. R gesamt gleich 12 Volt durch 1 Ampere gleich 12 Ohm.',
   f:k=>EFX(k,[['I₁ = U / R₁ = 12 V / 20 Ω = 0,6 A','m'],['I₂ = U / R₂ = 12 V / 30 Ω = 0,4 A','m'],['I = I₁ + I₂ = 1 A','m'],[ESB('R','ges')+' = U / I = 12 V / 1 A = 12 Ω','r']],['Probe: 1/'+'20 + 1/30 = 1/12'])},
+ {d:13,t:'Zum Vergleich als Bild: Jedes Rohr führt vom oberen zum unteren Becken, jeder Filter hat also die ganze Höhe U. Durch den Filter mit wenig Sand fließt am meisten Wasser. So teilt sich der Strom auf.',
+  s:'Zum Vergleich als Bild: Jedes Rohr führt vom oberen zum unteren Becken, jeder Filter hat also die ganze Höhe U. Durch den Filter mit wenig Sand fließt am meisten Wasser. So teilt sich der Strom auf.',
+  f:(k,t)=>ESIM('Parallel',{v:1,snap:1,U:12,R1:100,R2:200,R3:300},t,'0 80 640 340',0,24,480,246)+ETAG(240,16,'💡 Bildhafter Vergleich: Wasser mit Gefälle','middle','ein2')},
  {d:9,t:'Merke: Parallel ist die Spannung überall gleich, die Ströme addieren sich, der Gesamtwiderstand wird kleiner.',
   s:'Merke: Parallel ist die Spannung überall gleich, die Ströme addieren sich, der Gesamtwiderstand wird kleiner.',
   f:(k,t)=>EMRK(k,t,`<g transform="translate(-10 20) scale(.7)">${EPAR(t,.6,.4)}</g>`,'1/'+ESB('R','ges')+' = 1/R₁ + 1/R₂','U gleich, I teilt sich auf')}
@@ -14186,6 +14479,9 @@ Object.assign(EIN,{
  {d:13,t:'Alles zusammen: R₂₃ = 12 Ω, R_ges = 20 Ω, I = 1,2 A. U₁ = 1,2 A · 8 Ω = 9,6 V, U₂₃ = 24 V − 9,6 V = 14,4 V, I₂ = 14,4 V / 20 Ω = 0,72 A.',
   s:'Alles zusammen: R zwei drei gleich 12 Ohm, R gesamt gleich 20 Ohm, I gleich 1,2 Ampere. U eins gleich 9,6 Volt, U zwei drei gleich 14,4 Volt, I zwei gleich 0,72 Ampere.',
   f:k=>EFX(k,[['R₂₃ = 20 Ω · 30 Ω / (20 Ω + 30 Ω) = 12 Ω','m'],[ESB('R','ges')+' = 8 Ω + 12 Ω = 20 Ω, I = 24 V / 20 Ω = 1,2 A','m'],['U₁ = 1,2 A · 8 Ω = 9,6 V, U₂₃ = 24 V − 9,6 V = 14,4 V','m'],['I₂ = 14,4 V / 20 Ω = 0,72 A, I₃ = 0,48 A','r']],['Probe: 0,72 A + 0,48 A = 1,2 A'])},
+ {d:13,t:'Zum Vergleich als Bild: Das Wasser fließt erst durch R₁ in ein Mittelbecken und von dort durch R₂ und R₃ nach unten. Beide haben dasselbe Gefälle, das ist die Spannung am Parallelteil.',
+  s:'Zum Vergleich als Bild: Das Wasser fließt erst durch R eins in ein Mittelbecken und von dort durch R zwei und R drei nach unten. Beide haben dasselbe Gefälle, das ist die Spannung am Parallelteil.',
+  f:(k,t)=>ESIM('Gemischt R₁+(R₂∥R₃)',{v:1,snap:1,U:24,R1:100,R2:200,R3:300},t,'0 80 640 340',0,24,480,246)+ETAG(240,16,'💡 Bildhafter Vergleich: Wasser mit Gefälle','middle','ein2')},
  {d:9,t:'Merke: Erst den Parallelteil zu einem Widerstand zusammenfassen, dann in Reihe addieren, dann zurück in die Zweige rechnen.',
   s:'Merke: Erst den Parallelteil zu einem Widerstand zusammenfassen, dann in Reihe addieren, dann zurück in die Zweige rechnen.',
   f:(k,t)=>EMRK(k,t,ESIM('Gemischt R₁+(R₂∥R₃)',{U:24,R1:8,R2:20,R3:30},t,'20 20 560 250',0,40,220,98),'R₂₃ → '+ESB('R','ges')+' → I','dann zurück in die Zweige')}
@@ -19782,24 +20078,24 @@ function einPlay(w,S,n,o={}){const RM=matchMedia('(prefers-reduced-motion:reduce
  p.innerHTML=`<div class="einh"><b${o.h?' class="einnw"':''}><span aria-hidden="true">🎬</span> ${o.h||'Kurz erklärt: '+n}</b><span class="einn nofr"></span><button type="button" class="einx" aria-label="Schließen">✕</button></div><svg class="einsv" viewBox="0 0 480 270" role="img" aria-label="${o.h?o.h+': '+n:'Erklärbild zu '+n}"></svg><div class="einbar">${S.map(()=>'<i><b></b></i>').join('')}</div><p class="einc" aria-live="polite"></p><div class="einctl"><button type="button" data-a="v" aria-label="Zurück">⏮</button><button type="button" class="einpp" data-a="p">⏸ Pause</button><button type="button" data-a="w" aria-label="Weiter">⏭</button>${SPK?'<button type="button" data-a="s" aria-pressed="false">🔇 Ton aus</button>':''}<button type="button" class="eingo" data-a="g" hidden>Selbst ausprobieren ↓</button></div>`;
  w.appendChild(p);const sv=p.querySelector('.einsv'),cap=p.querySelector('.einc'),num=p.querySelector('.einn'),seg=[...p.querySelectorAll('.einbar b')],pp=p.querySelector('[data-a=p]'),go=p.querySelector('[data-a=g]');
  S.forEach((x,j)=>{if(x.q&&seg[j])seg[j].parentNode.classList.add('q')});
- const qa=new Set();let qo=-1,qtry=0,qtm=0;
- const qgo=()=>{clearTimeout(qtm);const j=qo;qo=-1;if(j<0)return;qa.add(j);to(j);run=true;btn();loop()};
- const ask=j=>{const q=S[j].q;qo=j;qtry=0;run=false;el=S[i].d;hush();
+ const qa=new Set();let qo=-1,qtry=0,qtm=0,qd=false;/* qd: Frage aufgelöst (richtig oder nach 2 Fehlversuchen), dann gehen ⏭/▶ wieder */
+ const qgo=()=>{clearTimeout(qtm);const j=qo;qo=-1;qd=false;if(j<0)return;qa.add(j);to(j);run=true;btn();loop()};
+ const ask=j=>{const q=S[j].q;qo=j;qtry=0;qd=false;run=false;el=S[i].d;hush();
   cap.innerHTML=`<span class="einq"><span class="einqh">❓ Mitmachen ${S[j].qn} / ${S[j].qt}</span><span class="einqf"></span><span class="einqa">${q.a.map((x,k)=>`<button type="button" data-q="${k}"></button>`).join('')}</span><span class="einqr" hidden></span></span>`;
   cap.querySelector('.einqf').textContent=q.f;cap.querySelectorAll('[data-q]').forEach((b,k)=>{b.textContent=q.a[k];einU(b)});einU(cap.querySelector('.einqf'));
   if(snd)try{const u=new SpeechSynthesisUtterance(XSAY(q.f));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
   btn()};
  const nx=()=>{const j=i+1;if(j>=S.length)return;if(S[j].q&&!qa.has(j))ask(j);else to(j)};
  cap.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||qo<0||b.disabled)return;const q=S[qo].q,k=+b.dataset.q,r=cap.querySelector('.einqr'),B=[...cap.querySelectorAll('[data-q]')];
-  const fin=(t,c)=>{B.forEach(x=>x.disabled=true);B[q.r].classList.add('ok');r.className='einqr '+c;r.hidden=false;r.textContent=t;einU(r);const g=document.createElement('button');g.type='button';g.className='einqw';g.textContent='▶ Weiter';g.onclick=qgo;r.append(' ',g);if(snd)try{hush();const u=new SpeechSynthesisUtterance(XSAY(t));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
+  const fin=(t,c)=>{qd=true;B.forEach(x=>x.disabled=true);B[q.r].classList.add('ok');r.className='einqr '+c;r.hidden=false;r.textContent=t;einU(r);const g=document.createElement('button');g.type='button';g.className='einqw';g.textContent='▶ Weiter';g.onclick=qgo;r.append(' ',g);if(snd)try{hush();const u=new SpeechSynthesisUtterance(XSAY(t));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
   if(k===q.r){fin('✓ Richtig! '+q.ok,'ok');if(!RM)qtm=setTimeout(()=>{if(qo>=0&&p.isConnected&&!(snd&&SPK&&speechSynthesis.speaking))qgo();else if(qo>=0)qtm=setTimeout(()=>qo>=0&&qgo(),2500)},3200)}
   else{b.disabled=true;b.classList.add('no');qtry++;if(qtry<2){r.className='einqr no';r.hidden=false;r.textContent='✗ Noch nicht. Tipp: '+q.h;einU(r);if(snd)try{hush();const u=new SpeechSynthesisUtterance(XSAY('Noch nicht. Tipp: '+q.h));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
-   else fin('Richtig ist: '+q.a[q.r]+'. '+q.ok,'rv')}});
+   else{fin('Richtig ist: '+q.a[q.r]+'. '+q.ok,'qv');/* nach der Auflösung läuft das Video wie nach einer richtigen Antwort weiter, nur mit mehr Lesezeit */if(!RM)qtm=setTimeout(()=>{if(qo>=0&&p.isConnected&&!(snd&&SPK&&speechSynthesis.speaking))qgo();else if(qo>=0)qtm=setTimeout(()=>qo>=0&&qgo(),2500)},6000)}}btn()});
  let i=0,el=0,run=!RM,snd=false,last=0,raf=0,end=false,kr=-1,rsD=false,rsOn=false;
  const RSB='<g><rect x="60" y="232" width="360" height="32" rx="10" fill="var(--card)" stroke="var(--amber)" stroke-width="2.5"/><text x="240" y="254" text-anchor="middle" style="font-size:16px;font-weight:700;fill:var(--ink)">✏️ Rechne selbst, dann ▶ Weiter</text></g>';
  const hush=()=>{if(SPK)try{speechSynthesis.cancel()}catch(e){}};
  const say=()=>{hush();if(!snd)return;try{const u=new SpeechSynthesisUtterance(S[i].s||S[i].t);u.lang='de-DE';const v=speechSynthesis.getVoices().find(x=>/^de/i.test(x.lang));if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)}catch(e){}};
- const btn=()=>{pp.textContent=qo>=0?'❓ Frage':end?'↻ Nochmal':run?'⏸ Pause':'▶ Weiter';go.hidden=!end||!!o.x;pp.disabled=qo>=0;p.querySelector('[data-a=w]').disabled=qo>=0;p.classList.toggle('einqo',qo>=0)};
+ const btn=()=>{const qb=qo>=0&&!qd;pp.textContent=qb?'❓ Frage':qo>=0?'▶ Weiter':end?'↻ Nochmal':run?'⏸ Pause':'▶ Weiter';go.hidden=!end||!!o.x;pp.disabled=qb;p.querySelector('[data-a=w]').disabled=qb;p.classList.toggle('einqo',qb)};
  const draw=()=>{const k=RM?1:Math.min(1,el/S[i].d);sv.innerHTML=o.h?S[i].f(k,performance.now()/1000).replace(/>([^<]+)</g,(m,x)=>'>'+XNUMG(x)+'<')+(rsOn?RSB:''):S[i].f(k,performance.now()/1000);seg.forEach((s,j)=>s.style.width=(j<i?100:j>i?0:k*100)+'%')};
  const to=j=>{clearTimeout(qtm);qo=-1;i=Math.max(0,Math.min(S.length-1,j));el=0;end=false;rsD=false;rsOn=false;kr=-1;if(o.h&&!RM){XFXR=-1;try{S[i].f(1,0)}catch(e){}kr=XFXR>=0?XFXR*.2:-1}{const R=S[i]._src;if(R&&!R.bb){try{sv.innerHTML='<g>'+R.f(1,0)+'</g>';const B=sv.firstChild.getBBox();if(B.width>0)R.bb={x:B.x,y:B.y,width:B.width,height:B.height}}catch(e){}}}{const M=S[i]._mm;if(M&&M._M&&!M._M.box&&M._M.A){try{sv.innerHTML='<g>'+M._M.A.f(1,0)+'</g>';const g=sv.firstChild,B=g.getBBox();if(B.width>0){/* Mini zeigt nur die Zeichnung, ohne Gegeben-Spalte rechts daneben */let U=B;try{const T=[...g.querySelectorAll('text')];T.forEach(t=>t.style.display='none');const G=g.getBBox();T.forEach(t=>t.style.display='');if(G.width*G.height>=.25*B.width*B.height&&G.width*G.height<.92*B.width*B.height){const P=14;U={x:G.x-P,y:G.y-P,width:G.width+2*P,height:G.height+2*P}}const K=g.querySelector('svg.kmfig');if(K){/* Aufgabenbild mit eigener Zeichnung: nur diese zeigen, Gegeben-Liste weg */const Q=sv.getScreenCTM().inverse();let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;K.querySelectorAll('*').forEach(e=>{if(/^(g|tspan|defs|clipPath|marker|linearGradient|radialGradient|stop|title|style|pattern|mask|filter)$/.test(e.tagName)||e.closest('defs,marker,clipPath,pattern,mask'))return;const r=e.getBoundingClientRect();if(!r.width&&!r.height)return;const a=new DOMPoint(r.left,r.top).matrixTransform(Q),b=new DOMPoint(r.right,r.bottom).matrixTransform(Q);x1=Math.min(x1,a.x);y1=Math.min(y1,a.y);x2=Math.max(x2,b.x);y2=Math.max(y2,b.y)});if(x2-x1>40&&y2-y1>30){U={x:x1,y:y1,width:x2-x1,height:y2-y1};M._M.kf=K.outerHTML}}}catch(e){}const P=6;M._M.box=[U.x-P,U.y-P,U.width+2*P,U.height+2*P]}else M.fit=false}catch(e){M.fit=false}}if(M&&M.fit===undefined){try{sv.innerHTML='<g>'+S[i]._raw(1,0)+'</g>';const B=sv.firstChild.getBBox();if(B.width>0){const R=B.x+B.width,bx=M._M&&M._M.box,sc=(w,h)=>bx?Math.min(w/bx[2],h/bx[3]):Math.min(w/150,h/92),C=[];/* rechts nur, wenn die Rechnung höchstens etwa die halbe Breite braucht */if(R<=250)C.push([476-R-14,228]);if(B.y>=104)C.push([bx?300:150,B.y-26]);C.sort((a,b)=>sc(b[0],b[1])-sc(a[0],a[1]));if(C.length&&sc(C[0][0],C[0][1])>=.5){M.fit=true;M.wa=C[0][0];M.ha=C[0][1]}else M.fit=false}}catch(e){}}}cap.textContent=o.h?XNUMG(S[i].t):S[i].t;einU(cap);num.textContent=S[i].nn?S[i].nn+' · ':'';{const c=document.createElement('span');c.className='einnc';c.textContent=(i+1)+'\u202f/\u202f'+S.length;num.append(c)};say();btn();draw()};
  const tick=ts=>{raf=0;if(!p.isConnected)return;if(!p.offsetParent){run=false;hush();btn();return}
@@ -19809,7 +20105,7 @@ function einPlay(w,S,n,o={}){const RM=matchMedia('(prefers-reduced-motion:reduce
  const loop=()=>{if(!raf){raf=requestAnimationFrame(tick)}};
  p.querySelector('.einx').onclick=()=>{stop();if(o.x)o.x();else einShow(n)};
  p.querySelector('.einctl').onclick=e=>{const a=e.target.closest('button');if(!a)return;const c=a.dataset.a;last=0;
-  if(c==='v')to(qo>=0?i:i-(el<1.5?1:0));else if(c==='w'){if(qo<0&&i<S.length-1)nx()}
+  if(c==='v')to(qo>=0?i:i-(el<1.5?1:0));else if(qo>=0&&qd&&(c==='w'||c==='p')){qgo();return}else if(c==='w'){if(qo<0&&i<S.length-1)nx()}
   else if(c==='p'){if(qo>=0)return;if(end){qa.clear();to(0);run=true}else{run=!run;if(run)rsOn=false;if(!run)hush();else if(snd&&!(SPK&&speechSynthesis.speaking))say()}}
   else if(c==='s'){snd=!snd;a.setAttribute('aria-pressed',snd);a.textContent=snd?'🔊 Ton an':'🔇 Ton aus';if(snd)say();else hush()}
   else if(c==='g'){const t=$('#svg');stop();einShow(n);if(t)t.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});return}
@@ -19882,7 +20178,7 @@ function grzShow(m){let d=$('#grz');const L=GRZ[m.name];if(!L){if(d)d.hidden=tru
  d.innerHTML=`<summary>ℹ️ Was bedeuten die Größen?</summary>${rows}`;d.open=op;subify(d)}
 function build(){
  const m=M[cur];UI={};$('#ctls').innerHTML='';$('#btns').innerHTML='';
- m.p.forEach(q=>ctl(S[cur],q));grzShow(m.vk&&m.vk(S[cur])?{name:m.vk(S[cur]),p:m.p}:m);$('#gsw').innerHTML='';$('#gsw').hidden=true;if(isGem(cur))gemCtl();if(m.knb)knbCtl(m);{const w=$('#gsw'),pn=$('#svg').closest('.panel'),t=!!(m.knb&&m.knbTop);if(t)pn.before(w);else pn.after(w);w.classList.toggle('gtop',t)}pvis();if(m.init)m.init(S[cur],UI);
+ m.p.forEach(q=>ctl(S[cur],q));grzShow(m.vk&&m.vk(S[cur])?{name:m.vk(S[cur]),p:m.p}:m);$('#gsw').innerHTML='';$('#gsw').hidden=true;if(isGem(cur))gemCtl();if(m.knb)knbCtl(m);else if(isGem(cur))gemWat();gemWatNote();{const w=$('#gsw'),pn=$('#svg').closest('.panel'),t=!!((m.knb&&m.knbTop)||m.wat||isGem(cur));/* Wasserbild und gemischte Schaltungen: Auswahl über dem Bild, damit das Bild näher an den Reglern ist (Markus 22.12.2026) */if(t)pn.before(w);else pn.after(w);w.classList.toggle('gtop',t)}pvis();if(m.init)m.init(S[cur],UI);
  const add=(l,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=fn;$('#btns').appendChild(b);return b};
  (m.btn||[]).forEach(([l,fn])=>add(l,()=>{fn(S[cur]);build()}).classList.add('mbtn'));if((m.btn||[]).length>1){const r=document.createElement('span');r.className='mbrk';$('#btns').appendChild(r)}
  const fb=add(FAV.includes(m.name)?'★ Favorit':'☆ Favorit',()=>{toggleFav(m.name);fb.textContent=FAV.includes(m.name)?'★ Favorit':'☆ Favorit'});
@@ -23957,9 +24253,10 @@ function mcMemHTML(){const a=mcAll();if(!(a['1']&&a['1'].r))return`<div class="p
    APPN  = Versionsname für Lernende: kleine Änderungen (Korrekturen, neue Aufgaben) 1.1, 1.2, 1.3 …,
            große Neuerungen (neues Fach, englische Fassung, neuer Aufbau) 2.0, dann 2.1 …
    Angezeigt wird überall VNAME, z. B. „Version 1.1 (362)“. Im CHL-Eintrag steht APPN als 4. Wert. */
-const APPV=385,APPN='1.11',VNAME='Version '+APPN+' ('+APPV+')',NEWS='Korrekturen nach Fachprüfung, Themenauswahl im Üben, Manometer in der Hydraulik, Anteil-Balken und Wasser-Vergleich bei Schaltungen, Verweise auf die IHK-Formelsammlung.';
+const APPV=386,APPN='1.12',VNAME='Version '+APPN+' ('+APPV+')',NEWS='Neue Ansichten bei Ohmschem Gesetz, Arbeit & Leistung und Energieformen, Wasserbild bei den Schaltungen überarbeitet, Motor-Skizze im Video Wirkungsgrad, Mitmach-Fragen gehen nach zwei falschen Antworten wieder weiter.';
 /* Änderungsliste für Dozenten: fachliche Korrekturen mit Datum, neueste zuerst. Bei jeder fachlichen Korrektur ergänzen. */
 const CHL=[
+ ['22.12.2026',386,['Ohmsches Gesetz: neue Ansichten „Elektronen im Leiter“ und „Kennlinienfeld“ (R bis 750 Ω).','Arbeit & Leistung: neue Ansichten „Kiste am Seil“ (F · cos α, Arbeitsbalken) und „Mensch gegen Motor“ (Leistungs-Tacho).','Energieformen & Erhaltung: neue Ansichten „Achterbahn“ (Lage-, Bewegungsenergie und Wärme, Reibung aus/an) und „Energiefluss“ (vom Pumpspeicher bis zur Lampe).','Schaltungen: Wasserbild überarbeitet (Auswahl über dem Bild, Gefälle je Filter, Analogie-Hinweis, Schaltungswahl Gemischt repariert), Folie „Zum Vergleich als Bild“ in den Videos Reihe/Parallel/Gemischt.','Kurz erklärt Wirkungsgrad: Elektromotor-Skizze statt grauem Block.','Mitmach-Fragen in den Erklärvideos: Nach zwei falschen Antworten wird die Lösung wieder lesbar angezeigt, und es geht mit ▶ Weiter (oder automatisch nach 6 s) weiter.'],'1.12'],
  ['21.12.2026',385,['Korrekturen nach Fachprüfung: getippte Einheit wird umgerechnet oder nachgefragt, Schaltschrank-Begründung je Fall, über 20 Aufgabentexte geschärft (u. a. Schutzleiter, Leiter/Hubarbeitsbühne, Lkw-Reifen, Maschinenfähigkeit).','Üben: neues Auswahlfeld „Thema“ zwischen Fach und Aufgabentyp.','Hydraulik mit Manometer am Verbindungsrohr; Schaltungen mit Anteil-Balken für U und I und neuer Ansicht „Wasser mit Gefälle“.','Prüfungs- und Übungsaufgaben mit Verweis „📘 IHK-Formelsammlung“ (Seite und Abschnitt), auch in der App-Formelsammlung.','Drei Prüfungsaufgaben neu (Zuglasche, Absackanlage, Hallenkran), x̄ mit mittigem Querstrich, Heizpatronen mit cos φ = 1, Erklärvideos Schmelzwärme (Topf), Wärmeausdehnung und Sinus & Kosinus verbessert, Atommodell immer mit p, n, e, Desktop-Ansicht aufgeräumt.'],'1.11'],
  ['16.12.2026',384,['Prüfungsaufgaben: „Woran lag es?“ zeigt höchstens 4 typische Fehler, passend zum Thema des jeweiligen Teilschritts.','„📖 Begriffe“ steht fest direkt nach dem Aufgabentext, keine Lücke mehr zwischen Toleranz und Lösungsweg, Ton-Knopf im Video ausgeblendet.','Mini-Skizze im Lösungsvideo zeigt nur die Zeichnung ohne Werte und wird bei langen Rechnungen ausgeblendet.','Aggregatzustand: Balken „Wohin geht die Energie?“ und Heizkurve mit echten Energien je 1 kg (Schmelz- und Verdampfungswärme).','Grundfläche überall einheitlich als großes A.','Fünf weitere Behälter räumlich im Lösungsvideo: Überlauf Hydrauliköl, Hydrauliktank (HA 1.3), Hochbehälter, Kreiselpumpe Sole, Kühlmittelgemisch.']],
  ['15.12.2026',383,['Prüfungsaufgaben: Jede Aufgabe mit Zahlen hat eine eingeklappte Liste „Gegeben“, eine Probe „Passt das?“ und einen Schritt „Begründe in Worten“.','Lösungsvideos: Video je Schritt, kleine Skizze der Aufgabe mit 📍 an der passenden Stelle, „So nicht!“-Folie mit dem häufigen Fehler direkt im passenden Schritt, Ergebnisse mit 3 geltenden Ziffern, Mitmach-Antworten gemischt.','15 Lösungsweg-Dreiecke zeigen, wo das Dreieck in der Skizze liegt (gedreht wie in der Aufgabe), dazu Lupe am Schaltschrank und Bodenkräfte F_N und F_Z bei Motorrad und Eiskunstläuferin.','Neue Prüfungsaufgabe „Lastenaufzug mit Waage“ (g + a und g − a), Hydrauliköltank räumlich im Lösungsvideo, Betonpumpe mit anschaulicher Pumpenleistung P = p · Q.','Anhängerkupplung auf 4 Schritte und Sesselbahn auf 6 Schritte gekürzt, Gasgesetze mit p-V-Diagramm (Punkt 1 und 2).','Vorlesen-Knöpfe entfernt, „Begriffe“ direkt unter der Frage, Hinweis auf die Teilschritte direkt nach der Angabe, Doppelbruch b/2 durch l sauber gesetzt.']],
@@ -25260,7 +25557,7 @@ const ctl1=ctl;ctl=function(o,q){const r=ctl1.apply(this,arguments);const n=$('#
 /* SIM-08: Art der gemischten Schaltung als Knöpfe statt Regler */
 gemCtl=function(){const f=curF(),g=curG(),gm=gIx(f,g).filter(isGem),k=gm.indexOf(cur);if(gm.length<2||k<0)return;
  const nm=j=>M[j].name.replace('Gemischt ',''),w=$('#gsw');w.innerHTML='<h3 id="gsh">Art der Schaltung</h3><div class="gsb" role="group" aria-labelledby="gsh">'+gm.map((j,i)=>`<button type="button" data-j="${j}" aria-pressed="${i===k}">${nm(j)}</button>`).join('')+'</div>';w.hidden=false;
- $$('.gsb button',w).forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===cur)return;const a=S[cur],c=S[j];Object.keys(c).forEach(x=>{if(x in a)c[x]=a[x]});/* ohne neuen Verlaufseintrag und ohne Sprung nach oben */const y=scrollY,nx=()=>go(j,{F:f,g});window.llQuiet?llQuiet(nx):nx();scrollTo(0,y);/* Kästen nicht neu einblenden, nur das Schaltbild wechselt */try{document.getAnimations().forEach(a=>{if(a.animationName==='in')a.finish()})}catch(e){}if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const sv=$('#svg');if(sv&&sv.animate)sv.animate([{opacity:.35},{opacity:1}],{duration:220,easing:'ease-out'})}const q=$(`#gsw .gsb button[data-j="${j}"]`);if(q)q.focus({preventScroll:true})})};
+ $$('.gsb button',w).forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===cur)return;const a=S[cur],c=S[j];Object.keys(c).forEach(x=>{if(x in a)c[x]=a[x]});if('v' in c)c.v=0;/* ohne neuen Verlaufseintrag und ohne Sprung nach oben */const y=scrollY,nx=()=>go(j,{F:f,g});window.llQuiet?llQuiet(nx):nx();scrollTo(0,y);/* Kästen nicht neu einblenden, nur das Schaltbild wechselt */try{document.getAnimations().forEach(a=>{if(a.animationName==='in')a.finish()})}catch(e){}if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const sv=$('#svg');if(sv&&sv.animate)sv.animate([{opacity:.35},{opacity:1}],{duration:220,easing:'ease-out'})}const q=$(`#gsw .gsb button[data-j="${j}"]`);if(q)q.focus({preventScroll:true})})};
 /* FDB-01: „Nächste Aufgabe“ erst nach Rückmeldung und Erklärung; MOT-01: Fortschrittszeile nach richtiger Antwort */
 $('#pfb').after($('#psol'));{const d=document.createElement('div');d.id='pmot';d.className='pmot';d.hidden=true;d.setAttribute('role','status');$('#pfb').after(d)}
 const pdone=()=>{const c=PS.cur,on=!!c&&!!c.done&&$('#pck').textContent==='Nächste Aufgabe';$('#practice').classList.toggle('pdone',on);if(on){$('#pnx').hidden=false;$('#pnx').textContent='Nächste Aufgabe →'}};
@@ -25655,7 +25952,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='pin')save()});
 .einqa button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
 .einqa button.no{border-color:var(--red);color:var(--mute);text-decoration:line-through}
 .einqa button:disabled{cursor:default;opacity:1}
-.einqr{display:block;margin-top:8px;font-size:.92em;text-align:left;hyphens:manual}.einqr.ok{color:var(--ok)}.einqr.no{color:var(--red)}.einqr.rv{color:var(--ink)}
+.einqr{display:block;margin-top:8px;font-size:.92em;text-align:left;hyphens:manual}.einqr.ok{color:var(--ok)}.einqr.no{color:var(--red)}.einqr.qv{color:var(--ink)}/* nicht .rv: das ist das Wurzelzeichen (position:absolute, 0,6em breit) und quetschte Auflösung + Weiter-Knopf an den Rand */
 .einqw{display:block;font:inherit;font-weight:700;margin-top:8px;min-height:40px;padding:4px 14px;border-radius:10px;border:0;background:var(--acc);color:#fff;cursor:pointer}
 .einqo .einctl [data-a=w]{opacity:.4}.einqo .einctl [data-a=p]{background:var(--card);color:var(--mute);border-color:var(--line)}
 .einctl{display:flex;flex-wrap:wrap;gap:8px}.einctl button{font:inherit;font-weight:600;min-width:44px;min-height:42px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
@@ -26004,6 +26301,12 @@ nav.glab{flex-wrap:wrap!important;overflow:visible!important;row-gap:2px}
 <style>/* Ansicht-/Beispiel-/Schaltungs-Umschalter klein unten rechts in der Skizzenkarte, neben „mehr ▾“ */
 #pft{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:6px 0 0}
 #pft>.legm{margin-right:auto}
+#pft>.legm{white-space:nowrap;flex:0 0 auto}
+/* Zwei Auswahlen (z. B. Art der Schaltung + Ansicht Wasser): eigene Zeile unter „mehr“, damit nichts gequetscht wird oder über den Rand ragt */
+#pft.pft2,#pft.pft2.pftk{flex-wrap:wrap}html body #pft.pft2>#gsw.gsw{flex:1 1 100%;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 10px;margin:0}
+#pft.pft2 #gsw .pfts{flex:1 1 100%}#pft.pft2 #gsw .pfts select{flex:1;max-width:none}
+#pft.pft2 #gsw .gsb:not(.pftsel){flex:1 1 100%;display:flex}#pft.pft2 #gsw .gsb:not(.pftsel) button{flex:1}
+#pft .gwh{flex:1 1 100%;margin:0;font-size:13px;color:var(--mute);text-align:right}#pft .gwh.gwa{color:#92400e;font-weight:600}:root[data-theme="dark"] #pft .gwh.gwa{color:#fbbf24}
 #pft.pftk{flex-wrap:nowrap}#pft.pftk>#gsw.gsw{min-width:0}#pft.pftk #gsw .gsb button{min-height:30px;padding:3px 11px;font-size:13px}
 html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-width:100%;background:none;border:0;border-radius:0;box-shadow:none}
 #pft #gsw h3{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -26014,27 +26317,46 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
 #pft .pfts{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 #pft .pfts select{min-height:40px;max-width:60vw;padding:4px 30px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
 @media(max-width:340px){#pft #gsw .gsb button{padding:4px 10px;font-size:13px}}
+/* Wasserbild/gemischte Schaltungen: Auswahl über dem Bild (gwt) */
+html body #gsw.gsw.gtop.gwt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;padding:0;max-width:none;background:none;border:0;border-radius:0;box-shadow:none}
+#gsw.gwt h3{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#gsw.gwt .gsb{flex:1 1 100%;display:flex;flex-wrap:nowrap;gap:2px;margin:0;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+#gsw.gwt .gsb button{flex:1;min-height:36px;padding:4px 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-size:14px;font-weight:600;white-space:nowrap}
+#gsw.gwt .gsb button[aria-pressed="true"]{background:var(--acc);color:#fff}
+#gsw.gwt .gsb.pftsel{display:none}
+#gsw.gwt .pfts{flex:1 1 100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+#gsw.gwt .pfts select{flex:1;min-height:40px;padding:4px 30px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
+#gsw.gwt .gwh{flex:1 1 100%;margin:0;font-size:13px;color:var(--mute);text-align:center}#gsw.gwt .gwh.gwa{color:#92400e;font-weight:600}:root[data-theme="dark"] #gsw.gwt .gwh.gwa{color:#fbbf24}
+/* 22.12.2026: „Ansicht:“ und „mehr/weniger“ nie umbrechen, lieber die Auswahlliste schmaler (Ohmsches Gesetz) */
+#pft .legm,#pft .pfts{white-space:nowrap}#pft .pfts{min-width:0;flex:0 1 auto}#pft .pfts select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}
+@media(max-width:599px){#pft .pfts{gap:6px;font-size:13px}#pft .pfts select{min-height:36px;max-width:min(190px,calc(100vw - 196px));padding:3px 26px 3px 10px;font-size:13px}}
 </style>
 <script>(function(){
  const $=s=>document.querySelector(s);
+
+ function gsel(w){const g=w.querySelector('.gsb'),bs=[...g.querySelectorAll('button')];{const o=w.querySelector('.pfts');if(o)o.remove()}g.classList.remove('pftsel');
+  if(bs.length>2){/* mehr als zwei Möglichkeiten: Auswahlliste statt Knopfreihe */
+   const h=w.querySelector('h3'),t=(h?h.textContent:'').replace(/^Art der /,'').trim()||'Ansicht';
+   const lab=document.createElement('label');lab.className='pfts';const sel=document.createElement('select');sel.setAttribute('aria-label',h?h.textContent:t);
+   bs.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.textContent;if(b.getAttribute('aria-pressed')==='true')o.selected=true;sel.append(o)});
+   lab.append(t+':',sel);g.classList.add('pftsel');g.before(lab);
+   sel.onchange=()=>{const b=bs[+sel.value];if(b)b.click();const s2=w.querySelector('.pfts select');if(s2)s2.focus({preventScroll:true})}}}
  function place(){const w=$('#gsw'),L=$('#leg');if(!w||!L)return;const old=$('#pft');
+  const gw=!w.hidden&&w.classList.contains('gtop')&&!!w.querySelector('.gsb')&&cur>=0&&(!!M[cur].wat||isGem(cur));w.classList.toggle('gwt',gw);
+  if(gw){if(old){const lb=old.querySelector('.legm');if(lb)old.before(lb);old.remove()}gsel(w);return}
   if(w.hidden||!w.querySelector('.gsb')){if(old){const lb=old.querySelector('.legm');if(lb)old.before(lb);if(old.contains(w))old.after(w);old.remove()}return}
   const f=old||document.createElement('div');f.id='pft';const lb=$('#legm');
   /* v309: kleiner Umschalter in derselben Zeile wie „mehr“, damit die Regler näher an der Animation sind (Markus 13.11.2026) */
   f.classList.toggle('pftk',PFTK==='alle'||(cur>=0&&PFTK.includes(M[cur].name)));
   const anchor=(lb&&lb.parentElement===L.parentElement)?lb:L;if(f.parentElement!==L.parentElement||f.previousElementSibling!==anchor)anchor.after(f);
   if(lb&&lb.parentElement!==f)f.prepend(lb);if(w.parentElement!==f)f.append(w);
-  const g=w.querySelector('.gsb'),bs=[...g.querySelectorAll('button')];{const o=w.querySelector('.pfts');if(o)o.remove()}g.classList.remove('pftsel');
-  if(bs.length>2){/* mehr als zwei Möglichkeiten: Auswahlliste statt Knopfreihe */
-   const h=w.querySelector('h3'),t=(h?h.textContent:'').replace(/^Art der /,'').trim()||'Ansicht';
-   const lab=document.createElement('label');lab.className='pfts';const sel=document.createElement('select');sel.setAttribute('aria-label',h?h.textContent:t);
-   bs.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.textContent=b.textContent;if(b.getAttribute('aria-pressed')==='true')o.selected=true;sel.append(o)});
-   lab.append(t+':',sel);g.classList.add('pftsel');g.before(lab);
-   sel.onchange=()=>{const b=bs[+sel.value];if(b)b.click();const s2=$('#pft .pfts select');if(s2)s2.focus({preventScroll:true})}}
+  f.classList.toggle('pft2',w.querySelectorAll('.gsb').length>1||!!(cur>=0&&M[cur].wat));
+  gsel(w);
+
  }
  const b0=build;build=function(){const r=b0.apply(this,arguments);try{place()}catch(e){}return r};
  /* Knöpfe ohne Neuaufbau (z. B. Seil/Klimmzug) ändern nur aria-pressed: Auswahlliste nachziehen */
- document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#pft .gsb button'))setTimeout(()=>{const s=$('#pft .pfts select'),bs=[...document.querySelectorAll('#pft .gsb button')];if(s)s.value=Math.max(0,bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'))},0)});
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#gsw .gsb button'))setTimeout(()=>{const s=$('#gsw .pfts select'),bs=[...document.querySelectorAll('#gsw .gsb.pftsel button')];if(!bs.length)return;if(s)s.value=Math.max(0,bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'))},0)});
  try{if(typeof cur!=='undefined'&&cur>=0)place()}catch(e){}
 })();</script>
 <!-- UI-Audit v269 (umgesetzt v270) -->
