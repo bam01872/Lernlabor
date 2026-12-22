@@ -2916,17 +2916,19 @@ const OHME=(s,t,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),W=nw?400:640,a=nw?70:1
  if(nw){const k=tip.lastIndexOf(' ',tip.length/2+12);h+=T(W/2,y+62,tip.slice(0,k),'t2','middle')+T(W/2,y+80,tip.slice(k+1),'t2','middle')}else h+=T(W/2,y+62,tip,'t2','middle');
  return{vb:`0 0 ${W} ${y+(nw?90:72)}`,d:h}};
 /* Ohmsches Gesetz, Ansicht „Kennlinienfeld“: Schaltung mit Spannungs- und Strommesser (Zeiger), I-U-Geraden für 50 Ω, 200 Ω und Dein R, Steigungsdreieck. Am Handy untereinander */
-const OHMK=(s,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),ym=NICE(48/Math.min(s.R,50)),x0=nw?52:384,y0=nw?208:210,w=nw?300:206,hh=nw?171:170,X=u=>x0+w*u/48,Y=i=>y0-hh*Math.min(i/ym,1);
+const OHMK=(s,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),ym=NICE(48/Math.min(s.R,50)),x0=nw?52:360,y0=nw?208:210,w=nw?300:230,hh=nw?171:170,X=u=>x0+w*u/48,Y=i=>y0-hh*Math.min(i/ym,1);
  /* Schaltung (Grundmaß 300 × 170), rechts neben den Messgeräten */
  let g=`<path class="w" d="M40 30H118M202 30H280V79M280 111V160H40V104M40 86V30"/><rect x="118" y="20" width="84" height="20" rx="3" class="rb"/><rect x="118" y="20" width="84" height="20" rx="3" fill="var(--red)" opacity=".25"/>`+T(160,12,'R = '+fmt(s.R,'Ω'),'t1','middle');
  g+=`<line x1="20" x2="60" y1="86" y2="86" stroke="var(--ink)" stroke-width="3"/><line x1="30" x2="50" y1="104" y2="104" stroke="var(--ink)" stroke-width="7"/>`+T(64,100,'U','t1');
  g+=`<path class="w" d="M106 30V80H144M176 80H214V30"/><circle cx="106" cy="30" r="3.5" fill="var(--ink)"/><circle cx="214" cy="30" r="3.5" fill="var(--ink)"/><circle cx="160" cy="80" r="16" class="rb"/><circle cx="280" cy="95" r="16" class="rb"/>`+T(160,86,'V','t1','middle')+T(280,101,'A','t1','middle')+T(160,138,'V parallel, A in Reihe','t2','middle');
- let h=nw?`<g transform="translate(128 ${y0+42}) scale(.88)">${g}</g>`:`<g transform="translate(130 36) scale(.68)">${g}</g>`;
+ let lo=`<g transform="translate(${nw?128:130} ${nw?42:36}) scale(${nw?.88:.68})">${g}</g>`;
  /* Zeigermessgeräte, klein und übereinander */
  const dial=(cx,cy,v,mx,u,col,lab)=>{const r=36,an=Math.PI*(1-Math.min(v/mx,1.02)),tk=TICKS(mx);let q=`<path d="M${cx-r-7} ${cy+8}V${cy}A${r+7} ${r+7} 0 0 1 ${cx+r+7} ${cy}V${cy+8}Z" class="rb"/>`;
   tk.forEach((k,j)=>{const bb=Math.PI*(1-k/mx),c=Math.cos(bb),d=Math.sin(bb);q+=`<line x1="${F(cx+c*r)}" y1="${F(cy-d*r)}" x2="${F(cx+c*(r-6))}" y2="${F(cy-d*(r-6))}" stroke="var(--ink)" stroke-width="1.5"/>`});
   q+=`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.cos(an)*(r-3))}" y2="${F(cy-Math.sin(an)*(r-3))}" stroke="${col}" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="var(--ink)"/>`+T(cx,cy+26,lab,'t1','middle')+T(cx,cy+44,u,'t2','middle');return q};
- const dx=nw?62:62,dy=nw?y0+84:66;h+=dial(dx,dy,s.U,48,'Spannungsmesser','var(--amber)',fmt(s.U,'V'))+dial(dx,dy+112,I,ym,'Strommesser','var(--flow)',fmt(I,'A'));
+ const dx=62,dy=nw?84:66;lo+=dial(dx,dy,s.U,48,'Spannungsmesser','var(--amber)',fmt(s.U,'V'))+dial(dx,dy+112,I,ym,'Strommesser','var(--flow)',fmt(I,'A'));
+ /* Messgeräte + Schaltplan zusammen um 20 % verkleinert (Markus 22.12.) */
+ let h=`<g transform="translate(${nw?10:4} ${nw?y0+30:8}) scale(.8)">${lo}</g>`;
  /* Achsen */
  h+=TICKS(48).map(u=>`<line x1="${F(X(u))}" x2="${F(X(u))}" y1="${y0}" y2="${y0+5}" stroke="var(--wire)"/>`+(u>0&&u<48?T(F(X(u)),y0+18,nf(u),'t2 tk','middle'):'')).join('')+TICKS(ym).map(i=>`<line x1="${x0}" x2="${x0+w}" y1="${F(Y(i))}" y2="${F(Y(i))}" stroke="var(--wire)" stroke-opacity=".25"/>`+T(x0-6,F(Y(i)+4),nf(i),'t2 tk','end')).join('');
  h+=`<line x1="${x0}" x2="${x0+w}" y1="${y0}" y2="${y0}" stroke="var(--wire)"/><line x1="${x0}" x2="${x0}" y1="${y0-hh}" y2="${y0}" stroke="var(--wire)"/>`+T(x0+w,y0+34,'U in V','t2','end')+T(x0,y0-hh-10,'I in A','t2');
@@ -2942,10 +2944,10 @@ const OHMK=(s,I)=>{const F=v=>(+v).toFixed(1),nw=OHMN(),ym=NICE(48/Math.min(s.R,
  const fr=(x,y,p,r)=>`<text class="t2" x="${x}" y="${y-5}" text-anchor="middle" style="fill:var(--ok);font-weight:700">${p}</text><line x1="${x-11}" x2="${x+11}" y1="${y}" y2="${y}" stroke="var(--ok)" stroke-width="1.3"/><text class="t2" x="${x}" y="${y+14}" text-anchor="middle" style="fill:var(--ok);font-weight:700">${r}</text>`,fx=x0+10,fy=y0-hh+26;
  h+=`<text class="t2" x="${fx}" y="${fy+5}" style="fill:var(--ok);font-weight:700">Steigung</text>`+fr(fx+80,fy,'ΔI','ΔU')+`<text class="t2" x="${fx+101}" y="${fy+5}" style="fill:var(--ok)">=</text>`+fr(fx+122,fy,'1','R');
  /* Merksatz direkt unter dem Schaltplan, auf Höhe Strommesser; senkrechter Strich statt Punkt (kein Produkt) */
- h+=`<text x="${nw?264:232}" y="${nw?y0+214:180}" text-anchor="middle" style="font-size:${nw?14:13}px;font-weight:700;fill:var(--ink)">steil = kleiner R | flach = großer R</text>`;
- return{vb:nw?`0 0 400 ${y0+246}`:`0 0 640 ${y0+40}`,d:h}};
+ h+=`<text x="${nw?232:222}" y="${nw?y0+196:146}" text-anchor="middle" style="font-size:13px;font-weight:700;fill:var(--ink)">steil = kleiner R | flach = großer R</text>`;
+ return{vb:nw?`0 0 400 ${y0+226}`:`0 0 640 ${y0+40}`,d:h}};
 fm(FP,ET,'Ohmsches Gesetz','U = R · I: Bei konstantem Widerstand ist der Strom proportional zur Spannung. Schaltungen mit mehreren Widerständen zeigen die Reiter daneben.',
- [['v','Ansicht','sel',['Formeldreieck','Elektronen im Leiter','Kennlinienfeld'],0],['U','U',0,48,.5,'V',12],['R','R',1,1000,1,'Ω',100]],
+ [['v','Ansicht','sel',['Formeldreieck','Elektronen im Leiter','Kennlinienfeld'],0],['U','U',0,48,.5,'V',12],['R','R',1,750,1,'Ω',100]],
  (s,t)=>{const I=s.U/s.R,base={res:[[fmt(I,'A'),'Strom I'],[fmt(s.U,'V'),'Spannung U'],[fmt(s.R,'Ω'),'Widerstand R']],rows:[['P = U · I',fmt(s.U*I,'W')]],st:[['U = R · I',`${nf(s.R)} Ω · ${fmt(I,'A')} = ${fmt(s.U,'V')}`],['I = U / R',fmt(I,'A')],['R = U / I',fmt(s.R,'Ω')]]};
  if(s.v==1)return Object.assign(OHME(s,t,I),base);
  if(s.v==2)return Object.assign(OHMK(s,I),base);
