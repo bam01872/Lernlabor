@@ -2808,11 +2808,105 @@ fm(FP,KD,'Kraftgesetz F = m · a','Die Beschleunigung ist proportional zur Netto
  return{d:`<line x1="30" x2="300" y1="200" y2="200" stroke="var(--ink)" stroke-width="3"/><rect class="box" x="${bx}" y="150" width="50" height="50" rx="3"/>`+AR(bx+50,175,Math.min(s.F/6,90),0,'var(--flow)','F')+AR(bx,190,-Math.min(s.FR/6,90),0,'var(--red)','F_R'),
  pl:[u=>a*u,20,Math.max(a*20,1),s.t,'t in s','v in m/s'],res:[[nf(a)+' m/s²','Beschleunigung a'],[nf(v)+' m/s','v nach t'],[nf(x)+' m','Weg s']],rows:[['F_netto',fmt(Fn,'N')],['v',nf(v*3.6)+' km/h']],st:[['F = m · a',`a = ${fmt(Fn,'N')} / ${nf(s.m)} kg = ${nf(a)} m/s²`],['v = a · t, s = ½ · a · t²',`${nf(v)} m/s, ${nf(x)} m`],['Freier Fall','F = m · 9,81 m/s²']]}});
 /* Arbeit, Leistung, Energie */
+/* Arbeit & Leistung, Ansichten „Kiste am Seil“ und „Mensch gegen Motor“ (Entwurf 22.12.2026).
+ Gemeinsame Geometrie: Kiste 64 × 56, das Seil greift vorn an der Kiste an (Höhe ha) und läuft unter α zur Hand bzw. zum Zughaken (Höhe hh, Abstand dx).
+ Kleiner Winkel: Seil oben an der Kiste, Hand auf Hüfthöhe. Großer Winkel: Seil unten an der Kiste, Hand über Kopf, Person rückt an die Kiste heran. */
+const ALN=()=>typeof matchMedia=='function'&&matchMedia('(max-width:599px)').matches;
+const ALGEO=a=>{const r=rad(Math.min(a,89.999)),tn=Math.tan(r);let dx=150-110*Math.sin(r),R=dx*tn;if(R>109){R=109;dx=R/tn}let hh=Math.min(115,52+.6*R),ha=hh-R;if(ha<6){ha=6;hh=6+R}return{dx:Math.max(dx,0),ha,hh}};
+/* Person in Seitenansicht, Blick nach links zur Kiste, lehnt sich zurück und geht rückwärts; Hände bei (hx,hy) am Seil */
+const ALP=(hx,hy,G0,ph,mov,lean,col)=>{const F=v=>(+v).toFixed(1),I='var(--ink)',K='#f1c27d',Pn='#1e3a5f',Pd='#14263f',hipY=G0-44,tor=36,arm=46;
+ const sY=hipY-tor*Math.cos(lean),dy=sY-hy,dxs=Math.sqrt(Math.max(64,arm*arm-dy*dy)),sh=Math.max(0,hx+40-(hx+dxs-tor*Math.sin(lean))),Sx=hx+dxs+sh,H=[Sx-tor*Math.sin(lean),hipY],S=[Sx,sY];/* steiles Seil: Person bleibt neben der Kiste stehen */
+ const st=mov?11*Math.sin(ph):0,lift=q=>mov?Math.max(0,Math.sin(q))*5:0;
+ const Fa=[H[0]-10+st,G0-lift(ph)],Fb=[H[0]-10-st,G0-lift(ph+PI)];
+ const kn=(A,B)=>{const dX=B[0]-A[0],dY=B[1]-A[1],L=Math.hypot(dX,dY)||1,d=Math.min(L,45.7),h=Math.sqrt(Math.max(0,23*23-d*d/4)),m=[A[0]+dX*.5,A[1]+dY*.5];let px=dY/L,py=-dX/L;if(px>0){px=-px;py=-py}return[m[0]+px*h,m[1]+py*h]};/* Knie zeigt nach links (Blickrichtung) */
+ const seg=(A,M,B,w,c)=>{const p=`M${F(A[0])} ${F(A[1])}L${F(M[0])} ${F(M[1])}L${F(B[0])} ${F(B[1])}`;return`<path d="${p}" fill="none" stroke="${I}" stroke-width="${w+2.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`};
+ const shoe=P=>`<path d="M${F(P[0]+5)} ${F(P[1]-5)}h-8q-6 0 -7 5h15z" fill="#1f2937" stroke="${I}" stroke-width="1.2" stroke-linejoin="round"/>`;
+ const leg=(P,c)=>{const Pa=[P[0],P[1]-4];return seg(H,kn(H,Pa),Pa,8,c)+shoe(P)};
+ const el=(A,B)=>{const dX=B[0]-A[0],dY=B[1]-A[1],L=Math.hypot(dX,dY)||1,d=Math.min(L,arm-.3),h=Math.sqrt(Math.max(0,23*23-d*d/4));return[A[0]+dX/2,A[1]+dY/2+h]};
+ const armP=(dx0,c)=>{const A=[S[0]+dx0,S[1]+4],B=[hx,hy];return seg(A,el(A,B),B,6.5,c)+`<circle cx="${F(hx)}" cy="${F(hy)}" r="3.8" fill="${K}" stroke="${I}" stroke-width="1.2"/>`};
+ const body=`<path d="M${F(H[0]-7)} ${F(H[1]+2)}L${F(S[0]-9)} ${F(S[1]+2)}Q${F(S[0]-8)} ${F(S[1]-5)} ${F(S[0])} ${F(S[1]-5)}Q${F(S[0]+9)} ${F(S[1]-5)} ${F(S[0]+8)} ${F(S[1]+3)}L${F(H[0]+7)} ${F(H[1]+2)}Z" fill="${col}" stroke="${I}" stroke-width="1.6" stroke-linejoin="round"/><path d="M${F(H[0]-7.5)} ${F(H[1]-1)}h15v5h-15z" fill="${Pn}" stroke="${I}" stroke-width="1.2"/>`;
+ const hx2=S[0]+14*Math.sin(lean)-2,hy2=S[1]-14*Math.cos(lean),head=`<circle cx="${F(hx2)}" cy="${F(hy2)}" r="8.5" fill="${K}" stroke="${I}" stroke-width="1.5"/><path d="M${F(hx2+8.6)} ${F(hy2+1)}Q${F(hx2+9.5)} ${F(hy2-10)} ${F(hx2-1)} ${F(hy2-9.4)}Q${F(hx2-8.6)} ${F(hy2-8.6)} ${F(hx2-8.4)} ${F(hy2-3)}Q${F(hx2-2)} ${F(hy2-5.5)} ${F(hx2+3)} ${F(hy2-2)}Q${F(hx2+5)} ${F(hy2+2)} ${F(hx2+8.6)} ${F(hy2+1)}Z" fill="#4b3621"/><circle cx="${F(hx2-4.2)}" cy="${F(hy2-.6)}" r="1.1" fill="${I}"/>`;
+ return `<ellipse cx="${F(H[0]-8)}" cy="${G0+4}" rx="26" ry="5" fill="url(#g-shad)"/>`+leg(Fb,Pd)+armP(4,'#64748b')+leg(Fa,Pn)+body+head+armP(-2,col)};
+/* Elektroschlepper fährt nach rechts, Zughaken oben am Mast (Höhe hh) */
+const ALS=(hx,hy,G0,t,mov)=>{const F=v=>(+v).toFixed(1),I='var(--ink)',x=hx-4,w=96,whl=(cx)=>{const a=mov?t*6:0;let s=`<circle cx="${F(cx)}" cy="${G0-11}" r="11" fill="#1f2937" stroke="${I}" stroke-width="1.5"/><circle cx="${F(cx)}" cy="${G0-11}" r="4.5" fill="#cbd5e1"/>`;for(let k=0;k<3;k++){const b=a+k*2.094;s+=`<line x1="${F(cx)}" y1="${G0-11}" x2="${F(cx+7.5*Math.cos(b))}" y2="${F(G0-11+7.5*Math.sin(b))}" stroke="#cbd5e1" stroke-width="1.6"/>`}return s};
+ return `<ellipse cx="${x+w/2}" cy="${G0+4}" rx="${w/2+8}" ry="5" fill="url(#g-shad)"/><rect x="${x-2}" y="${F(hy-4)}" width="7" height="${F(G0-14-hy+4)}" rx="2" fill="#64748b" stroke="${I}" stroke-width="1.4"/><path d="M${x+3} ${F(hy)}a4 4 0 1 1 0 .1" fill="none" stroke="${I}" stroke-width="2"/>`+
+  BOX3(x,G0-44,w,30,8,'#f5b400','#ffd54a','#c98f00',1.5)+`<rect x="${x+52}" y="${G0-74}" width="38" height="30" rx="4" fill="#bfe3f2" fill-opacity=".7" stroke="${I}" stroke-width="1.5"/><path d="M${x+48} ${G0-74}h46" stroke="${I}" stroke-width="3" stroke-linecap="round"/>`+
+  `<rect x="${x+12}" y="${G0-36}" width="26" height="14" rx="2" fill="#1f2937" opacity=".85"/><text x="${x+25}" y="${G0-25.5}" text-anchor="middle" style="font-size:11px;font-weight:800;fill:#facc15">⚡</text>`+whl(x+20)+whl(x+w-14)};
+/* Kiste, Seil, Kräfte. u = Anteil des Wegs (0 … 1), L = Bahnlänge in px, x0 = Start der Kiste. Gibt {g, A, H} zurück */
+const ALSC=(s,u,x0,L,G0,t,mov,who,col,sz,few)=>{const F=v=>(+v).toFixed(1),ar=rad(s.a),ca=cz(Math.cos(ar)),sa=Math.sin(ar),geo=ALGEO(s.a),bw=64,bh=56,bx=x0+L*u,Ax=bx+bw,Ay=G0-geo.ha,Hx=Ax+geo.dx,Hy=G0-geo.hh;
+ let g=`<ellipse cx="${F(bx+bw/2+6)}" cy="${G0+4}" rx="${bw/2+10}" ry="5" fill="url(#g-shad)"/>`+BOX3(bx,G0-bh,bw,bh,12,'#d9a55b','#ebc488','#b07c3a',1.6)+`<path d="M${F(bx+5)} ${G0-bh+18}h${bw-10}M${F(bx+5)} ${G0-bh+37}h${bw-10}" stroke="#8a5a22" stroke-width="1.4" opacity=".7"/><path d="M${F(bx+6)} ${G0-6}L${F(bx+bw-6)} ${G0-bh+6}" stroke="#8a5a22" stroke-width="2" opacity=".55"/>`;
+ g+=`<line x1="${F(Ax)}" y1="${F(Ay)}" x2="${F(Hx)}" y2="${F(Hy)}" stroke="#8b6b3d" stroke-width="3.2" stroke-linecap="round"/><circle cx="${F(Ax)}" cy="${F(Ay)}" r="4" fill="none" stroke="${'var(--ink)'}" stroke-width="2"/>`;
+ g+=who=='s'?ALS(Hx,Hy,G0,t,mov):ALP(Hx,Hy,G0,t*7.5,mov,.12+.22*Math.min(1,s.F/1000)*ca+.05,col);
+ /* Kraftpfeile am Angriffspunkt: F (rot, entlang dem Seil), F · cos α (blau, in Wegrichtung), F · sin α (grau, senkrecht dazu) */
+ const Lf=FLIN(s.F,1000,34,92),fx=Lf*ca;let fy=Lf*sa;const lb=(x,y,tx,c,a='start')=>`<text x="${F(x)}" y="${F(y)}" text-anchor="${a}" paint-order="stroke" stroke="var(--card)" stroke-width="5" stroke-linejoin="round" style="font-size:${sz}px;font-weight:700;fill:${c}">${tx}</text>`;
+ if(fy>6&&fx>6)g+=`<path d="M${F(Ax+fx)} ${F(Ay)}V${F(Ay-fy)}M${F(Ax)} ${F(Ay-fy)}H${F(Ax+fx)}" stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="4 4"/>`;
+ if(few)fy=0;g+=AR(Ax,Ay,fx,0,'var(--flow)')+(few?'':AR(Ax,Ay,0,-fy,'#94a3b8'))+AR(Ax,Ay,fx,-Lf*sa,'var(--red)');
+ if(s.a>2&&s.a<88){const r=26;g+=`<path d="M${F(Ax+r)} ${F(Ay)}A${r} ${r} 0 0 0 ${F(Ax+r*ca)} ${F(Ay-r*sa)}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+lb(Ax+r+5,Ay-5,'α','var(--ink)')}
+ g+=lb(Ax+fx+(Lf*sa>20?4:8),Ay-Lf*sa-8,'F','var(--red)')+(fx>6?lb(Ax+Math.max(fx,30)/2+2,Ay+sz+4,'F · cos α','var(--flow)','middle'):'')+(fy>6?lb(Ax-6,Ay-Math.max(fy,24)/2+5,'F · sin α','#64748b','end'):'');
+ return{g,bx}};
+/* Stoppuhr */
+const ALU=(cx,cy,r,tt,col='var(--ink)')=>{const F=v=>(+v).toFixed(1),b=2*PI*(tt%60)/60;return`<rect x="${cx-4}" y="${cy-r-8}" width="8" height="6" rx="1.5" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--card)" stroke="var(--ink)" stroke-width="2.2"/>`+[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>{const q=k*PI/6;return`<line x1="${F(cx+Math.sin(q)*r*.78)}" y1="${F(cy-Math.cos(q)*r*.78)}" x2="${F(cx+Math.sin(q)*r*.92)}" y2="${F(cy-Math.cos(q)*r*.92)}" stroke="var(--ink)" stroke-width="1.2"/>`}).join('')+`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.sin(b)*r*.8)}" y2="${F(cy-Math.cos(b)*r*.8)}" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="var(--ink)"/>`};
+/* Zeitraffer: lange Vorgänge laufen in höchstens rund 9 s ab, die Stoppuhr zeigt die echte Zeit */
+const ALTR=(Tm,t)=>{const D=Tm<=6?Tm:Math.min(9,6+(Tm-6)*.08),C=D+2.5,tau=(!play&&t===0)?D:Math.min(t%C,D);return{k:Tm/D,ts:tau*Tm/D,zr:D<Tm-1e-9}};
+const ALT=(x,y,s,z,a='start',c='var(--ink)',w=600)=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:${z}px;font-weight:${w};fill:${c}">${s}</text>`;
+/* Ansicht 1: Kiste am Seil */
+const ALK=(s,t)=>{const nw=ALN(),W=nw?400:640,k=nw?.625:1,ar=rad(s.a),ca=cz(Math.cos(ar)),Wt=s.F*ca*s.s,P=Wt/s.t,st=ca<.02,z=nw?15:16;
+ const tr=ALTR(s.t,t),u=st?0:Math.min(tr.ts/s.t,1),mov=play&&!st&&u>0&&u<1,G0=196,x0=26,L=640-x0-64-150-56;
+ const sc=ALSC(s,u,x0,L,G0,t,mov,'p','#2563eb',nw?22:15);
+ let sg=`<line x1="10" x2="630" y1="${G0}" y2="${G0}" stroke="var(--ink)" stroke-width="2.5"/>`+Array.from({length:31},(_,i)=>`<line x1="${12+i*20}" y1="${G0+1}" x2="${4+i*20}" y2="${G0+9}" stroke="var(--mute)" stroke-width="1.2"/>`).join('')+
+  `<rect x="${x0}" y="${G0-56}" width="64" height="56" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="5 4"/><path d="M${x0} ${G0+18}v14M${x0+L} ${G0+18}v14" stroke="var(--ink)" stroke-width="1.5"/>`+AR(x0+L/2,G0+25,L/2-2,0,'var(--ink)')+AR(x0+L/2,G0+25,-L/2+2,0,'var(--ink)')+sc.g;
+ let h=`<g transform="translate(${nw?0:0} ${nw?36:6}) scale(${k})">${sg}</g>`,yb=nw?G0*k+36:G0+6;
+ h+=`<text x="${x0*k+L*k/2}" y="${F1(yb+46*k+(nw?8:6))}" text-anchor="middle" paint-order="stroke" stroke="var(--card)" stroke-width="5" style="font-size:${z}px;font-weight:700;fill:var(--ink)">s = ${nf(s.s)} m</text>`;
+ /* Stoppuhr oben rechts */
+ const ux=nw?W-34:W-40,uy=nw?30:38;h+=ALU(ux,uy,nw?18:22,tr.ts,'var(--red)')+ALT(ux-(nw?26:32),uy+6,'t = '+nf(tr.ts,2)+' s',z,'end')+(tr.zr?ALT(ux-(nw?26:32),uy+(nw?24:26),'Zeitraffer',nw?12:13,'end','var(--mute)',500):'');
+ /* Arbeitsbalken: voll = F · s (ganze Kraft in Wegrichtung), gefüllt bis F · cos α · s */
+ const by=yb+46*k+(nw?30:30),bx=nw?14:26,bw=W-2*bx,wf=bw*ca;
+ h+=ALT(bx,by,'Arbeit W = F · cos α · s = '+fmt(Wt*u,'J')+(u>=1||st?'':' …'),z,'start','var(--ink)',700);
+ h+=`<rect x="${bx}" y="${by+9}" width="${bw}" height="20" rx="4" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="5 4"/>`+(wf*u>1?BAR3(bx,by+9,wf*u,20,'var(--amber)',7):'')+(wf>2?`<line x1="${F1(bx+wf)}" x2="${F1(bx+wf)}" y1="${by+4}" y2="${by+34}" stroke="var(--ink)" stroke-width="2"/>`:'');
+ {const tx=st?'α = 90°: F steht senkrecht zum Weg. Die Kiste bewegt sich nicht, W = 0.':`Gestrichelt: F · s = ${fmt(s.F*s.s,'J')}, wenn die ganze Kraft nach vorn zöge. cos α = ${nf(ca,3)}, also ${nf(ca*100,3)} % davon.`;
+ if(nw){const k=tx.lastIndexOf(' ',tx.length/2+6);h+=ALT(bx,by+50,tx.slice(0,k),12,'start','var(--mute)',500)+ALT(bx,by+66,tx.slice(k+1),12,'start','var(--mute)',500)}else h+=ALT(bx,by+50,tx,13,'start','var(--mute)',500)}
+ const yp=by+(nw?94:80);h+=`<text x="${W/2}" y="${yp}" text-anchor="middle" style="font-size:${nw?17:19}px;font-weight:700;fill:var(--ink)">Leistung P = W / t = ${fmt(Wt,'J')} / ${nf(s.t)} s = <tspan style="fill:var(--red)">${fmt(P,'W')}</tspan></text>`;
+ return{vb:`0 0 ${W} ${yp+(nw?14:16)}`,d:h}};
+const F1=v=>(+v).toFixed(1);
+/* Tacho für die Leistung: Halbkreis, Zeiger auf P */
+const ALTA=(cx,cy,r,P,Pm,col,nw)=>{const F=F1,tk=TICKS(Pm),an=v=>PI*(1-Math.min(v/Pm,1.03));let q=`<path d="M${cx-r-8} ${cy+8}V${cy}A${r+8} ${r+8} 0 0 1 ${cx+r+8} ${cy}V${cy+8}Z" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>`;
+ q+=`<path d="M${F(cx-r)} ${cy}A${r} ${r} 0 0 1 ${F(cx+r*Math.cos(an(P)))} ${F(cy-r*Math.sin(an(P)))}" fill="none" stroke="${col}" stroke-width="5" stroke-opacity=".35"/>`;
+ tk.forEach(v=>{const b=an(v),c=Math.cos(b),d=Math.sin(b);q+=`<line x1="${F(cx+c*r)}" y1="${F(cy-d*r)}" x2="${F(cx+c*(r-7))}" y2="${F(cy-d*(r-7))}" stroke="var(--ink)" stroke-width="1.5"/>`+(v>0&&v<Pm?`<text x="${F(cx+c*(r-17))}" y="${F(cy-d*(r-17)+4)}" text-anchor="middle" style="font-size:${nw?10:10.5}px;fill:var(--mute)">${nf(Pm>=5000?v/1000:v)}</text>`:'')});
+ const b=an(P);q+=`<line x1="${cx}" y1="${cy}" x2="${F(cx+Math.cos(b)*(r-4))}" y2="${F(cy-Math.sin(b)*(r-4))}" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>`;
+ q+=`<text x="${F(cx+r*.62)}" y="${cy-3}" text-anchor="middle" style="font-size:10px;fill:var(--mute)">${Pm>=5000?'kW':'W'}</text>`;
+ return q};
+/* Ansicht 2: gleiche Arbeit, unterschiedlich schnell. Oben Mensch (zieht mit etwa 1 m/s), unten Elektroschlepper mit der Zeit t vom Regler */
+const ALV=(s,t)=>{const nw=ALN(),W=nw?400:640,ar=rad(s.a),ca=cz(Math.cos(ar)),Wt=s.F*ca*s.s,st=ca<.02,tM=s.s/1,PM=Wt/tM,PS=Wt/s.t,Pm=NICE(Math.max(PM,PS,1)*1.05),z=nw?15:16;
+ const tr=ALTR(Math.max(tM,s.t),t),G0=150,x0=16,L=640-x0-64-150-110;
+ const lane=(y0,who,tt,P,col,nm)=>{const u=st?0:Math.min(tr.ts/tt,1),mov=play&&!st&&u>0&&u<1,sz=nw?24:19;
+  let sg=`<line x1="6" x2="634" y1="${G0}" y2="${G0}" stroke="var(--ink)" stroke-width="2.5"/>`+Array.from({length:32},(_,i)=>`<line x1="${8+i*20}" y1="${G0+1}" x2="${i*20}" y2="${G0+9}" stroke="var(--mute)" stroke-width="1.2"/>`).join('')+
+   `<path d="M${x0+L+64} ${G0-62}V${G0+14}" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 4"/>`+ALT(x0+L+60,G0+30,'Ziel',sz,'end','var(--ok)',700)+`<path d="M${x0} ${G0-62}V${G0+14}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 4"/>`+ALT(x0+4,G0+30,'Start',sz,'start','var(--mute)',700)+ALSC(s,u,x0,L,G0,t,mov,who,col,sz,1).g;
+  const ks=nw?.6:.74,ty=y0+(nw?20:20);let h=ALT(nw?8:10,ty,nm,nw?15:17,'start',col,700);
+  h+=`<g transform="translate(${nw?2:0} ${ty-30}) scale(${ks})">${sg}</g>`;
+  /* Stoppuhr + Zeit */
+  const ux=nw?W-24:478,uy=ty-4;h+=ALU(ux,uy+(nw?0:2),nw?14:16,Math.min(tr.ts,tt),col)+ALT(ux-(nw?20:24),uy+6,nf(Math.min(tr.ts,tt),2)+' s'+(u>=1?' ✓':''),nw?14:15,'end');
+  /* Arbeitsbalken (gleich lang am Ziel) */
+  const by=ty+(G0+14)*ks-14,bx=nw?10:12,bw=nw?220:440;
+  h+=ALT(bx,by+16,'W = '+fmt(Wt*u,'J'),z,'start','var(--ink)',700)+`<rect x="${bx}" y="${by+24}" width="${bw}" height="18" rx="4" fill="none" stroke="var(--mute)" stroke-width="1.3" stroke-dasharray="5 4"/>`+(bw*u>1?BAR3(bx,by+24,bw*u,18,'var(--amber)',6):'');
+  /* Tacho */
+  const tx=nw?318:566,tyy=nw?by+48:ty+96,r=nw?44:52;h+=ALTA(tx,tyy,r,u>0||(!play&&t===0)?P:0,Pm,col,nw)+ALT(tx,tyy+(nw?26:28),'P = '+fmt(P,'W'),nw?14:16,'middle',col,700)+ALT(tx,tyy+(nw?43:47),'≈ '+nf(P/735.5,3)+' PS',nw?12:13,'middle','var(--mute)',500);
+  return{h,yEnd:Math.max(by+44,tyy+(nw?48:52))}};
+ const a=lane(0,'p',tM,PM,'#2563eb','👤 Mensch zu Fuß · t = '+nf(tM)+' s'),b=lane(a.yEnd+14,'s',s.t,PS,'#ea580c','🔋 Elektroschlepper · t = '+nf(s.t)+' s');
+ let h=a.h+`<line x1="8" x2="${W-8}" y1="${a.yEnd+6}" y2="${a.yEnd+6}" stroke="var(--mute)" stroke-opacity=".5"/>`+b.h;
+ const r=PS/PM,y=b.yEnd+(nw?26:28),txt=st?'α = 90°: Keine Kraft in Wegrichtung, beide verrichten keine Arbeit.':Math.abs(r-1)<.005?'Gleiche Zeit: gleiche Arbeit und gleiche Leistung.':`Gleiche Arbeit W = ${fmt(Wt,'J')}. ${r>1?'Der Schlepper':'Der Mensch'} ist ${nf(Math.max(r,1/r),3)}-mal so schnell, also ${nf(Math.max(r,1/r),3)}-fache Leistung.`;
+ h+=nw?(()=>{const k=txt.lastIndexOf(' ',txt.length/2+8);return ALT(W/2,y,txt.slice(0,k),13,'middle','var(--ink)',600)+ALT(W/2,y+18,txt.slice(k+1),13,'middle','var(--ink)',600)})():ALT(W/2,y,txt,15,'middle','var(--ink)',600);
+ if(tr.zr)h+=ALT(W-8,y+(nw?38:22),'Zeitraffer, die Stoppuhren zeigen die echte Zeit',nw?11:12,'end','var(--mute)',500);
+ return{vb:`0 0 ${W} ${y+(nw?46:30)}`,d:h}};
 fm(FP,AE,'Arbeit & Leistung','Mechanische Arbeit W = F · s · cos α (Kraft in Wegrichtung). Leistung P = W / t ist die Arbeit pro Zeit.',
- [['F','F',1,1000,1,'N',200],['s','s',.1,50,.1,'m',10],['a','α',0,90,1,'°',0],['t','t',.5,60,.5,'s',10]],
- s=>{const ar=rad(s.a),W=s.F*s.s*cz(Math.cos(ar)),P=W/s.t;
+ [['v','Ansicht','sel',['Formel & Diagramm','Kiste am Seil','Mensch gegen Motor'],0],['F','F',1,1000,1,'N',200],['s','s',.1,50,.1,'m',10],['a','α',0,90,1,'°',0],['t','t',.5,60,.5,'s',10]],
+ (s,t)=>{const ar=rad(s.a),W=s.F*s.s*cz(Math.cos(ar)),P=W/s.t;
+ if(s.v==1||s.v==2){const o=s.v==1?ALK(s,t):ALV(s,t),PM=W/s.s;return Object.assign(o,{res:[[fmt(W,'J'),'Arbeit W'],[fmt(P,'W'),s.v==2?'Leistung Schlepper':'Leistung P'],[nf(P/735.5)+' PS','Pferdestärken']],
+  rows:s.v==2?[['Leistung Mensch (1 m/s)',fmt(PM,'W')+' in '+nf(s.s)+' s'],['Leistung Schlepper',fmt(P,'W')+' in '+nf(s.t)+' s'],['Kraft in Wegrichtung',fmt(s.F*cz(Math.cos(ar)),'N')],['Merke','Gleiche Arbeit, wer schneller ist, hat die größere Leistung']]:[['W in kWh',nf(W/3.6e6)+' kWh'],['Kraft in Wegrichtung F · cos α',fmt(s.F*cz(Math.cos(ar)),'N')],['Kraft senkrecht F · sin α',fmt(s.F*Math.sin(ar),'N')+', verrichtet keine Arbeit']],
+  st:[['W = F · s · cos α',`${nf(s.F)} N · ${nf(s.s)} m · cos ${nf(s.a)}° = ${fmt(W,'J')}`],['P = W / t',`${fmt(W,'J')} / ${nf(s.t)} s = ${fmt(P,'W')}`]].concat(s.v==2?[['Mensch: P = W / t',`${fmt(W,'J')} / ${nf(s.s)} s = ${fmt(PM,'W')}`]]:[]).concat([['1 PS','≈ 735,5 W']])})}
  return{d:`<line x1="30" x2="300" y1="200" y2="200" stroke="var(--ink)" stroke-width="3"/><rect class="box" x="60" y="160" width="60" height="40" rx="3"/>`+AR(120,175,FLIN(s.F,1000,16,90)*Math.cos(ar),-FLIN(s.F,1000,16,90)*Math.sin(ar),'var(--flow)','F')+`<line x1="60" x2="260" y1="225" y2="225" stroke="var(--mute)"/>`+T(160,248,'s = '+nf(s.s)+' m','t2','middle'),
  pl:[u=>W/Math.max(u,.5),60,Math.max(W/2,1),s.t,'t in s','P in W'],res:[[fmt(W,'J'),'Arbeit W'],[fmt(P,'W'),'Leistung P'],[nf(P/735.5)+' PS','Pferdestärken']],rows:[['W in kWh',nf(W/3.6e6)+' kWh'],['Kraft in Wegrichtung',fmt(s.F*cz(Math.cos(ar)),'N')]],st:[['W = F · s · cos α',`${nf(s.F)} N · ${nf(s.s)} m · cos ${nf(s.a)}° = ${fmt(W,'J')}`],['P = W / t',`${fmt(W,'J')} / ${nf(s.t)} s = ${fmt(P,'W')}`],['1 PS','≈ 735,5 W']]}});
+{const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}};m.knb='v';
+ Object.defineProperties(m,{anim:{get:()=>vv()==1||vv()==2?1:0},leg:{get:()=>vv()==1?'Rot: Seilkraft F unter dem Winkel α. Blau: F · cos α zieht in Wegrichtung und verrichtet die Arbeit. Grau: F · sin α steht senkrecht zum Weg und verrichtet keine Arbeit. Gelber Balken: Arbeit W, gestrichelt der Wert, wenn die ganze Kraft nach vorn zöge.':vv()==2?'Beide ziehen dieselbe Kiste mit derselben Kraft dieselbe Strecke: Die Arbeitsbalken enden gleich lang. Der Tacho zeigt die Leistung P = W / t. Der Mensch schafft etwa 1 m/s, die Zeit des Elektroschleppers stellst Du mit t ein.':''}})}
 fm(FP,AE,'Energieformen & Erhaltung','Lageenergie E = m · g · h, Bewegungsenergie E = ½ · m · v², Spannenergie E = ½ · R · x² (Reiter Hooke). Ohne Reibung bleibt die Summe konstant.',
  [['m','m',.1,100,.1,'kg',2],['h0','h₀',.5,50,.5,'m',10],['p','Fall',0,100,1,'%',40]],
  s=>{const h=s.h0*(1-s.p/100),Ep=s.m*G*h,Ek=s.m*G*(s.h0-h),E=s.m*G*s.h0,v=Math.sqrt(2*G*(s.h0-h));
@@ -26014,6 +26108,9 @@ html body #pft>#gsw.gsw{position:static;order:0;margin:0 0 0 auto;padding:0;max-
 #pft .pfts{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 #pft .pfts select{min-height:40px;max-width:60vw;padding:4px 30px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600}
 @media(max-width:340px){#pft #gsw .gsb button{padding:4px 10px;font-size:13px}}
+/* 22.12.2026: „Ansicht:“ und „mehr/weniger“ nie umbrechen, lieber die Auswahlliste schmaler (Ohmsches Gesetz) */
+#pft .legm,#pft .pfts{white-space:nowrap}#pft .pfts{min-width:0;flex:0 1 auto}#pft .pfts select{min-width:0;flex:0 1 auto;text-overflow:ellipsis}
+@media(max-width:599px){#pft .pfts{gap:6px;font-size:13px}#pft .pfts select{min-height:36px;max-width:min(190px,calc(100vw - 196px));padding:3px 26px 3px 10px;font-size:13px}}
 </style>
 <script>(function(){
  const $=s=>document.querySelector(s);
