@@ -14323,6 +14323,19 @@ Object.assign(EIN,{
    if(g1>.9)h+=EFT(cx-10,cy-R/2,'230 V','ein2','end')+EFT(cx+20,cy+46,'230 V','ein2','middle');
    if(g2>0)h+=`<path d="M${P[0][0]} ${P[0][1]}L${(P[0][0]+(P[1][0]-P[0][0])*g2).toFixed(1)} ${(P[0][1]+(P[1][1]-P[0][1])*g2).toFixed(1)}" stroke="var(--amber)" stroke-width="5" stroke-dasharray="9 5"/>`+(g2>.9?EFT((P[0][0]+P[1][0])/2+14,(P[0][1]+P[1][1])/2-4,'400 V','ein1'):'');
    return h+(k>.7?ECARD(375,135,[['400 V = √3 · 231 V','ein1'],['nicht 2 · 230 V','ein2'],['Spannungen versetzt','ein2']]):'')}},
+ {d:22,t:'Woher kommt √3? Die Spannung zwischen zwei Außenleitern ist der Abstand der beiden Zeigerspitzen. Zwei Zeiger mit 231 V, 120° auseinander, bilden ein Dreieck. Halbiert man es, entstehen zwei rechtwinklige Dreiecke mit 60° an der Spitze. Die halbe Seite ist 231 V · sin 60°, und sin 60° = √3 / 2. Mal 2 ergibt: U_L = √3 · 231 V = 400 V.',
+  s:'Woher kommt Wurzel 3? Die Spannung zwischen zwei Außenleitern ist der Abstand der beiden Zeigerspitzen. Zwei Zeiger mit 231 Volt, 120 Grad auseinander, bilden ein Dreieck. Halbiert man es, entstehen zwei rechtwinklige Dreiecke mit 60 Grad an der Spitze. Die halbe Seite ist 231 Volt mal Sinus 60 Grad, und Sinus 60 Grad ist Wurzel 3 halbe. Mal 2 ergibt: U L gleich Wurzel 3 mal 231 Volt gleich 400 Volt.',
+  f:k=>{const nx=160,ny=40,R=160,A=[nx-R*Math.sin(PI/3),ny+R/2],B=[nx+R*Math.sin(PI/3),ny+R/2],g1=EINQ(k/.18),g2=EINQ((k-.22)/.15),g3=EINQ((k-.42)/.15),g4=EINQ((k-.6)/.12),g5=EINQ((k-.78)/.12);let h='';
+   if(g2>0){const xa=A[0]+(B[0]-A[0])*g2;h+=`<path d="M${A[0].toFixed(1)} ${A[1]}H${xa.toFixed(1)}" stroke="var(--amber)" stroke-width="5"/>`}
+   if(g3>0)h+=`<g opacity="${g3.toFixed(2)}"><path d="M${nx} ${ny}V${A[1]}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/><path d="M${nx} ${A[1]-12}h12v12" fill="none" stroke="var(--mute)" stroke-width="1.5"/></g>`;
+   h+=AR(nx,ny,(A[0]-nx)*g1,(A[1]-ny)*g1,DSC[0])+AR(nx,ny,(B[0]-nx)*g1,(B[1]-ny)*g1,DSC[1])+`<circle cx="${nx}" cy="${ny}" r="5" fill="var(--ink)"/>`+EFT(nx,ny-12,'N','ein2','middle');
+   if(g1>.9)h+=EFT(80,70,'231 V','ein2','end')+EFT(240,70,'231 V','ein2','start');
+   if(g1>.9&&g3<.5)h+=`<path d="M${(nx-24*Math.sin(PI/3)).toFixed(1)} ${ny+12}A24 24 0 0 0 ${(nx+24*Math.sin(PI/3)).toFixed(1)} ${ny+12}" fill="none" stroke="var(--amber)" stroke-width="2.5"/>`+EFT(nx,ny+52,'120°','ein2','middle');
+   if(g3>=.5)h+=EFT(nx-8,ny+50,'60°','ein2','end')+EFT(nx+8,ny+50,'60°','ein2','start');
+   if(g2>.9)h+=EFT(nx,A[1]+26,g5>0?'U_L = 400 V':'U_L = ?','ein1','middle');
+   if(g4>0)h+=`<g opacity="${g4.toFixed(2)}">`+EFT(16,186,'Hälfte: 231 V · sin 60° = 200 V','ein2')+'</g>'+ECARD(398,96,[['sin 60° = √3 / 2','ein1']]);
+   if(g5>0)h+=`<g opacity="${g5.toFixed(2)}">`+EFT(16,226,'mal 2: U_L = √3 · 231 V = 400 V','ein1')+'</g>';
+   return h}},
  {d:13,t:'Warum nicht einfach Reihe oder Parallel? Dann hängen alle drei Verbraucher nur an L1 und L2. L3 bleibt leer, das Netz wird schief belastet, und ein Motor bekommt kein Drehfeld.',
   s:'Warum nicht einfach Reihe oder Parallel? Dann hängen alle drei Verbraucher nur an L1 und L2. L3 bleibt leer, das Netz wird schief belastet, und ein Motor bekommt kein Drehfeld.',
   f:k=>{const g=EINQ((k-.45)/.25);let h=EFT(120,22,'Alle in Reihe','ein1','middle')+`<g transform="translate(14 28) scale(.98)">${DSNET(0,{fs:13})}</g>`+EFT(360,22,'Alle parallel','ein1','middle')+`<g transform="translate(254 28) scale(.98)">${DSNET(1,{fs:13})}</g>`;
@@ -19381,7 +19394,7 @@ const EXQ={
 'Drehstrom (Stern & Dreieck)':()=>[
  {at:1,f:'Die drei Spulen sind gleichmäßig im Kreis verteilt. Um wie viel Grad sind ihre Spannungen gegeneinander versetzt?',a:['180°','120°','90°'],r:1,h:'Ein voller Kreis hat 360°, es sind drei Spulen.',ok:'360° / 3 = 120°.'},
  {at:2,f:'Man baut sechs Spulen gleichmäßig in den Kreis. Was liefert die Spule, die L1 genau gegenüberliegt?',a:['Eine ganz neue, vierte Spannung','Dieselbe Spannung wie L1, nur umgedreht','Gar keine Spannung'],r:1,h:'Gegenüber heißt 180° weiter: Der Magnet zeigt mit dem anderen Pol hin.',ok:'Sie liefert −u₁. Neue Spannungen gibt es nicht, nur mehr Leiter.'},
- {at:11,f:'Im Stern liegt jeder Strang zwischen Außenleiter und Sternpunkt. Wie groß ist die Strangspannung bei U_L = 400 V?',a:['400 V','231 V','133 V'],r:1,h:'U_Str = U_L / √3',ok:'U_Str = 400 V / 1,732 = 231 V.'}],
+ {at:12,f:'Im Stern liegt jeder Strang zwischen Außenleiter und Sternpunkt. Wie groß ist die Strangspannung bei U_L = 400 V?',a:['400 V','231 V','133 V'],r:1,h:'U_Str = U_L / √3',ok:'U_Str = 400 V / 1,732 = 231 V.'}],
 'Gleich- & Wechselstrom':()=>[
  {at:2,f:'Das Netz hat f = 50 Hz. Wie lange dauert eine Periode?',a:['50 s','20 ms','2 ms'],r:1,h:'T = 1 / f',ok:'T = 1 / 50 Hz = 0,02 s = 20 ms.'},
  {at:3,f:'Auf der Steckdose stehen 230 V, der Scheitelwert ist 325 V. Was für ein Wert sind die 230 V?',a:['Der Scheitelwert','Der Effektivwert','Der Mittelwert'],r:1,h:'Er heizt genauso stark wie dieselbe Gleichspannung.',ok:'230 V ist der Effektivwert, der Scheitelwert ist √2-mal größer.'}],
