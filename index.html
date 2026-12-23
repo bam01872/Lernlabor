@@ -14211,6 +14211,24 @@ Object.assign(EIN,{
  {d:11,t:'Welcher Wert gilt? Der Effektivwert: eine Wechselspannung, die eine Heizung genauso stark heizt wie 230 V Gleichspannung, hat U_eff = 230 V. Beim Sinus ist der Scheitelwert √2-mal größer: û = 325 V.',
   s:'Welcher Wert gilt? Der Effektivwert: eine Wechselspannung, die eine Heizung genauso stark heizt wie 230 Volt Gleichspannung, hat U eff gleich 230 Volt. Beim Sinus ist der Scheitelwert Wurzel 2 mal größer: 325 Volt.',
   f:(k,t)=>{const a=EINQ(k/.8);return `<rect x="50" y="80" width="110" height="130" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>`+EQAR(105,200,100,t,2)+EFT(105,235,'230 V DC','ein1','middle')+`<rect x="200" y="80" width="110" height="130" rx="8" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/>`+EQAR(255,200,100,t,2)+EFT(255,235,'230 V AC','ein1','middle')+EFT(180,60,'gleich warm','ein1','middle')+EFT(400,110,ESB('U','eff')+' = 230 V','ein1','middle')+EFT(400,146,'û = √2 · 230 V','ein2','middle')+EFT(400,176,'= 325 V','ein1','middle')}},
+ {d:22,t:'Warum ist der Effektivwert kleiner als der Scheitelwert? Die Wärme hängt von u² ab. Beim Quadrieren wird aus Minus Plus: Auch die negative Halbwelle heizt. Die Kurve u² hat Berge und Täler. Schneidet man die Berge oben ab und füllt damit die Täler, entsteht eine gerade Linie auf halber Höhe. Dieselbe Heizwirkung hat eine Gleichspannung von 325 V / √2 = 230 V.',
+  s:'Warum ist der Effektivwert kleiner als der Scheitelwert? Die Wärme hängt von u Quadrat ab. Beim Quadrieren wird aus Minus Plus: Auch die negative Halbwelle heizt. Die Kurve u Quadrat hat Berge und Täler. Schneidet man die Berge oben ab und füllt damit die Täler, entsteht eine gerade Linie auf halber Höhe. Dieselbe Heizwirkung hat eine Gleichspannung von 325 Volt geteilt durch Wurzel 2, also 230 Volt.',
+  f:k=>{const x0=46,W=240,X=d=>x0+W*d/720,yu=62,A=34,yb=246,H=120,ym=yb-H/2,g1=EINQ(k/.25),g2=EINQ((k-.3)/.2),g3=EINQ((k-.55)/.25),g4=EINQ((k-.82)/.15);let h='';
+   let du='';for(let d=0;d<=720;d+=6)du+=(du?'L':'M')+X(d).toFixed(1)+' '+(yu-A*Math.sin(d*PI/180)).toFixed(1);
+   h+=`<path d="M${x0} ${yu-A-8}V${yu+A+6}M${x0} ${yu}H${x0+W+6}" fill="none" stroke="var(--ink)" stroke-width="1.5"/><path d="${du}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`+EFT(x0-8,yu-A+6,'u','ein2','end')+EFT(x0+W+4,yu-A+4,'+325 V','ein2','end')+EFT(x0+W+4,yu+A+16,'−325 V','ein2','end');
+   h+=`<path d="M${x0} ${yb-H-14}V${yb}H${x0+W+6}" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`+EFT(x0-8,yb-H+4,'u²','ein2','end');
+   if(g1>0){let d2='';for(let d=0;d<=720*g1;d+=4)d2+=(d2?'L':'M')+X(d).toFixed(1)+' '+(yb-H*Math.sin(d*PI/180)**2).toFixed(1);h+=`<path d="${d2}" fill="none" stroke="var(--flow)" stroke-width="2.5"/>`;if(g1>.95&&g2<.5)h+=EFT(170,yb-H-20,'Minus wird Plus','ein1','middle')}
+   if(g2>0){h+=`<path d="M${x0} ${ym}H${x0+W}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="6 4" opacity="${g2.toFixed(2)}"/>`;
+    const cap=(a,b)=>{let p=`M${X(a).toFixed(1)} ${ym}`;for(let d=a;d<=b+.1;d+=3)p+='L'+X(d).toFixed(1)+' '+(yb-H*Math.sin(d*PI/180)**2).toFixed(1);return p+`L${X(b).toFixed(1)} ${ym}Z`};
+    for(const c of [90,270,450,630])for(const sd of [-1,1]){const dx=-sd*W/8*g3,sy=1-2*g3;h+=`<g opacity="${g2.toFixed(2)}" transform="translate(${dx.toFixed(1)} ${ym}) scale(1 ${sy.toFixed(3)}) translate(0 ${-ym})"><path d="${sd<0?cap(c-45,c):cap(c,c+45)}" fill="var(--amber)" opacity=".75"/></g>`}
+    if(g3<.5)h+=EFT(X(90),yb-H-20,'Berg','ein2','middle')+EFT(X(180),yb+18,'Tal','ein2','middle');}
+   if(g4>0)h+=`<g opacity="${g4.toFixed(2)}"><path d="M${x0} ${ym}H${x0+W}" stroke="var(--ok)" stroke-width="4"/></g>`;
+   const c1=EINQ((k-.3)/.2),c2=EINQ((k-.6)/.2),c3=EINQ((k-.85)/.15);
+   h+=`<g opacity="${g1.toFixed(2)}">`+EFT(390,40,'Wärme ∼ u²','ein1','middle')+EFT(390,64,'Minus heizt auch','ein2','middle')+'</g>';
+   if(c1>0)h+=`<g opacity="${c1.toFixed(2)}">`+EFT(390,106,'Berge abschneiden,','ein2','middle')+EFT(390,130,'Täler auffüllen','ein2','middle')+'</g>';
+   if(c2>0)h+=`<g opacity="${c2.toFixed(2)}">`+EFT(390,158,'gerade Linie:','ein2','middle')+EFT(390,182,'halbe Höhe','ein1','middle')+'</g>';
+   if(c3>0)h+=`<g opacity="${c3.toFixed(2)}">`+EFT(392,222,ESB('U','eff')+' = 325 V / √2','ein1','middle')+EFT(392,258,'= 230 V','ein1','middle')+'</g>';
+   return h}},
  {d:13,t:'Alles zusammen: T = 1 / f = 1 / 50 Hz = 0,02 s = 20 ms. U_eff = û / √2 = 325 V / 1,414 = 230 V. Umgekehrt: û = √2 · 230 V = 325 V.',
   s:'Alles zusammen: T gleich 1 durch f gleich 1 durch 50 Hertz gleich 20 Millisekunden. U eff gleich u Dach durch Wurzel 2 gleich 325 Volt durch 1,414 gleich 230 Volt. Umgekehrt: u Dach gleich Wurzel 2 mal 230 Volt gleich 325 Volt.',
   f:k=>EFX(k,[['T = 1 / f = 1 / 50 Hz = 0,02 s = 20 ms','m'],[ESB('U','eff')+' = û / √2 = 325 V / 1,414','m'],[ESB('U','eff')+' = 230 V','r'],['û = √2 · '+ESB('U','eff')+' = 1,414 · 230 V = 325 V','m']],['Mittelwert einer Sinusspannung: null'])},
