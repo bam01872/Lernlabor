@@ -27103,5 +27103,47 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
  ob.observe(M,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','open']});
  addEventListener('resize',later);M.addEventListener('toggle',later,true);document.fonts&&document.fonts.ready.then(later);later()})();
 </script>
+<script>/* ---------- Weihnachts-Edition (Markus 24.12.2026): nur auf der Startseite, nur vom 1.12. bis 6.1., rein dekorativ ----------
+   Ganz abschalten: XM.an auf false setzen (oder diesen Block löschen, er hängt an nichts anderem).
+   Teilnehmende können die Deko mit „Ausblenden“ für die laufende Saison wegblenden (ll_xmas = Saisonjahr), Schnee einzeln (ll_xsnow). */
+(function(){const XM={an:true,von:'12-01',bis:'01-06'};
+ const D=new Date(),md=String(D.getMonth()+1).padStart(2,'0')+'-'+String(D.getDate()).padStart(2,'0');
+ if(!XM.an||!(md>=XM.von||md<=XM.bis))return;
+ const S=D.getMonth()===0?D.getFullYear()-1:D.getFullYear(),aus=()=>store.get('ll_xmas',0)===S,schnee=()=>store.get('ll_xsnow',1)!==0;
+ const RED='#D63C3C',FUR='#FFFFFF';
+ document.head.insertAdjacentHTML('beforeend',`<style id="xmcss">
+.xhat{display:none}body.xmh .xhat{display:inline}
+#xsnow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}body.xmh.xms #xsnow{display:block}
+#xsnow i{position:absolute;top:-12px;border-radius:50%;background:#9DB9D6;opacity:.55;animation:xfall linear infinite}
+html[data-theme="dark"] #xsnow i{background:#fff;opacity:.45}
+@keyframes xfall{0%{transform:translate3d(0,-12px,0)}50%{transform:translate3d(var(--dx),50vh,0)}100%{transform:translate3d(0,102vh,0)}}
+@media (prefers-reduced-motion:reduce){#xsnow{display:none!important}}
+.hc.xmc{display:flex;gap:12px;align-items:center;border-top-color:${RED};padding:10px 14px;margin-bottom:14px;background:linear-gradient(100deg,color-mix(in srgb,${RED} 7%,var(--card)),var(--card) 60%)}
+.xmc .xsv{flex:none;width:44px;height:44px;background:none;border-radius:0}
+.xmc h2{margin:0 0 2px;font-size:17px}.xmc p{margin:0;font-size:14px;line-height:1.4;text-align:left;hyphens:manual}
+.xmc .xbt{display:flex;gap:14px;margin-top:4px}.xmc .xbt button{background:none;border:0;padding:2px 0;font:inherit;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer}
+</style>`);
+ /* Mützen: Logo-Kolben (viewBox 6 -31 88 133) und Kolbi (viewBox -14 -26 148 166) */
+ const hatLogo=`<g class="xhat"><path d="M33 -25C38 -44 52 -58 68 -58C78 -58 86 -52 89 -42L81 -40C78 -46 74 -48 70 -47C66 -40 66 -32 68 -25Z" fill="${RED}"/><rect x="28" y="-31" width="45" height="11" rx="5.5" fill="${FUR}"/><circle cx="87" cy="-39" r="7" fill="${FUR}"/></g>`;
+ const hatKol=`<g class="xhat"><path d="M44 6C47 -14 62 -26 78 -25C88 -24 95 -17 98 -8L90 -6C88 -12 84 -14 80 -13C76 -6 76 0 77 6Z" fill="${RED}" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><rect x="40" y="2" width="41" height="12" rx="6" fill="${FUR}" stroke="currentColor" stroke-width="2.6"/><circle cx="96" cy="-5" r="7" fill="${FUR}" stroke="currentColor" stroke-width="2.6"/></g>`;
+ const tree=`<svg class="xsv" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3l4 7h-2.5l5.5 8h-3l6.5 9h-4l6 9H9.5l6-9h-4l6.5-9h-3l5.5-8H18z" fill="#2E8B57"/><rect x="19.5" y="36" width="5" height="5" rx="1" fill="#8B5A2B"/><path d="M22 0.5l1.2 2.5 2.7.3-2 1.8.6 2.7L22 6.4l-2.5 1.4.6-2.7-2-1.8 2.7-.3z" fill="#F5B841"/><circle cx="18" cy="17" r="1.8" fill="${RED}"/><circle cx="26.5" cy="23" r="1.8" fill="#F5B841"/><circle cx="16" cy="30" r="1.8" fill="#F5B841"/><circle cx="29" cy="32" r="1.8" fill="${RED}"/><circle cx="22" cy="27" r="1.6" fill="#fff"/></svg>`;
+ function gruss(){const m=D.getMonth(),t=D.getDate(),bis=24-t;
+  if(m===11&&t<24)return['Schöne Adventszeit',`Noch ${bis===1?'1 Tag':bis+' Tage'} bis Heiligabend. Ein Thema am Tag ist auch ein guter Adventskalender.`];
+  if(m===11&&t<=26)return['Frohe Weihnachten!','Schöne Feiertage! Gönn Dir ein paar ruhige Tage. Wenn Du magst, reicht zwischendurch ein Thema am Tag.'];
+  if(m===11)return['Guten Rutsch!','Zwischen den Jahren reicht ein Thema am Tag. Die Prüfung läuft nicht weg.'];
+  return['Frohes neues Jahr!',`Alles Gute für ${D.getFullYear()} und viel Erfolg auf dem Weg zur Prüfung.`]}
+ let sn=null;function snow(){if(sn)return;sn=document.createElement('div');sn.id='xsnow';sn.setAttribute('aria-hidden','true');
+  const n=innerWidth<700?16:28;let h='';for(let i=0;i<n;i++){const s=2.5+Math.random()*4,d=11+Math.random()*12;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--dx:${(Math.random()*40-20).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${(Math.random()*d).toFixed(1)}s"></i>`}
+  sn.innerHTML=h;const bg=document.getElementById('bg');(bg&&bg.parentNode?bg.parentNode:document.body).insertBefore(sn,bg?bg.nextSibling:document.body.firstChild)}
+ function apply(){const H=document.getElementById('home');if(!H)return;const on=!H.hidden&&!aus();document.body.classList.toggle('xmh',on);document.body.classList.toggle('xms',on&&schnee());if(!on)return;
+  const bo=document.querySelector('.brand .bo');if(bo&&!bo.querySelector('.xhat'))bo.insertAdjacentHTML('beforeend',hatLogo);
+  const k=H.querySelector('.kolnx svg');if(k&&!k.querySelector('.xhat')){k.querySelectorAll('circle[fill="#4FD1AE"]').forEach(c=>c.remove());k.insertAdjacentHTML('beforeend',hatKol)}
+  if(schnee())snow();
+  if(!H.querySelector('.xmc')){const [h,p]=gruss();H.insertAdjacentHTML('afterbegin',`<div class="hc xmc">${tree}<div><h2>${h}</h2><p>${p}</p><div class="xbt"><button type="button" data-x="s">${schnee()?'❄️ Schnee aus':'❄️ Schnee an'}</button><button type="button" data-x="a">Ausblenden</button></div></div></div>`);
+   H.querySelector('.xmc [data-x="s"]').onclick=e=>{store.set('ll_xsnow',schnee()?0:1);e.target.textContent=schnee()?'❄️ Schnee aus':'❄️ Schnee an';apply()};
+   H.querySelector('.xmc [data-x="a"]').onclick=()=>{store.set('ll_xmas',S);const c=H.querySelector('.xmc');if(c)c.remove();apply()}}}
+ const H=document.getElementById('home');if(!H)return;
+ new MutationObserver(()=>apply()).observe(H,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});apply()})();
+</script>
 </body>
 </html>
