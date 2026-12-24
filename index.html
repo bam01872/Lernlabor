@@ -14309,13 +14309,13 @@ Object.assign(EIN,{
    DSA.forEach((a,i)=>{let d='';for(let g=0;g<=gm;g+=5)d+=(d?'L':'M')+X(g).toFixed(1)+' '+(y0-S*Math.cos(g*PI/180-a)**2).toFixed(1);h+=`<path d="${d}" fill="none" stroke="${DSC[i]}" stroke-width="2" opacity=".75"/>`});
    if(gm>0)h+=`<path d="M${x0} ${y0-1.5*S}H${X(gm).toFixed(1)}" stroke="var(--ok)" stroke-width="5"/>`+(k>.7?EFT(x0+W/2,y0-1.5*S-12,'Summe der drei','ein2','middle'):'');
    return h+ECARD(410,135,[['1 Phase:','ein2'],['pulsiert','ein1'],['3 Phasen:','ein2'],['Summe konstant','ein1']])}},
- {d:13,t:'Dritter Vorteil: Drei versetzte Spulen im Motor erzeugen ein Magnetfeld, das sich von selbst dreht: das Drehfeld. Der Motor läuft ohne Bürsten und Kommutator an. Daher der Name Drehstrom.',
-  s:'Dritter Vorteil: Drei versetzte Spulen im Motor erzeugen ein Magnetfeld, das sich von selbst dreht: das Drehfeld. Der Motor läuft ohne Bürsten und Kommutator an. Daher der Name Drehstrom.',
+ {d:17,t:'Dritter Vorteil: Drei versetzte Spulen im Motor erzeugen ein Magnetfeld, das sich von selbst dreht: das Drehfeld. Es zieht gleichmäßig rundherum am Läufer. Darum läuft der Motor ohne Bürsten und Kommutator von selbst an und läuft rund. Daher der Name Drehstrom.',
+  s:'Dritter Vorteil: Drei versetzte Spulen im Motor erzeugen ein Magnetfeld, das sich von selbst dreht: das Drehfeld. Es zieht gleichmäßig rundherum am Läufer. Darum läuft der Motor ohne Bürsten und Kommutator von selbst an und läuft rund. Daher der Name Drehstrom.',
   f:(k,t)=>{const th=t*Math.PI/2.5,cx=130,cy=135,R=84;let h=`<circle cx="${cx}" cy="${cy}" r="${R+14}" fill="var(--card)" stroke="var(--wire)" stroke-width="10"/>`;
    DSA.forEach((a,i)=>{const x=cx+R*Math.sin(a),y=cy-R*Math.cos(a),u=Math.cos(th-a);h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*180/PI).toFixed(1)})"><rect x="-17" y="-10" width="34" height="20" rx="4" fill="${DSC[i]}" fill-opacity="${(Math.max(0,u)*.55+.05).toFixed(2)}" stroke="${DSC[i]}" stroke-width="3"/></g>`+EFT(cx+(R+34)*Math.sin(a),cy-(R+34)*Math.cos(a)+6,'L'+(i+1),'ein2','middle');
     const L=52*u;if(Math.abs(L)>4)h+=AR(cx,cy,L*Math.sin(a),-L*Math.cos(a),DSC[i])});
    h+=`<g opacity=".95">`+AR(cx,cy,72*Math.sin(th),-72*Math.cos(th),'var(--amber)')+`</g>`;
-   return h+ECARD(370,130,[['Drehfeld','ein1'],['dreht von selbst','ein2'],['Motor läuft an','ein2']])}},
+   return h+ECARD(370,130,[['Drehfeld =','ein1'],['gleichmäßiger Zug','ein2'],['rundherum','ein2'],['Motor läuft an','ein2'],['und läuft rund','ein1']])}},
  {d:13,t:'Im Netz gibt es darum zwei Spannungen: 230 V zwischen Außenleiter und N, 400 V zwischen zwei Außenleitern. Nicht 2 · 230 V, weil die Spannungen versetzt sind: 400 V = √3 · 231 V.',
   s:'Im Netz gibt es darum zwei Spannungen: 230 Volt zwischen Außenleiter und N, 400 Volt zwischen zwei Außenleitern. Nicht 2 mal 230 Volt, weil die Spannungen versetzt sind: 400 Volt gleich Wurzel 3 mal 231 Volt.',
   f:k=>{const cx=120,cy=160,R=95,P=DSA.map(a=>[cx+R*Math.sin(a),cy-R*Math.cos(a)]),g1=EINQ(k/.3),g2=EINQ((k-.35)/.3);let h=`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--ink)"/>`+EFT(cx+14,cy-6,'N','ein2');
