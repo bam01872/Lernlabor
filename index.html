@@ -13533,7 +13533,7 @@ Object.assign(EIN,{
  {d:11,t:'Abgerechnet wird je Kilowattstunde, zum Beispiel 35 ct/kWh. Energie sparen heißt: weniger Leistung oder kürzere Zeit.',
   s:'Abgerechnet wird je Kilowattstunde, zum Beispiel 35 Cent pro Kilowattstunde. Energie sparen heißt weniger Leistung oder kürzere Zeit.',
   f:k=>[['Wasserkocher 2 kW, 3 h',6,'2,10 €'],['LED-Lampe 10 W, 3 h',.03,'0,01 €'],['Heizlüfter 2 kW, 8 h',16,'5,60 €']].map(([n,w,c],i)=>{const g=EINQ((k-i*.15)/.45),y=56+i*66;return EFT(20,y-10,n,'ein2')+BAR3(20,y,Math.max(2,14*w*g),26,'var(--amber)',8)+(g>.9?EFT(40+14*w,y+20,(w<1?'0,03':String(w))+' kWh → '+c,'ein1'):'')}).join('')},
- {d:13,t:'Alles zusammen: P = U · I = 230 V · 8,7 A = 2 kW. W = P · t = 2 kW · 3 h = 6 kWh. Kosten: 6 kWh · 0,35 €/kWh = 2,10 €.',
+ {d:13,t:'Alles zusammen: P = U · I = 230 V · 8,7 A = 2 kW. W = P · t = 2 kW · 3 h = 6 kWh.\nKosten: 6 kWh · 0,35 €/kWh = 2,10 €.',
   s:'Alles zusammen: P gleich U mal I gleich 2 Kilowatt. W gleich P mal t gleich 2 Kilowatt mal 3 Stunden gleich 6 Kilowattstunden. Kosten: 6 Kilowattstunden mal 35 Cent sind 2 Euro 10.',
   f:k=>EFX(k,[['P = U · I = 230 V · 8,7 A = 2 kW','m'],['W = P · t = 2 kW · 3 h = 6 kWh','m'],['Kosten = 6 kWh · 0,35 €/kWh','m'],['Kosten = 2,10 €','r']],['1 kWh = 1000 W · 3600 s = 3,6 MJ'])},
  {d:9,t:'Merke: P = U · I, W = P · t. Die Kilowattstunde ist die Einheit der Stromrechnung.',
