@@ -2644,7 +2644,7 @@ fm(FP,MF,'Gesetz von Hooke','Die Federkraft ist proportional zur Dehnung: F = R 
 /* Hydraulik und Pneumatik */
 /* Hooke: R und m unabhängig (v241); zu große Dehnung endet am Maßstab, Hinweis „Feder überdehnt“ in der Skizze */
 fm(FP,HP,'Druck','Hydrostatischer Druck (Schweredruck): p = ρ · g · h. Den Kolbendruck p = F / A zeigt der Reiter Hydraulik.',
- [['f','Stoff','sel',FN,0],['h','h',0,100,.5,'m',10],['A','A',1,1000,1,'cm²',100]],
+ [['f','Flüssigkeit','sel',FN,0],['h','h',0,100,.5,'m',10],['A','A',1,1000,1,'cm²',100]],
  s=>{const r=FL[s.f][1],ph=r*G*s.h,pg=ph+101325,xm=Math.max(s.h,1)*1.2;
  /* Becherglas folgt den Reglern: Füllhöhe ~ h (100 m = 196 px), Durchmesser ~ √A (1000 cm² = 240 px), Glas 20 px höher als die Säule, Bodenfläche A orange, Pfeile zeigen den Druck auf die Wand */
  const lv=196*s.h/100,gw=Math.max(20,240*Math.sqrt(s.A/1000)),gh=Math.max(46,lv+20),gx=150-gw/2,gy=266-gh,ys=266-lv,yd=263,
@@ -2779,7 +2779,7 @@ fm(FP,HP,'Dichte','Die Dichte gibt an, wie viel Masse in einem Volumen steckt: �
  return{d:h,res:[[nf(m)+' kg','Masse m'],[nf(rk)+' kg/m³','Dichte ρ'],[sd,'in Wasser']],rows:[['ρ in kg/dm³',nf(rk/1000)+' kg/dm³'],['ρ in g/cm³',nf(rk/1000)+' g/cm³'],['ρ in t/m³',nf(rk/1000)+' t/m³']],
  st:[['m = ρ · V',nf(rk/1000)+' kg/dm³ · '+nf(s.V)+' dm³ = '+nf(m)+' kg'],['1 g/cm³ = 1 kg/dm³ = 1 t/m³','= 1000 kg/m³'],['Vergleich mit Wasser (1000 kg/m³)',rk<1000?'ρ kleiner: schwimmt':'ρ größer: sinkt']]}});
 fm(FP,HP,'Auftrieb und Dichte','Auftrieb = Gewichtskraft der verdrängten Flüssigkeit: F_A = ρ_Fl · g · V_eingetaucht. Ist die Körperdichte kleiner als die der Flüssigkeit, schwimmt der Körper.',
- [['f','Stoff','sel',FN,0],ARK(0),['V','V',1,50,1,'dm³',10]],
+ [['f','Flüssigkeit','sel',FN,0],ARK(0),['V','V',1,50,1,'dm³',10]],
  s=>{const rf=FL[s.f][1],fr=Math.min(1,s.rk/rf),V=s.V/1000,Gw=s.rk*V*G,FA=rf*V*fr*G,sd=Math.abs(s.rk-rf)<rf*.02?'schwebt':s.rk<rf?'schwimmt':'sinkt',q=60*Math.cbrt(s.V/10),x0=190-q/2,yb=sd=='sinkt'?252-q:sd=='schwebt'?130+(122-q)/2:130-(1-fr)*q;
  const GB=GLAS(60,96,260,160,{lv:126,ry:12,c:FLC[s.f][0],op:FLC[s.f][1]}),ys=Math.max(yb,130),hs=Math.max(0,yb+q-ys);
  return{d:GB.b+LGEW(190,yb+q,q*1.15,'',hs>0?{y:ys,c:FLC[s.f][0],op:FLC[s.f][1]*.6}:0).s+GB.f+(()=>{let lg=6+5*Math.sqrt(Gw),la=6+5*Math.sqrt(FA);const k=Math.min(1,(268-yb-q/2)/lg,(yb+q/2-14)/la);lg*=k;la*=k;return AR(185,yb+q/2,0,lg,'var(--ink)','F_G')+AR(x0+q+15,yb+q/2,0,-la,'var(--flow)','F_A')})()+T(190,288,sd,'t1','middle')+AUFMESS(fr,Gw,FA,sd),
