@@ -1,5 +1,5 @@
 // Rekonstruiert am 06.11.2026 (Original-sw.js nicht mehr verfügbar). Bei jeder neuen Version V hochzählen.
-const V='lernlabor-v388',P='lernlabor-v',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/schibsted-grotesk-latin-400-normal.woff2','fonts/schibsted-grotesk-latin-600-normal.woff2','fonts/schibsted-grotesk-latin-800-normal.woff2'];
+const V='lernlabor-v389',P='lernlabor-v',FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','fonts/schibsted-grotesk-latin-400-normal.woff2','fonts/schibsted-grotesk-latin-600-normal.woff2','fonts/schibsted-grotesk-latin-800-normal.woff2'];
 /* Gutachten 20.12.2026: Alle Apps liegen unter derselben Adresse (bam01872.github.io). Deshalb nur EIGENE alte Caches löschen,
    nur im eigenen Cache suchen, nur fehlerfreie Antworten speichern (sonst bleibt die alte Version aktiv) und index.html nur für Seitenaufrufe als Ersatz liefern. */
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return c.put(f,r)})))).then(()=>self.skipWaiting()))});
