@@ -881,18 +881,18 @@ M.push({g:'Chemie',name:'Säuren & Basen',desc:'Säuren geben Protonen ab, Basen
 /* Säuren & Basen, Ansicht „Verdünnen“ (Paket A, 27.12.2026): starke Säure/Lauge Schritt für Schritt 1 : 10 verdünnen. Nahe pH 7 zählen die Ionen des Wassers mit: c(H₃O⁺) = c/2 + √(c²/4 + K_W), darum wird eine Säure durch Wasser nie basisch. */
 const SBPH=(p0,n)=>{const K=1e-14;if(Math.abs(p0-7)<1e-9)return 7;const c=(p0<7?10**-p0:10**(p0-14))/10**n,x=c/2+Math.sqrt(c*c/4+K);return p0<7?-Math.log10(x):14+Math.log10(x)};
 const SBSUP=n=>n==0?'1 : 1':n==1?'1 : 10':'1 : 10'+'⁰¹²³⁴⁵⁶'[n];
-const SBDE=x=>Math.round(x).toLocaleString('de-DE').replace(/\./g,'\u00a0'),SBPF=q=>(Math.round(q*100)/100).toLocaleString('de-DE',{maximumFractionDigits:2});
+const SBL=q=>{const t=SBPF(q);return t==='7'&&Math.abs(q-7)>1e-6?'≈ 7':t},SBDE=x=>Math.round(x).toLocaleString('de-DE').replace(/\./g,'\u00a0'),SBPF=q=>(Math.round(q*100)/100).toLocaleString('de-DE',{maximumFractionDigits:2});
 function SBVD(s){const p0=s.pH,n=s.n,P=[0,1,2,3,4,5,6].map(i=>SBPH(p0,i)),pn=P[n],sa=p0<7,ba=p0>7;
  let g='<defs><linearGradient id="g-ph2" x1="0" x2="1">';for(let i=0;i<=56;i++)g+=`<stop offset="${(i/56).toFixed(4)}" stop-color="${icol(s.ind,i/4)}"/>`;g+='</linearGradient></defs>';
- g+=T(20,22,'Ausgangslösung pH '+SBPF(p0)+(sa?' (starke Säure)':ba?' (starke Lauge)':' (neutral)')+', jeder Schritt 1 : 10 mit Wasser','t2');
+ g+=T(20,22,'Start pH '+SBPF(p0)+(sa?' (starke Säure)':ba?' (starke Lauge)':' (neutral)')+', je Schritt 1 : 10 mit Wasser','t2');
  P.forEach((q,i)=>{const x=26+i*88,on=i<=n,G=GLAS(x,62,58,104,{lv:76,c:icol(s.ind,q),op:on?.82:.14});
-  g+=(i==n?`<rect x="${x-12}" y="34" width="82" height="178" rx="10" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`:'')+`<g opacity="${on?1:.35}">`+G.b+G.f+T(x+29,52,SBSUP(i),'t2','middle')+T(x+29,196,'pH '+SBPF(q),i==n?'t1':'t2','middle')+'</g>'});
+  g+=(i==n?`<rect x="${x-12}" y="34" width="82" height="178" rx="10" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`:'')+`<g opacity="${on?1:.35}">`+G.b+G.f+T(x+29,52,SBSUP(i),'t2','middle')+T(x+29,196,(i==n?'pH ':'')+SBL(q),i==n?'t1':'t2','middle')+'</g>'});
  const X=p=>40+p/14*560;
  g+=`<rect x="40" y="226" width="560" height="18" rx="6" fill="url(#g-ph2)"/><rect x="40" y="226" width="560" height="18" rx="6" fill="none" stroke="var(--line)"/><line x1="${X(7)}" x2="${X(7)}" y1="220" y2="250" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>`;
  P.slice(0,n+1).forEach((q,i)=>g+=`<circle cx="${X(q).toFixed(1)}" cy="235" r="${i==n?7:4}" fill="${i==n?'var(--ink)':'#fff'}" stroke="var(--ink)" stroke-width="1.5"/>`);
- g+=T(40,266,'0','t2')+T(X(7),266,'7','t2','middle')+T(600,266,'14','t2','end')+T(320,290,sa?'Eine Säure wird durch Wasser nie basisch: Der pH nähert sich 7 nur an.':ba?'Eine Lauge wird durch Wasser nie sauer: Der pH nähert sich 7 nur an.':'Reines Wasser bleibt beim Verdünnen neutral.','t2','middle');
+ g+=T(40,266,'0','t2')+T(X(7),266,'7','t2','middle')+T(600,266,'14','t2','end')+T(320,290,sa?'Durch Wasser wird eine Säure nie basisch, nur fast neutral.':ba?'Durch Wasser wird eine Lauge nie sauer, nur fast neutral.':'Reines Wasser bleibt neutral.','t2','middle');
  const h=10**-pn,f=10**n,id=p0+(sa?n:ba?-n:0);
- return{vb:'0 0 640 300',svg:g,res:[[SBPF(pn),'pH nach Verdünnen'],[SBSUP(n),'Verdünnung'],[SBDE(f-1)+' L','Wasser je 1 L Lösung']],th:['Schritt','pH'],
+ return{vb:'0 0 640 300',svg:g,res:[[SBL(pn),'pH nach Verdünnen'],[SBSUP(n),'Verdünnung'],[SBDE(f-1)+' L','Wasser je 1 L Lösung']],th:['Schritt','pH'],
   rows:P.slice(0,n+1).map((q,i)=>[SBSUP(i),'pH '+SBPF(q)]).concat([['Faustregel „je Schritt ± 1“',(sa||ba)?'pH '+SBPF(id)+(Math.abs(id-pn)>.05?', stimmt hier nicht mehr':', stimmt hier noch'):'–'],['[H₃O⁺] am Ende',sc(h)+' mol/l']]),
   st:[['1 : 10 verdünnen → c / 10 → pH + 1','gilt, solange der pH deutlich unter 6 (bei Laugen über 8) liegt'],['pH = −lg c(H₃O⁺)',`−lg(${sc(h)}) = ${SBPF(pn)}`],['Nahe pH 7 zählt das Wasser mit','c(H₃O⁺) = c/2 + √(c²/4 + K_W), K_W = 10⁻¹⁴ mol²/l²'],['Wasser je 1 L Lösung','(10ⁿ − 1) L = '+SBDE(f-1)+' L']]}}
 {const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}};if(m.name=='Säuren & Basen'){m.knb='v';m.vis=s=>s.v==1?['pH','n']:['pH'];const L0=m.leg;
@@ -3070,7 +3070,7 @@ const WGHT=(x,y,t)=>[0,1,2].map(i=>{const ph=((t*.8+i*.33)%1);return`<path d="M$
 fm(FP,AE,'Wirkungsgrad','Kein Gerät gibt alles als Nutzen ab, was hineingeht. Der Wirkungsgrad η = W_ab / W_zu = P_ab / P_zu sagt, welcher Anteil genutzt wird. Der Rest wird zu Wärme: W_zu = W_ab + W_Verlust. Im Bild ist jedes Band so breit wie seine Energie. Unter „Antriebskette“ siehst Du, warum sich Wirkungsgrade multiplizieren.',
  [['v','Ansicht','sel',['Eine Maschine','Antriebskette'],0],['W','W_zu',10,1000,10,'J',500],['e','η',1,100,1,'%',35],['P','P_zu',1,50,.5,'kW',20],['e1','η₁',50,99,1,'%',90],['e2','η₂',50,100,1,'%',98],['e3','η₃',30,95,1,'%',70]],
  (s,t)=>{t=t||0;
- if(s.v==1){const E=[s.e1,s.e2,s.e3].map(x=>x/100),sc=130/50,x0=30,lead=70,N=3,seg=(560-x0-lead)/N,nw=14,y=70;let p=s.P,g=1,d='';
+ if(s.v==1){const E=[s.e1,s.e2,s.e3].map(x=>x/100),sc=130/50,x0=30,lead=60,N=3,seg=(512-x0-lead)/N,nw=14,y=70;let p=s.P,g=1,d='';
   const h0=s.P*sc,kw=x=>nf(x,3)+' kW';d+=`<rect x="${x0}" y="${y}" width="${lead}" height="${Math.max(h0,1)}" fill="var(--flow)" opacity=".55" stroke="var(--ink)" stroke-width="1" stroke-opacity=".5"/>`+T(x0,y+h0+20,'zugeführt','t2')+T(x0,y+h0+38,'P_zu = '+kw(s.P),'t2');
   const L=[];
   for(let i=0;i<N;i++){const e=E[i],pn=p*e,l=p-pn,h=p*sc,hn=pn*sc,xn=x0+lead+i*seg,xa=xn+nw,xe=x0+lead+(i+1)*seg;
@@ -3079,18 +3079,18 @@ fm(FP,AE,'Wirkungsgrad','Kein Gerät gibt alles als Nutzen ab, was hineingeht. D
    d+=WGDN(xa,y+hn,y+h,14,262,'var(--red)',.75);if(l*sc>.3)d+=WGHT(xa+14+(h-hn)/2-10,284,t);
    L.push([xa+14+(h-hn)+4,l]);p=pn;g*=e}
   L.forEach(([x,l])=>d+=T(x,262,'− '+kw(l),'t2'));
-  d+=`<polygon points="560,${y-6} 600,${y+p*sc/2} 560,${y+p*sc+6}" fill="var(--amber)" stroke="var(--ink)" stroke-width="1" stroke-opacity=".5"/>`+T(604,y+p*sc/2-4,kw(p),'t1')+T(604,y+p*sc/2+14,'genutzt','t2');
+  d+=`<polygon points="512,${y-6} 546,${y+p*sc/2} 512,${y+p*sc+6}" fill="var(--amber)" stroke="var(--ink)" stroke-width="1" stroke-opacity=".5"/>`+T(552,y+p*sc/2-4,kw(p),'t1')+T(552,y+p*sc/2+14,'genutzt','t2');
   const Pv=s.P-p,K=Pv*4000*.25;
   return{d,res:[[nf(g*100,3)+' %','η_ges'],[kw(p),'P_ab (genutzt)'],[kw(Pv),'Verlust (Wärme)']],
    rows:WGNM.map((n,i)=>[n+' η'+'₁₂₃'[i],nf(E[i]*100)+' %']).concat([['schwächste Stufe',WGNM[E.indexOf(Math.min(...E))]],['Verlust im Jahr (4000 h)',nf(Pv*4000,3)+' kWh'],['Kosten bei 0,25 €/kWh','≈ '+nf(Math.round(K/10)*10)+' €']]),
    st:[['η_ges = η₁ · η₂ · η₃',E.map(x=>nf(x,3)).join(' · ')+' = '+nf(g,3)],['P_ab = P_zu · η_ges',`${kw(s.P)} · ${nf(g,3)} = ${kw(p)}`],['P_Verlust = P_zu − P_ab',`${kw(s.P)} − ${kw(p)} = ${kw(Pv)}`],['Verlustkosten = P_Verlust · t · Preis',`${nf(Pv,3)} kW · 4000 h · 0,25 €/kWh ≈ ${nf(Math.round(K/10)*10)} €`]]}}
- const Wn=s.W*s.e/100,Wv=s.W-Wn,sc=130/1000,h=Math.max(s.W*sc,1),hn=h*s.e/100,y=74,xa=262;let d='';
+ const Wn=s.W*s.e/100,Wv=s.W-Wn,sc=110/1000,h=Math.max(s.W*sc,1),hn=h*s.e/100,y=74,xa=262;let d='';
  d+=`<rect x="40" y="${y}" width="190" height="${h}" fill="var(--flow)" opacity=".55" stroke="var(--ink)" stroke-width="1" stroke-opacity=".5"/>`+T(40,y-12,'zugeführt W_zu = '+fmt(s.W,'J'),'t2');
- d+=`<rect x="230" y="${y-6}" width="32" height="${h+12}" rx="4" fill="var(--ink)"/>`+T(256,y+h+30,'Maschine','t2','end');
+ d+=`<rect x="230" y="${y-6}" width="32" height="${h+12}" rx="4" fill="var(--ink)"/>`+T(256,y+h+22,'Maschine','t2','end');
  if(hn>.3)d+=`<rect x="${xa}" y="${y}" width="300" height="${hn}" fill="var(--amber)" stroke="var(--ink)" stroke-width="1" stroke-opacity=".5"/><polygon points="562,${y-6} 600,${y+hn/2} 562,${y+hn+6}" fill="var(--amber)" stroke="var(--ink)" stroke-width="1" stroke-opacity=".5"/>`;
  d+=T(xa+40,y-12,'Nutzen W_ab = '+fmt(Wn,'J')+' ('+nf(s.e)+' %)','t2');
  d+=WGDN(xa,y+hn,y+h,16,262,'var(--red)',.75)+(h-hn>.3?WGHT(xa+16+(h-hn)/2-10,284,t):'')+T(xa+16+(h-hn)+8,252,'Verlust '+fmt(Wv,'J')+' ('+nf(100-s.e)+' %)','t2')+T(xa+16+(h-hn)+8,270,'wird zu Wärme','t2');
- d+=T(40,226,'Zum Vergleich:','t2')+T(40,244,'Elektromotor ≈ 90 %','t2')+T(40,262,'Benzinmotor ≈ 30 %','t2')+T(40,280,'Glühlampe ≈ 5 %','t2');
+ d+=T(40,238,'Zum Vergleich:','t2')+T(40,256,'Elektromotor ≈ 90 %','t2')+T(40,274,'Benzinmotor ≈ 30 %','t2')+T(40,292,'Glühlampe ≈ 5 %','t2');
  return{d,res:[[fmt(Wn,'J'),'W_ab (Nutzen)'],[fmt(Wv,'J'),'W_Verlust (Wärme)'],[s.e+' %','Wirkungsgrad']],rows:[['W_zu',fmt(s.W,'J')],['η als Zahl',nf(s.e/100)],['Probe W_ab + W_Verlust',fmt(Wn+Wv,'J')+' = W_zu']],
   st:[['η = W_ab / W_zu',`${fmt(Wn,'J')} / ${fmt(s.W,'J')} = ${nf(s.e/100)}`],['W_ab = W_zu · η',`${fmt(s.W,'J')} · ${nf(s.e/100)} = ${fmt(Wn,'J')}`],['W_zu = W_ab + W_Verlust',`${fmt(s.W,'J')} = ${fmt(Wn,'J')} + ${fmt(Wv,'J')}`],['Hintereinander','η_ges = η₁ · η₂ · …']]}});
 {const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}};m.knb='v';m.vis=s=>s.v==1?['P','e1','e2','e3']:['W','e'];
@@ -3494,11 +3494,11 @@ fm(FC,OR,'Oxidationszahlen','Die Oxidationszahl sagt, wie viele Elektronen ein A
  ti.push(['Ladung',null,ch,ch?'Ion':'neutrales Teilchen']);
  const W=128,G=10,x0=320-(ti.length*W+(ti.length-1)*G)/2;
  ti.forEach(([e,c,v,r],i)=>{const tx=x0+i*(W+G),gs=v===null;
-  d+=`<rect x="${tx}" y="64" width="${W}" height="98" rx="10" fill="${gs?'var(--amber)':'var(--card)'}" fill-opacity="${gs?.18:1}" stroke="${gs?'var(--amber)':'var(--line)'}" stroke-width="${gs?2.5:1.2}"/>`+T(tx+W/2,90,e,'t1','middle')+(c!==null?T(tx+W/2,108,c+' Atom'+(c>1?'e':''),'t2','middle'):'')+
-   `<text x="${tx+W/2}" y="138" font-size="22" font-weight="800" text-anchor="middle" fill="${gs?(k>=3?'var(--ok)':'var(--amber)'):'var(--ink)'}">${gs?(k>=3?OXS(x):'x = ?'):(v?OXS(v):'0')}</text>`+T(tx+W/2,155,r,'t2','middle')});
+  d+=`<rect x="${tx}" y="62" width="${W}" height="108" rx="10" fill="${gs?'var(--amber)':'var(--card)'}" fill-opacity="${gs?.18:1}" stroke="${gs?'var(--amber)':'var(--line)'}" stroke-width="${gs?2.5:1.2}"/>`+T(tx+W/2,90,e,'t1','middle')+(c!==null?T(tx+W/2,108,c+' Atom'+(c>1?'e':''),'t2','middle'):'')+
+   `<text x="${tx+W/2}" y="134" font-size="21" font-weight="800" text-anchor="middle" fill="${gs?(k>=3?'var(--ok)':'var(--amber)'):'var(--ink)'}">${gs?(k>=3?OXS(x):'x = ?'):(v?OXS(v):'0')}</text>`+T(tx+W/2,160,r,'t2','middle')});
  const eq=ti.slice(0,-1).map(([e,c,v])=>(c>1?c+' · ':'')+(v===null?'x':'('+OXS(v)+')')).join(' + ')+' = '+(ch?OXS(ch):'0');
- if(k>=2)d+=T(320,192,'Schritt 2: Summe = Ladung:  '+eq,'t1','middle');else d+=T(320,192,'Schritt 1: Zahlen nach den Regeln eintragen','t2','middle');
- if(k>=3){d+=T(320,218,'Schritt 3: '+(n>1?n+' · ':'')+'x = '+(ch?OXS(ch):'0')+' − ('+OXS(sm)+') = '+OXS(ch-sm)+(n>1?'  →  x = '+OXS(x):''),'t1','middle')+OXSK(248,1)+BALL(OXX(x),254,10,'var(--amber)',2)}
+ if(k>=2)d+=T(320,196,'Schritt 2: Summe = Ladung:  '+eq,'t1','middle');else d+=T(320,196,'Schritt 1: Zahlen nach den Regeln eintragen','t2','middle');
+ if(k>=3){d+=T(320,222,'Schritt 3: '+(n>1?n+' · ':'')+'x = '+(ch?OXS(ch):'0')+' − ('+OXS(sm)+') = '+OXS(ch-sm)+(n>1?'  →  x = '+OXS(x):''),'t1','middle')+OXSK(248,1)+BALL(OXX(x),254,10,'var(--amber)',2)}
  return{d,res:[[k>=3?OXS(x):'?','Oxidationszahl '+el],[k>=3?(x>=4?'Oxidationsmittel':x<=-2?'Reduktionsmittel':'beides möglich'):'?','typische Rolle'],[ch?OXS(ch):'0 (neutral)','Ladung']],
   rows:o.map(([c,v],i)=>['Bekannt',`${c} × (${OXS(v)}) = ${OXS(c*v)}`]).concat([['Summe der bekannten',OXS(sm)],['Hinweis',k>=3?OXH[s.c]:'Schiebe den Regler „Schritt“ weiter.']]),
   st:[['Σ Oxidationszahlen = Ladung',k>=2?eq:'…'],['Ergebnis',k>=3?`x = ${OXS(x)}`:'…'],['Redox','Oxidation: Elektronen abgeben, Reduktion: Elektronen aufnehmen']]}});
@@ -3915,8 +3915,8 @@ function WNM(s){const N=WNN[s.r],n=N.reduce((a,b)=>a+b,0);let c=0;const P=N.map(
  const res=Q.map((q,i)=>Math.abs(q[0]-(mu+Z[i]*sd))),gut=Math.max(...res)<.006,f3=x=>x.toFixed(3).replace('.',',');let d='';
  if(k==1){const bw=36,X0=40;N.forEach((f,i)=>{const h=f*9,x=X0+i*(bw+4);d+=`<rect x="${x}" y="${230-h}" width="${bw}" height="${h}" fill="var(--flow)" opacity=".7" stroke="var(--ink)"/>`+T(x+bw/2,226-h,String(f),'t2','middle')});
   d+=T(X0,36,'50 Wellen, Ø in mm, Klassenbreite 0,02','t2')+T(X0,252,'49,93','t2')+T(X0+7*(bw+4)-4,252,'50,07 mm','t2','end')+T(X0,272,'7 Klassen, Teile je Klasse','t2');
-  d+=T(372,40,'bis Ø','t2')+T(452,40,'Σ Teile','t2','end')+T(540,40,'Σ in %','t2','end');P.forEach(([x,cc,pp],i)=>{const y=66+i*28;d+=T(372,y,nf(x,4),'t1')+T(452,y,String(cc),'t1','end')+T(540,y,nf(pp,3)+' %','t1','end')+(pp>=100?T(552,y,'nicht ins Netz','t2'):'')});
-  d+=T(372,280,'Summe ÷ 50 · 100 %','t2')}
+  d+=T(350,40,'bis Ø','t2')+T(476,40,'Σ Teile','t2','end')+T(560,40,'Σ in %','t2','end');P.forEach(([x,cc,pp],i)=>{const y=66+i*28;d+=T(350,y,nf(x,4),'t1')+T(476,y,String(cc),'t1','end')+T(560,y,nf(pp,3)+' %','t1','end')+(pp>=100?T(566,y,'kein Punkt','t2'):'')});
+  d+=T(350,280,'Summe ÷ 50 · 100 %','t2')}
  else{const lo=49.91,hi=50.11,zr=3.4,X=x=>90+(x-lo)/(hi-lo)*510,Y=z=>147-Math.max(-zr,Math.min(zr,z))*(105/zr);
   NTK.forEach(pp=>{const y=Y(iPhi(pp/100));d+=`<line x1="90" x2="600" y1="${y}" y2="${y}" stroke="var(--grid)"/>`+T(84,y+4,nf(pp),'t2','end')});
   for(let i=0;i<=4;i++){const x=lo+(hi-lo)*i/4;d+=`<line x1="${X(x)}" x2="${X(x)}" y1="40" y2="254" stroke="var(--grid)"/>`+T(X(x),270,nf(x,4),'t2','middle')}
@@ -4047,7 +4047,7 @@ const UTRL={'Länge':[['m'],['dm'],['cm'],['mm']],'Fläche':[['m²'],['dm²'],['
 const UTR=(nm,a,b)=>{const L=UTRL[nm];if(!L)return'';const ia=L.findIndex(q=>q.includes(a)),ib=L.findIndex(q=>q.includes(b));if(ia<0||ib<0)return'';const f=UTRF[nm],lo=Math.min(ia,ib),hi=Math.max(ia,ib);let g='';
  L.forEach((q,i)=>{const x=8+i*98,y=140+i*22,on=i>=lo&&i<=hi;g+=`<rect x="${x}" y="${y}" width="82" height="${228-y}" rx="4" fill="${on?'var(--amber)':'var(--bg)'}" fill-opacity="${on?.3:1}" stroke="var(--ink)" stroke-opacity="${on?.8:.3}" stroke-width="${on?2:1}"/>`+T(x+41,y+18,q.join(' = '),'t2','middle');
   if(i<3)g+=T(x+100,y+16,(ib>ia?'· ':': ')+f,i>=lo&&i<hi?'t1':'t2')});
- const k=ib-ia;return g+T(392,132,k==0?'gleiche Stufe':Math.abs(k)+' Stufe'+(Math.abs(k)>1?'n':'')+(k>0?' abwärts':' aufwärts'),'t2','end')+T(392,148,k==0?'Faktor 1':(k>0?'mal ':'geteilt durch ')+Array(Math.abs(k)).fill(f).join(' · '),'t2','end')};
+ const k=ib-ia;return g+T(392,132,k==0?'gleiche Stufe':Math.abs(k)+' Stufe'+(Math.abs(k)>1?'n':'')+(k>0?' abwärts':' aufwärts'),'t2','end')+T(392,154,k==0?'Faktor 1':(k>0?'mal ':'geteilt durch ')+Array(Math.abs(k)).fill(f).join(' · '),'t2','end')};
 Object.entries(UN).forEach(([nm,[u,d1,d2,hint]])=>{const fnum=nm=='Währung'?v=>!isFinite(v)?'–':Math.abs(v)>0&&Math.abs(v)<1?String(+v.toPrecision(4)).replace('.',','):(Math.round(v*100)/100).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}):FNUM,fk=nm=='Währung'?v=>FNUM(+v.toPrecision(5)):fnum,ix=n=>Math.max(0,u.findIndex(x=>x[0]==n)),fn_=x=>typeof x[1]=='function',tb=(x,v)=>fn_(x)?x[1](v):v*x[1],fb=(x,v)=>fn_(x)?x[2](v):v/x[1];
  fm(FU,UE,nm+' ⇄','Gib einen Wert ein (Dezimalkomma oder Punkt) und wähle die Einheiten. Mit „Tauschen“ kehrst Du die Richtung um.',[['v','Wert','txt','1'],['a','von','sel',u.map(x=>x[0]),ix(d1)],['b','nach','sel',u.map(x=>x[0]),ix(d2)]],
  s=>{const amb=pAmbTxt(s.v),x=amb?NaN:pnum(s.v),bad=!isFinite(x),v=bad?0:x,A=u[s.a],B=u[s.b],base=tb(A,v),out=fb(B,base),lin=!fn_(A)&&!fn_(B),f1=lin?fb(B,tb(A,1)):0,f2=lin?fb(A,tb(B,1)):0,l10=Math.log10(f1);
@@ -12838,6 +12838,11 @@ function lbBoost(){const v=$('#svg');if(!v||cur<0||typeof HWT==='undefined'||!Ob
    if(ga.length>1){const m=Math.min(...ga.map(t=>parseFloat(getComputedStyle(t).fontSize)));for(const t of ga)if(parseFloat(getComputedStyle(t).fontSize)>m)t.style.fontSize=m.toFixed(1)+'px'}}}
  /* was nach fünf Runden noch kollidiert, wird zurückgesetzt */{const R=new Map(T.map(t=>[t,B(t)]));for(const q of g){const [t,o]=q;const r=R.get(t);if(r.left<S.left-1||r.right>S.right+1||r.top<S.top-1||r.bottom>S.bottom+1||T.some(u=>u!==t&&ov(r,R.get(u))>ov(R0.get(t),R0.get(u))+.5))t.style.fontSize=o}}
 }
+/* Kein Text darf über den Bildrand hinausragen (Markus 27.12.2026): ragt ein Text über die viewBox, wird nur dieser Text so weit verkleinert, dass er hineinpasst. Gilt für die überarbeiteten Themen der Pakete A–E. */
+const VFIT=new Set(['Wirkungsgrad','Säuren & Basen','Oxidationszahlen','Kraftwerke im Überblick','Mittelwert, Median & Modalwert','Spannweite, Varianz & Standardabweichung','Wahrscheinlichkeitsnetz','Prozentrechnung','Länge ⇄','Fläche ⇄','Volumen ⇄']);
+function vfit(){const v=$('#svg');if(!v||cur<0||!VFIT.has(M[cur].name))return;const vb=v.viewBox&&v.viewBox.baseVal;if(!vb||!vb.width)return;const L=vb.x+3,R=vb.x+vb.width-3;
+ for(const t of v.querySelectorAll('text')){if(t.closest('svg')!==v)continue;let b;try{b=t.getBBox()}catch(e){continue}if(!b.width||b.x>=L&&b.x+b.width<=R)continue;
+  const an=t.getAttribute('text-anchor')||getComputedStyle(t).textAnchor,x=b.x,w=b.width,av=an=='end'?x+w-L:an=='middle'?2*Math.min(x+w/2-L,R-x-w/2):R-x;if(av<=0)continue;const f=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=(f*Math.min(1,av/w)*.98).toFixed(2)+'px'}}
 function fsBoost(){lbBoost();tkBoost();const v=$('#svg');if(!v||cur<0||!FSB.has(M[cur].name))return;const r=v.getBoundingClientRect();if(!r.width||r.width>560)return;for(const t of v.querySelectorAll('text')){const m=t.getScreenCTM();if(!m)continue;const k=Math.abs(m.a),f=parseFloat(getComputedStyle(t).fontSize);if(k>0&&f*k<10)t.style.fontSize=Math.min(10/k,f*1.6).toFixed(1)+'px'}const B=e=>e.getBoundingClientRect(),hit=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1,lb=[...v.querySelectorAll('text:not(.tk),circle')].map(B);for(const t of v.querySelectorAll('text.tk')){const r=B(t);if(lb.some(q=>hit(q,r)))t.style.display='none'}}
 function render(){
  if(cur<0)return;const o=M[cur].f(S[cur],clock);
@@ -26929,7 +26934,7 @@ function place(){const s=document.getElementById('svg');if(!s)return;const pn=s.
  let best=-1;for(let i=0;i<4;i++)if(!cnt(cand[i])){best=i;break}
  if(best<0){s.style.marginTop=(bh+12)+'px';const S2=s.getBoundingClientRect();c.style.top=(S2.top-P.top-bh-8)+'px';c.style.left=(S2.right-P.left-bw)+'px';c.style.right='auto';return}
  c.style.top=(cand[best][1]-P.top)+'px';c.style.left=(cand[best][0]-P.left)+'px';c.style.right='auto'}
-const r0=render;render=function(){const r=r0.apply(this,arguments);try{vbx();const fresh=!C||!(M[cur].anim&&play);boost();fsBoost();const k=cur+'|'+innerWidth;if(fresh||PK!==k){PK=k;place()}
+const r0=render;render=function(){const r=r0.apply(this,arguments);try{vbx();const fresh=!C||!(M[cur].anim&&play);boost();fsBoost();vfit();const k=cur+'|'+innerWidth;if(fresh||PK!==k){PK=k;place()}
  /* Brüche in Beschriftungen werden erst nach dem Zeichnen gesetzt und machen Texte höher: danach noch einmal einpassen */
  if(fresh){cancelAnimationFrame(RF);RF=requestAnimationFrame(()=>{RF=requestAnimationFrame(()=>{if(M[cur]&&M[cur].anim&&play)return;C=null;try{boost();if(edge()){C=null;boost()}fsBoost();place()}catch(e){}})})}}catch(e){}return r};
 document.addEventListener('input',()=>{C=null},true);addEventListener('resize',()=>{C=null});
