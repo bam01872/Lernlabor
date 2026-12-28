@@ -2785,7 +2785,7 @@ const AUFMESS=(fr,Gw,FA,sd)=>{const X=372,W=240,L=X+18,R=X+W-18,c=sd=='sinkt'?'v
  +`<rect x="${L}" y="210" width="${R-L}" height="44" rx="10" fill="${c}" fill-opacity=".14" stroke="${c}" stroke-width="1.5"/>`
  +tx((L+R)/2,239,rel+' → '+sd,'middle',`font-size:18px;font-weight:800;fill:${c}`)};
 /* Dichte (Entwurf 25.12.2026): Würfel auf der Waage und im Wasser */
-const DICHTE_ST=[['Kork',240,'#c9a36b'],['Fichtenholz',470,'#dcb985'],['Eichenholz',700,'#a8743f'],['Eis',917,'#d6ecfa'],['PE (Kunststoff)',950,'#eeeeee'],['Beton',2400,'#a8a8a8'],['Aluminium',2700,'#c8ced6'],['Titan',4500,'#9aa3ad'],['Stahl',7850,'#8a96a1'],['Kupfer',8960,'#c87533'],['Blei',11340,'#6d7480'],['Gold',19300,'#e0b83a']];
+const DICHTE_ST=[['Kork',240,'#c9a36b','lufttrocken (ca. 6 % Feuchte)'],['Fichtenholz',470,'#dcb985','bei 12 % Holzfeuchte (lufttrocken)'],['Eichenholz',700,'#a8743f','bei 12 % Holzfeuchte (lufttrocken)'],['Eis',917,'#d6ecfa'],['PE (Kunststoff)',950,'#eeeeee'],['Beton',2400,'#a8a8a8'],['Aluminium',2700,'#c8ced6'],['Titan',4500,'#9aa3ad'],['Stahl',7850,'#8a96a1'],['Kupfer',8960,'#c87533'],['Blei',11340,'#6d7480'],['Gold',19300,'#e0b83a']];
 const DCUBE=(x,y,q,c,sw=1.6)=>{const d=q*.35,e=d*.7;return`<path d="M${x} ${y}l${d} ${-e}h${q}l${-d} ${e}Z" fill="${c}" stroke="var(--ink)" stroke-width="${sw}"/><path d="M${x} ${y}l${d} ${-e}h${q}l${-d} ${e}Z" fill="#fff" opacity=".35"/><path d="M${x+q} ${y}l${d} ${-e}v${q}l${-d} ${e}Z" fill="${c}" stroke="var(--ink)" stroke-width="${sw}"/><path d="M${x+q} ${y}l${d} ${-e}v${q}l${-d} ${e}Z" fill="#000" opacity=".22"/><rect x="${x}" y="${y}" width="${q}" height="${q}" fill="${c}" stroke="var(--ink)" stroke-width="${sw}"/>`};
 fm(FP,HP,'Dichte','Die Dichte gibt an, wie viel Masse in einem Volumen steckt: ρ = m / V. Ein Würfel von 1 dm³ wiegt aus Kork 0,24 kg, aus Wasser 1 kg und aus Stahl 7,85 kg. Mit der Dichte rechnet man Massen aus Zeichnungsmaßen aus und sagt voraus, ob etwas schwimmt.',
  [['s','Stoff','sel',DICHTE_ST.map(x=>x[0]),8],['V','V',.1,10,.1,'dm³',1]],
@@ -2795,8 +2795,9 @@ fm(FP,HP,'Dichte','Die Dichte gibt an, wie viel Masse in einem Volumen steckt: �
  h+=DCUBE(160-q/2-d/2,226-q,q,o[2]);
  const GB=GLAS(340,96,260,160,{lv:126,ry:12,c:'var(--flow)',op:.45}),yb=sd=='sinkt'?252-q:130-(1-fr)*q,x0=470-q/2-d/2;
  h+=GB.b+DCUBE(x0,yb,q,o[2])+(yb+q>130?`<rect x="${x0}" y="${Math.max(yb,130)}" width="${q}" height="${yb+q-Math.max(yb,130)}" fill="var(--flow)" opacity=".28"/>`:'')+GB.f;
+ if(o[3])h+=T(160,288,'ρ '+o[3],'t2','middle');
  h+=T(470,288,sd=='sinkt'?'sinkt: '+nf(rk/1000)+'-mal so dicht wie Wasser':'schwimmt, '+nf(fr*100)+' % unter Wasser','t2','middle');
- return{d:h,res:[[nf(m)+' kg','Masse m'],[nf(rk)+' kg/m³','Dichte ρ'],[sd,'in Wasser']],rows:[['ρ in kg/dm³',nf(rk/1000)+' kg/dm³'],['ρ in g/cm³',nf(rk/1000)+' g/cm³'],['ρ in t/m³',nf(rk/1000)+' t/m³']],
+ return{d:h,res:[[nf(m)+' kg','Masse m'],[nf(rk)+' kg/m³','Dichte ρ'],[sd,'in Wasser']],rows:[['ρ in kg/dm³',nf(rk/1000)+' kg/dm³'],['ρ in g/cm³',nf(rk/1000)+' g/cm³'],['ρ in t/m³',nf(rk/1000)+' t/m³']].concat(o[3]?[['Gilt für',o[3].replace(/^bei /,'')],[o[0]=='Kork'?'Kork feucht':'Holz frisch / nass','schwerer, Wasser füllt die Poren']]:[]),
  st:[['m = ρ · V',nf(rk/1000)+' kg/dm³ · '+nf(s.V)+' dm³ = '+nf(m)+' kg'],['1 g/cm³ = 1 kg/dm³ = 1 t/m³','= 1000 kg/m³'],['Vergleich mit Wasser (1000 kg/m³)',rk<1000?'ρ kleiner: schwimmt':'ρ größer: sinkt']]}});
 fm(FP,HP,'Auftrieb und Dichte','Auftrieb = Gewichtskraft der verdrängten Flüssigkeit: F_A = ρ_Fl · g · V_eingetaucht. Ist die Körperdichte kleiner als die der Flüssigkeit, schwimmt der Körper.',
  [['f','Flüssigkeit','sel',FN,0],ARK(0),['V','V',1,50,1,'dm³',10]],
