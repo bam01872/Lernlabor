@@ -6964,7 +6964,9 @@ const FUTK=(t,tg)=>t.split(' ').map(w=>{const on=w==tg||(w.startsWith(tg)&&/^[²
 /* Seiten mit „a / b“ mit echtem Bruchstrich (Formelzeichner der Erklärbilder), gesuchte Größe bleibt gelb (Markus 28.12.2026) */
 const FUFR=t=>EQSL(t,0)>=0,FUEQ=(t,tg,x,y,an)=>{const q=v=>v.replace(/_(\w+)/g,'<tspan baseline-shift="sub">$1</tspan>');const B=EQBOX(q(t),23,700,'var(--ink)');let h=EQDRAW(x,y,B,an,'style="font-size:23px;font-weight:700;fill:var(--ink)"');
  if(tg){const m=tg.split('_'),ht=m[1]?m[0]+'<tspan baseline-shift="sub" style="font-size:70%">'+m[1]+'</tspan>':tg;h=h.split(ht).map((z,i,A)=>z).reduce((o,z,i)=>{if(!i)return z;const pv=o.slice(-1),nx=z[0]||'';return(/^$|[ >(]/.test(pv)&&/^$|[ <)²³]/.test(nx))?o+'<tspan style="fill:var(--amber);font-weight:800">'+ht+'</tspan>'+z:o+ht+z},'')}return h};
-const FUSF=s=>{const [f,tg,S]=FUS[s.u],n=S.length-1,k=Math.min(s.k,n),N=SXNAR(),W=N?400:640,xe=N?186:250,bh=N?66:48;
+/* Rechnung als Block mittig (Gleichheitszeichen bleiben untereinander), damit nichts nach links oder rechts rutscht (Markus 28.12.2026) */
+const FUWD=t=>{if(FUFR(t))return EQBOX(t.replace(/_(\w+)/g,'<tspan baseline-shift="sub">$1</tspan>'),23,700,'#000').w+4;let w=0;t.split(/(_\w+)/).forEach(z=>{w+=z[0]=='_'?EQW(z.slice(1),15,700):EQW(z,23,700)});return w};
+const FUSF=s=>{const [f,tg,S]=FUS[s.u],n=S.length-1,k=Math.min(s.k,n),N=SXNAR(),W=N?400:640,bh=N?66:48,mL=Math.max(...S.map(r=>FUWD(r[0]))),mR=Math.max(...S.map(r=>FUWD(r[1]))),xe=Math.round((N?W/2:236)+(mL-mR)/2-22);
  let g=`<text x="16" y="34" style="font-size:18px;font-weight:600;fill:var(--mute)">Gesucht: <tspan style="font-size:20px;font-weight:800;fill:var(--amber)">${FUTK(tg,'')}</tspan></text>`+SXT(W-16,34,`Schritt ${k} von ${n}`,16,'end','var(--mute)',600);
  let y=52;S.forEach((r,i)=>{const fr=FUFR(r[0])||FUFR(r[1]),h=fr?(N?94:70):bh,yt=y+(fr?(N?40:43):32);if(i<=k){const cur=i==k,ot=r[2]||'Ausgangsformel';g+=`<rect x="10" y="${y}" width="${W-20}" height="${h}" rx="9" fill="${cur?'var(--acc)':'var(--bg)'}" fill-opacity="${cur?.1:1}" stroke="${cur?'var(--acc)':'var(--wire)'}" stroke-width="${cur?2.5:1.2}"/>`
   +(FUFR(r[0])?FUEQ(r[0],tg,xe-4,yt,'end'):`<text x="${xe}" y="${yt}" text-anchor="end" style="font-size:23px;font-weight:700;fill:var(--ink)">${FUTK(r[0],tg)}</text>`)+SXT(xe+22,yt,'=',23,'middle','var(--ink)',700)+(FUFR(r[1])?FUEQ(r[1],tg,xe+46,yt,'start'):`<text x="${xe+44}" y="${yt}" style="font-size:23px;font-weight:700;fill:var(--ink)">${FUTK(r[1],tg)}</text>`)
@@ -7223,11 +7225,13 @@ const LGWF=s=>{const [a,b,c,d]=LGP[s.g],q=a-c,x=(d-b)/q,S=LGST(a,b,c,d),K=S.leng
  const n=SXNAR(),W=n?400:640,c0=W/2,cl=n?108:208,cr=n?292:432,hw=n?86:108,Ls=SXW(ex,n?47:80);
  /* Rechenweg als Leiter: oben die Grundgleichung, je Schritt rechts die Umformung, darunter die Teillösung */
  const LR=[[lin23(a,b),lin23(c,d)],...S.map(z=>z.r)],LO=S.map(z=>z.o);
- const ex0=n?162:290,eo=n?280:440,fs=n?20:24,rh=n?32:36,y0=34,kk=Math.min(k,K-1);let lad='';
+ const fs=n?20:24,ofs=n?17:19,rh=n?32:36,y0=34,kk=Math.min(k,K-1);
+ /* Rechnung + Umformungen als Gruppe mittig, Gleichheitszeichen untereinander (Markus 28.12.2026) */
+ const mL=Math.max(...LR.map(r=>EQW(r[0],fs,800)))+16,mR=Math.max(...LR.map(r=>EQW(r[1],fs,800)))+16,mO=Math.max(0,...LO.map(t=>EQW(t,ofs,700))),gp=n?26:40,ex0=Math.round(c0-(mL+mR+gp+mO)/2+mL),eo=Math.round(ex0+mR+gp);let lad='';
  for(let i=0;i<=kk;i++){const y=y0+i*rh,now=i==kk&&k<K,col=now&&k>0?'var(--acc)':'var(--ink)';
   if(now&&k>0)lad+=`<rect x="10" y="${y-rh+8}" width="${W-20}" height="${rh}" rx="8" fill="var(--acc)" fill-opacity=".08"/>`;
   lad+=SXT(ex0-16,y,LR[i][0],fs,'end',col,800)+SXT(ex0,y,'=',fs,'middle',col,800)+SXT(ex0+16,y,LR[i][1],fs,'start',col,800);
-  if(i<kk||(k==K&&i<K-1))lad+=SXT(eo,y,LO[i],n?17:19,'start',i==kk-1&&k<K?'var(--acc)':'var(--mute)',700)}
+  if(i<kk||(k==K&&i<K-1))lad+=SXT(eo,y,LO[i],ofs,'start',i==kk-1&&k<K?'var(--acc)':'var(--mute)',700)}
  if(k==K)lad+=SXT(c0,y0+K*rh-4,op,n?16:18,'middle','var(--ok)',700);
  /* Waage so dicht wie möglich unter die Rechnung (Platz am Handy sparen): Abstand nach der höchsten Gewichte-Reihe dieser Aufgabe, fest je Aufgabe */
  const st=[[L0,R0],...S.map(z=>[z.Lf,z.Rf]),[LP,RP]],mr=Math.max(...st.flat().map(L=>LGROWS(L,hw))),top=196-40-(mr-1)*42,dy=y0+K*rh+6-top;
