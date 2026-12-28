@@ -6966,8 +6966,9 @@ const FUSF=s=>{const [f,tg,S]=FUS[s.u],n=S.length-1,k=Math.min(s.k,n),N=SXNAR(),
  S.forEach((r,i)=>{if(i>k)return;const y=52+i*st,cur=i==k,ot=r[2]||'Ausgangsformel';g+=`<rect x="10" y="${y}" width="${W-20}" height="${bh}" rx="9" fill="${cur?'var(--acc)':'var(--bg)'}" fill-opacity="${cur?.1:1}" stroke="${cur?'var(--acc)':'var(--wire)'}" stroke-width="${cur?2.5:1.2}"/>`
   +`<text x="${xe}" y="${y+32}" text-anchor="end" style="font-size:23px;font-weight:700;fill:var(--ink)">${FUTK(r[0],tg)}</text>`+SXT(xe+22,y+32,'=',23,'middle','var(--ink)',700)+`<text x="${xe+44}" y="${y+32}" style="font-size:23px;font-weight:700;fill:var(--ink)">${FUTK(r[1],tg)}</text>`
   +(N?SXT(W-22,y+56,ot,14,'end',r[2]?'var(--acc)':'var(--mute)',700):SXT(W-28,y+31,ot,r[2]?16:14,'end',r[2]?'var(--acc)':'var(--mute)',r[2]?700:600))});
- const yb=52+(n+1)*st+10;g+=`<rect x="10" y="${yb}" width="${W-20}" height="${N?62:40}" rx="9" fill="var(--amber)" fill-opacity=".12" stroke="var(--amber)" stroke-width="1.5"/>`+(N?SXT(W/2,yb+24,'Umkehrung auf beiden Seiten:',16,'middle','var(--ink)',600)+SXT(W/2,yb+50,'· ↔ :     + ↔ −     ² ↔ √',18,'middle','var(--ink)',700):SXT(W/2,yb+26,'Umkehrung auf beiden Seiten:  · ↔ :    + ↔ −    ² ↔ √',17,'middle','var(--ink)',600));
- const E=S[n];return{vb:`0 0 ${W} ${yb+(N?70:48)}`,d:g,res:[[k==n?E[0]+' = '+E[1]:'…','umgestellt'],[`${k} von ${n}`,'Schritt'],[S[Math.max(1,k)][2].replace('| ',''),'Operation']],rows:S.map((r,i)=>[i?'Schritt '+i:'Formel',r[0]+' = '+r[1]+(r[2]?'   '+r[2]:'')]),
+ const yb=52+(n+1)*st+10;g+=`<rect x="10" y="${yb}" width="${W-20}" height="${N?66:40}" rx="9" fill="var(--amber)" fill-opacity=".12" stroke="var(--amber)" stroke-width="1.5"/>`+(()=>{/* Umkehrpaare in eigenen Feldern mit senkrechten Trennstrichen (Markus 28.12.2026) */const P=['·  ↔  :','+  ↔  −','²  ↔  √'],x0=N?10:322,x1=W-10,cw=(x1-x0)/3,yt=N?yb+30:yb,yh=N?32:40;let h=N?SXT(W/2,yb+21,'Umkehrung auf beiden Seiten:',16,'middle','var(--ink)',600):SXT(24,yb+26,'Umkehrung auf beiden Seiten:',16,'start','var(--ink)',600);
+ P.forEach((t,i)=>{const cx=x0+cw*(i+.5);h+=SXT(cx,yt+yh/2+7,t,N?19:20,'middle','var(--ink)',800);if(i>0||!N)h+=`<line x1="${(x0+cw*i).toFixed(1)}" x2="${(x0+cw*i).toFixed(1)}" y1="${yt+6}" y2="${yt+yh-6}" stroke="var(--amber)" stroke-width="2.5"/>`});return h})();
+ const E=S[n];return{vb:`0 0 ${W} ${yb+(N?74:48)}`,d:g,res:[[k==n?E[0]+' = '+E[1]:'…','umgestellt'],[`${k} von ${n}`,'Schritt'],[S[Math.max(1,k)][2].replace('| ',''),'Operation']],rows:S.map((r,i)=>[i?'Schritt '+i:'Formel',r[0]+' = '+r[1]+(r[2]?'   '+r[2]:'')]),
  st:[['Ziel','Die gesuchte Größe steht am Ende allein auf einer Seite.'],['Regel','Was stört, kommt mit der Umkehrrechnung auf beiden Seiten weg.'],['Probe','Werte einsetzen: Ausgangsformel und umgestellte Formel liefern dasselbe.']]}};
 fm(FM,MFG,'Formeln umstellen (Formeldreieck)','Fast alle Grundformeln der Prüfung sind Produkte wie X = A · B. Im Formeldreieck steht das Ergebnis oben. Wer die gesuchte Größe abdeckt, sieht sofort die Formel: nebeneinander heißt malnehmen, übereinander heißt teilen.',
  [['f','Formel','sel',FU3.map(x=>x[0]),0],['g','Gesucht','sel',['das Produkt (oben im Dreieck)','der erste Faktor (unten links)','der zweite Faktor (unten rechts)'],0],...fu3P(0,0),['v','Ansicht','sel',['Formeldreieck','Schritt für Schritt'],0],['u','Formel','sel',FUS.map(x=>(x[0]+'  →  '+x[1]).replace(/_/g,'')),0],['k','Schritt',0,4,1,'',0]],
@@ -7210,10 +7211,19 @@ const LGWF=s=>{const [a,b,c,d]=LGP[s.g],k=s.k,q=a-c,x=(d-b)/q;let Lf=[],Rf=[],eq
  else if(k==3){Lf=LGX(q,0).map((z,i)=>['x',i>0]);Rf=[];for(let i=0;i<q;i++)Rf=Rf.concat(LGN(x,i>0));eq=`x = ${gq(x)}`;op=`| : ${q} auf beiden Seiten`;ex=`${q} Kisten wiegen zusammen ${d-b}. Eine Kiste wiegt ${d-b} : ${q} = ${gq(x)}.`}
  else{Lf=LGN(a*x+b,0);Rf=LGN(c*x+d,0);eq=`Probe: ${a} · ${gq(x)} + ${b} = ${c?c+' · '+gq(x)+' + ':''}${d}`;op=`links ${gq(a*x+b)}, rechts ${gq(c*x+d)}: stimmt`;ex='Setzt man x in die Ausgangsgleichung ein, wiegen beide Seiten gleich viel.'}
  const n=SXNAR(),W=n?400:640,c0=W/2,cl=n?108:208,cr=n?292:432,hw=n?86:108,Ls=SXW(ex,n?36:64);
- const g=SXT(c0,38,eq,26,'middle','var(--ink)',800)+SXT(c0,68,op,n?16:17,'middle',k==4?'var(--ok)':'var(--acc)',700)
+ /* Rechenweg als Leiter (Markus 28.12.2026): oben die Grundgleichung, je Schritt rechts die Umformung, darunter die Teillösung */
+ const LR=[[lin23(a,b),lin23(c,d)],[lin23(q,b),String(d)],[q==1?'x':q+'x',String(d-b)],['x',gq(x)]],LO=[c?`| − ${c==1?'x':c+'x'}`:'| rechts kein x',`| − ${b}`,`| : ${q}`];
+ const ex0=n?162:290,eo=n?280:440,fs=n?20:24,rh=n?32:36,y0=34,kk=Math.min(k,3);let lad='';
+ for(let i=0;i<=kk;i++){const y=y0+i*rh,now=i==kk&&k<4,col=now&&k>0?'var(--acc)':'var(--ink)';
+  if(now&&k>0)lad+=`<rect x="10" y="${y-rh+8}" width="${W-20}" height="${rh}" rx="8" fill="var(--acc)" fill-opacity=".08"/>`;
+  lad+=SXT(ex0-16,y,LR[i][0],fs,'end',col,800)+SXT(ex0,y,'=',fs,'middle',col,800)+SXT(ex0+16,y,LR[i][1],fs,'start',col,800);
+  if(i<kk||(k==4&&i<3))lad+=SXT(eo,y,LO[i],n?17:19,'start',i==kk-1&&k<4?'var(--acc)':'var(--mute)',700)}
+ if(k==4)lad+=SXT(c0,y0+4*rh,op,n?16:18,'middle','var(--ok)',700);
+ const dy=y0+4*rh-60;
+ const g=lad+`<g transform="translate(0 ${dy})">`
   +`<rect x="${cl-hw-12}" y="198" width="${c0-cl+hw+12}" height="8" rx="3" fill="var(--wire)"/><rect x="${c0}" y="198" width="${cr+hw+12-c0}" height="8" rx="3" fill="var(--wire)"/><path d="M${c0} 206L${c0-22} 246H${c0+22}Z" fill="var(--mute)" stroke="var(--ink)" stroke-width="2"/><rect x="${c0-50}" y="246" width="100" height="8" rx="3" fill="var(--ink)"/>`
-  +LGPAN(cl,Lf,hw)+LGPAN(cr,Rf,hw)+SXT(cl,226,'links',14,'middle','var(--mute)',600)+SXT(cr,226,'rechts',14,'middle','var(--mute)',600)+Ls.map((l,i)=>SXT(c0,282+i*20,l,n?16:15,'middle','var(--mute)',500)).join('');
- return{vb:`0 0 ${W} ${282+Ls.length*20+6}`,d:g,res:[[`${k} von 4`,'Schritt'],[`x = ${gq(x)}`,'Lösung'],[k==4?'stimmt':'–','Probe']],rows:[['Gleichung',`${lin23(a,b)} = ${lin23(c,d)}`],['Schritt 1',c?`| − ${c==1?'x':c+'x'}  ⇒  ${lin23(q,b)} = ${d}`:'rechts kein x'],['Schritt 2',`| − ${b}  ⇒  ${q==1?'x':q+'x'} = ${d-b}`],['Schritt 3',`| : ${q}  ⇒  x = ${gq(x)}`],['Probe',`${gq(a*x+b)} = ${gq(c*x+d)}`]],
+  +LGPAN(cl,Lf,hw)+LGPAN(cr,Rf,hw)+SXT(cl,226,'links',14,'middle','var(--mute)',600)+SXT(cr,226,'rechts',14,'middle','var(--mute)',600)+Ls.map((l,i)=>SXT(c0,282+i*20,l,n?16:15,'middle','var(--mute)',500)).join('')+'</g>';
+ return{vb:`0 0 ${W} ${282+dy+Ls.length*20+6}`,d:g,res:[[`${k} von 4`,'Schritt'],[`x = ${gq(x)}`,'Lösung'],[k==4?'stimmt':'–','Probe']],rows:[['Gleichung',`${lin23(a,b)} = ${lin23(c,d)}`],['Schritt 1',c?`| − ${c==1?'x':c+'x'}  ⇒  ${lin23(q,b)} = ${d}`:'rechts kein x'],['Schritt 2',`| − ${b}  ⇒  ${q==1?'x':q+'x'} = ${d-b}`],['Schritt 3',`| : ${q}  ⇒  x = ${gq(x)}`],['Probe',`${gq(a*x+b)} = ${gq(c*x+d)}`]],
  st:[['Waage','Was auf einer Seite geschieht, muss auf der anderen Seite genauso geschehen.'],['Reihenfolge','erst x auf eine Seite, dann Zahlen auf die andere, dann teilen'],['Probe','Lösung in die Ausgangsgleichung einsetzen']]}};
 fm(FM,MFG,'Lineare Gleichungen lösen','Eine Gleichung ist eine Waage: Was links geschieht, muss rechts genauso geschehen. Man bringt alle x auf eine Seite und alle Zahlen auf die andere, dann teilt man durch die Zahl vor dem x. Zum Schluss macht man die Probe.',
  [['v','Ansicht','sel',['Rechnen','Waage'],0],['a','a',1,9,1,'',3],['b','b',-20,20,1,'',-2],['c','c',0,8,1,'',1],['d','d',-20,30,1,'',10],['g','Aufgabe','sel',LGP.map(([a,b,c,d])=>`${lin23(a,b)} = ${lin23(c,d)}`),0],['k','Schritt',0,4,1,'',0]],
@@ -27076,6 +27086,8 @@ html body #gsw.gsw.gtop.gwt{display:flex;flex-wrap:wrap;align-items:center;gap:6
   if(lb&&lb.parentElement!==f)f.prepend(lb);if(w.parentElement!==f)f.append(w);
   /* Lange Umschalter-Namen passen am Handy nicht neben „mehr“: dann eigene Zeile (Markus 28.12.2026, Oxidationszahlen) */
   f.classList.toggle('pft2',w.querySelectorAll('.gsb').length>1||!!(cur>=0&&M[cur].wat)||(innerWidth<600&&[...w.querySelectorAll('.gsb button')].reduce((n,x)=>n+x.textContent.trim().length,0)>21));
+  /* Sicherheitsnetz: ragt der Umschalter trotzdem über den Kasten (breitere Schrift auf dem Gerät), eigene Zeile */
+  const fit=()=>{const g=w.querySelector('.gsb'),pr=(f.parentElement||f).getBoundingClientRect();if(g&&!f.classList.contains('pft2')&&g.getBoundingClientRect().right>pr.right-2)f.classList.add('pft2')};requestAnimationFrame(fit);try{document.fonts.ready.then(fit)}catch(e){}
   gsel(w);
 
  }
