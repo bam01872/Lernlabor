@@ -6986,7 +6986,9 @@ fm(FM,MFG,'Formeln umstellen (Formeldreieck)','Fast alle Grundformeln der Prüfu
   st:[['Schritt 1',`Ausgangsformel: ${fn}`],['Schritt 2',g==0?'Nichts umzustellen: Die gesuchte Größe steht schon allein.':`Beide Seiten durch ${dv} teilen: ${frm}`],['Schritt 3 (einsetzen)',g==0?`${nm[0]} = ${nf(v1)} ${un[1]} · ${nf(v2)} ${un[2]} = ${nf(res)} ${un[0]}`:`${nm[g]} = ${nf(v1)} ${un[0]} / ${nf(v2)} ${un[g==1?2:1]} = ${nf(res)} ${un[g]}`],['Probe','Mit dem Ergebnis die Ausgangsformel rechnen. Passt das Produkt wieder?'],['Einheiten','Einheiten mitrechnen und vorher passend umrechnen (N/mm² ↔ bar, kW ↔ W).']]}},
  'Gesuchte Größe orange. An den Reglern steht das Formelzeichen der Größe, die Du einstellst, rechts daneben ihre Einheit. Der Reglerbereich passt sich jeder Formel an.',0);
 {const m=M[M.length-1],vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}},L0=m.leg;m.knb='v';m.vis=s=>s.v==1?['k']:['v1','v2'];m.vis2=(s,U)=>{const H=(q,on)=>{const e=U[q]&&U[q][0].closest('.ctl');if(e)e.hidden=!on};H('f',s.v!=1);H('g',s.v!=1);H('u',s.v==1)};Object.defineProperty(m,'leg',{get:()=>vv()==1?'Formeln aus dem Betrieb, die nicht ins Dreieck passen. Schiebe den Regler Schritt für Schritt: Jede Umformung passiert auf beiden Seiten. Die gesuchte Größe ist orange.':L0,configurable:true})}
-M[M.length-1].sync=(o,k)=>{if(k!='f'&&k!='g')return;const m=M[cur],q=fu3P(o.f,o.g);m.p.splice(2,2,...q);q.forEach(x=>o[x[0]]=x[6]);build()};
+/* Schritt-Regler nur so lang, wie die Formel Schritte braucht (Markus 28.12.2026) */
+const KMX=(o,UI,mx)=>{if(o.k>mx)o.k=mx;(UI&&UI.k||[]).forEach(e=>{e.max=mx;e.value=o.k})};
+{const m=M[M.length-1];m.sync=(o,k,UI)=>{KMX(o,UI,FUS[o.u][2].length-1);if(k!='f'&&k!='g')return;const q=fu3P(o.f,o.g);M[cur].p.splice(2,2,...q);q.forEach(x=>o[x[0]]=x[6]);build()};m.init=(o,UI)=>KMX(o,UI,FUS[o.u][2].length-1)}
 FX['Prozentrechnung']=['W = G · p / 100','p = W / G · 100','G = W / p · 100','Rabatt: G · (1 − p/100)','Aufschlag: G · (1 + p/100)'];
 FX['Dreisatz (proportional & umgekehrt)']=['proportional: b₂ = b₁ · n₂ / n₁','umgekehrt: b₂ = b₁ · n₁ / n₂','Probe: Quotient bzw. Produkt bleibt gleich'];
 FX['Pythagoras & rechtwinkliges Dreieck']=['a² + b² = c²','sin α = a / c','cos α = b / c','tan α = a / b','Steigung in % = a / b · 100'];
@@ -7207,26 +7209,32 @@ const LGIT=(t,x,y,f)=>{const o=f?` opacity=".28"`:'',dsh=f?` stroke-dasharray="5
 const LGPAN=(cx,L,hw=108)=>{let g='',x=cx-hw,y=196;const wd=t=>t=='x'?40:t=='5'?36:26;L.forEach(([t,f])=>{if(x+wd(t)>cx+hw+4){x=cx-hw;y-=42}g+=LGIT(t,x,y,f);x+=wd(t)});return g};
 const LGN=(n,f)=>{const r=[];for(let i=0;i<Math.floor(n/5);i++)r.push(['5',f]);for(let i=0;i<n%5;i++)r.push(['1',f]);return r};
 const LGX=(n,f)=>Array.from({length:n},()=>['x',f]);
-const LGWF=s=>{const [a,b,c,d]=LGP[s.g],k=s.k,q=a-c,x=(d-b)/q;let Lf=[],Rf=[],eq,op,ex;
- if(k==0){Lf=LGX(a,0).concat(LGN(b,0));Rf=LGX(c,0).concat(LGN(d,0));eq=`${lin23(a,b)} = ${lin23(c,d)}`;op='Start: Die Waage ist im Gleichgewicht.';ex='Links und rechts liegt gleich viel. x ist eine Kiste mit unbekanntem Inhalt.'}
- else if(k==1){Lf=LGX(c,1).concat(LGX(q,0),LGN(b,0));Rf=LGX(c,1).concat(LGN(d,0));eq=`${lin23(q,b)} = ${d}`;op=c?`| − ${c==1?'x':c+'x'} auf beiden Seiten`:'Rechts liegt kein x, nichts zu tun.';ex=c?'Nimmt man auf beiden Seiten gleich viele Kisten weg, bleibt die Waage im Gleichgewicht.':'Alle Kisten liegen schon links.'}
- else if(k==2){Lf=LGX(q,0).concat(LGN(b,1));Rf=LGN(b,1).concat(LGN(d-b,0));eq=`${q==1?'x':q+'x'} = ${d-b}`;op=`| − ${b} auf beiden Seiten`;ex='Jetzt die losen Gewichte wegnehmen, links wie rechts.'}
- else if(k==3){Lf=LGX(q,0).map((z,i)=>['x',i>0]);Rf=[];for(let i=0;i<q;i++)Rf=Rf.concat(LGN(x,i>0));eq=`x = ${gq(x)}`;op=`| : ${q} auf beiden Seiten`;ex=`${q} Kisten wiegen zusammen ${d-b}. Eine Kiste wiegt ${d-b} : ${q} = ${gq(x)}.`}
- else{Lf=LGN(a*x+b,0);Rf=LGN(c*x+d,0);eq=`Probe: ${a} · ${gq(x)} + ${b} = ${c?c+' · '+gq(x)+' + ':''}${d}`;op=`links ${gq(a*x+b)}, rechts ${gq(c*x+d)}: stimmt`;ex='Setzt man x in die Ausgangsgleichung ein, wiegen beide Seiten gleich viel.'}
- const n=SXNAR(),W=n?400:640,c0=W/2,cl=n?108:208,cr=n?292:432,hw=n?86:108,Ls=SXW(ex,n?36:64);
- /* Rechenweg als Leiter (Markus 28.12.2026): oben die Grundgleichung, je Schritt rechts die Umformung, darunter die Teillösung */
- const LR=[[lin23(a,b),lin23(c,d)],[lin23(q,b),String(d)],[q==1?'x':q+'x',String(d-b)],['x',gq(x)]],LO=[c?`| − ${c==1?'x':c+'x'}`:'| rechts kein x',`| − ${b}`,`| : ${q}`];
- const ex0=n?162:290,eo=n?280:440,fs=n?20:24,rh=n?32:36,y0=34,kk=Math.min(k,3);let lad='';
- for(let i=0;i<=kk;i++){const y=y0+i*rh,now=i==kk&&k<4,col=now&&k>0?'var(--acc)':'var(--ink)';
+/* Nur die Schritte, die die Aufgabe wirklich braucht (Markus 28.12.2026): x-Schritt nur wenn rechts x steht, Zahlen-Schritt nur bei b ≠ 0, Teilen nur bei q ≠ 1; danach die Probe */
+const LGST=(a,b,c,d)=>{const q=a-c,x=(d-b)/q,S=[];const X=t=>t==1?'x':t+'x';
+ if(c)S.push({Lf:LGX(c,1).concat(LGX(q,0),LGN(b,0)),Rf:LGX(c,1).concat(LGN(d,0)),r:[lin23(q,b),String(d)],o:`| − ${X(c)}`,ex:'Nimmt man auf beiden Seiten gleich viele Kisten weg, bleibt die Waage im Gleichgewicht.'});
+ if(b)S.push({Lf:LGX(q,0).concat(LGN(b,1)),Rf:LGN(b,1).concat(LGN(d-b,0)),r:[X(q),String(d-b)],o:`| − ${b}`,ex:'Jetzt links und rechts die losen Gewichte weg.'});
+ if(q!=1){const Rf=[];for(let i=0;i<q;i++)Rf.push(...LGN(x,i>0));S.push({Lf:LGX(q,0).map((z,i)=>['x',i>0]),Rf,r:['x',gq(x)],o:`| : ${q}`,ex:`${q} Kisten wiegen zusammen ${d-b}. Eine Kiste wiegt ${d-b} : ${q} = ${gq(x)}.`})}
+ return S};
+const LGK=s=>{const [a,b,c,d]=LGP[s.g];return LGST(a,b,c,d).length+1};
+const LGROWS=(L,hw)=>{let x=-hw,r=1;const wd=t=>t=='x'?40:t=='5'?36:26;L.forEach(([t])=>{if(x+wd(t)>hw+4){x=-hw;r++}x+=wd(t)});return r};
+const LGWF=s=>{const [a,b,c,d]=LGP[s.g],q=a-c,x=(d-b)/q,S=LGST(a,b,c,d),K=S.length+1,k=Math.min(s.k,K);
+ const L0=LGX(a,0).concat(LGN(b,0)),R0=LGX(c,0).concat(LGN(d,0)),LP=LGN(a*x+b,0),RP=LGN(c*x+d,0);
+ let Lf,Rf,op,ex;if(k==0){Lf=L0;Rf=R0;ex='Links und rechts liegt gleich viel. x ist eine Kiste mit unbekanntem Inhalt.'}else if(k<K){({Lf,Rf,ex}=S[k-1])}else{Lf=LP;Rf=RP;op=`links ${gq(a*x+b)}, rechts ${gq(c*x+d)}: stimmt`;ex='Setzt man x in die Ausgangsgleichung ein, wiegen beide Seiten gleich viel.'}
+ const n=SXNAR(),W=n?400:640,c0=W/2,cl=n?108:208,cr=n?292:432,hw=n?86:108,Ls=SXW(ex,n?47:80);
+ /* Rechenweg als Leiter: oben die Grundgleichung, je Schritt rechts die Umformung, darunter die Teillösung */
+ const LR=[[lin23(a,b),lin23(c,d)],...S.map(z=>z.r)],LO=S.map(z=>z.o);
+ const ex0=n?162:290,eo=n?280:440,fs=n?20:24,rh=n?32:36,y0=34,kk=Math.min(k,K-1);let lad='';
+ for(let i=0;i<=kk;i++){const y=y0+i*rh,now=i==kk&&k<K,col=now&&k>0?'var(--acc)':'var(--ink)';
   if(now&&k>0)lad+=`<rect x="10" y="${y-rh+8}" width="${W-20}" height="${rh}" rx="8" fill="var(--acc)" fill-opacity=".08"/>`;
   lad+=SXT(ex0-16,y,LR[i][0],fs,'end',col,800)+SXT(ex0,y,'=',fs,'middle',col,800)+SXT(ex0+16,y,LR[i][1],fs,'start',col,800);
-  if(i<kk||(k==4&&i<3))lad+=SXT(eo,y,LO[i],n?17:19,'start',i==kk-1&&k<4?'var(--acc)':'var(--mute)',700)}
- if(k==4)lad+=SXT(c0,y0+4*rh,op,n?16:18,'middle','var(--ok)',700);
- const dy=y0+4*rh-60;
+  if(i<kk||(k==K&&i<K-1))lad+=SXT(eo,y,LO[i],n?17:19,'start',i==kk-1&&k<K?'var(--acc)':'var(--mute)',700)}
+ if(k==K)lad+=SXT(c0,y0+K*rh-4,op,n?16:18,'middle','var(--ok)',700);
+ /* Waage so dicht wie möglich unter die Rechnung (Platz am Handy sparen): Abstand nach der höchsten Gewichte-Reihe dieser Aufgabe, fest je Aufgabe */
+ const st=[[L0,R0],...S.map(z=>[z.Lf,z.Rf]),[LP,RP]],mr=Math.max(...st.flat().map(L=>LGROWS(L,hw))),top=196-40-(mr-1)*42,dy=y0+K*rh+6-top;
  const g=lad+`<g transform="translate(0 ${dy})">`
   +`<rect x="${cl-hw-12}" y="198" width="${c0-cl+hw+12}" height="8" rx="3" fill="var(--wire)"/><rect x="${c0}" y="198" width="${cr+hw+12-c0}" height="8" rx="3" fill="var(--wire)"/><path d="M${c0} 206L${c0-22} 246H${c0+22}Z" fill="var(--mute)" stroke="var(--ink)" stroke-width="2"/><rect x="${c0-50}" y="246" width="100" height="8" rx="3" fill="var(--ink)"/>`
-  +LGPAN(cl,Lf,hw)+LGPAN(cr,Rf,hw)+SXT(cl,226,'links',14,'middle','var(--mute)',600)+SXT(cr,226,'rechts',14,'middle','var(--mute)',600)+Ls.map((l,i)=>SXT(c0,282+i*20,l,n?16:15,'middle','var(--mute)',500)).join('')+'</g>';
- return{vb:`0 0 ${W} ${282+dy+Ls.length*20+6}`,d:g,res:[[`${k} von 4`,'Schritt'],[`x = ${gq(x)}`,'Lösung'],[k==4?'stimmt':'–','Probe']],rows:[['Gleichung',`${lin23(a,b)} = ${lin23(c,d)}`],['Schritt 1',c?`| − ${c==1?'x':c+'x'}  ⇒  ${lin23(q,b)} = ${d}`:'rechts kein x'],['Schritt 2',`| − ${b}  ⇒  ${q==1?'x':q+'x'} = ${d-b}`],['Schritt 3',`| : ${q}  ⇒  x = ${gq(x)}`],['Probe',`${gq(a*x+b)} = ${gq(c*x+d)}`]],
+  +LGPAN(cl,Lf,hw)+LGPAN(cr,Rf,hw)+SXT(cl,226,'links',14,'middle','var(--mute)',600)+SXT(cr,226,'rechts',14,'middle','var(--mute)',600)+Ls.map((l,i)=>SXT(c0,276+i*19,l,15,'middle','var(--mute)',500)).join('')+'</g>';
+ return{vb:`0 0 ${W} ${276+dy+(Ls.length-1)*19+8}`,d:g,res:[[`${k} von ${K}`,'Schritt'],[`x = ${gq(x)}`,'Lösung'],[k==K?'stimmt':'–','Probe']],rows:[['Gleichung',`${lin23(a,b)} = ${lin23(c,d)}`],...S.map((z,i)=>['Schritt '+(i+1),`${z.o}  ⇒  ${z.r[0]} = ${z.r[1]}`]),['Probe',`${gq(a*x+b)} = ${gq(c*x+d)}`]],
  st:[['Waage','Was auf einer Seite geschieht, muss auf der anderen Seite genauso geschehen.'],['Reihenfolge','erst x auf eine Seite, dann Zahlen auf die andere, dann teilen'],['Probe','Lösung in die Ausgangsgleichung einsetzen']]}};
 fm(FM,MFG,'Lineare Gleichungen lösen','Eine Gleichung ist eine Waage: Was links geschieht, muss rechts genauso geschehen. Man bringt alle x auf eine Seite und alle Zahlen auf die andere, dann teilt man durch die Zahl vor dem x. Zum Schluss macht man die Probe.',
  [['v','Ansicht','sel',['Rechnen','Waage'],0],['a','a',1,9,1,'',3],['b','b',-20,20,1,'',-2],['c','c',0,8,1,'',1],['d','d',-20,30,1,'',10],['g','Aufgabe','sel',LGP.map(([a,b,c,d])=>`${lin23(a,b)} = ${lin23(c,d)}`),0],['k','Schritt',0,4,1,'',0]],
@@ -7236,7 +7244,7 @@ fm(FM,MFG,'Lineare Gleichungen lösen','Eine Gleichung ist eine Waage: Was links
    T(40,185,'Schritt 1: x-Terme auf eine Seite'+(C>0?'  |  − '+(C==1?'x':C+'x'):'  (rechts steht kein x)'),'t2')+T(40,212,uniq?`Schritt 2: Zahlen auf die andere Seite  |  ${sgn23(-B).replace('+ ','+ ')} `:'','t2')+T(40,239,uniq?`Schritt 3: durch ${k} teilen  |  : ${k}`:'Die x heben sich auf.','t2')+T(40,276,uniq?`x = ${nf(x,4)}`:(B==D?'Immer wahr: unendlich viele Lösungen':'Widerspruch: keine Lösung'),'t1');
   return{d,res:[[uniq?nf(x,4):'–','Lösung x'],[uniq?nf(pl,4):'–','linke Seite (Probe)'],[uniq?nf(pr,4):'–','rechte Seite (Probe)']],rows:[['Gleichung',L+' = '+R],['x-Terme sammeln',uniq?`(${A} − ${C}) · x = ${k} · x`:'a = c: x fällt weg'],['Zahlen sammeln',`${D} − ${B<0?'('+B+')':B} = ${D-B}`],['Probe',uniq?(Math.abs(pl-pr)<1e-9?'stimmt':'stimmt nicht'):'–']],
   st:[['Schritt 1: x auf eine Seite',C>0?`${L} = ${R}  | − ${C==1?'x':C+'x'}  ⇒  ${lin23(k,B)} = ${D}`:`${L} = ${R}`],['Schritt 2: Zahlen auf die andere Seite',uniq?`${lin23(k,B)} = ${D}  | ${B>=0?'− '+B:'+ '+(-B)}  ⇒  ${k==1?'x':k+'x'} = ${D-B}`:'–'],['Schritt 3: durch den Faktor teilen',uniq?`${k==1?'x':k+'x'} = ${D-B}  | : ${k}  ⇒  x = ${nf(x,4)}`:'Keine eindeutige Lösung'],['Probe',uniq?`links: ${A} · ${nf(x,4)} ${sgn23(B)} = ${nf(pl,4)}, rechts: ${C} · ${nf(x,4)} ${sgn23(D)} = ${nf(pr,4)}`:'–'],['Merke','Jede Umformung auf beiden Seiten gleich ausführen. Bei Minus vor einer Zahl das Vorzeichen mitnehmen.']]}});
-{const m=M[M.length-1];if(m.name=='Lineare Gleichungen lösen'){const vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}},L0=m.leg;m.knb='v';m.vis=s=>s.v==1?['k']:['a','b','c','d'];m.vis2=(s,U)=>{const e=U.g&&U.g[0].closest('.ctl');if(e)e.hidden=s.v!=1};Object.defineProperty(m,'leg',{get:()=>vv()==1?'Kisten mit x und Gewichte liegen auf einer Waage. Schiebe den Regler Schritt für Schritt: Was auf einer Seite weggenommen oder geteilt wird, passiert auf der anderen Seite genauso. Rot gestrichelt: wird gerade weggenommen.':(L0||''),configurable:true})}}
+{const m=M[M.length-1];if(m.name=='Lineare Gleichungen lösen'){m.sync=(o,k,UI)=>KMX(o,UI,LGK(o));m.init=(o,UI)=>KMX(o,UI,LGK(o));const vv=()=>{try{return S[M.indexOf(m)].v}catch(e){return 0}},L0=m.leg;m.knb='v';m.vis=s=>s.v==1?['k']:['a','b','c','d'];m.vis2=(s,U)=>{const e=U.g&&U.g[0].closest('.ctl');if(e)e.hidden=s.v!=1};Object.defineProperty(m,'leg',{get:()=>vv()==1?'Kisten mit x und Gewichte liegen auf einer Waage. Schiebe den Regler Schritt für Schritt: Was auf einer Seite weggenommen oder geteilt wird, passiert auf der anderen Seite genauso. Rot gestrichelt: wird gerade weggenommen.':(L0||''),configurable:true})}}
 /* Ausmultiplizieren, Aufgabe „Typischer Fehler (a + b)²“ (Paket J, 27.12.2026): Flächenbild zeigt die fehlenden Rechtecke 2ab */
 const AMFF=s=>{const n=SXNAR(),W=n?400:640,a=s.p,b=s.q,sh=Math.min(.75,Math.max(.25,a/(a+b))),S=n?210:220,X0=n?95:40,Y0=50,A=S*sh,R='var(--red)',O='var(--ok)';
  const box=(x,y,w,h,c,l1,l2)=>`<rect x="${f2(x)}" y="${f2(y)}" width="${f2(w)}" height="${f2(h)}" fill="${c}" fill-opacity=".45" stroke="var(--ink)" stroke-width="2"/>`+(Math.min(w,h)>=34?SXT(f2(x+w/2),f2(y+h/2-2),l1,16,'middle','var(--ink)',800)+SXT(f2(x+w/2),f2(y+h/2+17),l2,14,'middle','var(--ink)',600):'');
