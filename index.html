@@ -27749,6 +27749,174 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
  ob.observe(M,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','open']});
  addEventListener('resize',later);M.addEventListener('toggle',later,true);document.fonts&&document.fonts.ready.then(later);later()})();
 </script>
+<script>/* ---------- Heute im Lernlabor (Entwurf 30.12.2026, Markus): Thema des Tages + Fall des Tages auf der Startseite ----------
+   Thema des Tages: feste Reihenfolge (gemischt), jeden Tag das nächste Thema, für alle gleich. „🎲 Anderes Thema“ würfelt neu (nur für heute, ll_tdt).
+   Beim Öffnen über den Knopf erscheint auf der Themenseite der Neugier-Hinweis (#tdth). „Hinweis nicht mehr zeigen“ = ll_tdth 0.
+   Fall des Tages: kurzer Betriebsfall als Rollenspiel (Szene → Vermutung → eigene Antwort → Was tust Du? → Auflösung → Thema ausprobieren). Ganz aus: HT.an=false. */
+(function(){const HT={an:true};if(!HT.an)return;
+ const H0=document.getElementById('home');if(!H0)return;
+ const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const today=()=>{const d=(typeof MEMNOW==='function'?MEMNOW():new Date());return{k:dkey(d),n:Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}};
+ /* Themen-Pool: alles außer Umrechnen, Test-Vertiefungen und den weiteren Varianten von „Gemischt“ */
+ const POOL=(()=>{let g1=false;const a=[];M.forEach((m,i)=>{if(m.F==='Umrechnen'||m.test)return;if(isGem(i)){if(g1)return;g1=true}a.push(i)});
+  let s=20261230;const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+ const tName=i=>isGem(i)?'Gemischte Schaltungen':M[i].name;
+ function tdtIdx(){const T=today(),st=store.get('ll_tdt',null);if(st&&st.d===T.k){const i=M.findIndex(m=>m.name===st.n);if(i>=0)return i}return POOL[T.n%POOL.length]}
+ function tdtReroll(){const T=today(),c=tdtIdx(),seen=new Set(REC);let c2=POOL.filter(i=>i!==c&&!seen.has(M[i].name));if(!c2.length)c2=POOL.filter(i=>i!==c);const i=c2[Math.floor(Math.random()*c2.length)];store.set('ll_tdt',{d:T.k,n:M[i].name});return i}
+
+ /* ---------- Fälle (Entwurf: 7 Stück, ein Fall je Wochentag) ----------
+    r = Rolle, wer/sag = wer ruft an und was sagt er/sie, v = Vermutung [Frage, Antworten, Index der besten], t = Frage für die eigene Antwort,
+    w = Was tust Du? [Text, Note 2 gut / 1 geht / 0 riskant, Rückmeldung], x = Was steckt dahinter, m = Musterantwort an den Kollegen, th = Thema zum Ausprobieren */
+ const FALL=[
+ {id:'kanister',ic:'🛢️',h:'Die Kanister blähen sich auf',r:'Du bist Schichtführer im Lager. Es ist Juli, 34 °C, der Hof liegt in der prallen Sonne.',wer:'Staplerfahrer Kevin',sag:'Chef, die Kanister mit dem Reinigungs-Lösemittel draußen am Tor sind ganz dick aufgebläht! Heute Morgen waren die noch normal. Soll ich die mal schnell aufdrehen, damit der Druck rausgeht?',
+  v:['Warum blähen sich die Kanister auf?',['Der Kunststoff wird in der Sonne weich und dehnt sich von allein aus.','Die eingeschlossene Luft und der Lösemitteldampf werden warm, der Druck innen steigt.','Im Kanister läuft eine chemische Reaktion ab.'],1],
+  t:'Was sagst Du zu Kevin?',
+  w:[['Kevin soll sie gleich aufdrehen, dann ist der Druck weg.',0,'Beim Aufdrehen unter Druck spritzt Lösemittel heraus, oft direkt ins Gesicht, dazu kommt eine Wolke Dampf. Genau das will man vermeiden.'],
+     ['Kanister in den Schatten oder ins kühle Gefahrstofflager bringen, abkühlen lassen, später mit Schutzbrille und Handschuhen langsam öffnen.',2,'Kühlt der Inhalt ab, sinkt der Druck von selbst. Danach kann man langsam und sicher entlüften.'],
+     ['Ein kleines Loch in den Deckel stechen, damit der Druck langsam entweicht.',0,'Dann ist der Kanister kaputt, Dämpfe entweichen dauerhaft, und beim Anstechen kann es trotzdem spritzen.']],
+  x:'Im Kanister ist Gas eingeschlossen: Luft und verdampftes Lösemittel. Das Volumen kann kaum wachsen. Wird das Gas wärmer, bewegen sich die Teilchen schneller und stoßen öfter an die Wand: Der Druck steigt. Von 15 °C auf 55 °C (288 K → 328 K) sind das schon rund 14 % mehr Druck, und das Lösemittel verdampft in der Wärme zusätzlich.',
+  m:'Kevin, Finger weg vom Deckel. Wir stellen die Kanister ins kühle Lager. Wenn sie abgekühlt sind, öffnen wir sie langsam mit Schutzbrille.',th:'Gasgesetze'},
+ {id:'trommel',ic:'🔌',h:'Die Kabeltrommel wird heiß',r:'Du bist Vorarbeiter in der Werkstatt. Es ist Januar, die Halle ist kalt.',wer:'Kollegin Sandra',sag:'Ich hab den Heizlüfter an die Kabeltrommel gehängt, damit es an meinem Platz warm wird. Jetzt riecht es komisch und die Trommel ist richtig heiß. Ist doch normal bei 2000 Watt, oder?',
+  v:['Warum wird die Kabeltrommel so heiß?',['Der Heizlüfter strahlt seine Wärme auf die Trommel ab.','Der Strom erwärmt die Leitung. Aufgewickelt kann die Wärme nicht weg und staut sich.','Die Trommel ist einfach zu alt.'],1],
+  t:'Was sagst Du zu Sandra?',
+  w:[['Weiterlaufen lassen, warm werden Kabel immer ein bisschen.',0,'Der komische Geruch ist schmelzende Isolierung. Im schlimmsten Fall gibt es einen Kurzschluss oder einen Brand.'],
+     ['Heizlüfter ausschalten, Stecker ziehen, Trommel ganz abrollen und auf Schäden prüfen. Ist die Isolierung angeschmolzen, kommt die Trommel aus dem Verkehr.',2,'Ganz abgerollt kann die Leitung ihre Wärme abgeben. Eine beschädigte Trommel darf nicht weiter benutzt werden.'],
+     ['Die Trommel mit etwas Wasser abkühlen.',0,'Wasser an einem Gerät unter Spannung ist lebensgefährlich. Erst abschalten, nie mit Wasser kühlen.']],
+  x:'Jede Leitung hat einen kleinen Widerstand. Bei 2000 W fließen rund 8,7 A. In 25 m Kabel (hin und zurück 50 m Kupfer, 1,5 mm²) sind das etwa 0,6 Ω. Das ergibt rund 45 W Wärme, so viel wie ein kleiner Lötkolben. Abgerollt verteilt sich das über 25 m, aufgewickelt staut es sich in der Trommel. Darum steht auf jeder Trommel eine kleinere Höchstleistung für den aufgerollten Zustand.',
+  m:'Sandra, sofort ausschalten und abrollen. Aufgerollt verträgt die Trommel viel weniger Leistung, das steht auch auf dem Schild. Wir schauen gleich, ob die Isolierung noch heil ist.',th:'Leitungswiderstand'},
+ {id:'frost',ic:'🧊',h:'Die Wasserleitung ist geplatzt',r:'Du bist Meister in einer Kfz-Werkstatt. Heute Nacht hatte es −8 °C.',wer:'Azubi Leon',sag:'Die Leitung zum Waschplatz draußen hat einen Riss, und aus dem Hahn kommt nichts. Ich hol den Gasbrenner und taue das Rohr schnell auf, okay?',
+  v:['Warum ist die Leitung geplatzt?',['Die Kälte macht das Rohr spröde, dann reißt es von allein.','Das Wasser im Rohr ist gefroren. Eis braucht mehr Platz als Wasser und sprengt das Rohr.','In der Nacht ist der Wasserdruck aus dem Netz höher.'],1],
+  t:'Was sagst Du zu Leon?',
+  w:[['Ja, mit dem Gasbrenner geht es am schnellsten.',0,'Mit offener Flamme an der Hauswand drohen Brand, angeschmolzene Dämmung und ein überhitztes Rohr. Und sobald das Eis taut, läuft Wasser aus dem Riss.'],
+     ['Erst die Leitung absperren, dann langsam mit warmen Tüchern oder einem Heißluftgebläse auftauen und den Riss reparieren. Künftig die Außenleitung vor dem Frost entleeren.',2,'Abgesperrt läuft beim Auftauen kein Wasser aus dem Riss. Eine leere Leitung kann nicht platzen.'],
+     ['Gar nichts tun, das taut mittags von selbst.',1,'Auftauen tut es wirklich, aber dann läuft Wasser aus dem Riss. Mindestens absperren muss man vorher.']],
+  x:'Wasser hat eine Dichte von etwa 1,00 g/cm³, Eis nur etwa 0,92 g/cm³. Die gleiche Masse braucht als Eis also rund 9 % mehr Platz. Im geschlossenen Rohr kann das Eis nicht ausweichen und drückt mit enormer Kraft gegen die Wand, bis sie reißt.',
+  m:'Leon, Gasbrenner bleibt im Schrank. Wir sperren zuerst ab, tauen vorsichtig mit Heißluft auf und flicken den Riss.',th:'Dichte'},
+ {id:'kalk',ic:'☕',h:'Entkalken mit Rohrreiniger?',r:'Du bist Schichtleiter. In der Pausenküche ist der Wasserkocher voller Kalk.',wer:'Kollege Murat',sag:'Ich kipp da einfach Rohrreiniger rein. Der löst ja sogar Haare im Abfluss, dann schafft der den Kalk erst recht. Oder noch besser: Rohrreiniger und Essig zusammen, doppelt hält besser!',
+  v:['Was passiert mit dem Kalk, wenn Murat Rohrreiniger nimmt?',['Der Kalk löst sich schnell auf, Rohrreiniger ist ja stark.','Der Kalk bleibt praktisch liegen. Kalk löst sich in Säure, Rohrreiniger ist eine Lauge.','Das Wasser wird giftig, aber der Kalk geht weg.'],1],
+  t:'Was sagst Du zu Murat?',
+  w:[['Rohrreiniger rein, gut einwirken lassen.',0,'Gegen Kalk hilft das kaum. Und Laugenreste im Wasserkocher sind ätzend, die will niemand im Tee haben.'],
+     ['Zitronensäure oder Entkalker nach Anleitung nehmen, danach zwei-, dreimal mit klarem Wasser aufkochen und ausgießen.',2,'Die Säure löst den Kalk unter Sprudeln auf. Durch das Nachspülen bleibt nichts im Gerät.'],
+     ['Rohrreiniger und Essig mischen.',0,'Säure und Lauge heben sich gegenseitig auf (Neutralisation). Es wird warm und kann spritzen, gegen den Kalk bringt es aber nichts mehr.']],
+  x:'Kalk ist Calciumcarbonat. Eine Säure (Zitronensäure, Essig) reagiert damit. Dabei entsteht Kohlenstoffdioxid, man sieht es sprudeln, und der Kalk geht in Lösung. Rohrreiniger enthält Natriumhydroxid, also eine starke Lauge. Die zersetzt Haare und Fett, aber mit Kalk reagiert sie kaum. Mischt man Lauge und Säure, neutralisieren sie sich, und keine von beiden wirkt mehr.',
+  m:'Murat, lass den Rohrreiniger zu. Kalk braucht eine Säure. Ich hab Zitronensäure da, danach kochen wir zweimal mit klarem Wasser nach.',th:'Säuren & Basen'},
+ {id:'rohr',ic:'🔧',h:'Ein Rohr auf den Schlüssel',r:'Du bist Meister in der Instandhaltung. An einem Pumpenflansch sitzt eine Mutter M12 völlig fest, alles rostig.',wer:'Monteur Jonas',sag:'Die Mutter bewegt sich keinen Millimeter. Ich steck jetzt ein Meter langes Rohr auf den Ringschlüssel und häng mich voll rein. Das klappt immer!',
+  v:['Was bringt das Rohr auf dem Schlüssel? Der Schlüssel ist 25 cm lang.',['Nichts, Jonas drückt ja nicht fester.','Bei gleicher Handkraft rund viermal so viel Drehmoment.','Doppelt so viel Drehmoment.'],1],
+  t:'Was sagst Du zu Jonas?',
+  w:[['Rohr drauf und voll reinhängen.',0,'Mit vierfachem Drehmoment reißt eine M12-Schraube leicht ab, oder der Schlüssel rutscht ab. Dann stürzt Jonas mit voller Kraft gegen die Anlage.'],
+     ['Erst Rostlöser einwirken lassen, dann passendes Werkzeug nehmen (z. B. Knarre mit langem Hebel oder Schlagschrauber), sicher stehen und gleichmäßig ziehen.',2,'Rostlöser senkt die Reibung im Gewinde, dann reicht weniger Drehmoment. Mit dem richtigen Werkzeug rutscht nichts ab.'],
+     ['Mit dem Hammer auf den Schlüssel schlagen.',1,'Ein kurzer Schlag kann Rost lösen, ist aber nicht der Zweck eines Ringschlüssels. Mit einem Schlagschlüssel oder Schlagschrauber geht das sauber.']],
+  x:'Das Drehmoment ist Kraft mal Hebelarm: M = F · l. Mit 400 N Handkraft am 25-cm-Schlüssel sind das 100 N·m. Mit dem 1-m-Rohr sind es 400 N·m. Eine M12-Schraube wird je nach Festigkeit mit etwa 80 bis 130 N·m angezogen. Bei 400 N·m kann sie abreißen, und dann wird aus fünf Minuten Arbeit ein halber Tag.',
+  m:'Jonas, das Rohr macht viermal so viel Drehmoment, da reißt die Schraube ab. Erst Rostlöser, dann den Schlagschrauber.',th:'Drehmoment'},
+ {id:'druckluft',ic:'💨',h:'Zischt doch nur',r:'Du bist Schichtführer in der Fertigung. An einer Druckluftkupplung zischt es seit Wochen.',wer:'Kollege Peter',sag:'Lass doch zischen. Ist doch nur Luft, und Luft kostet nix. Wenn der Druck mal nicht reicht, stellen wir den Kompressor einfach ein bisschen höher.',
+  v:['Was kostet ein Loch von nur 1 mm bei 6 bar im Jahr?',['Praktisch nichts.','Ein paar Euro.','Mehrere hundert Euro.'],2],
+  t:'Was sagst Du zu Peter?',
+  w:[['Peter hat recht, das lohnt sich nicht.',0,'Das Leck läuft Tag und Nacht. Über ein Jahr kommt eine Menge Strom für den Kompressor zusammen.'],
+     ['Leck markieren und melden, Kupplung tauschen. Am Wochenende die Druckluft abschalten.',2,'So ist das Leck in ein paar Minuten weg. Ohne Druck verliert die Anlage am Wochenende auch keine Luft.'],
+     ['Kompressor höher stellen, dann reicht der Druck wieder.',0,'Mehr Druck heißt mehr Verlust an jedem Leck und noch mehr Strom.']],
+  x:'Druckluft ist eine der teuersten Energieformen im Betrieb. Der Kompressor muss die Luft erst verdichten, und dabei wird der größte Teil der Energie zu Wärme. Ein 1-mm-Loch bei 6 bar verliert rund 1 Liter Luft pro Sekunde. Dafür braucht der Kompressor etwa 0,3 kW, und das 8760 Stunden im Jahr: rund 2600 kWh, bei 0,25 € je kWh etwa 650 €. Für ein Loch so groß wie ein Stecknadelkopf.',
+  m:'Peter, das kleine Loch kostet uns rund 650 Euro im Jahr. Ich melde es, die Kupplung wird heute noch getauscht.',th:'Pneumatik: Luftverbrauch'},
+ {id:'ausschuss',ic:'📏',h:'Die neue Maschine taugt nichts',r:'Du bist Meister in der Dreherei. Die neue CNC-Drehmaschine läuft seit gestern.',wer:'Dein Chef',sag:'Heute schon 3 Bolzen von 50 außerhalb der Toleranz! Die Maschine taugt nichts. Ruf den Hersteller an, die geht zurück!',
+  v:['Woran kann der Ausschuss liegen?',['Die Maschine streut zu stark, sie ist einfach ungenau.','Die Maschine ist nur verschoben eingestellt: Die Teile liegen nicht in der Mitte der Toleranz.','Beides ist möglich. Erst messen, dann urteilen.'],2],
+  t:'Was sagst Du zum Chef?',
+  w:[['Hersteller anrufen, Maschine zurückgeben.',0,'Vielleicht ist die Maschine völlig in Ordnung und nur ein Werkzeug falsch eingestellt. Zurückgeben kostet Zeit und Geld.'],
+     ['Die 50 Bolzen messen, Mittelwert und Standardabweichung bestimmen. Liegt nur der Mittelwert daneben, Maschine nachstellen. Ist die Streuung zu groß, mit dem Hersteller reden.',2,'Mit Zahlen weiß man, ob man nachstellen muss (Lage) oder ob die Maschine wirklich zu ungenau ist (Streuung).'],
+     ['Die Toleranz einfach etwas größer machen.',0,'Die Toleranz legt der Kunde oder die Konstruktion fest. Selbst ändern darf man sie nicht. Die Teile passen dann womöglich nicht mehr.']],
+  x:'Ausschuss hat zwei mögliche Ursachen. Entweder liegt der Mittelwert neben der Mitte der Toleranz (Lage), oder die Teile streuen zu stark (Streuung). Gegen die Lage hilft eine Werkzeugkorrektur in zwei Minuten. Ob die Maschine wirklich genau genug ist, zeigen die Kennzahlen Cm (nur Streuung) und Cmk (Streuung und Lage).',
+  m:'Chef, geben Sie mir eine Stunde. Ich messe die 50 Bolzen und rechne Cm und Cmk aus. Oft ist nur das Werkzeug versetzt, dann ist das in zwei Minuten korrigiert.',th:'Prozess- & Maschinenfähigkeit'}];
+ const FX=FALL.map(f=>Object.assign(f,{i:M.findIndex(m=>m.name===f.th)})).filter(f=>f.i>=0);
+ function fallIdx(){const T=today(),st=store.get('ll_fdt',null);if(st&&st.d===T.k&&FX[st.n])return st.n;return T.n%FX.length}
+
+ document.head.insertAdjacentHTML('beforeend',`<style id="htcss">
+.hc.htc{padding:12px 14px;border-top-color:#F5B841}
+.htc>h2{margin:0 0 8px;font-size:17px}
+.htr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line,rgba(0,0,0,.1))}
+.htr:first-of-type{border-top:0}
+.htr .hti{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,#F5B841 16%,transparent)}
+.htr .htt{flex:1;min-width:0}.htr .htt small{display:block;font-size:12.5px;opacity:.75;line-height:1.3}.htr .htt b{display:block;font-size:15px;line-height:1.3}
+.htr .chip{flex:none;margin:0}
+.htx{display:flex;gap:16px;margin-top:2px}.htx button{background:none;border:0;padding:4px 0;font:inherit;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer}
+/* Fall */
+.fdt h3{margin:12px 0 6px;font-size:15px}.fdt p{text-align:left;hyphens:manual;margin:0 0 8px;line-height:1.45}
+.fdt .frl{font-size:14px;opacity:.85}
+.fdt .fsb{position:relative;background:color-mix(in srgb,var(--acc) 8%,var(--card));border-radius:14px;padding:10px 12px;margin:6px 0 10px 8px}
+.fdt .fsb:before{content:"";position:absolute;left:-8px;top:14px;border:8px solid transparent;border-right-color:color-mix(in srgb,var(--acc) 8%,var(--card));border-left:0}
+.fdt .fsb small{display:block;font-weight:700;font-size:12.5px;margin-bottom:2px;opacity:.8}
+.fdt .fop{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(0,0,0,.15));background:var(--card);font:inherit;font-size:14.5px;line-height:1.35;color:inherit;cursor:pointer}
+.fdt .fop[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}
+.fdt .fop.g2{border-color:#2E9E6A;background:color-mix(in srgb,#2E9E6A 9%,var(--card))}.fdt .fop.g1{border-color:#D99A1E;background:color-mix(in srgb,#D99A1E 9%,var(--card))}.fdt .fop.g0{border-color:#D63C3C;background:color-mix(in srgb,#D63C3C 8%,var(--card))}
+.hc.fdt p b,.fdt b{font-weight:700;color:inherit;text-transform:none;letter-spacing:0;font-size:inherit}
+.fdt .ffb{font-size:14px;margin:2px 0 8px 4px}.fdt .ffb b{margin-right:4px}
+.fdt textarea{width:100%;box-sizing:border-box;min-height:64px;border-radius:12px;border:1.5px solid var(--line,rgba(0,0,0,.15));padding:9px 11px;font:inherit;font-size:15px;background:var(--card);color:inherit}
+.fdt .fhn{font-size:13px;opacity:.75}
+.fdt .fx2{border-left:4px solid #F5B841;padding:2px 0 2px 10px;margin:8px 0}
+.fdt .fbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fdt .fbt .chip{margin:0}
+.fdt .fst{font-size:12.5px;opacity:.7;margin-bottom:4px}
+.fdt .frp{font-size:13px;background:color-mix(in srgb,#F5B841 12%,transparent);border-radius:10px;padding:7px 10px;margin:4px 0 10px}
+/* Neugier-Hinweis auf der Themenseite */
+#tdth{margin:6px 0 12px;padding:11px 14px;border-radius:14px;border:1.5px solid color-mix(in srgb,#F5B841 60%,transparent);background:color-mix(in srgb,#F5B841 10%,var(--card))}
+#tdth h3{margin:0 0 4px;font-size:16px}#tdth p{margin:0 0 6px;font-size:14.5px;line-height:1.45;text-align:left;hyphens:manual}
+#tdth ol{margin:2px 0 6px;padding-left:22px;font-size:14px;line-height:1.5}
+#tdth .htx{flex-wrap:wrap;gap:4px 16px}
+</style>`);
+
+ /* ---------- Startseite ---------- */
+ let FOPEN=false,FS=null;
+ function card(){const i=tdtIdx(),f=FX[fallIdx()];
+  return `<div class="hc qk htc" id="htc"><h2>☀️ Heute im Lernlabor</h2>
+<div class="htr"><span class="hti" aria-hidden="true">🏭</span><span class="htt"><small>Fall des Tages · 3 Minuten</small><b>${e(f.h)}</b></span><button type="button" class="chip pri" data-ht="f">Los →</button></div>
+<div class="htr"><span class="hti" aria-hidden="true">🎲</span><span class="htt"><small>Thema des Tages · ${e(M[i].F)}</small><b>${e(tName(i))}</b></span><button type="button" class="chip" data-ht="t">Ansehen →</button></div>
+<div class="htx"><button type="button" data-ht="r">🎲 Anderes Thema</button></div></div>`}
+ function place(H){const old=H.querySelector('#htc');if(old)old.remove();const ref=H.querySelector('.rfkl')||H.querySelector('.rfmain')||H.querySelector('.nxk');const h=FOPEN?fallHtml():card();
+  if(ref)ref.insertAdjacentHTML('afterend',h);else H.insertAdjacentHTML('afterbegin',h);wire(H)}
+ function wire(H){const c=H.querySelector('#htc');if(!c)return;
+  c.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{const k=b.dataset.ht;
+   if(k==='t')openTopic(tdtIdx(),'t');
+   else if(k==='r'){tdtReroll();place(H)}
+   else if(k==='f'){FOPEN=true;FS={f:fallIdx(),s:0,v:-1,t:'',w:[]};place(H);H.querySelector('#htc').scrollIntoView({block:'start',behavior:'smooth'})}
+   else if(k==='x'){FOPEN=false;place(H)}
+   else if(k==='fn'){const T=today(),n=(FS.f+1)%FX.length;store.set('ll_fdt',{d:T.k,n});FS={f:n,s:0,v:-1,t:'',w:[]};place(H)}
+   else if(k==='go'){FS.s++;place(H);const s=H.querySelector('#htc .fcur');if(s)s.scrollIntoView({block:'nearest',behavior:'smooth'})}
+   else if(k==='th')openTopic(FX[FS.f].i,'f')});
+  c.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{FS.v=+b.dataset.fv;place(H)});
+  c.querySelectorAll('[data-fw]').forEach(b=>b.onclick=()=>{const j=+b.dataset.fw;if(!FS.w.includes(j))FS.w.push(j);place(H)});
+  const ta=c.querySelector('textarea');if(ta)ta.oninput=()=>{FS.t=ta.value}}
+ const GR=[['⚠️','Riskant'],['🤔','Geht, aber …'],['👍','Gute Wahl']];
+ function fallHtml(){const f=FX[FS.f],s=FS.s;let h=`<div class="hc qk htc fdt" id="htc"><div class="fst">🏭 Fall des Tages · Schritt ${Math.min(s+1,4)} von 4</div><h2>${f.ic} ${e(f.h)}</h2>
+<p class="frl">🎭 ${e(f.r)}</p><div class="fsb"><small>${e(f.wer)}:</small>„${e(f.sag)}“</div>`;
+  if(s===0)h+=`<p class="frp">👥 <b>Zu zweit?</b> Eine Person liest den Kollegen vor, die andere antwortet als Meister. Erst danach weitertippen.</p>`;
+  /* 1 Vermutung */
+  h+=`<div${s===0?' class="fcur"':''}><h3>🤔 1. Was vermutest Du?</h3><p>${e(f.v[0])}</p>`+f.v[1].map((t,j)=>`<button type="button" class="fop${s>=3?(j===f.v[2]?' g2':j===FS.v?' g0':''):''}" data-fv="${j}" aria-pressed="${FS.v===j}"${s>0?' disabled':''}>${e(t)}</button>`).join('')+
+   (s===0?`<p class="fhn">Noch kein richtig oder falsch. Merk Dir Deine Vermutung, die Auflösung kommt am Ende.</p><div class="fbt"><button type="button" class="chip pri" data-ht="go"${FS.v<0?' disabled':''}>Weiter →</button></div>`:'')+`</div>`;
+  /* 2 eigene Antwort */
+  if(s>=1)h+=`<div${s===1?' class="fcur"':''}><h3>💬 2. ${e(f.t)}</h3>`+(s===1?`<textarea aria-label="Deine Antwort" placeholder="Deine Antwort in ein, zwei Sätzen …">${e(FS.t)}</textarea><p class="fhn">Nur für Dich, wird nicht gespeichert. Du kannst es auch nur im Kopf überlegen.</p><div class="fbt"><button type="button" class="chip pri" data-ht="go">Weiter →</button></div>`:(FS.t.trim()?`<div class="fsb"><small>Du:</small>„${e(FS.t.trim())}“</div>`:`<p class="fhn">(im Kopf überlegt)</p>`))+`</div>`;
+  /* 3 Was tust Du */
+  if(s>=2){h+=`<div${s===2?' class="fcur"':''}><h3>🛠️ 3. Was tust Du jetzt?</h3><p class="fhn">Tippe an, was Du machen würdest. Du darfst auch die anderen Möglichkeiten ansehen.</p>`+f.w.map(([t,g,fb],j)=>{const on=FS.w.includes(j);return `<button type="button" class="fop${on?' g'+g:''}" data-fw="${j}"${s>2?' disabled':''}>${e(t)}</button>`+(on?`<p class="ffb"><b>${GR[g][0]} ${GR[g][1]}</b>${e(fb)}</p>`:'')}).join('')+
+   (s===2?`<div class="fbt"><button type="button" class="chip pri" data-ht="go"${FS.w.length?'':' disabled'}>Zur Auflösung →</button></div>`:'')+`</div>`}
+  /* 4 Auflösung */
+  if(s>=3){const ok=FS.v===f.v[2];h+=`<div class="fcur"><h3>💡 4. Was steckt dahinter?</h3><p><b>Deine Vermutung:</b> ${ok?'✓ Genau richtig: ':'Knapp daneben, und genau dafür ist der Fall da. Richtig ist: '}${e(f.v[1][f.v[2]])}</p><p class="fx2">${e(f.x)}</p><h3>🎭 So könntest Du antworten</h3><div class="fsb"><small>Du:</small>„${e(f.m)}“</div>
+<p>Willst Du sehen, wie das genau funktioniert? Im Thema <b>${e(tName(f.i))}</b> kannst Du es selbst ausprobieren.</p>
+<div class="fbt"><button type="button" class="chip pri" data-ht="th">Thema ${e(tName(f.i))} öffnen →</button><button type="button" class="chip" data-ht="fn">Nächster Fall</button><button type="button" class="chip" data-ht="x">Schließen</button></div></div>`}
+  else h+=`<div class="htx" style="margin-top:10px"><button type="button" data-ht="x">Schließen</button></div>`;
+  return h+'</div>'}
+
+ /* ---------- Themenseite: Neugier-Hinweis ---------- */
+ let TD=null;
+ function openTopic(i,k){TD={i,k,fall:k==='f'?FX[FS.f]:null};FOPEN=false;go(i);window.scrollTo(0,0)}
+ function hint(){const o=document.getElementById('tdth');if(!TD||cur!==TD.i||store.get('ll_tdth',1)===0){if(o)o.remove();if(TD&&cur!==TD.i)TD=null;return}
+  if(o)return;const n=tName(cur),seen=REC.slice(1).includes(M[cur].name),hasA=!!(typeof AUF!=='undefined'&&AUF[M[cur].name]);
+  const t1=TD.fall?`<h3>🏭 Aus dem Fall des Tages: ${e(n)}</h3><p>Hier siehst Du, was hinter dem Fall „${e(TD.fall.h)}“ steckt.</p>`:`<h3>🎲 Thema des Tages: ${e(n)}</h3>`;
+  const t2=seen?`<p>Das hattest Du schon einmal offen. Schau heute mit frischem Blick hin: Fällt Dir etwas Neues auf?</p>`:`<p>Kann gut sein, dass das im Unterricht noch gar nicht dran war. Genau so ist es gedacht. <b>Du musst heute nicht alles verstehen.</b> Sei einfach neugierig: Was passiert, wenn Du an einem Regler drehst? Was überrascht Dich?</p>`;
+  const d=document.createElement('div');d.id='tdth';d.setAttribute('role','note');
+  d.innerHTML=t1+t2+`<p><b>Tipp für 5 Minuten:</b> Geh die Schritte unten durch, <b>1 Vermuten</b>, <b>2 Ansehen</b>, <b>3 Ausprobieren</b>.${hasA?' Wenn Du magst, probier danach den 🎯 Auftrag.':''} Üben darf heute warten.</p><div class="htx"><button type="button" data-h="x">Verstanden</button>${TD.fall?'':'<button type="button" data-h="r">🎲 Anderes Thema</button>'}<button type="button" data-h="n">Nicht mehr zeigen</button></div>`;
+  const ds=document.getElementById('desc');if(!ds)return;ds.parentNode.insertBefore(d,ds);
+  d.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const k=b.dataset.h;if(k==='r'){const j=tdtReroll();TD={i:j,k:'t'};go(j);window.scrollTo(0,0)}else{if(k==='n')store.set('ll_tdth',0);TD=null;d.remove()}})}
+ const n0=nav;nav=function(){const r=n0.apply(this,arguments);try{hint()}catch(x){console.error(x)}return r};
+ const hv=homeView;homeView=function(){const r=hv.apply(this,arguments);try{place(document.getElementById('home'))}catch(x){console.error(x)}return r};
+ window.llHeute={POOL,FALL:FX,tdtIdx,fallIdx,open:(n)=>{FOPEN=true;FS={f:n||0,s:0,v:-1,t:'',w:[]};place(document.getElementById('home'))},set:(o)=>{Object.assign(FS,o);place(document.getElementById('home'))}};
+ if(!H0.hidden)place(H0)})();
+</script>
 <script>/* ---------- Weihnachts-Edition (Markus 24.12.2026): nur auf der Startseite, nur vom 1.12. bis 6.1., rein dekorativ ----------
    Ganz abschalten: XM.an auf false setzen (oder diesen Block löschen, er hängt an nichts anderem).
    Teilnehmende können die Deko mit „Ausblenden“ für die laufende Saison wegblenden (ll_xmas = Saisonjahr), Schnee einzeln (ll_xsnow). */
