@@ -22602,7 +22602,7 @@ function wrongOf(n,F,v){const ok=(w,mode,why)=>{const wv=val(w.tree,mode==='RAD'
   C.push(ok({tree:t2,s:lin(t2)},'DEG',`Die Wurzel ist zu früh zu. Dann steht nur ${lin(A.a)} unter der Wurzel und der Rest wird danach gerechnet.`))}
  const dv=find(n,x=>x.t==='b'&&x.o==='/'&&isB(x.b));
  if(dv){const s=lin(n,{denNo:dv});const t2=parse(s.replace(/\(\(−\)/g,'(-').replace(/×/g,'·').replace(/÷/g,'/').replace(/−/g,'-').replace(/⁻¹/g,''));
-  if(t2){const first=lin(find(dv.b,x=>x.t!=='b')||dv.b);C.push(ok({tree:t2,s},'DEG',`Mit ÷ ohne Klammer um den Nenner wird nur durch ${first} geteilt und der Rest danach <b>malgenommen</b>.`))}}
+  if(t2){const first=lin(find(dv.b,x=>x.t!=='b')||dv.b);C.push(ok({tree:t2,s},'DEG',window.llTR?`With ÷ and no brackets around the denominator, the calculator divides only by ${first} and then <b>multiplies</b> by the rest.`:`Mit ÷ ohne Klammer um den Nenner wird nur durch ${first} geteilt und der Rest danach <b>malgenommen</b>.`))}}
  const nv=find(n,x=>x.t==='b'&&x.o==='/'&&isB(x.a,'+-'));
  if(nv){const s=lin(n,{numNo:nv});const t2=parse(s.replace(/×/g,'·').replace(/÷/g,'/').replace(/−/g,'-'));if(t2)C.push(ok({tree:t2,s},'DEG','Ohne Klammer um den Zähler wird nur die letzte Zahl des Zählers geteilt.'))}
  if(F.trig)C.push(ok({tree:n,s:lin(n)},'RAD','Gleiche Tasten, aber der Rechner steht auf <b>RAD</b> (Bogenmaß) statt <b>DEG</b> (Grad). Häufigste Fehlerquelle bei sin, cos, tan.'));
@@ -22667,6 +22667,7 @@ function convBox(L){const seg=UMFX(L).replace(/[  ]/g,' ').replace(/ ⇒ | ≈ /
    `1 ${lu(B1)} = ${nice(lf)} ${lu(S1)}, also 1 ${B1.s} = ${nice(F)} ${S1.s}. Bei ${dim} den Längenfaktor ${ua.p===2?'<b>quadrieren</b>':'<b>hoch 3</b> nehmen'}.`;
   wrongIn=`${A.s}${op}${lf}`;wv=div?A.v/lf:A.v*lf;why=`Nur ${div?'durch':'mal'} ${nice(lf)} wie bei Längen. Bei ${dim} ist der Faktor ${nice(lf)}${ua.p===2?'²':'³'} = ${nice(F)}.`}
  else{fac=`1 ${B1.s} = ${nice(F)} ${S1.s}. Größere Einheit → kleinere Zahl, also <b>${div?'durch':'mal'} ${nice(F)}</b>.`;wrongIn=`${A.s}${div?'×':'÷'}${Fs.replace(/ /g,'')}`;wv=div?A.v*F:A.v/F;why=`Falsche Richtung: ${div?'mal statt durch':'durch statt mal'}. Prüfe: Der Wert in ${B.u} muss ${div?'kleiner':'größer'} sein als in ${A.u}.`}
+ if(window.llUF){fac=llUF(fac);why=llUF(why)}
  const v=A.v*r;return{o:{t:`Umrechnen: ${A.u} in ${B.u}`,disp,math:div&&!(pow10&&lg>=4),v,k,komma:/,/.test(A.s),fac,alt:alt&&pow10&&lg>=4?alt:null,altl:'Mit ÷',altw:'Gleiches Ergebnis, aber bei vielen Nullen vertippt man sich leicht.',w:{in:wrongIn,v:wv,why},tip:pow10&&lg>=4?'Die Taste <b>×10ˣ</b> (oder EXP) heißt „mal 10 hoch“. Das Minus davor mit <b>(−)</b>.':'Nach dem Ergebnis gleich weiter mit <b>Ans</b>, dann wird nichts abgetippt.'}}}
 /* ---------- Lösungsweg mit Kästen ---------- */
 function plan(lines){const B=lines.map(()=>[]);let best=null;
@@ -22958,7 +22959,7 @@ const EXTD={'Schaltschrank auf Transportbrett: Kippen oder Rutschen':(v,e)=>{con
   :`Maßgeblich ist der kleinere der beiden Winkel. Hier sind Rutsch- und Kippwinkel gleich (${A(v.aR)}): Der Schrank kann gleichzeitig rutschen und kippen. Kippen ist gefährlicher, weil der Schrank unkontrolliert fällt. Sicherer wird es, wenn man den Schrank gegen Rutschen und Kippen sichert (Gurt, Abstützung), den Schwerpunkt tief hält und die Rampe flacher wählt.`;
  const chk=['Der kleinere Winkel entscheidet',d>0?`Hier: Rutschwinkel ${A(v.aR)} < Kippwinkel ${A(v.aK)}, er rutscht zuerst`:d<0?`Hier: Kippwinkel ${A(v.aK)} < Rutschwinkel ${A(v.aR)}, er kippt zuerst`:'Hier: beide Winkel gleich, Rutschen und Kippen zugleich','Kippen ist gefährlicher als Rutschen','Maßnahme: Schrank zurren oder abstützen','Maßnahme: Schwerpunkt tief oder liegend transportieren, Rampe flacher'];
  return[e[0],mus,chk]}};
-function pxTxtInit(c){if(!c||c.k!=='steps'||c.ti||!(c.exam||c.xp))return;c.ti=1;let e=EXT[c.xp||c.n];if(!e)return;if(EXTD[c.xp||c.n]&&c.ev)e=EXTD[c.xp||c.n](c.ev,e)||e;const st=[e[0],0,'',[],null];st.txt={mus:e[1],chk:e[2]};c.steps=c.steps.concat([st])}
+function pxTxtInit(c){if(!c||c.k!=='steps'||c.ti||!(c.exam||c.xp))return;c.ti=1;let e=EXT[c.xp||c.n];if(!e)return;if(EXTD[c.xp||c.n]&&c.ev){e=EXTD[c.xp||c.n](c.ev,e)||e;if(window.llTR)e=[e[0],llTR(e[1]),e[2].map(x=>llTR(x))]}const st=[e[0],0,'',[],null];st.txt={mus:e[1],chk:e[2]};c.steps=c.steps.concat([st])}
 const pxLastNum=c=>{let k=c.steps.length-1;while(k>0&&c.steps[k].txt)k--;return k};
 function pxTxt(c){const st=c.steps[c.i];$('#pin').hidden=$('#pu').hidden=true;{const pm=$('#pin').nextElementSibling;if(pm&&pm.classList.contains('pm'))pm.hidden=true}$('#ptip').hidden=true;$('#psh').hidden=true;
  $('#pq').textContent=c.intro+(c.log.length?'\n'+c.log.join('\n'):'');const sq=document.createElement('span');sq.className='pstq';const ch=document.createElement('span');ch.className='pstc nofr';ch.textContent=`Schritt ${c.i+1} von ${c.steps.length} · in Worten`+(PTS(c)?` · ${PTS(c,c.i)} P.`:'');const qq=document.createElement('b');qq.textContent=st[0];sq.append(ch,qq);$('#pq').append(sq);
@@ -23191,17 +23192,18 @@ const GGHT=s=>{s=String(s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ');
  const R=new RegExp(`(−?\\d+(?: \\d{3})*(?:,\\d+)?(?: · 10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?)(?: ?(${UN}))?`,'g');const L=[];let m;
  while(m=R.exec(s)){const b=s.slice(0,m.index);if(/[\wäöü₀-₉]$/.test(b)&&!/[ (=≈]$/.test(b))continue;L.push([m[1],m[2]||''])}return L};
 const GGHV=(t,u)=>{if(!t)return'?';u=u==null?t[1]:u;return t[0]+(u?(u==='°'?'':' ')+u:'')};
-function GGHL(c){const d=GGH[c.n];if(!d)return null;const T=GGHT(c.intro),L=[];
+function GGHL(c){const d=GGH[c.n]||(window.llTR&&GGH[c.xp||c.px]);if(!d)return null;const T=GGHT(c.introDe||c.intro),L=[],tq=x=>window.llTR?llTR(x):x;/* Englisch: Werte aus dem deutschen Text (Reihenfolge der Zahlen), Bezeichnung übersetzt */
  for(const e of d.split(';')){const [lb,sy,ix]=e.split('|'),[ri,ov]=ix.split('@'),[rg,gs]=ri.split('/');let val;
   if(/^\d+-\d+$/.test(rg)){const [a,b]=rg.split('-').map(Number),g=+gs||1,V=[];for(let k=a;k<=b;k+=g){const G=[];for(let j=0;j<g;j++)G.push(GGHV(T[k+j]));V.push(G.join(g>1?(ov!=null?ov:': '):''))}val=V.join('; ')+(g===1&&ov?' '+ov:'')}
   else if(rg[0]==='~'){const x=String(c.intro).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').split(/(?<=[.:]) /).find(z=>z.includes(rg.slice(1)));val=x?x.replace(' '+rg.slice(1),'').replace(/\.$/,''):'?'}
   else{const q=+rg;val=GGHV(T[q<0?T.length+q:q],ov)}
-  L.push(lb+': '+(sy?sy+' = ':'')+val)}
+  if(window.llTR)val=val.replace(/Mio\./g,'million').replace(/ü\. NN/g,'above sea level').replace(/ Monate?\b/g,' months').replace(/ Jahre?\b/g,' years').replace('Umdrehungen','revolutions').replace(/ -(mal|fach)$/,'').replace(/(°|\d) bis (?=\d)/,'$1 to ');
+  L.push(tq(lb)+': '+(sy?sy+' = ':'')+val)}
  return L.length?L:null}
-function pxGeg(c){const o=$('#pgeg');if(o)o.remove();if(!c||c.k!=='steps'||!(c.exam||c.xp||c.px)||c.ohne)return;const s=String(c.intro||''),H=GGHL(c);let L=H;if(!L){if(s.replace(/<[^>]+>/g,'').length<450)return;L=GEG(s);if(L.length<4)return}
+function pxGeg(c){const o=$('#pgeg');if(o)o.remove();if(!c||c.k!=='steps'||!(c.exam||c.xp||c.px)||c.ohne)return;const s=String(c.intro||''),H=GGHL(c);let L=H;if(!L){if(window.llTR||s.replace(/<[^>]+>/g,'').length<450)return;L=GEG(s);if(L.length<4)return}
  const d=document.createElement('details');d.id='pgeg';d.className='pgeg';d.open=!!c.gop;d.ontoggle=()=>{c.gop=d.open};d.innerHTML=`<summary>📋 Gegeben (${L.length} ${L.length===1?'Angabe':'Angaben'} zum Nachsehen)</summary><ul></ul>${H?'':'<p class="fnote">Automatisch aus dem Aufgabentext gesammelt. Im Zweifel gilt der Text.</p>'}`;const u=d.querySelector('ul');L.forEach(x=>{const li=document.createElement('li');li.textContent=x;u.append(li)});$('#pq').after(d);if(window.fracTxt)try{fracTxt(d)}catch(e){}}
 function pxExtras(c){if(c.k!=='steps'){pxFs(c);return}pxOhne(c);pxGeg(c);const n=c.steps.length;if(n>2&&!c.ohne&&!c.steps[c.i].txt){const z=document.createElement('p');z.id='pzt';z.className='sub pzt';z.textContent=`✍️ Diese Aufgabe hat ${n} Teilschritte. Am besten mit Zettel und Taschenrechner.`;{const q=$('#pq .pstq');if(q){const y=document.createElement('span');y.id='pzt';y.className='pzt pztq nofr';y.textContent=z.textContent;q.before(y)}else $('#ptol').after(z)}}
- if(c.exam||c.xp){const txt=c.intro+' '+c.steps.map(x=>x[0]).join(' '),g=glbBox(txt),rb=KI.readBtn(String(c.intro+' '+c.steps[c.i][0]).replace(/<[^>]+>/g,' '));if(g||rb){const d=document.createElement('div');d.id='pbg';d.className='pbg';if(rb)d.append(rb);if(g)d.insertAdjacentHTML('beforeend',g);pbgPlace(d)}}pxFs(c)}
+ if(c.exam||c.xp){const txt=(c.introDe||c.intro)+' '+(c.qDe||c.steps.map(x=>x[0])).join(' '),g=glbBox(txt),rb=KI.readBtn(String(c.intro+' '+c.steps[c.i][0]).replace(/<[^>]+>/g,' '));if(g||rb){const d=document.createElement('div');d.id='pbg';d.className='pbg';if(rb)d.append(rb);if(g)d.insertAdjacentHTML('beforeend',g);pbgPlace(d)}}pxFs(c)}
 /* Begriffe-Kasten direkt nach dem Aufgabentext, vor dem Teilschritt-Hinweis (Markus 15.12.) */
 /* Vermerke IHK-Formelsammlung (Ausgabe 2023): nur Seite + Abschnitt, je Teilschritt; null = kein Vermerk */
 const FSREF=(()=>{const M=['47','2.9.3','Momente'],WF=['36','2.4.2','Winkelfunktionen'],KP=['53','2.11.1','Kolbenpressung'],AU=['48','2.9.3','Auflagerkräfte'],SCH=['57','2.13','Scherung'],FMA=['48','2.9.4','Beschleunigungskraft'],ZY=['41','2.6','Zylinder'],AUS=['55','2.12.1','Ausdehnung'],SE=['47','2.9.2','Schiefe Ebene'];return{
@@ -24023,7 +24025,7 @@ function pickOpt(j){const c=PS.cur;if(!c||c.done)return;c.sel=j;$('#popts').quer
 /* Größe zur Einheit für die erste Hilfestufe (Denkfrage ohne Zahlen) */
 const GRU=[[/^(m|k|M)?V$/,'eine Spannung'],[/^(m|µ)?A$/,'ein Strom'],[/Ω$/,'ein Widerstand'],[/^(m|k|M)?W$/,'eine Leistung'],[/Wh$|J$/,'eine Energie (Arbeit oder Wärme)'],[/^(k|M)?N$/,'eine Kraft'],[/^N ?· ?m$|^Nm$|^kNm$/,'ein Drehmoment'],[/Pa$|bar$|N\/(mm|cm|m)²$/,'ein Druck oder eine Spannung'],[/\/s²$/,'eine Beschleunigung'],[/\/s$|km\/h$/,'eine Geschwindigkeit'],[/^(K|°C)$/,'eine Temperatur'],[/mol$/,'eine Stoffmenge'],[/³$|^(m)?l$|^L$/,'ein Volumen'],[/²$/,'eine Fläche'],[/^(m|k)?g$|^t$/,'eine Masse'],[/€$|ct$/,'ein Geldbetrag'],[/^%$/,'ein Anteil in Prozent'],[/^(s|min|h|d)$/,'eine Zeit'],[/^(µm|mm|cm|dm|m|km)$/,'eine Länge oder ein Weg']];
 const denkTip=u=>{u=String(u||'').trim();const g=(GRU.find(([r])=>r.test(u))||[])[1];return(g?`Gesucht ist ${g} in ${u}. `:u?`Gesucht ist eine Größe in ${u}. `:'')+'Welche Grundgleichung des Themas enthält diese Größe? Schreib sie auf, stell sie nach der gesuchten Größe um und setze erst dann die Zahlen ein.'};
-const hlList=c=>{if(!c||c.k==='bfa'||c.k==='mc'||c.k==='und'||c.k==='fehl'||c.k==='oral'||c.k==='bew')return[];const it=item(),tip=c.k==='steps'?c.steps[c.i][5]:null,L=[];L.push('💡 Tipp: '+(tip||denkTip(it.u)));/* Gestufte Hilfe (Fachprüfung v245, KP-07): erst die Formel, dann die eingesetzte Gleichung ohne Ergebnis */const S=(it.s||[]).map(UMFX),T=S.map(x=>x.replace(/<[^>]+>/g,'')),k=T.reduce((a,x,i)=>/ = /.test(x)?i:a,-1),NUM=/\d,\d|\d{2,}|\d\s?[a-zA-Zµμ°Ω%€]/;if(k>=0){const P=S[k].split(' = '),PT=T[k].split(' = '),fi=PT.findIndex(x=>NUM.test(x)),f=fi>1?P.slice(0,fi).join(' = '):'';if(f)L.push('📐 Formel: '+f);if(fi>=1&&fi<P.length-1)L.push('✏️ Eingesetzt: '+[...S.slice(0,k),P.slice(0,P.length-1).join(' = ')+' = ?'].join('<br>'))}if(L.length===1&&S.length>1)L.push('✏️ Ansatz: '+S[0]);return L};
+const hlList=c=>{if(!c||c.k==='bfa'||c.k==='mc'||c.k==='und'||c.k==='fehl'||c.k==='oral'||c.k==='bew')return[];const it=item(),tip=c.k==='steps'?c.steps[c.i][5]:null,L=[];L.push('💡 Tipp: '+(tip||denkTip(it.u)));/* Gestufte Hilfe (Fachprüfung v245, KP-07): erst die Formel, dann die eingesetzte Gleichung ohne Ergebnis */const S=(it.s||[]).map(UMFX),T=S.map(x=>x.replace(/<[^>]+>/g,'')),k=T.reduce((a,x,i)=>/ = /.test(x)?i:a,-1),NUM=/\d,\d|\d{2,}|\d\s?[a-zA-Zµμ°Ω%€]/;if(k>=0){const P=S[k].split(' = '),PT=T[k].split(' = '),fi=PT.findIndex(x=>NUM.test(x)),f=fi>1?P.slice(0,fi).join(' = '):'';if(f)L.push((window.llTR?'📐 Formula: ':'📐 Formel: ')+f);if(fi>=1&&fi<P.length-1)L.push((window.llTR?'✏️ Substituting: ':'✏️ Eingesetzt: ')+[...S.slice(0,k),P.slice(0,P.length-1).join(' = ')+' = ?'].join('<br>'))}if(L.length===1&&S.length>1)L.push((window.llTR?'✏️ Approach: ':'✏️ Ansatz: ')+S[0]);return L};
 /* Ergebnis anzeigen: Auswahl als Text, verlangte Nachkommastellen (dp), Geld auf Cent, sonst 4 gültige Ziffern */
 const keyTxt=(a,u,t)=>t&&t.ch?t.ch[a]:(t&&t.dp!=null?hf(a,t.dp):GELD(u)?nfe(a):nf(a))+(u?' '+u:''),ansTxt=it=>keyTxt(it.a,it.u,it.t);
 /* Rückmeldung nach „Prüfen“ mittig zeigen: nur scrollen, wenn sie nicht ganz zu sehen ist (Bereich von a bis b) */
@@ -25017,8 +25019,9 @@ const PLX={
 /*PLX2-ENDE*/
 };
 /*PLX-ENDE*/
-function plausOf(c,it){const q=c.k==='steps'?String(c.steps[c.i][0]):'',u=String(it.u||'').trim();
- if(c.k==='steps'&&c.ev&&PLX[c.n]){try{const x=PLX[c.n](c.ev)[c.i];if(x)return x}catch(e){}}
+function plausOf(c,it){const x=plausOf0(c,it);return x&&window.llTR?llTR(x):x}
+function plausOf0(c,it){const q=c.k==='steps'?String(c.qDe&&c.qDe[c.i]||c.steps[c.i][0]):'',u=String(it.u||'').trim();
+ const pn=window.llTR&&!PLX[c.n]?c.xp:c.n;if(c.k==='steps'&&c.ev&&PLX[pn]){try{const x=PLX[pn](c.ev)[c.i];if(x)return x}catch(e){}}
  if(/Gewichtskraft/.test(q)&&/^k?N$/.test(u)&&isFinite(it.a)&&it.a>0){const m=it.a*(u==='kN'?1000:1)/9.81,mr=m>=100?Math.round(m):Math.round(m*10)/10;return`Auf 1 kg wirkt eine Gewichtskraft von etwa 10 N. Auf ${nf(mr)} kg wirken also rund ${nf(mr*10/(u==='kN'?1000:1),3)} ${u}, genauer ${nf(it.a,4)} ${u}.`}
  return PLAUS[c.n]||''}
 function showSol(){const c=PS.cur;if(!c||solLock(c))return;
