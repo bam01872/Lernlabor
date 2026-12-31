@@ -37,6 +37,14 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
   // v303: Tutorial unter Ich, 7 Kapitel, Mini-Simulation mit Auftrag
   {errs.length=0;await p.evaluate(()=>location.hash='tutorial/4');await p.waitForTimeout(300);const r=await p.evaluate(()=>{const n=document.querySelectorAll('#tut .tunav button').length,u=document.querySelector('#tut [data-v="U"]');if(!u)return{n};u.value=24;u.dispatchEvent(new Event('input'));return{n,ok:!!document.querySelector('#tut .tuauf.ok'),vis:!document.querySelector('#tut').hidden}});
    if(r.n!==7||!r.ok||!r.vis)bad(vp.width+'px: Tutorial '+JSON.stringify(r));if(errs.length)bad(vp.width+'px #tutorial: '+errs[0])}
+  // v305: Englisch (en.js): Umschalter unter Ich → Sonstiges, ohne JS-Fehler, Glossar mit deutschem Begriff; fehlende Übersetzungen nur als Hinweis
+  if(vp.width===390){errs.length=0;await p.evaluate(()=>{localStorage.setItem('ll_lang','en');location.hash=''});await p.reload();await p.waitForTimeout(1200);
+   const r=await p.evaluate(async()=>{const o={en:!!window.llEN,vis:getComputedStyle(document.body).visibility,lang:document.documentElement.lang};document.querySelector('#fs [data-g="3"]').click();await new Promise(q=>setTimeout(q,150));const s=document.querySelector('#nm [data-k="109"]');if(s)s.click();await new Promise(q=>setTimeout(q,150));o.sw=!!document.querySelector('#nm [data-k="114"]');o.menu=document.querySelector('#fs [data-g="0"]').textContent.trim();location.hash='glossar';await new Promise(q=>setTimeout(q,400));o.de=document.querySelectorAll('#gl .glde').length;return o});
+   if(!r.en||r.vis!=='visible'||r.lang!=='en'||!r.sw||!/Home/.test(r.menu)||r.de<150)bad('Englisch: '+JSON.stringify(r));
+   for(const s of sn.slice(0,200)){await p.evaluate(x=>location.hash=x,'thema/'+s);await p.waitForTimeout(40)}
+   if(errs.length)bad('Englisch: '+errs[0]);
+   const mi=await p.evaluate(()=>[...llEN.missing]);console.log(`Englisch: ${mi.length} Texte noch ohne Übersetzung (Hinweis, kein Fehler)`);
+   await p.evaluate(()=>{localStorage.setItem('ll_lang','de');location.hash=''})}
   console.log(`${vp.width}px: ${sn.length} Themen geprüft`);await p.close()}}
  catch(e){bad(e.stack)}await b.close();srv.close();
  console.log(fail?`${fail} Fehler`:'Alles grün');process.exit(fail?1:0)});

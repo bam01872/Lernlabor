@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>try{if(localStorage.getItem('ll_lang')==='en'){document.documentElement.lang='en';document.documentElement.classList.add('llw')}}catch(e){}</script><style>html.llw body{visibility:hidden}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lernlabor</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -666,7 +667,7 @@ M.push({g:'Mechanik',name:'Hebel',desc:'Hebelgesetz: Im Gleichgewicht ist das li
  f(s){
   const M1=s.F1*s.l1,M2=s.F2*s.l2,bal=Math.abs(M1-M2)/Math.max(M1,M2)<.005,dg=bal?0:15*Math.tanh(3*(M1-M2)/Math.max(M1,M2)),r=-rad(dg),px=320,py=132,sc=Math.min(150,280/Math.max(s.l1,s.l2)),co=Math.cos(r),si=Math.sin(r);
   /* v146: Balken füllt die Breite; bis 1,85 m fester Maßstab 150 px/m, darüber wird verkleinert (Maßstabsbalken unten links) */
-  let h=`<polygon points="${px},${py} ${px-46},${py+88} ${px+46},${py+88}" fill="var(--mute)" stroke="var(--ink)" stroke-width="2.5"/><line x1="${px-80}" x2="${px+80}" y1="${py+88}" y2="${py+88}" stroke="var(--ink)" stroke-width="5"/><path d="M${px-sc/2} ${py+118}v8h${sc}v-8" fill="none" stroke="var(--mute)" stroke-width="2"/>${T(px+sc/2+6,py+127,'1 m','t2')}<g transform="rotate(${-dg} ${px} ${py})"><line x1="${px-s.l1*sc-14}" x2="${px+s.l2*sc+14}" y1="${py}" y2="${py}" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>${T(px-s.l1*sc/2,py-16,'l₁ = '+nf(s.l1)+' m','t2','middle')}${T(px+s.l2*sc/2,py-16,'l₂ = '+nf(s.l2)+' m','t2','middle')}</g><circle cx="${px}" cy="${py}" r="9" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`;
+  let h=`<polygon points="${px},${py} ${px-46},${py+88} ${px+46},${py+88}" fill="var(--mute)" stroke="var(--ink)" stroke-width="2.5"/><line x1="${px-80}" x2="${px+80}" y1="${py+88}" y2="${py+88}" stroke="var(--ink)" stroke-width="5"/><path d="M${px-sc/2} ${py+118}v8h${sc}v-8" fill="none" stroke="var(--mute)" stroke-width="2"/>${T(px+sc/2+6,py+127,'1 m','t2')}<g transform="rotate(${-dg} ${px} ${py})"><line x1="${px-s.l1*sc-14}" x2="${px+s.l2*sc+14}" y1="${py}" y2="${py}" stroke="var(--ink)" stroke-width="11" stroke-linecap="round"/>${T(Math.min(px-s.l1*sc/2,px-50),py-16,'l₁ = '+nf(s.l1)+' m','t2','middle')}${T(Math.max(px+s.l2*sc/2,px+50),py-16,'l₂ = '+nf(s.l2)+' m','t2','middle')}</g><circle cx="${px}" cy="${py}" r="9" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`;
   [[[px-s.l1*sc*co,py-s.l1*sc*si],s.F1,'F₁'],[[px+s.l2*sc*co,py+s.l2*sc*si],s.F2,'F₂']].forEach(([p,F,n])=>{const q=30+16*Math.cbrt(F/100),wg=q*1.25,yw=p[1]+15+wg*.87;
    h+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--ink)"/><line x1="${p[0]}" x2="${p[0]}" y1="${p[1]}" y2="${p[1]+14}" stroke="var(--ink)" stroke-width="2"/>${LGEW(p[0],yw,wg,n).s}${T(p[0],yw+18,fmt(F,'N'),'t2','middle')}`});
   h+=T(320,26,bal?'Gleichgewicht':M1>M2?'Links sinkt (M₁ > M₂)':'Rechts sinkt (M₂ > M₁)','t1','middle')+T(20,48,'M₁ = '+fmt(M1,'N·m'),'t2')+T(620,48,'M₂ = '+fmt(M2,'N·m'),'t2','end');
@@ -2636,7 +2637,7 @@ const FR=[['Holz auf Holz',.5,.3,.02],['Stahl auf Stahl',.15,.1,.002],['Gummi au
 fm(FP,MF,'Gleit-, Haft- & Rollreibung','Die Haftreibung hält den Körper bis F_R,max = μ₀ · F_N, danach wirkt die kleinere Gleitreibung. Rollen braucht die geringste Kraft.',
  [['u','Paar','sel',FR.map(x=>x[0]),0],['m','m',1,200,1,'kg',50],['F','F',0,1500,5,'N',150]],
  s=>{const [,m0,m1,mr]=FR[s.u],FN_=s.m*G,a=FN_*m0,b=FN_*m1,c=FN_*mr,mx=Math.max(a,s.F,1)*1.1,gl=s.F>a,bars=[['Haft',a,'var(--red)'],['Gleit',b,'var(--amber)'],['Roll',c,'var(--ok)']],xf=162+s.F/mx*370;
- return{vb:'0 0 640 236',d:bars.map((q,i)=>RSK(i,48+i*52,q[2])+T(80,72+i*52,q[0],'t1')+BAR3(162,48+i*52,Math.max(2,q[1]/mx*370),36,q[2],9)+T(178+q[1]/mx*370,72+i*52,fmt(q[1],'N'),'t1')).join('')+`<line x1="${xf}" x2="${xf}" y1="36" y2="194" stroke="var(--flow)" stroke-width="3" stroke-dasharray="6 4"/>`+T(xf,26,'Zugkraft '+fmt(s.F,'N'),'t1','middle')+T(320,222,gl?'Rutschen: Gleitreibung wirkt':'Haftung: Körper bleibt liegen','t1','middle'),
+ return{vb:'0 0 640 236',d:bars.map((q,i)=>RSK(i,48+i*52,q[2])+SXW(q[0],5).map((w,j,A)=>T(80,72+i*52+(j-(A.length-1)/2)*19,w,'t1')).join('')+BAR3(162,48+i*52,Math.max(2,q[1]/mx*370),36,q[2],9)+T(178+q[1]/mx*370,72+i*52,fmt(q[1],'N'),'t1')).join('')+`<line x1="${xf}" x2="${xf}" y1="36" y2="194" stroke="var(--flow)" stroke-width="3" stroke-dasharray="6 4"/>`+T(xf,26,'Zugkraft '+fmt(s.F,'N'),'t1','middle')+T(320,222,gl?'Rutschen: Gleitreibung wirkt':'Haftung: Körper bleibt liegen','t1','middle'),
  res:[[fmt(a,'N'),'Haftreibung max'],[fmt(b,'N'),'Gleitreibung'],[fmt(c,'N'),'Rollreibung']],rows:[['F_N = m · g',fmt(FN_,'N')],['Rutschen',gl?'a = '+nf((s.F-b)/s.m)+' m/s²':'Ruhe'],['Rollen',s.F>c?'a = '+nf((s.F-c)/s.m)+' m/s²':'Ruhe']],st:[['F_R = μ · F_N',`μ₀ = ${nf(m0)}, μ_Gleit = ${nf(m1)}, μ_Roll = ${nf(mr)}`],['Rangfolge','F_Haft,max > F_Gleit > F_Roll'],['Beschleunigung','a = (F − F_R) / m']]}});
 fm(FP,MF,'Schiefe Ebene','Einfache Maschine: Auf der Rampe braucht man nur die Kraft F = F_G · h / l, muss die Last aber über den längeren Weg l schieben. Die Arbeit W = F_G · h bleibt gleich.',
  [['m','m',1,500,1,'kg',100],['h','h',.1,2,.05,'m',1],['l','l',.5,6,.1,'m',4]],
@@ -3255,8 +3256,8 @@ fm(FP,ET,'Leitungswiderstand','Jede Leitung hat einen Widerstand: R = ρ · l / 
    +`<text class="t2" x="${X0}" y="${Y0-Hd-12}" style="fill:var(--flow);font-weight:700">ΔU in V</text><text class="t2" x="${X0+Wd}" y="${Y0-Hd-12}" text-anchor="end" style="fill:var(--red);font-weight:700">P_V in W</text>`+T(X0+Wd,318,'I in A','t2','end');
  return{d:hd+`<rect x="16" y="${yL-18}" width="60" height="${yN-yL+36}" rx="6" class="box" style="fill:var(--card)"/>`+T(46,(yL+yN)/2-2,'230 V','t2','middle')+T(46,(yL+yN)/2+16,'UV','t3','middle')
   +cyl(x1,yL,x2-x1)+cyl(x1,yN,x2-x1)+`<rect x="${x1}" y="${yL-t/2-4}" width="${x2-x1}" height="${t+8}" rx="6" fill="var(--red)" opacity="${heat.toFixed(2)}"/><rect x="${x1}" y="${yN-t/2-4}" width="${x2-x1}" height="${t+8}" rx="6" fill="var(--red)" opacity="${heat.toFixed(2)}"/>`
-  +[0,1,2,3].map(k=>{const x=x1+64+k*22,y=yN-t/2-6;return `<path d="M${x} ${y}q-6 -6 0 -12t0 -12t0 -12" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round" opacity="${Math.max(.35,Math.min(1,heat*1.4)).toFixed(2)}"/>`}).join('')+T(x1+4,(yL+yN)/2+5,'Wärme','t3')+T(x2-4,yN+t/2+16,'I = '+fmt(I,'A'),'t3','end')+T(x1+4,yL-t/2-8,'Hinleiter','t3')+T(x1+4,yN+t/2+16,'Rückleiter','t3')
-  +`<rect x="${x2}" y="${yL-18}" width="66" height="${yN-yL+36}" rx="6" class="box"/>`+T(x2+33,(yL+yN)/2-2,nf(s.P)+' W','t2','middle')+T(x2+33,(yL+yN)/2+16,Uv>0?fmt(Uv,'V'):'–','t2','middle')
+  +[0,1,2,3].map(k=>{const x=x1+64+k*22,y=yN-t/2-6;return `<path d="M${x} ${y}q-6 -6 0 -12t0 -12t0 -12" fill="none" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round" opacity="${Math.max(.35,Math.min(1,heat*1.4)).toFixed(2)}"/>`}).join('')+T(x1+4,(yL+yN)/2+5,'Wärme','t3')+T(x1+4,yL-t/2-8,'Hinleiter','t3')+T(x1+4,yN+t/2+16,'Rückleiter','t3')
+  +`<rect x="${x2}" y="${yL-18}" width="66" height="${yN-yL+36}" rx="6" class="box"/>`+T(x2+33,(yL+yN)/2-2,nf(s.P)+' W','t2','middle')+T(x2+33,(yL+yN)/2+16,Uv>0?fmt(Uv,'V'):'–','t2','middle')+T(x2+33,(yL+yN)/2+34,fmt(I,'A'),'t2','middle')
   +bar(204,'Spannung: ΔU = '+fmt(dU,'V')+' ('+nf(pc,3)+' %)',Uv,dU,(Uv>0?fmt(Uv,'V'):'kein Betrieb')+' Verbraucher',fmt(dU,'V')+' verloren')
   +bar(270,'Leistung: P_V = '+fmt(PV,'W'),s.P,PV,nf(s.P)+' W Verbraucher',fmt(PV,'W')+' Wärme')+plot,vb:'0 0 640 330',
   res:[[fmt(dU,'V')+' = '+nf(pc,3)+' %','Spannungsfall ΔU'],[fmt(PV,'W'),'Verlustleistung P_V'],[fmt(RL,'Ω'),'Leitungswiderstand hin und zurück']],
@@ -3874,7 +3875,7 @@ function SMZ(s){const X=x=>110+(x-19.8)/.4*420,TL=19.9,TU=20.1,Z=[...Array(25)].
   st:[['z = (OSG − x̄) / s',`A: 0,10 / ${nf(s.sa,2)} = ${nf(.1/s.sa,3)}; B: 0,10 / ${nf(s.sb,2)} = ${nf(.1/s.sb,3)}`],['Ausschuss = 2 · (1 − Φ(z))',`A: ${nf(R[0]*100,2)} %; B: ${nf(R[1]*100,2)} %`],['Faustregel','liegen die Grenzen mindestens 3 s vom Mittelwert entfernt, gehen nur 0,27 % daneben']]}}
 fm(FS,SM,'Spannweite, Varianz & Standardabweichung','Die Streumaße zeigen, wie weit die Werte um den Mittelwert verteilt sind. Die Balken zeigen die Abweichung jedes Werts vom Mittelwert. Unter „Zwei Maschinen“ siehst Du, warum die Streuung über den Ausschuss entscheidet, auch wenn der Mittelwert stimmt.',[['v','Ansicht','sel',['Eigene Daten','Zwei Maschinen'],0],['d','Daten','txt',DEF],['b','Bezug','sel',['Stichprobe (n−1)','Grundgesamtheit (N)'],0],['sa','s_A',.01,.08,.005,'mm',.02],['sb','s_B',.01,.08,.005,'mm',.05]],
  s=>{if(s.v==1)return SMZ(s);const d=SS(nums(s.d)),dv=s.b?d.p2:d.s2,sd=Math.sqrt(dv),mx=Math.max(...d.v.map(x=>Math.abs(x-d.m)),sd,1e-9),bw=Math.min(40,520/d.n);
- let h=`<line x1="40" x2="600" y1="150" y2="150" stroke="var(--ink)" stroke-width="2"/>`+T(44,40,'Abweichung vom Mittelwert x̄ = '+nf(d.m),'t2');
+ let h=`<line x1="40" x2="600" y1="150" y2="150" stroke="var(--ink)" stroke-width="2"/>`+T(44,40,LTX('Abweichung vom Mittelwert x̄ = '+nf(d.m)),'t2');
  d.v.forEach((x,i)=>{const e=(x-d.m)/mx*90;h+=`<rect x="${60+i*bw}" y="${e>=0?150-e:150}" width="${bw*.8}" height="${Math.abs(e)}" fill="${e>=0?'var(--amber)':'var(--flow)'}" opacity=".7" stroke="var(--ink)"/>`});
  h+=[1,-1].map(k=>`<line x1="40" x2="600" y1="${150-k*sd/mx*90}" y2="${150-k*sd/mx*90}" stroke="var(--red)" stroke-dasharray="6 4"/>`).join('')+T(600,150-sd/mx*90-6,'+s','t2','end')+T(600,150+sd/mx*90+16,'−s','t2','end');
  return{d:h,res:[[nf(d.R),'Spannweite R'],[nf(dv),s.b?'Varianz σ²':'Varianz s²'],[nf(sd),s.b?'Std.-Abw. σ':'Std.-Abw. s']],rows:[['x_max − x_min',nf(d.R)],['s² (n−1)',nf(d.s2)],['σ² (N)',nf(d.p2)],['s / σ',nf(Math.sqrt(d.s2))+' / '+nf(Math.sqrt(d.p2))]],st:[['R = x_max − x_min',`${nf(d.v[d.n-1])} − ${nf(d.v[0])} = ${nf(d.R)}`],[s.b?'σ² = Σ(x − μ)² / N':'s² = Σ(x − x̄)² / (n − 1)',nf(dv)],['s = √s²',nf(sd)],['Unterschied','n − 1 bei Stichproben, N bei vollständiger Grundgesamtheit']]}});
@@ -4982,7 +4983,7 @@ function WKD(s,t){
    +HAUS(hx,GL,hw,46,12,'','#8b3a2a',0,t,1)+`<rect x="${hx+4}" y="${GL-14}" width="${hw-8}" height="4" fill="#94a3b8" stroke="var(--ink)" stroke-width="1"/>`+gen(tx,GL-32)
    +SXT(tx+24,ty+4,pump?'P':'T',11,'middle','#111',800)+SXT(tx+24,GL-18,pump?'M':'G',11,'middle','#111',800)+TH(hx+hw/2+6,GL-80,'Krafthaus','t2','middle')
    +WSTR(hx+hw+(pump?40:10),ty+8,50,t,dir,qn,3,6)
-   +(ps?SXT(349,yL+17,'Unterbecken',11,'middle','#0c2d57',700):SXT(X1-4,yL+30,'Fluss',12,'end','#0c2d57',700)+AR(384,yL+12,28,0,'#fff',''))
+   +(ps?SXW('Unterbecken',12).map((w,j,A)=>SXT(349,yL+17+(j-(A.length-1)/2)*12,w,A.length>1?10:11,'middle','#0c2d57',700)).join(''):SXT(X1-4,yL+30,'Fluss',12,'end','#0c2d57',700)+AR(384,yL+12,28,0,'#fff',''))
    +cable(hx+hw+12,GL-38,388,GL-50)+PYL(402,GL-62,1.1)+TH(402,GL-70,'Netz','t2','middle')
    +harr(342,yU,GL-62);
  }
@@ -5191,7 +5192,7 @@ function STSKY(s,t,id,hy){
 }
 /* Sonne am Vormittag rechts (Osten), G und Uhrzeit fest oben rechts: Die Ecke oben links (x < 180, y < 100) bleibt immer frei,
    dort stehen Pause/Neustart, und die Knöpfe springen nicht mehr über das Bild */
-const STLB=(sk,s)=>PVT(326,36,'G = '+nf(s.G)+' W/m²','t2','end')+PVT(326,53,'≈ '+PVUHR(sk.h),'t2','end');
+const STLB=(sk,s)=>PVT(326,34,'G = '+nf(s.G)+' W/m²','t2','end')+PVT(326,56,'≈ '+PVUHR(sk.h),'t2','end');
 const STBAR=(y,f,c,lab,val,loss)=>{const BW=268,wv=Math.max(2,BW*f);return T(350,y-6,lab,'t2')+`<rect x="350" y="${y}" width="${BW}" height="15" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/><rect x="350" y="${y}" width="${wv.toFixed(1)}" height="15" rx="3" fill="${c}" stroke="var(--ink)" stroke-width="1"/>`
  +(f>.6?SXT(350+wv-6,y+12,val,12,'end','#5b3a00',700):SXT(f2(350+wv+6),y+12,val,12,'start','var(--ink)',700))+(loss?SXT(350+BW-4,y+12,loss,12,'end','var(--mute)',500):'')};
 function STKOL(s,t,c){
@@ -5353,7 +5354,7 @@ fm(FE,E3,'Geothermie','Mit der Tiefe steigt die Temperatur (in Deutschland im Mi
  +`<ellipse cx="225" cy="${yz}" rx="78" ry="10" fill="#dc2626" opacity=".35"/>`+cr+`<line x1="20" x2="380" y1="${yz}" y2="${yz}" stroke="var(--ink)" stroke-dasharray="5 4" opacity=".6"/>`
  +PIPE([[200,84],[200,yz]],'#2563eb',t,1,6)+PIPE([[250,yz],[250,84]],'#dc2626',t,1,6)+`<path d="M204 ${yz+2}Q225 ${yz+12} 246 ${yz+2}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 5" stroke-dashoffset="${(-t*30).toFixed(1)}"/>`
  +HAUS(188,82,76,30,14,use,'#8b3a2a',Te>=100&&s.z>400?1:0,t)+AR(286,70,Te>=100&&s.z>400?40:44,0,'var(--ok)','')+(Te>=100&&s.z>400?PYL(414,22,1.2):'')+TH(290,58,Te>=100&&s.z>400?'Strom + Wärme':'Wärme','t2')
- +LBL(150,114,'Injektion')+LBL(256,114,'Förderung')+(yz<150?LBL(336,yz+5,'heißes Gestein'):LBL(225,yz+22,'heißes Gestein','middle'))
+ +LBL(150,114,'Injektion')+LBL(256,114,'Förderung')+(yz<150?LBL(336,yz+5,'heißes Gestein'):LBL(225,Math.min(yz+22,262),'heißes Gestein','middle'))
  +[0,1000,2000,3000,4000,5000].map(z=>`<line x1="20" x2="30" y1="${zy(z)}" y2="${zy(z)}" stroke="var(--ink)"/>`+LBL(34,zy(z)+(z?4:12),z+' m · '+nf(T0+s.g*z/100)+' °C')).join('')
  +T(430,90,'Oberflächennah ≤ 400 m:','t1')+T(430,108,'Wärmepumpe nötig','t2')+T(430,134,'Tiefe Geothermie ≤ 5 km:','t1')+T(430,152,'100–200 °C, Strom + Wärme','t2')+T(430,178,'Vorteil:','t1')+T(430,196,'rund um die Uhr, wetterfrei','t2'),vb:'0 0 640 270',
  res:[[nf(Te)+' °C','Temperatur in der Tiefe'],[nf(P/1000)+' MW','nutzbare Wärmeleistung'],[Te>=100?nf(Pel/1000)+' MW':'–',Te>=100?'elektrische Leistung':'Strom erst ab ≈ 100 °C']],rows:[['Nutzung',s.z<=400?'oberflächennah: Heizen mit Wärmepumpe':Te<100?'Fernwärme / Heizen':'Strom + Wärme (KWK)'],['Temperaturdifferenz ΔT',nf(dT)+' K'],['Verfügbarkeit','ganzjährig, wetterunabhängig']],st:[['ϑ = ϑ₀ + Gradient · z / 100 m',`10 °C + ${nf(s.g)} K · ${nf(s.z)} m / 100 m = ${nf(Te)} °C`],['P_th = ṁ · c · ΔT',`${s.m} kg/s · 4,19 kJ/(kg·K) · ${nf(dT)} K = ${nf(P)} kW`],['P_el = η · P_th',Te>=100?nf(Pel)+' kW':'zu kalt für Stromerzeugung']]}},
@@ -5412,7 +5413,7 @@ function wdWand(s,t,K){const x0=128,y0=80,y1=248,dz=28,dy=16,wM=Math.round(K.Mw[
  g+=T(636,26,'U-Wert und Dämmstärke','t1','end')+EFT(456,70,'U in W/(m²·K)','t2')
   +`<path d="M${X0} ${YB-6}V${YA}H${X1+4}" fill="none" stroke="var(--ink)" stroke-width="1.4"/>`
   +Array.from({length:Math.round(Um/st)+1},(_,i)=>{const u=i*st;return `<line x1="${X0-4}" x2="${X0}" y1="${fr(py(u))}" y2="${fr(py(u))}" stroke="var(--ink)"/>`+T(X0-7,py(u)+4,WDF(u,st<.5?1:st<1?1:0),'t2','end')}).join('')
-  +[0,10,20,30].map(d=>`<line x1="${fr(px(d))}" x2="${fr(px(d))}" y1="${YA}" y2="${YA+4}" stroke="var(--ink)"/>`+T(px(d),YA+18,String(d),'t2','middle')).join('')+T(X1+4,YA+34,'d in cm','t2','end')
+  +[0,10,20,30].map(d=>`<line x1="${fr(px(d))}" x2="${fr(px(d))}" y1="${YA}" y2="${YA+4}" stroke="var(--ink)"/>`+T(px(d),YA+18,String(d),'t2','middle')).join('')+T(X1+4,YA+37,'d in cm','t2','end')
   +(.24<Um?`<line x1="${X0}" x2="${X1}" y1="${fr(py(.24))}" y2="${fr(py(.24))}" stroke="var(--ok)" stroke-width="1.6" stroke-dasharray="5 4"/>`+TH(X1,py(.24)-5,'GEG 0,24','t2','end'):'')
   +`<path d="${cv}" fill="none" stroke="var(--acc)" stroke-width="2.6"/><circle cx="${fr(px(s.d))}" cy="${fr(py(K.Ue))}" r="5.5" fill="var(--red)" stroke="var(--ink)" stroke-width="1.4"/>`;
  return g}
@@ -5467,14 +5468,14 @@ function wpKreis(s,t,K){const fr=x=>x.toFixed(1),fbh=s.V<=45;let g='';
    +`<circle cx="70" cy="199" r="34" fill="#1f2937" stroke="var(--ink)" stroke-width="1.5"/>`+[14,22,30].map(r=>`<circle cx="70" cy="199" r="${r}" fill="none" stroke="#6b7280" stroke-width="1"/>`).join('')
    +[0,1,2].map(i=>{const a=t*6+i*2*PI/3;return `<path d="M70 199L${fr(70+30*Math.cos(a))} ${fr(199+30*Math.sin(a))}L${fr(70+26*Math.cos(a+.5))} ${fr(199+26*Math.sin(a+.5))}Z" fill="#cbd5e1" opacity=".85"/>`}).join('')+`<circle cx="70" cy="199" r="5" fill="#9ca3af" stroke="var(--ink)"/><rect x="26" y="240" width="10" height="5" fill="#64748b"/><rect x="118" y="240" width="10" height="5" fill="#64748b"/>`
    +[0,1,2].map(i=>{const f=(t*.6+i/3)%1;return `<path d="M${fr(-10+f*30)} ${170+i*22}q6 -4 12 0t12 0" fill="none" stroke="#60a5fa" stroke-width="2" opacity="${(1-f).toFixed(2)}"/>`}).join('')
-   +TH(77,140,'Außenluft '+WDF(s.T,0)+' °C','t1','middle')+(s.T<3?TH(4,122,s.T<-7?'Frost: Heizstab hilft oft':'Lamellen können vereisen','t2'):'');
+   +TH(77,140,'Außenluft '+WDF(s.T,0)+' °C','t1','middle')+(s.T<3?TH(4,119,s.T<-7?'Frost: Heizstab hilft oft':'Lamellen können vereisen','t2'):'');
   if(s.T<=0)g+=Array.from({length:8},(_,i)=>`<circle cx="${fr(10+((i*41)%160)+3*Math.sin(t+i))}" cy="${fr(20+((t*20+i*31)%100))}" r="2" fill="#fff" stroke="#93c5fd" stroke-width=".7"/>`).join('');
   g+=`<path d="M136 150H176" stroke="#3b82f6" stroke-width="${(4+12*K.QU/s.Q).toFixed(1)}" opacity=".45" stroke-linecap="round"/>`+AR(140,150,42,0,'#2563eb','')}
  else{g+=`<rect x="0" y="246" width="172" height="54" fill="#a47148"/>`+Array.from({length:22},(_,i)=>`<circle cx="${(i*37)%170}" cy="${252+(i*13)%44}" r="1.6" fill="#7c4a26" opacity=".7"/>`).join('')+`<rect x="0" y="240" width="172" height="6" fill="#65a30d"/>`;
   if(s.q==2)g+=`<rect x="0" y="276" width="172" height="24" fill="#3b82f6" opacity=".55"/>`+WAVE(2,170,277,t,1.2);
   const c1=s.q==1?'#14b8a6':'#38bdf8',c2=s.q==1?'#0f766e':'#0369a1';
   g+=PIPE([[62,300],[62,160],[184,160]],c2,t,1,6)+PIPE([[184,184],[110,184],[110,300]],c1,t,1,6)
-   +TH(86,126,s.q==1?'Erdsonde, bis 100 m tief':'Förder- und Schluckbrunnen','t2','middle')+TH(86,142,s.q==1?'Sole ≈ 5 °C':'Grundwasser ≈ 10 °C','t1','middle')}
+   /* zweizeilig, damit es am Handy nicht über den Rand oder in die Temperatur läuft */+SXW(s.q==1?'Erdsonde, bis 100 m tief':'Förder- und Schluckbrunnen',16).map((q,i,A)=>TH(86,118-(A.length-1-i)*19,q,'t2','middle')).join('')+TH(86,144,s.q==1?'Sole ≈ 5 °C':'Grundwasser ≈ 10 °C','t1','middle')}
  /* Kältemittelkreis */
  g+=`<rect x="176" y="40" width="240" height="200" rx="12" fill="var(--bg)" opacity=".5" stroke="var(--mute)" stroke-dasharray="5 4"/>`;
  g+=PIPE([[207,96],[207,72],[280,72]],'#60a5fa',t,1,6)+PIPE([[312,72],[383,72],[383,96]],'#ef4444',t,1,6)+PIPE([[383,206],[383,226],[312,226]],'#f59e0b',t,1,6)+PIPE([[278,226],[207,226],[207,206]],'#2563eb',t,1,6);
@@ -5513,8 +5514,8 @@ function wpFluss(s,t,K){const fr=x=>x.toFixed(1),H=120,hW=Math.max(4,H/K.e),hU=H
   +[0,1,2,3].map(i=>{const x=nx+34+((t*30+i*20)%60);return `<path d="M${fr(x)} ${yA+H/2-10}l8 10l-8 10" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/>`}).join('')
   +HAUS(294,yA+H/2+30,44,36,12,'');
  g+=TH(18,28,'Strom '+WDN(K.W)+' kWh','t1')+TH(18,234,'Umweltwärme '+WDN(K.QU)+' kWh','t1')+TH(nx+32,yA-10,'Wärme '+WDN(s.Q)+' kWh','t1')+TH(nx+13,yA+H+24,'Wärmepumpe','t2','middle')
-  +T(18,262,'Je dicker das Band, desto mehr Energie im Jahr.','t2');
- const grp=(y,tit,vals,unit)=>{const mx=Math.max(...vals);return T(360,y,tit,'t1')+[['Wärmepumpe','var(--ok)'],['Gaskessel','var(--amber)'],['Heizstab','var(--red)']].map(([n,col],i)=>T(360,y+19+i*19,n,'t2')+BAR3(448,y+8+i*19,Math.max(2,vals[i]/mx*80),12,col,4,{sw:1})+T(448+Math.max(2,vals[i]/mx*80)+10,y+19+i*19,WDN(vals[i])+' '+unit,'t2')).join('')};
+  +T(18,286,'Je dicker das Band, desto mehr Energie im Jahr.','t2');
+ /* Namen rechtsbündig vor den Balken (Wärmepumpe/Immersion heater sind am Handy breit), Balken ab 484, höchstens 56 breit */const grp=(y,tit,vals,unit)=>{const mx=Math.max(...vals),bw=v=>Math.max(2,v/mx*56);return T(354,y,tit,'t1')+[['Wärmepumpe','var(--ok)'],['Gaskessel','var(--amber)'],['Heizstab','var(--red)']].map(([n,col],i)=>T(477,y+19+i*19,n,'t2','end')+BAR3(484,y+8+i*19,bw(vals[i]),12,col,4,{sw:1})+T(484+bw(vals[i])+9,y+19+i*19,WDN(vals[i])+' '+unit,'t2')).join('')};
  g+=grp(26,'Gekaufte Energie im Jahr',[K.W,K.G,s.Q],'kWh')+grp(114,'Kosten im Jahr',[K.K,K.KG,K.KH],'€')+grp(202,'CO₂ im Jahr',[K.CW,K.CG,K.CH],'kg');
  return g}
 fm(FE,E5,'Wärmepumpe','Eine Wärmepumpe arbeitet wie ein Kühlschrank, nur umgekehrt: Sie holt Wärme aus Luft, Erde oder Grundwasser und hebt sie mit Strom auf Heiztemperatur. Aus 1 kWh Strom werden so etwa 3 bis 4 kWh Wärme. Wie gut das klappt, hängt vom Temperaturhub ab.',
@@ -5686,14 +5687,14 @@ fm(FE,E4,'Biogasanlage mit BHKW','Mikroorganismen zersetzen Biomasse ohne Luft (
  h+=`<path d="M${wx+3} ${wy+wh-12}h${ww-6}M${wx+3} ${wy+wh-19}h${ww-6}" stroke="var(--red)" stroke-width="1.4" opacity=".7"/>`;
  h+=TH(fx+40,fy+fh+16,'Fermenter · ca. 40 °C','t2','middle')+TH(fx+40,fy+fh+30,'ohne Luft','t2','middle');/* Finalprüfung R1: zweizeilig, damit Gärrest und BHKW frei bleiben */
  /* Gärrestlager hinter dem Fermenter rechts, Rohr vom Fermenterboden */
- h+=PIPE([[fx+fw-6,fy+fh-18],[290,fy+fh-18],[290,228]],'#6b7280',t,1,7)+VES(266,206,56,40,'#9ca3af')+`<path d="M266 216A28 10 0 0 0 322 216A28 10 0 0 0 266 216Z" fill="#5b4a2a" stroke="var(--ink)" stroke-width="1.2"/>`+TH(298,280,'Gärrest → Dünger','t2','middle');
+ h+=PIPE([[fx+fw-6,fy+fh-18],[290,fy+fh-18],[290,228]],'#6b7280',t,1,7)+VES(266,206,56,40,'#9ca3af')+`<path d="M266 216A28 10 0 0 0 322 216A28 10 0 0 0 266 216Z" fill="#5b4a2a" stroke="var(--ink)" stroke-width="1.2"/>`+TH(298,279,'Gärrest → Dünger','t2','middle');
  /* Gasleitung zum BHKW */
  h+=PIPE([[fx+fw-14,fy+10],[300,fy+10],[372,fy+10],[372,150]],'var(--amber)',t,1,7)+TH(300,fy,'Biogas','t2','middle');
  /* BHKW-Container mit aufgeschnittener Vorderwand: Gasmotor (rot), Generator (blau), Abgasrohr mit Wärmetauscher */
  h+=BOX3(336,150,130,74,18,'#d8ded6','#eef1ec','#aeb7ad')+`<rect x="342" y="158" width="118" height="60" rx="3" fill="#2f3337"/><rect x="342" y="158" width="118" height="60" rx="3" fill="url(#g-liqv)" opacity=".25"/>`;
  h+=BOX3(350,176,40,34,8,'#b91c1c','#dc2626','#7f1d1d',1.2)+`<rect x="356" y="166" width="24" height="10" rx="2" fill="#374151" stroke="var(--ink)" stroke-width="1"/>`+[0,1,2].map(i=>`<rect x="${358+i*8}" y="${168}" width="4" height="6" fill="#111827"/>`).join('')+`<rect x="390" y="190" width="8" height="6" fill="#6b7280" stroke="var(--ink)" stroke-width="1"/>`+GEN3(398,181,46,24);
  h+=`<rect x="440" y="136" width="8" height="22" fill="#6b7280" stroke="var(--ink)" stroke-width="1.1"/>`+[0,1,2].map(i=>{const f=(t*.5+i/3)%1;return `<circle cx="${(444+5*Math.sin(f*6)).toFixed(1)}" cy="${(132-f*22).toFixed(1)}" r="${(2.5+3.5*f).toFixed(1)}" fill="#9ca3af" opacity="${(.6*(1-f)).toFixed(2)}"/>`}).join('');
- h+=TH(401,262,'BHKW: Motor + Generator','t2','middle');
+ h+=TH(401,258,'BHKW: Motor + Generator','t2','middle');
  /* Strom: Kabel zum Freileitungsmast */
  h+=`<path d="M466 170Q520 150 566 174" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`+PYL(584,160,1.6)+TH(540,146,'Strom ⚡','t2','middle');
  if(Pe>0){for(let i=0;i<5;i++){const u=(t*.3+i/5)%1,x=466+100*u,y=170-20*Math.sin(Math.PI*u)+(u>.5?4*(u-.5)*2:0);h+=BALL(x,y,3.2,'var(--flow)',1)}}
@@ -5799,11 +5800,11 @@ function VMBILD(s,t,eta){
  N4.forEach((n,i)=>{const y=75+i*18,on=i==k,vc=o=>o?'var(--ok)':'var(--mute)';
   d+=(on?`<rect x="${X0-4}" y="${y-13}" width="288" height="17" rx="5" fill="var(--amber)" opacity=".28"/>`:'')
    +SXT(X0,y,(i+1)+' '+n,12,'start',on?'var(--ink)':'var(--mute)',on?800:500)+SXT(482,y+1,KO[i],14,'middle',on?'var(--ink)':'var(--mute)',800)
-   +SXT(540,y,EV[i][0]?'auf':'zu',12,'middle',vc(EV[i][0]),EV[i][0]?800:500)+SXT(600,y,EV[i][1]?'auf':'zu',12,'middle',vc(EV[i][1]),EV[i][1]?800:500)});
+   +SXT(540,y,LTX(EV[i][0]?'Ventil auf':'Ventil zu').replace('Ventil ',''),12,'middle',vc(EV[i][0]),EV[i][0]?800:500)+SXT(600,y,LTX(EV[i][1]?'Ventil auf':'Ventil zu').replace('Ventil ',''),12,'middle',vc(EV[i][1]),EV[i][1]?800:500)});
  const TX=D?[['Der Kolben geht nach unten und','saugt nur Luft an.'],['Der Kolben drückt die Luft sehr stark','zusammen (ε ≈ 18). Die Teilchen werden','eng, die Luft wird über 700 °C heiß.'],['Diesel wird eingespritzt und zündet in','der heißen Luft von selbst. Das heiße Gas','drückt den Kolben nach unten: Kraft F.'],['Der Kolben geht hoch und schiebt','das Abgas durch den Auslass hinaus.']]
   :[['Der Kolben geht nach unten und saugt','Luft mit fein verteiltem Benzin an.'],['Der Kolben drückt das Gemisch zusammen','(ε ≈ 10). Die Teilchen werden eng,','Druck und Temperatur steigen.'],['Kurz vor OT zündet die Zündkerze. Das','Gemisch verbrennt, das heiße Gas drückt','den Kolben nach unten: Kraft F.'],['Der Kolben geht hoch und schiebt','das Abgas durch den Auslass hinaus.']];
  if(k==1&&ph>=344)TX[1]=D?['Kurz vor OT wird Diesel fein eingespritzt.','In der heißen Luft zündet er von selbst','(Selbstzündung). Die Verbrennung beginnt.']:['Kurz vor OT springt an der Zündkerze','ein Funke über (Fremdzündung). Die Flamme','breitet sich im Gemisch aus.'];
- d+=TX[k].map((q,i)=>SXT(X0,150+i*16,q,12.5,'start','var(--ink)',k==2&&i==2?700:500)).join('');
+ d+=LTXA(TX[k]).map((q,i,A)=>SXT(X0,(A.length>3?146:150)+i*(A.length>3?Math.min(14,42/(A.length-1)):16),q,A.length>3?11.5:12.5,'start','var(--ink)',k==2&&i==2?700:500)).join('');
  const BW=110,BX=440,BR=(y,lab,f,cl,val)=>SXT(X0,y+9,lab,12,'start','var(--ink)',600)+`<rect x="${BX}" y="${y}" width="${BW}" height="11" rx="3" fill="none" stroke="var(--wire)" stroke-dasharray="3 3"/><rect x="${BX}" y="${y}" width="${f2(Math.max(2,BW*Math.min(1,f)))}" height="11" rx="3" fill="${cl}" stroke="var(--ink)" stroke-width=".8"/>`+SXT(BX+BW+6,y+10,val,12,'start','var(--ink)',700);
  d+=BR(198,'Druck p',g.p/100,'#3b82f6','≈ '+nf(+g.p.toPrecision(2))+' bar')+BR(216,'Temperatur ϑ',g.T/2200,PVMX('#fbbf24','#dc2626',hot),'≈ '+nf(Math.round(g.T/10)*10)+' °C')
   +SXT(X0,246,'Energie (aus den Reglern berechnet)',11,'start','var(--mute)',600)
@@ -7568,7 +7569,7 @@ fm(FM,MR,'Bruchrechnung','Ein Bruch beschreibt einen Teil vom Ganzen: Der Nenner
   else if(m==1){const G=gcd23(a,b),[ka,kb]=bkz(a,b),W=Math.ceil(a/b),h=Math.min(34,60/W),gap=W*(h+6)+44;
    g=BRL(30,48,[[a,b],'=',[`${a} · ${k}`,`${b} · ${k}`],'=',[a*k,b*k,'var(--acc)']],22)+T(400,52,`erweitert mit ${k}`,'t2')+
     BBAR(30,92,400,h,a,b,'var(--flow)',bfs(a,b).replace(' / ','/'))+BBAR(30,92+gap/1.6,400,h,a*k,b*k,'var(--amber)',`${a*k}/${b*k}`)+
-    (G>1?BRL(30,262,[[a,b],'=',[`${a} : ${G}`,`${b} : ${G}`],'=',[ka,kb,'var(--ok)']],22)+T(400,266,`gekürzt durch ggT ${G}`,'t2'):T(30,272,`${a}/${b} lässt sich nicht kürzen: ggT(${a}, ${b}) = 1`,'t1'));
+    (G>1?BRL(30,262,[[a,b],'=',[`${a} : ${G}`,`${b} : ${G}`],'=',[ka,kb,'var(--ok)']],22)+T(400,266,`gekürzt durch ggT ${G}`,'t2'):T(30,272,LTX(`${a}/${b} lässt sich nicht kürzen: ggT(${a}, ${b}) = 1`),'t1'));
    res=[[`${a*k}/${b*k}`,'erweitert mit k'],[G>1?`${ka}/${kb}`:'–','vollständig gekürzt'],[nf(v1,4),'Wert bleibt gleich']];
    rows=[['Erweitern','Zähler und Nenner mit derselben Zahl malnehmen'],['Kürzen','Zähler und Nenner durch dieselbe Zahl teilen'],['ggT',`ggT(${a}, ${b}) = ${G}`],['Wert',`${a} / ${b} = ${a*k} / ${b*k} = ${nf(v1,4)}`]];
    st=[['Erweitern',`${a} / ${b} = (${a} · ${k}) / (${b} · ${k}) = ${a*k} / ${b*k}`],['Kürzen',G>1?`${a} / ${b} = (${a} : ${G}) / (${b} : ${G}) = ${bfs(ka,kb)}`:`ggT(${a}, ${b}) = 1, der Bruch ist schon vollständig gekürzt.`],['Bild','Die Teile werden feiner oder gröber, die gefärbte Länge bleibt gleich.'],['Achtung','Nur Faktoren kürzen, keine Summanden: (2 + 3) / 2 ist nicht 3.']]}
@@ -7588,7 +7589,7 @@ fm(FM,MR,'Bruchrechnung','Ein Bruch beschreibt einen Teil vom Ganzen: Der Nenner
    if(ok){for(let i=0;i<b;i++)g+=`<rect x="${x0+i*S2/b}" y="${y0}" width="${S2/b}" height="${S2}" fill="${i<a?'var(--flow)':'none'}" fill-opacity=".35" stroke="var(--ink)" stroke-width=".8"/>`;
     for(let j=0;j<d;j++)g+=`<rect x="${x0}" y="${y0+j*S2/d}" width="${S2}" height="${S2/d}" fill="${j<c?'var(--amber)':'none'}" fill-opacity=".35" stroke="var(--ink)" stroke-width=".8"/>`;
     g+=`<rect x="${x0}" y="${y0}" width="${S2*a/b}" height="${S2*c/d}" fill="var(--red)" fill-opacity=".35" stroke="var(--ink)" stroke-width="2.5"/><rect x="${x0}" y="${y0}" width="${S2}" height="${S2}" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+
-     T(250,124,`Blau: ${a}/${b} der Breite`,'t1')+T(250,162,`Gelb: ${c}/${d} der Höhe`,'t1')+T(250,194,`Überlappung: ${P} von ${Q} Kästchen`,'t1')+T(250,224,`Das ist ${c}/${d} von ${a}/${b}`,'t2')+T(250,250,'„von“ heißt malnehmen','t2')}
+     T(250,124,LTX(`Blau: ${a}/${b} der Breite`),'t1')+T(250,162,LTX(`Gelb: ${c}/${d} der Höhe`),'t1')+T(250,194,LTX(`Überlappung: ${P} von ${Q} Kästchen`),'t1')+T(250,224,LTX(`Das ist ${c}/${d} von ${a}/${b}`),'t2')+T(250,250,'„von“ heißt malnehmen','t2')}
    else g+=T(20,150,'Das Kästchenbild gibt es nur für echte Brüche (Zähler ≤ Nenner).','t1');
    res=[[gcd23(P,Q)>1?`${pa}/${pb}`:`${P}/${Q}`,'Produkt'],[nf(v1*v2,4),'Dezimalzahl'],[`${P}/${Q}`,'vor dem Kürzen']];
    rows=[['Regel','Zähler mal Zähler, Nenner mal Nenner'],['Rechnung',`${a} / ${b} · ${c} / ${d} = (${a} · ${c}) / (${b} · ${d}) = ${P} / ${Q}`],['Ganze Zahl mal Bruch',`3 · ${a} / ${b} = ${3*a} / ${b}`],['„von“',`${c} / ${d} von ${a} / ${b} = ${c} / ${d} · ${a} / ${b}`]];
@@ -10920,9 +10921,11 @@ ERK['Geschwindigkeit ⇄']=['km/h und m/s hängen über den Faktor 3,6 zusammen:
 ERK['Druck ⇄']=['1 bar = 100 000 Pa = 10 N/cm² = 0,1 N/mm². Überdruck und absoluter Druck unterscheiden sich um den Umgebungsdruck.',['bar und Pa verwechseln (Faktor 10⁵).','N/mm² und bar vertauschen (1 N/mm² = 10 bar).','Überdruck als absoluten Druck behandeln.']];
 /* ===== Fach Sicherheit: Gefährdung, Kennzeichnung, Elektro, Labor, Brandschutz ===== */
 const SXT=(x,y,s,z=20,a='start',c='var(--ink)',w=600)=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font-size:${z}px;font-weight:${w};fill:${c}">${s}</text>`;
+/* v306: LTX/LTXA übersetzen ganze Beschriftungen vor dem Umbruch (nur in der englischen Fassung aktiv, sonst unverändert) */
+const LTX=s=>window.llTX?window.llTX(s):s,LTXA=a=>{if(!window.llTX)return a;const s=a.join(' '),t=window.llTX(s);return t===s?a:SXW(t,Math.max(...a.map(x=>x.length)))};
 /* Zeilenumbruch nach gemessener Breite (volle Kastenbreite statt fester Zeichenzahl) */
-const SXWM=(s,w,fs,wt)=>{const o=[];let l='';s.split(' ').forEach(x=>{const t=l?l+' '+x:x;if(l&&EQW(t,fs,wt)>w){o.push(l);l=x}else l=t});if(l)o.push(l);return o};
-const SXW=(s,n)=>{const o=[];let l='';s.split(' ').forEach(w=>{if(l&&(l+' '+w).length>n){o.push(l);l=w}else l=l?l+' '+w:w});if(l)o.push(l);return o};
+const SXWM=(s,w,fs,wt)=>{s=LTX(s);const o=[];let l='';s.split(' ').forEach(x=>{const t=l?l+' '+x:x;if(l&&EQW(t,fs,wt)>w){o.push(l);l=x}else l=t});if(l)o.push(l);return o};
+const SXW=(s,n)=>{s=LTX(s);const o=[];let l='';s.split(' ').forEach(w=>{if(l&&(l+' '+w).length>n){o.push(l);l=w}else l=l?l+' '+w:w});if(l)o.push(l);return o};
 const SXTW=(x,y,s,n,z=17,lh=22,c='var(--ink)',w=500,a='start')=>SXW(s,n).map((q,i)=>SXT(x,y+i*lh,q,z,a,c,w)).join('');
 const SXOK=(x,y,r=16)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--ok)"/><path d="M${x-r*.45} ${y}l${r*.3} ${r*.32} ${r*.6}-${r*.66}" stroke="#fff" stroke-width="${r*.22}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
 const SXNO=(x,y,r=16)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--red)"/><path d="M${x-r*.4} ${y-r*.4}l${r*.8} ${r*.8}M${x+r*.4} ${y-r*.4}l-${r*.8} ${r*.8}" stroke="#fff" stroke-width="${r*.22}" stroke-linecap="round"/>`;
@@ -11226,9 +11229,9 @@ fm(FSI,SXG2,'Fünf Sicherheitsregeln','Bevor an einer elektrischen Anlage gearbe
  g+=SXMAN(190,330,{d:1,s:1.15,helm:1,h1:n>=3?[258,236]:null});
  if(n>=3)g+=`<path d="M262 228Q280 200 306 186M312 228Q326 206 332 186" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="294" y="146" width="54" height="40" rx="6" fill="#facc15" stroke="var(--ink)" stroke-width="2"/>`+SXT(321,172,'0 V',15,'middle','#111',800);
  if(n>=4)g+=`<path d="M255 240H315" stroke="#16a34a" stroke-width="6"/><path d="M255 240H315" stroke="#facc15" stroke-width="6" stroke-dasharray="8 8"/><path d="M285 240V300" stroke="#16a34a" stroke-width="5"/>`+SXGND(285,314);
- g+=`<rect x="20" y="230" width="90" height="70" rx="6" fill="#9ca3af" fill-opacity=".45" stroke="#dc2626" stroke-width="3"/>`+SXT(65,258,'Nachbar-',14,'middle','var(--ink)',700)+SXT(65,276,'feld 400 V',14,'middle','#dc2626',700);
+ g+=`<rect x="20" y="230" width="90" height="70" rx="6" fill="#9ca3af" fill-opacity=".45" stroke="#dc2626" stroke-width="3"/>`+(n>=5?'':SXT(65,258,'Nachbar-',14,'middle','var(--ink)',700)+SXT(65,276,'feld 400 V',14,'middle','#dc2626',700));
  if(n>=5)g+=`<rect x="12" y="222" width="106" height="86" rx="6" fill="#f97316" stroke="var(--ink)" stroke-width="2"/>`+SXT(65,270,'abgedeckt',16,'middle','#fff',800);
- SX5.forEach((q,i)=>{const y=38+i*58,d=i<n,c=i==n-1;g+=(d?SXOK(388,y,15):`<circle cx="388" cy="${y}" r="15" fill="none" stroke="var(--mute)" stroke-width="3"/>`)+SXT(388,y+6,d?'':i+1,15,'middle','var(--mute)',800)+q[1].split('|').map((l,j)=>SXT(414,y+6+j*21-(q[1].includes('|')?10:0),l,18,'start',d?'var(--ink)':'var(--mute)',c?800:600)).join('')});
+ SX5.forEach((q,i)=>{const y=38+i*58,d=i<n,c=i==n-1;g+=(d?SXOK(388,y,15):`<circle cx="388" cy="${y}" r="15" fill="none" stroke="var(--mute)" stroke-width="3"/>`)+SXT(388,y+6,d?'':i+1,15,'middle','var(--mute)',800)+LTX(q[1]).split('|').map((l,j)=>SXT(414,y+6+j*21-(q[1].includes('|')?10:0),l,18,'start',d?'var(--ink)':'var(--mute)',c?800:600)).join('')});
  g+=`<rect x="372" y="322" width="258" height="40" rx="10" fill="${n==5?'var(--ok)':'var(--red)'}"/>`+SXT(501,348,n==5?'✓ Arbeit darf beginnen':`noch ${5-n} Regel${5-n==1?'':'n'} offen`,18,'middle','#fff',800);
  return{vb:'0 0 640 370',d:g,res:[[`${n} von 5`,'Regeln erledigt'],[n==5?'frei':'gesperrt','Arbeitsstelle'],['5 → 1','Aufheben in umgekehrter Reihenfolge']],rows:SX5.map((q,i)=>[(i<n?'✓ ':'○ ')+(i+1)+'. '+q[0],q[2]]),
  st:[['Reihenfolge','1 bis 5 vor Arbeitsbeginn, nichts auslassen'],['Aufheben','in umgekehrter Reihenfolge, erst wenn alle Personen die Arbeitsstelle verlassen haben'],['Wer darf?','Elektrofachkräfte oder elektrotechnisch unterwiesene Personen unter deren Leitung und Aufsicht (DGUV Vorschrift 3)']]}},
@@ -11403,7 +11406,7 @@ function BRBT(s){const B=BRB[s.b],c=B[2].replace(' ','')[s.l],V=BRV[c];let g='';
 fm(FSI,SXG4,'Brandklassen & Löschmittel','Brände werden nach dem brennenden Stoff in Klassen eingeteilt. Auf jedem Feuerlöscher steht, für welche Klassen er taugt. Das falsche Löschmittel kann einen Brand sogar verschlimmern. Wähle eine Brandklasse.',
  [['v','Ansicht','sel',['Tabelle','Brand im Betrieb'],0],['k','Klasse','sel',SXBK2.map(x=>x[0]+' – '+x[1]),0],['b','Brand','sel',BRB.map(x=>x[0]),0],['l','Löscher','sel',SXLMN,0]],
  s=>{if(s.v==1)return BRBT(s);const B=SXBK2[s.k],x0=124,cw=86;let g=`<rect x="0" y="${88+s.k*56}" width="640" height="52" rx="10" fill="var(--acc)" opacity=".18"/>`;
- SXLM.forEach((h,j)=>h.split('|').forEach((l,i,a)=>{g+=SXT(x0+j*cw+cw/2,(a.length>1?38:52)+i*20,l,15,'middle','var(--ink)',700)}));
+ SXLM.forEach((h,j)=>LTX(h).split('|').forEach((l,i,a)=>{g+=SXT(x0+j*cw+cw/2,(a.length>1?38:52)+i*20,l,15,'middle','var(--ink)',700)}));
  SXBK2.forEach((q,i)=>{const y=88+i*56;g+=`<rect x="10" y="${y+6}" width="40" height="40" rx="6" fill="#c8102e"/>`+SXT(30,y+35,q[0],24,'middle','#fff',800)+SXT(58,y+32,q[4],16,'start','var(--ink)',i==s.k?800:500);
  SXMX[i].forEach((v,j)=>{const cx=x0+j*cw+cw/2,cy=y+26;g+=v==1?SXOK(cx,cy,15):v==2?`<circle cx="${cx}" cy="${cy}" r="15" fill="#eab308"/>`+SXT(cx,cy+6,'?',18,'middle','#111',800):SXNO(cx,cy,15)})});
  const ok=SXMX[s.k].map((v,j)=>v==1?SXLMN[j]:'').filter(x=>x);
@@ -11436,7 +11439,7 @@ const BLS=[[2,0],[3,1],[4,0],[5,1],[6,0],[7,1],[8,0],[2,1],[5,0]];
 fm(FSI,SXG4,'Brand löschen','Bei einem Brand zählt die richtige Reihenfolge: erst Menschen warnen und retten, dann löschen. Wer löscht, hält sich an ein paar einfache Regeln. Wähle eine Regel: Links richtig, rechts der typische Fehler.',
  [['v','Ansicht','sel',['Regeln','Selbst prüfen'],0],['k','Regel','sel',SXLB.map(x=>x[0]),0],['z','Bild','sel',BLS.map((_,i)=>'Bild '+(i+1)),0],['a','Urteil','sel',['?','richtig gemacht','falsch gemacht'],0]],
  (s,t=0)=>{if(s.v==1){const B=BLS[s.z],L=SXLB[B[0]],P=SXPRV(`Bild ${s.z+1} von ${BLS.length}: ${L[0]}`,o=>SXLOE(B[0],B[1],o,t),s.a,B[1],L[1],L[2]+' Richtig: '+L[3]+'.');return{vb:`0 0 ${P.W} ${P.H}`,d:P.g,res:[[`${s.z+1} von ${BLS.length}`,'Bild'],[s.a?((s.a==1)==!!B[1]?'stimmt':'falsch beurteilt'):'?','Dein Urteil'],['112','Notruf']],rows:s.a?[['Regel',L[1]],['Warum?',L[2]]]:[['Aufgabe','Ist das richtig oder falsch gemacht?']],st:[['Reihenfolge','Ruhe bewahren, melden, in Sicherheit bringen, löschen'],['Beim Löschen','Wind im Rücken, von vorn, Tropfbrand von oben, Wandbrand von unten']]}}const L=SXLB[s.k];let g='';
- if(s.k==0){const B=['Ruhe|bewahren','Brand|melden','In Sicherheit|bringen','Löschversuch|unternehmen'];B.forEach((b,i)=>{const x=8+i*158;g+=`<rect x="${x}" y="110" width="140" height="110" rx="12" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/><circle cx="${x+70}" cy="110" r="18" fill="var(--acc)"/>`+SXT(x+70,117,i+1,18,'middle','#fff',800)+b.split('|').map((l,j)=>SXT(x+70,160+j*24,l,18,'middle','var(--ink)',700)).join('')+(i<3?AR(x+140,165,18,0,'var(--mute)',''):'')});
+ if(s.k==0){const B=['Ruhe|bewahren','Brand|melden','In Sicherheit|bringen','Löschversuch|unternehmen'];B.forEach((b,i)=>{const x=8+i*158;g+=`<rect x="${x}" y="110" width="140" height="110" rx="12" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/><circle cx="${x+70}" cy="110" r="18" fill="var(--acc)"/>`+SXT(x+70,117,i+1,18,'middle','#fff',800)+LTX(b).split('|').map((l,j)=>SXT(x+70,160+j*24,l,18,'middle','var(--ink)',700)).join('')+(i<3?AR(x+140,165,18,0,'var(--mute)',''):'')});
   g+=SXT(320,60,'Erst Menschen, dann Sachen',24,'middle','var(--ink)',800)+SXTW(320,264,'Türen schließen, keinen Aufzug benutzen, zur Sammelstelle gehen und dort melden.',52,17,22,'var(--mute)',500,'middle')}
  else if(s.k==1){g+=`<rect x="30" y="60" width="110" height="200" rx="18" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>`+SXT(85,170,'112',38,'middle','#dc2626',800);
   ['Wo brennt es?','Was brennt?','Wie viele Betroffene?','Welche Verletzungen?','Warten auf Rückfragen!'].forEach((w,i)=>{g+=`<text x="180" y="${72+i*52}" style="font-size:24px;font-weight:700;fill:var(--ink)"><tspan style="font-size:32px;font-weight:800;fill:var(--acc)">W</tspan>${w.slice(1)}</text>`})}
@@ -11682,7 +11685,7 @@ fm(FP,KD,EKL,'Eine Eiskunstläuferin zeigt drei Dinge auf einmal: Bei der Piroue
     `<g transform="translate(${ekF(P[0])} ${ekF(P[1])}) rotate(${ekF(-a*180/PI)})"><ellipse cx="0" cy="0" rx="9" ry="13" fill="${EKC.dk}" stroke="${EKC.I}" stroke-width="1.3"/><line x1="-26" y1="0" x2="26" y2="0" stroke="${EKC.I}" stroke-width="5" stroke-linecap="round"/><line x1="-26" y1="0" x2="26" y2="0" stroke="${EKC.dr}" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="0" r="6" fill="${EKC.hr}" stroke="${EKC.I}"/></g>`+
     AR(+ekF(P[0]),+ekF(P[1]),tg[0]*55,tg[1]*55,'var(--ok)','v')+AR(+ekF(P[0]),+ekF(P[1]),rd[0]*42,rd[1]*42,'var(--flow)');
    const Bx=500,By=356,k=150,ar=al*PI/180,Sx=Bx-.95*k*Math.sin(ar),Sy=By-.95*k*Math.cos(ar);
-   d+=SXT(372,46,'von hinten',15,'start','var(--mute)',600)+`<rect x="350" y="${By}" width="270" height="18" fill="#dbeafe" stroke="var(--ink)" stroke-width="1.5"/><line x1="${Bx}" y1="${By}" x2="${Bx}" y2="70" stroke="var(--mute)" stroke-dasharray="9 3 2 3"/>`+ekBack(Bx,By,k,al)+
+   d+=SXT(354,46,'von hinten',15,'start','var(--mute)',600)+`<rect x="350" y="${By}" width="270" height="18" fill="#dbeafe" stroke="var(--ink)" stroke-width="1.5"/><line x1="${Bx}" y1="${By}" x2="${Bx}" y2="70" stroke="var(--mute)" stroke-dasharray="9 3 2 3"/>`+ekBack(Bx,By,k,al)+
     `<path d="M${Bx} ${By-70}A70 70 0 0 0 ${ekF(Bx-70*Math.sin(ar))} ${ekF(By-70*Math.cos(ar))}" fill="none" stroke="var(--ink)" stroke-width="1.3"/>`+ekTH(Bx+10,By-60,'α = '+nf(al,3)+'°',16,'start','var(--ink)')+
     `<circle cx="${ekF(Sx)}" cy="${ekF(Sy)}" r="6" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`+AR(+ekF(Sx),+ekF(Sy),0,80,'var(--red)')+ekTH(Sx-10,Sy+78,'F_G',17,'end','var(--red)')+AR(+ekF(Sx),+ekF(Sy),-Math.max(22,80*FZ/FG),0,'var(--flow)')+ekTH(Sx-Math.max(22,80*FZ/FG),Sy-12,'F_Z',17,'end','var(--flow)')+
     SXT(360,By+40,'← Kreismitte',14,'start','var(--mute)',600);
@@ -13636,7 +13639,8 @@ const ESFR1=x=>{if(ESFRM.has(x))return ESFRM.get(x);let r=x;try{const v=x.replac
   r=`<g${t.hasAttribute('transform')?` transform="${t.getAttribute('transform')}"`:''}>${EQFMT(X,Math.round(y*10)/10,h,fs,wt,col,an,at)}</g>`}
  ESFRS.innerHTML=''}}catch(e){}if(ESFRM.size>800)ESFRM.clear();ESFRM.set(x,r);return r};
 const ESFR=s=>s.includes('/')?s.replace(/<text[\s>][\s\S]*?<\/text>/g,x=>x.includes('/')?ESFR1(x):x):s;
-const ESIM=(n,ov,t,vb,x=0,y=0,w=480,h=270,pa='xMidYMid meet')=>{const i=byName(n);if(i<0)return'';let o;try{o=M[i].f(Object.assign(ESIMD(n),ov||{}),t||0)}catch(e){return''}return`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vb||o.vb}" preserveAspectRatio="${pa}" overflow="hidden">${ESFR(o.svg)}</svg>`};
+/* v306: Breite/Höhe auch als style, sonst überschreibt die globale Regel svg{width:100%} den Ausschnitt (Lupe lag über den Beschriftungen) */
+const ESIM=(n,ov,t,vb,x=0,y=0,w=480,h=270,pa='xMidYMid meet')=>{const i=byName(n);if(i<0)return'';let o;try{o=M[i].f(Object.assign(ESIMD(n),ov||{}),t||0)}catch(e){return''}return`<svg x="${x}" y="${y}" width="${w}" height="${h}" style="width:${w}px;height:${h}px" viewBox="${vb||o.vb}" preserveAspectRatio="${pa}" overflow="hidden">${ESFR(o.svg)}</svg>`};
 /* Formelkarte ohne Pulsieren: L = [[Text,'ein1'|'ein2'], …], Mitte (cx, cy) */
 const ECARD=(cx,cy,L,mw=0)=>{const B=L.map(([x,c])=>EQBOX(x,c==='ein1'?21:17,c==='ein1'?700:400,c==='ein1'?'var(--ink)':'var(--mute)'));let y=0;const ys=B.map((b,i)=>{y=i?y+B[i-1].desc+b.asc+6:b.asc;return y});const H=y+B[B.length-1].desc+20,W=Math.max(mw,...B.map(b=>b.w))+24,y0=cy-H/2;cx=Math.min(cx,474-W/2);
  return`<rect x="${(cx-W/2).toFixed(1)}" y="${y0.toFixed(1)}" width="${W.toFixed(1)}" height="${H.toFixed(1)}" rx="12" fill="var(--card)" stroke="var(--amber)" stroke-width="3"/>`+B.map((b,i)=>EQDRAW(cx,Math.round((y0+10+ys[i])*10)/10,b,'middle',`class="${L[i][1]}"`)).join('')};
@@ -21068,11 +21072,11 @@ function nav(){
  {const bk=prac&&PBACK&&M[PBACK.i]?PBACK:null;['#pbk','#pbk2'].forEach((s,j)=>{const b=$(s);if(!b)return;b.hidden=!bk||!j/* NAV-01: nur der untere Rückweg, mit Themennamen */;if(bk){b.textContent='‹ Zurück zu '+M[bk.i].name;b.onclick=()=>{go(bk.i,bk.cx);scrollTo(0,0)}}})}
  const last=FA.length+1;
  const dn=memDueCount(),simr=SIM&&!SIM.done;
- const L={0:'🏠 Startseite',[last]:'✏️ Üben',[last+1]:'🎓 Prüfungsaufgaben',[last+2]:'🗣️ Mündliche Prüfung',[last+3]:'⏱️ Prüfungssimulation'+(simr?' ●':''),[last+4]:'📈 Lernstand'+(dn?' ('+dn+')':''),[last+5]:'📝 Hausaufgaben',[last+6]:KIOK?'🤖 KI-Tutor':null,[last+7]:KIOK?'🎤 KI-Prüfer':null,[last+8]:DOZENT?'👩‍🏫 Kursübersicht':null,100:'📤 Lernfortschritt senden',108:'📅 Meine Kurstermine',113:'🗺️ Tutorial',109:'⚙️ Sonstiges',101:'⚖️ Impressum & Datenschutz',104:'🆕 '+VNAME+' · Was ist neu',105:'🎨 Darstellung',106:'🧭 So funktioniert das Lernlabor',102:'🧮 Mathe-Check',103:'📖 Glossar',107:'✍️ Begründen & Skizzieren',110:'📘 Formelsammlung'};FA.forEach((f,i)=>L[i+1]=(IC[f]||'')+' '+f);{const W=LASTF._&&FA.includes(LASTF._)?fLast(LASTF._)[0]:-1;if(cur<0&&W>=0)L[111]='↩ Weiter: '+M[W].name}
+ const L={0:'🏠 Startseite',[last]:'✏️ Üben',[last+1]:'🎓 Prüfungsaufgaben',[last+2]:'🗣️ Mündliche Prüfung',[last+3]:'⏱️ Prüfungssimulation'+(simr?' ●':''),[last+4]:'📈 Lernstand'+(dn?' ('+dn+')':''),[last+5]:'📝 Hausaufgaben',[last+6]:KIOK?'🤖 KI-Tutor':null,[last+7]:KIOK?'🎤 KI-Prüfer':null,[last+8]:DOZENT?'👩‍🏫 Kursübersicht':null,100:'📤 Lernfortschritt senden',108:'📅 Meine Kurstermine',113:'🗺️ Tutorial',109:'⚙️ Sonstiges',114:'🌐 Sprache · Language',101:'⚖️ Impressum & Datenschutz',104:'🆕 '+VNAME+' · Was ist neu',105:'🎨 Darstellung',106:'🧭 So funktioniert das Lernlabor',102:'🧮 Mathe-Check',103:'📖 Glossar',107:'✍️ Begründen & Skizzieren',110:'📘 Formelsammlung'};FA.forEach((f,i)=>L[i+1]=(IC[f]||'')+' '+f);{const W=LASTF._&&FA.includes(LASTF._)?fLast(LASTF._)[0]:-1;if(cur<0&&W>=0)L[111]='↩ Weiter: '+M[W].name}
  const P={0:hm,[last]:prac&&!PS.exam&&KIND!=='bew',107:prac&&!PS.exam&&KIND==='bew',[last+1]:prac&&!!PS.exam&&!PS.oral,[last+2]:prac&&!!PS.oral,[last+3]:SIMV,[last+4]:MEMV&&!KMO,108:MEMV&&KMO,[last+5]:HWV,[last+6]:KIV&&KIMODE==='tutor',[last+7]:KIV&&KIMODE==='pruef',[last+8]:DOZV,102:MCV,103:GLV,110:FSV,113:TUV};FA.forEach((f,i)=>P[i+1]=cur>=0&&i===fi);
  NG=[['🏠','Start',[0]],cur>=0?[IC[FA[fi]]||'📚',FA[fi],[...FA.map((f,i)=>i+1),103,110]]:['📚','Lernen',[...FA.map((f,i)=>i+1),103,110,111]],['🎓','Üben & Prüfen',[102,last+5,last,107,last+2,last+1,last+3,last+7]],[...meSym(),[last+4,100,108,113,last+6,last+8,109]/* v304: Darstellung unter Sonstiges */]].map(g=>[g[0],g[1],g[2].filter(k=>L[k]!=null)]);
  nmClose();$('#fs').innerHTML=NG.map((g,i)=>`<button type="button" data-g="${i}" aria-pressed="${g[2].some(k=>P[k])}"${i?` aria-haspopup="menu" aria-expanded="false"`:''}><span class="ni" aria-hidden="true">${g[0]}</span><span>${g[1]}</span>${i===3&&dn?`<i aria-label="${dn} fällig">${dn}</i>`:i===2&&simr?'<i aria-label="läuft">●</i>':''}</button>`).join('');
- const go2=k=>{if(k===109){nmFill(3,[105,101,104],'Sonstiges',true);return}nmClose();if(k===108){kmOpen();return}if(k===0){cur=-1;prac=false;nav()}else if(k===last)openPractice('Alle');else if(k===last+1)openExam();else if(k===last+2)openOral();else if(k===last+3)simOpen();else if(k===last+4)memOpen();else if(k===last+5)hwOpen();else if(k===last+6)kiOpen('tutor');else if(k===last+7)kiOpen('pruef');else if(k===last+8)dozOpen();else if(k===102)mcOpen();else if(k===103){glOpen();return}else if(k===110){fsOpen();return}else if(k===113){tutOpen();return}else if(k===107)openPractice('Alle','bew');else if(k===106){if(window.llTour)window.llTour();return}else if(k===105){const v=$('#ftd');if(v){v.open=true;v.scrollIntoView({block:'start'})}return}else if(k===104){const v=$('#ftv');if(v){v.open=true;v.scrollIntoView({block:'start'})}return}else if(k===101){const ft=$('#ft');if(ft){ft.querySelectorAll('details').forEach(d=>{if(/Impressum|Datenschutz/.test(d.textContent.slice(0,40)))d.open=true});ft.scrollIntoView({block:'start'})}return}else if(k===100){memOpen();if(rsGo())return}else if(k===111)go(...fLast(LASTF._));else go(...fLast(FA[k-1]));window.scrollTo(0,0)};
+ const go2=k=>{if(k===109){nmFill(3,[105,114,101,104],'Sonstiges',true);return}nmClose();if(k===114){llLangDlg();return}if(k===108){kmOpen();return}if(k===0){cur=-1;prac=false;nav()}else if(k===last)openPractice('Alle');else if(k===last+1)openExam();else if(k===last+2)openOral();else if(k===last+3)simOpen();else if(k===last+4)memOpen();else if(k===last+5)hwOpen();else if(k===last+6)kiOpen('tutor');else if(k===last+7)kiOpen('pruef');else if(k===last+8)dozOpen();else if(k===102)mcOpen();else if(k===103){glOpen();return}else if(k===110){fsOpen();return}else if(k===113){tutOpen();return}else if(k===107)openPractice('Alle','bew');else if(k===106){if(window.llTour)window.llTour();return}else if(k===105){const v=$('#ftd');if(v){v.open=true;v.scrollIntoView({block:'start'})}return}else if(k===104){const v=$('#ftv');if(v){v.open=true;v.scrollIntoView({block:'start'})}return}else if(k===101){const ft=$('#ft');if(ft){ft.querySelectorAll('details').forEach(d=>{if(/Impressum|Datenschutz/.test(d.textContent.slice(0,40)))d.open=true});ft.scrollIntoView({block:'start'})}return}else if(k===100){memOpen();if(rsGo())return}else if(k===111)go(...fLast(LASTF._));else go(...fLast(FA[k-1]));window.scrollTo(0,0)};
  $('#fs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;if(g===0){go2(0);return}if(NMO===g){nmClose();return}nmClose();NMO=g;b.setAttribute('aria-expanded','true');const m=$('#nm');nmFill(g,NG[g][2],g===1?'Lernen':NG[g][1]);m.style.left=innerWidth>=900?b.offsetLeft+'px':'';m.hidden=false;$('#nmb').hidden=false});
  /* Menü füllen; Untermenü (Sonstiges) mit Zurück zum Reiter */
  function nmFill(g,ks,t,sub){const m=$('#nm');m.innerHTML=`<h3>${t}</h3>`+(sub?`<button type="button" role="menuitem" class="nmz" data-z="1">‹ Zurück</button>`:'')+(()=>{const kk=ks.filter(k=>L[k]!=null),bt=k=>`<button type="button" role="menuitem" data-k="${k}" aria-current="${!!P[k]}">${k===111?'<small>↩ Weiter mit</small>'+M[fLast(LASTF._)[0]].name:L[k]}</button>`;if(g!==1||sub||!kk.includes(103))return kk.map(bt).join('');const n=kk.filter(k=>k===103||k===110),w=kk.includes(111);return kk.filter(k=>!n.includes(k)&&k!==111).map(bt).join('')+'<h4 class="nms">Nachschlagen</h4>'+`<div class="nmn${w?' w':''}"><div>${n.map(bt).join('')}</div>${w?bt(111):''}</div>`})();m.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>go2(+x.dataset.k));const z=m.querySelector('[data-z]');if(z)z.onclick=()=>nmFill(g,NG[g][2],NG[g][1]);m.querySelector('button').focus({preventScroll:true})}
@@ -25904,7 +25908,7 @@ const SUBRX=/(^|[^A-Za-z0-9_À-ɏͰ-Ͽ]|Δ)([A-Za-zͰ-Ͽ])_([A-Za-z0-9äöüÄÖ
 const subTxt=t=>{const pa=t.parentNode;if(!pa||SUBSKIP.test(pa.nodeName.toUpperCase())||(pa.closest&&pa.closest('.sx')))return;const v=t.nodeValue;SUBRX.lastIndex=0;if(!SUBRX.test(v))return;
  const svg=pa.namespaceURI===SVGNS,f=document.createDocumentFragment();let last=0,m,up=false;SUBRX.lastIndex=0;
  const add=x=>{if(!x)return;if(svg&&up){const r=document.createElementNS(SVGNS,'tspan');r.setAttribute('dy','-0.2em');r.textContent=x;f.appendChild(r);up=false}else f.appendChild(document.createTextNode(x))};
- while((m=SUBRX.exec(v))){add(v.slice(last,m.index)+m[1]+m[2]);let e;if(svg){e=document.createElementNS(SVGNS,'tspan');e.setAttribute('class','sx');e.setAttribute('font-size','75%');e.setAttribute('dy','0.27em');up=true}else{e=document.createElement('sub');e.className='sx'}e.textContent=m[3];f.appendChild(e);last=m.index+m[0].length}
+ while((m=SUBRX.exec(v))){const sb=window.llSUB?window.llSUB(m[2],m[3]):m[3];add(v.slice(last,m.index)+m[1]+m[2]);let e;if(svg){e=document.createElementNS(SVGNS,'tspan');e.setAttribute('class','sx');e.setAttribute('font-size','75%');e.setAttribute('dy','0.27em');up=true}else{e=document.createElement('sub');e.className='sx'}e.textContent=sb;f.appendChild(e);last=m.index+m[0].length}
  add(v.slice(last));pa.replaceChild(f,t)};
 // Wurzelstrich: √(…), √3, √1.225 und ∛27 werden mit Strich über dem ganzen Ausdruck gezeigt; Klammern bleiben unsichtbar im Text (textContent unverändert)
 const RTOK=/^(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?|[A-Za-zα-ω](?:_[A-Za-z0-9]+)?²?)(?![A-Za-zα-ω\d])/,RSVG='<svg class="rv" aria-hidden="true"><svg width="0.6em" height="100%" viewBox="0 0 10 100" preserveAspectRatio="none" overflow="visible"><path d="M.5 62 3 56 6 98 10 1.5" vector-effect="non-scaling-stroke"/></svg><line x1="0.6em" y1="1.5%" x2="100%" y2="1.5%"/></svg>',RIX={'∛':'3','∜':'4'},RCH=/[√∛∜]/;
@@ -27790,6 +27794,26 @@ html[data-theme="dark"] #xsnow i{background:#fff;opacity:.45}
    H.querySelector('.xmc [data-x="a"]').onclick=()=>{store.set('ll_xmas',S);const c=H.querySelector('.xmc');if(c)c.remove();apply()}}}
  const H=document.getElementById('home');if(!H)return;
  new MutationObserver(()=>apply()).observe(H,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});apply()})();
+</script>
+<script>/* ---------- Sprache: Deutsch / English ----------
+   Englisch steht in en.js und wird nur geladen, wenn es gewählt ist (Ich → Sonstiges → Sprache). Deutsch bleibt ohne Mehrlast.
+   Fehlt en.js (z. B. Dozentenversion als einzelne Datei), bleibt die App deutsch. */
+(function(){let lang='de';try{lang=localStorage.getItem('ll_lang')||'de'}catch(e){}
+window.llLang=()=>lang;
+window.llLangDlg=()=>{let d=document.getElementById('langd');if(!d){d=document.createElement('dialog');d.id='langd';d.setAttribute('translate','no');d.setAttribute('aria-labelledby','langh');document.body.appendChild(d)}
+ d.innerHTML=`<h2 id="langh">🌐 Sprache · Language</h2><p class="sub">Fachbegriffe in englischer Fachsprache. Formelzeichen und Einheiten bleiben wie im Kurs.<br>Technical terms in proper technical English. Symbols and units stay the same as in the course.</p>
+ <div class="langb"><button type="button" class="${lang==='de'?'sbtn':'sbtn2'}" data-l="de" aria-pressed="${lang==='de'}">🇩🇪 Deutsch</button><button type="button" class="${lang==='en'?'sbtn':'sbtn2'}" data-l="en" aria-pressed="${lang==='en'}">🇬🇧 English</button></div>
+ <p class="sub langn">${lang==='en'?'The translation is being added step by step. Texts without a translation yet appear in German.':'Die englische Übersetzung kommt schrittweise. Was noch nicht übersetzt ist, erscheint auf Deutsch.'}</p>
+ <p><button type="button" class="sbtn2" data-x>${lang==='en'?'Close':'Schließen'}</button></p>`;
+ d.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.dataset.l===lang){d.close();return}try{localStorage.setItem('ll_lang',b.dataset.l)}catch(e){}location.reload()});
+ d.querySelector('[data-x]').onclick=()=>d.close();d.showModal()};
+const st=document.createElement('style');st.textContent=`#langd{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:18px;max-width:min(92vw,420px);box-shadow:var(--sh)}#langd::backdrop{background:rgba(0,0,0,.45)}#langd h2{margin:0 0 8px;font-size:19px}
+.langb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}.langb button{min-height:56px;font-size:17px;justify-content:center}.langb button[aria-pressed="true"]{outline:3px solid var(--acc);outline-offset:2px}.langn{font-size:14px}
+.glde{display:inline-block;margin:0 0 4px;font-size:13px;color:var(--mute)}.glde i{font-style:normal;font-weight:600;color:var(--ink)}`;document.head.appendChild(st);
+if(lang!=='en')return;
+const r=document.documentElement,done=()=>r.classList.remove('llw'),s=document.createElement('script');
+s.src='en.js?v='+APPV;s.onload=done;s.onerror=()=>{done();r.lang='de';try{toast('English is not available offline yet. Showing German.')}catch(e){}};
+document.head.appendChild(s);setTimeout(done,4000)})();
 </script>
 </body>
 </html>
