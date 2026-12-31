@@ -359,6 +359,7 @@ function symK(n){try{if(typeof prac!=='undefined'&&prac&&typeof PS!=='undefined'
  const row=n.parentElement&&n.parentElement.closest('.glm,.gla tr,.fsc');if(row)return kind(row.textContent);let e=n.parentElement,g=0;while(e&&g<12&&e.textContent.length<160&&e.parentElement&&!/^(MAIN|BODY)$/.test(e.parentElement.nodeName)){e=e.parentElement;g++}return e?kind(e.textContent.slice(0,6000)):{}}catch(x){return {}}}
 const symLog=window.__symLog=new Map();
 function symSw(n){const p=n.parentNode;if(!p)return;const v=n.nodeValue;if(!v||!/[RSνc]/.test(v)||SKIP.test(p.nodeName.toUpperCase()))return;if(p.nodeName==='SUB'||(p.nodeName==='tspan'&&p.getAttribute('baseline-shift')==='sub'))return;if(NOTR()&&p.closest&&p.closest('[translate="no"]'))return;
+ if(p.closest&&p.closest('h1,header'))return;
  let t=v;if(t.indexOf('ν')>=0)t=t.replace(/ν/g,'FoS');const x=n.nextSibling,sb=x&&(x.nodeName==='SUB'||(x.nodeName==='tspan'&&x.getAttribute('baseline-shift')==='sub'))?x.textContent.trim():null;
  if(sb&&/^(pk?|mk?)$/.test(sb))t=t.replace(/(^|[^\p{L}_])c$/u,'$1C');
  if(t.indexOf('∥')>=0||/R · T|electrical resistance/.test(t)){if(t===v)return}const hr=t.indexOf('∥')<0&&!/n · R|electrical resistance/.test(t)&&t.search(RX_R)>=0,hs=t.search(RX_S)>=0;RX_R.lastIndex=RX_S.lastIndex=0;if(hr||hs){const k=symK(n);
