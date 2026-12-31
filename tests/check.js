@@ -21,6 +21,8 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
  try{for(const vp of [{width:390,height:844},{width:1366,height:900}]){
   const p=await b.newPage({viewport:vp});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto(base);await p.waitForTimeout(800);
+  if(errs.length)bad(`${vp.width}px Start: ${errs[0]}`); // sonst bliebe ein kaputter Skriptblock unbemerkt
+ 
   const sn=await p.evaluate(()=>{if(typeof M==='undefined')return[];const slug=n=>String(n).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');const SL={};return M.map((m,i)=>{let k=slug(m.name)||'thema-'+i;if(SL[k]!=null)k+='-'+i;SL[k]=i;return k})});if(sn.length<50)bad('zu wenige Themen: '+sn.length);
   for(const s of sn)for(const h of ['thema/'+s,'ueben/'+s]){errs.length=0;await p.evaluate(x=>location.hash=x,h);await p.waitForTimeout(60);
    if(errs.length)bad(`${vp.width}px #${h}: ${errs[0]}`)}
