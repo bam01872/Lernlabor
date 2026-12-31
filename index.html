@@ -27751,7 +27751,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
 </script>
 <script>/* ---------- Heute im Lernlabor (Entwurf 30.12.2026, Markus): Thema des Tages + Fall des Tages auf der Startseite ----------
    Thema des Tages: feste Reihenfolge (gemischt), jeden Tag das nächste Thema, für alle gleich. „🎲 Anderes Thema“ würfelt neu (nur für heute, ll_tdt).
-   Beim Öffnen über den Knopf erscheint auf der Themenseite der Neugier-Hinweis (#tdth). „Hinweis nicht mehr zeigen“ = ll_tdth 0.
+   Beim Öffnen über den Knopf erscheint auf der Themenseite der Neugier-Hinweis (#tdth). „Hinweis nicht mehr zeigen“ = ll_tdth 0. Derselbe Gedanke steht kurz in Schritt 1 jedes Falls (.fnh), „Nicht mehr zeigen“ = ll_fdth 0.
    Fall des Tages: kurzer Betriebsfall als Rollenspiel (Szene → Vermutung → eigene Antwort → Was tust Du? → Auflösung → Thema ausprobieren). Ganz aus: HT.an=false. */
 (function(){const HT={an:true};if(!HT.an)return;
  const H0=document.getElementById('home');if(!H0)return;
@@ -28253,7 +28253,7 @@ FALL.push(
 .htr .chip{flex:none;margin:0}
 .htx{display:flex;gap:16px;margin-top:2px}.htx button{background:none;border:0;padding:4px 0;font:inherit;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer}
 /* Fall */
-.fdt h3{margin:12px 0 6px;font-size:15px}.fdt p{text-align:left;hyphens:manual;margin:0 0 8px;line-height:1.45}
+.fdt h3{margin:12px 0 6px;font-size:15px}#home .hc.fdt p,#tdth p{max-width:none}.fdt .chip:disabled{opacity:.45;cursor:default}.fdt p{text-align:left;hyphens:manual;margin:0 0 8px;line-height:1.45}
 .fdt .frl{font-size:14px;opacity:.85}
 .fdt .fsb{position:relative;background:color-mix(in srgb,var(--acc) 8%,var(--card));border-radius:14px;padding:10px 12px;margin:6px 0 10px 8px}
 .fdt .fsb:before{content:"";position:absolute;left:-8px;top:14px;border:8px solid transparent;border-right-color:color-mix(in srgb,var(--acc) 8%,var(--card));border-left:0}
@@ -28269,6 +28269,7 @@ FALL.push(
 .fdt .fbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fdt .fbt .chip{margin:0}
 .fdt .fst{font-size:12.5px;opacity:.7;margin-bottom:4px}
 .fdt .frp{font-size:13px;background:color-mix(in srgb,#F5B841 12%,transparent);border-radius:10px;padding:7px 10px;margin:4px 0 10px}
+.fdt .fnh{margin:4px 0 10px;padding:9px 12px;border-radius:12px;border:1.5px solid color-mix(in srgb,#F5B841 60%,transparent);background:color-mix(in srgb,#F5B841 10%,var(--card))}.fdt .fnh p{margin:0;font-size:14px}
 /* Neugier-Hinweis auf der Themenseite */
 #tdth{margin:6px 0 12px;padding:11px 14px;border-radius:14px;border:1.5px solid color-mix(in srgb,#F5B841 60%,transparent);background:color-mix(in srgb,#F5B841 10%,var(--card))}
 #tdth h3{margin:0 0 4px;font-size:16px}#tdth p{margin:0 0 6px;font-size:14.5px;line-height:1.45;text-align:left;hyphens:manual}
@@ -28292,6 +28293,7 @@ FALL.push(
    else if(k==='r'){tdtReroll();place(H)}
    else if(k==='f'){FOPEN=true;FS={f:fallIdx(),s:0,v:-1,t:'',w:[]};place(H);H.querySelector('#htc').scrollIntoView({block:'start',behavior:'smooth'})}
    else if(k==='x'){FOPEN=false;place(H)}
+   else if(k==='hn'){store.set('ll_fdth',0);place(H)}
    else if(k==='fn'){const T=today(),n=(FS.f+1)%FX.length;store.set('ll_fdt',{d:T.k,n});FS={f:n,s:0,v:-1,t:'',w:[]};place(H)}
    else if(k==='go'){FS.s++;place(H);const s=H.querySelector('#htc .fcur');if(s)s.scrollIntoView({block:'nearest',behavior:'smooth'})}
    else if(k==='th')openTopic(FX[FS.f].i,'f')});
@@ -28301,6 +28303,7 @@ FALL.push(
  const GR=[['⚠️','Riskant'],['🤔','Geht, aber …'],['👍','Gute Wahl'],['✗','Bringt nichts']];
  function fallHtml(){const f=FX[FS.f],s=FS.s;let h=`<div class="hc qk htc fdt" id="htc"><div class="fst">🏭 Fall des Tages · Schritt ${Math.min(s+1,4)} von 4</div><h2>${f.ic} ${e(f.h)}</h2>
 <p class="frl">🎭 ${e(f.r)}</p><div class="fsb"><small>${e(f.wer)}:</small>„${e(f.sag)}“</div>`;
+  if(s===0&&store.get('ll_fdth',1)!==0)h+=`<div class="fnh" role="note"><p>🌱 Kann gut sein, dass das im Unterricht noch gar nicht dran war. <b>Das macht nichts.</b> Du musst hier nichts wissen, sondern nur mitdenken und raten. Neugier reicht.</p><div class="htx"><button type="button" data-ht="hn">Nicht mehr zeigen</button></div></div>`;
   if(s===0)h+=`<p class="frp">👥 <b>Zu zweit?</b> Eine Person liest den Kollegen vor, die andere antwortet als Meister. Erst danach weitertippen.</p>`;
   /* 1 Vermutung */
   h+=`<div${s===0?' class="fcur"':''}><h3>🤔 1. Was vermutest Du?</h3><p>${e(f.v[0])}</p>`+f.ov.map(j=>[f.v[1][j],j]).map(([t,j])=>`<button type="button" class="fop${s>=3?(j===f.v[2]?' g2':j===FS.v?' g0':''):''}" data-fv="${j}" aria-pressed="${FS.v===j}"${s>0?' disabled':''}>${e(t)}</button>`).join('')+
