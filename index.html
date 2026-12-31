@@ -12735,6 +12735,7 @@ function kiOpen(mode){prac=false;cur=-1;KIN=true;KIMODE=mode;nav();kiView()}
 function kiView(){const v=$('#ki');v.innerHTML='';KIMODE==='tutor'?KI.tutor(v,kiCfg()):KI.pruefer(v,kiCfg())}
 /* ===== Lernfortschritt senden (Teilnehmer) und Kursübersicht (nur Dozentenversion) ===== */
 const DOZENT=false;
+/* Adresse beim Öffnen, bevor die Ansicht sie ändert */const STARTH=location.hash;
 /* Dozentenversion: kein Schloss und kein Milchglas bei Test-Themen */if(DOZENT)document.documentElement.classList.add('dz');
 let DOZV=false,DOZN=false;
 const rEsc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -26081,6 +26082,8 @@ const SL={},SN={};M.forEach((m,i)=>{let k=slug(m.name)||'thema-'+i;if(SL[k]!=nul
 const toast=t=>{let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');document.body.appendChild(e)}e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
 window.llToast=toast;
 const base=()=>location.href.split('#')[0];
+/* Teilen aus der Dozentenversion: immer die öffentliche App, die ohne Konto aufgeht */
+const oeff=()=>DOZENT||window.LLVORSCHAU?'https://bam01872.github.io/Lernlabor/':base();
 
 /* Symbole im Stil des Logos (Strich, ohne Emoji) */
 const SV=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -26147,7 +26150,7 @@ const build0=build;build=function(){probeBar();build0.apply(this,arguments);cons
  /* CTL-01: Menü öffnet zur Seite mit Platz */
  mo.addEventListener('toggle',()=>{const mm=mo.lastChild;mm.classList.remove('l');if(!mo.open)return;const r=mm.getBoundingClientRect();if(r.left<8)mm.classList.add('l')});
  const mi=(l,fn,c)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.textContent=l;b.onclick=()=>{mo.open=false;fn()};if(c)b.className=c;mo.lastChild.appendChild(b)};
- mi('🔗 Teilen',()=>share(m.name,base()+'#thema/'+SN[cur]+(window.IDEE?window.IDEE.werte():'')));mi('▦ QR-Code',()=>qrShow(m.name,base()+'#thema/'+SN[cur]+(window.IDEE?window.IDEE.werte():'')));mi('⚑ Fehler melden',topicReport,'rep');
+ mi('🔗 Teilen',()=>share(m.name,oeff()+'#thema/'+SN[cur]+(window.IDEE?window.IDEE.werte():'')));mi('▦ QR-Code',()=>qrShow(m.name,oeff()+'#thema/'+SN[cur]+(window.IDEE?window.IDEE.werte():'')));mi('⚑ Fehler melden',topicReport,'rep');
 };
 document.addEventListener('click',e=>{const o=document.querySelector('#btns .more[open]');if(o&&!o.contains(e.target))o.open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const o=document.querySelector('#btns .more[open]');if(o){o.open=false;o.firstChild.focus()}}});
@@ -26632,7 +26635,8 @@ const tick=(()=>{let t=0;return()=>{const n=Date.now();if(n-t<45)return;t=n;
  window.llTour=open;
  /* nur beim allerersten Öffnen: noch nichts geübt, keine Beispielansicht */
  const fresh=()=>{try{const sc=store.get('ll_score',{n:0}),m=store.get('ll_mem',null);return!(sc&&sc.n)&&!(m&&m.t&&Object.keys(m.t).length)}catch(e){return false}};
- if(!get('ll_tour')&&get('ll_demo')!=='1'&&fresh())setTimeout(open,400);
+ /* Wer im Unterricht einen Code scannt, soll sofort antworten können: Begrüßung erst beim nächsten Öffnen */
+ if(!get('ll_tour')&&get('ll_demo')!=='1'&&fresh()&&!/^#(antwortkarte|minitest)|[\/&]a=/.test(STARTH))setTimeout(open,400);
  /* Hinweise beim ersten Besuch einer Ansicht, jeder nur einmal */
  const TIPS={ueben:'Tipp: Gib Dein Ergebnis ein und tippe auf „Antwort prüfen“. „💡 Hilfe“ zeigt erst einen Tipp, dann den Ansatz.',uebenw:'Tipp: Tippe auf eine Antwort und dann auf „Antwort prüfen“. Unter „Lösungsweg“ steht die Erklärung.',lernstand:'Tipp: Hier siehst Du, welche Themen sicher sitzen. „Heute“ schlägt vor, was Du wiederholen solltest.'};
  function tip(){if(box||get('ll_demo')==='1')return;let r='';try{r=window.llRoute?llRoute():''}catch(e){}const a=r.split('/')[0];let key=a==='pruefung'||a==='fehler'?'ueben':a;if(key==='ueben'&&typeof PS!=='undefined'&&PS.cur&&['mc','und','fehl'].includes(PS.cur.k))key='uebenw';if(key==='ueben'&&typeof PS!=='undefined'&&PS.cur&&['bew','bfa'].includes(PS.cur.k))return;if(key==='uebenw'){let sn={};try{sn=JSON.parse(get('ll_tips')||'{}')}catch(e){}if(sn.ueben)return}if(!TIPS[key])return;let seen={};try{seen=JSON.parse(get('ll_tips')||'{}')}catch(e){}if(seen[key])return;seen[key]=1;set('ll_tips',JSON.stringify(seen));
@@ -28047,7 +28051,8 @@ function beamer(on){if(on&&(cur<0||!ID.doz))return;if(!on){H.classList.remove('b
  try{if(H.requestFullscreen)H.requestFullscreen().catch(()=>{})}catch(e){}dispatchEvent(new Event('resize'));scrollTo(0,0)}
 ID.beamer=beamer;const bmH=()=>{if(!bmb)return;const a=$1('#app'),t=$1('#svg').getBoundingClientRect().top+a.scrollTop;H.style.setProperty('--bmh',Math.max(240,innerHeight-t-34)+'px')};addEventListener('resize',()=>{bmH();requestAnimationFrame(bmH)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bmb&&!document.querySelector('dialog[open]'))beamer(false)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&bmb&&bmb.dataset.fs)beamer(false);if(bmb&&document.fullscreenElement)bmb.dataset.fs=1});
-const wurzel=()=>location.href.split('#')[0].replace(/dozent[^/]*\.html$/,'');
+/* Dozentenversion liegt als Datei oder hinter einem Konto: Links für Lernende zeigen immer auf die öffentliche App */
+const wurzel=()=>ID.doz?'https://bam01872.github.io/Lernlabor/':location.href.split('#')[0];
 function qr(t,h){if(window.llQr)llQr(t,wurzel()+h)}
 
 /* ---------- 10: Für den Unterricht: Handzeichen-Abstimmung und Mini-Test ---------- */
