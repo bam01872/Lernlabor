@@ -27749,14 +27749,20 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
  ob.observe(M,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','open']});
  addEventListener('resize',later);M.addEventListener('toggle',later,true);document.fonts&&document.fonts.ready.then(later);later()})();
 </script>
-<script>/* ---------- Weihnachts-Edition (Markus 24.12.2026): nur auf der Startseite, nur vom 1.12. bis 6.1., rein dekorativ ----------
-   Ganz abschalten: XM.an auf false setzen (oder diesen Block löschen, er hängt an nichts anderem).
-   Teilnehmende können die Deko mit „Ausblenden“ für die laufende Saison wegblenden (ll_xmas = Saisonjahr), Schnee einzeln (ll_xsnow). */
-(function(){const XM={an:true,von:'12-01',bis:'01-06'};
- const D=new Date(),md=String(D.getMonth()+1).padStart(2,'0')+'-'+String(D.getDate()).padStart(2,'0');
- if(!XM.an||!(md>=XM.von||md<=XM.bis))return;
- const S=D.getMonth()===0?D.getFullYear()-1:D.getFullYear(),aus=()=>store.get('ll_xmas',0)===S,schnee=()=>store.get('ll_xsnow',1)!==0;
- const RED='#D63C3C',FUR='#FFFFFF';
+<script>/* ---------- Saison-Deko der Startseite (Markus 24.12. + 31.12.2026): rein dekorativ, nur auf der Startseite ----------
+   Weihnachten 1.12.–6.1. (Mütze, Schnee), Silvester/Neujahr 31.12. + 1.1. (Rakete mit Feuerwerk statt Schnee),
+   Ostern Palmsonntag bis Ostermontag (Hasenohren, 5 versteckte Ostereier).
+   Abschalten: in XM das Fest auf false setzen (oder an:false für alles); der Block hängt an nichts anderem.
+   Teilnehmende: „Ausblenden“ (ll_xmas = Fest + Jahr, gilt bis zum nächsten Fest), „Schnee aus“ (ll_xsnow). Gefundene Eier: ll_xegg. */
+(function(){const XM={an:true,weihnachten:true,silvester:true,ostern:true};if(!XM.an)return;
+ const D=window.XMTEST?new Date(window.XMTEST):new Date(),Y=D.getFullYear(),M=D.getMonth(),T=D.getDate(),md=String(M+1).padStart(2,'0')+'-'+String(T).padStart(2,'0');
+ /* Ostersonntag nach Gauß (gregorianisch) */
+ const ostern=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=(h+l-7*m+114)%31+1;return new Date(y,mo-1,da)};
+ const tag=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),OS=ostern(Y),dO=Math.round((tag(D)-tag(OS))/864e5);
+ const F=XM.ostern&&dO>=-7&&dO<=1?'ostern':XM.silvester&&(md==='12-31'||md==='01-01')?'silvester':XM.weihnachten&&(md>='12-01'||md<='01-06')?'weihnachten':'';
+ if(!F)return;
+ const S=F+'-'+(M===0?Y-1:Y),aus=()=>store.get('ll_xmas',0)===S,schnee=()=>F==='weihnachten'&&store.get('ll_xsnow',1)!==0;
+ const RED='#D63C3C',FUR='#FFFFFF',PINK='#F4A6C0',EGG=[['#F5B841','#D63C3C'],['#5BB6E8','#FFFFFF'],['#F4A6C0','#7E57C2'],['#7CCB7A','#F5B841'],['#B48CE8','#FFFFFF']];
  document.head.insertAdjacentHTML('beforeend',`<style id="xmcss">
 .xhat{display:none}body.xmh .xhat{display:inline}
 #xsnow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none}body.xmh.xms #xsnow{display:block}
@@ -27764,30 +27770,74 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
 html[data-theme="dark"] #xsnow i{background:#fff;opacity:.45}
 @keyframes xfall{0%{transform:translate3d(0,-12px,0)}50%{transform:translate3d(var(--dx),50vh,0)}100%{transform:translate3d(0,102vh,0)}}
 @media (prefers-reduced-motion:reduce){#xsnow{display:none!important}}
-.hc.xmc{display:flex;gap:12px;align-items:center;border-top-color:${RED};padding:10px 14px;margin-bottom:14px;background:linear-gradient(100deg,color-mix(in srgb,${RED} 7%,var(--card)),var(--card) 60%)}
+.hc.xmc{display:flex;gap:12px;align-items:center;border-top-color:var(--xmf);padding:10px 14px;margin-bottom:14px;background:linear-gradient(100deg,color-mix(in srgb,var(--xmf) 8%,var(--card)),var(--card) 60%)}
 .xmc .xsv{flex:none;width:44px;height:44px;background:none;border-radius:0}
 .xmc h2{margin:0 0 2px;font-size:17px}.xmc p{margin:0;font-size:14px;line-height:1.4;text-align:left;hyphens:manual}
-.xmc .xbt{display:flex;gap:14px;margin-top:4px}.xmc .xbt button{background:none;border:0;padding:2px 0;font:inherit;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer}
+.xmc .xbt{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:4px}.xmc .xbt button{background:none;border:0;padding:2px 0;font:inherit;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer}
+#xfw{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+.xegg{position:absolute;z-index:3;width:24px;height:30px;padding:0;border:0;background:none;cursor:pointer;line-height:0;transform:rotate(var(--r,0deg));transition:transform .2s}
+.xegg svg{width:100%;height:100%;overflow:visible;background:none;border-radius:0}
+.xegg:hover{transform:rotate(var(--r,0deg)) scale(1.12)}.xegg.ok{animation:xhop .5s ease;pointer-events:none;opacity:.35}
+@keyframes xhop{0%{transform:translateY(0) rotate(var(--r,0deg))}40%{transform:translateY(-14px) rotate(0)}100%{transform:translateY(0) rotate(var(--r,0deg))}}
+body.xmh .xeh{position:relative}
+.ftile .xegg{width:20px;height:25px}
 </style>`);
- /* Mützen: Logo-Kolben (viewBox 6 -31 88 133) und Kolbi (viewBox -14 -26 148 166) */
- const hatLogo=`<g class="xhat"><path d="M33 -25C38 -44 52 -58 68 -58C78 -58 86 -52 89 -42L81 -40C78 -46 74 -48 70 -47C66 -40 66 -32 68 -25Z" fill="${RED}"/><rect x="28" y="-31" width="45" height="11" rx="5.5" fill="${FUR}"/><circle cx="87" cy="-39" r="7" fill="${FUR}"/></g>`;
- const hatKol=`<g class="xhat"><path d="M44 6C47 -14 62 -26 78 -25C88 -24 95 -17 98 -8L90 -6C88 -12 84 -14 80 -13C76 -6 76 0 77 6Z" fill="${RED}" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><rect x="40" y="2" width="41" height="12" rx="6" fill="${FUR}" stroke="currentColor" stroke-width="2.6"/><circle cx="96" cy="-5" r="7" fill="${FUR}" stroke="currentColor" stroke-width="2.6"/></g>`;
- const tree=`<svg class="xsv" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3l4 7h-2.5l5.5 8h-3l6.5 9h-4l6 9H9.5l6-9h-4l6.5-9h-3l5.5-8H18z" fill="#2E8B57"/><rect x="19.5" y="36" width="5" height="5" rx="1" fill="#8B5A2B"/><path d="M22 0.5l1.2 2.5 2.7.3-2 1.8.6 2.7L22 6.4l-2.5 1.4.6-2.7-2-1.8 2.7-.3z" fill="#F5B841"/><circle cx="18" cy="17" r="1.8" fill="${RED}"/><circle cx="26.5" cy="23" r="1.8" fill="#F5B841"/><circle cx="16" cy="30" r="1.8" fill="#F5B841"/><circle cx="29" cy="32" r="1.8" fill="${RED}"/><circle cx="22" cy="27" r="1.6" fill="#fff"/></svg>`;
- function gruss(){const m=D.getMonth(),t=D.getDate(),bis=24-t;
-  if(m===11&&t<24)return['Schöne Adventszeit',`Noch ${bis===1?'1 Tag':bis+' Tage'} bis Heiligabend. Ein Thema am Tag ist auch ein guter Adventskalender.`];
-  if(m===11&&t<=26)return['Frohe Weihnachten!','Schöne Feiertage! Gönn Dir ein paar ruhige Tage. Wenn Du magst, reicht zwischendurch ein Thema am Tag.'];
-  if(m===11)return['Guten Rutsch!','Zwischen den Jahren reicht ein Thema am Tag. Die Prüfung läuft nicht weg.'];
-  return['Frohes neues Jahr!',`Alles Gute für ${D.getFullYear()} und viel Erfolg auf dem Weg zur Prüfung.`]}
+ /* Logo-Kolben viewBox 6 -31 88 133, Kolbi viewBox -14 -26 148 166 */
+ const LOGO={weihnachten:`<g class="xhat"><path d="M33 -25C38 -44 52 -58 68 -58C78 -58 86 -52 89 -42L81 -40C78 -46 74 -48 70 -47C66 -40 66 -32 68 -25Z" fill="${RED}"/><rect x="28" y="-31" width="45" height="11" rx="5.5" fill="${FUR}"/><circle cx="87" cy="-39" r="7" fill="${FUR}"/></g>`,
+  ostern:`<g class="xhat"><g transform="rotate(-14 43 -22)"><ellipse cx="43" cy="-44" rx="8" ry="22" fill="${FUR}"/><ellipse cx="43" cy="-42" rx="3.8" ry="15" fill="${PINK}"/></g><g transform="rotate(14 57 -22)"><ellipse cx="57" cy="-44" rx="8" ry="22" fill="${FUR}"/><ellipse cx="57" cy="-42" rx="3.8" ry="15" fill="${PINK}"/></g></g>`};
+ LOGO.silvester=LOGO.weihnachten;
+ const KOL={weihnachten:`<g class="xhat"><path d="M44 6C47 -14 62 -26 78 -25C88 -24 95 -17 98 -8L90 -6C88 -12 84 -14 80 -13C76 -6 76 0 77 6Z" fill="${RED}" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><rect x="40" y="2" width="41" height="12" rx="6" fill="${FUR}" stroke="currentColor" stroke-width="2.6"/><circle cx="96" cy="-5" r="7" fill="${FUR}" stroke="currentColor" stroke-width="2.6"/></g>`,
+  ostern:`<g class="xhat" stroke="currentColor" stroke-width="2.6"><g transform="rotate(-16 52 12)"><ellipse cx="52" cy="-8" rx="8.5" ry="21" fill="${FUR}"/><ellipse cx="52" cy="-6" rx="4" ry="14" fill="${PINK}" stroke="none"/></g><g transform="rotate(16 68 12)"><ellipse cx="68" cy="-8" rx="8.5" ry="21" fill="${FUR}"/><ellipse cx="68" cy="-6" rx="4" ry="14" fill="${PINK}" stroke="none"/></g><rect x="44" y="8" width="32" height="7" rx="3.5" fill="${PINK}"/></g>`};
+ KOL.silvester=KOL.weihnachten;
+ const ICON={weihnachten:`<svg class="xsv" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 3l4 7h-2.5l5.5 8h-3l6.5 9h-4l6 9H9.5l6-9h-4l6.5-9h-3l5.5-8H18z" fill="#2E8B57"/><rect x="19.5" y="36" width="5" height="5" rx="1" fill="#8B5A2B"/><path d="M22 0.5l1.2 2.5 2.7.3-2 1.8.6 2.7L22 6.4l-2.5 1.4.6-2.7-2-1.8 2.7-.3z" fill="#F5B841"/><circle cx="18" cy="17" r="1.8" fill="${RED}"/><circle cx="26.5" cy="23" r="1.8" fill="#F5B841"/><circle cx="16" cy="30" r="1.8" fill="#F5B841"/><circle cx="29" cy="32" r="1.8" fill="${RED}"/><circle cx="22" cy="27" r="1.6" fill="#fff"/></svg>`,
+  silvester:`<svg class="xsv" viewBox="0 0 44 44" aria-hidden="true"><g stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M22 22V6M22 22L33 11M22 22h16M22 22L33 33M22 22L11 33M22 22H6M22 22L11 11" stroke="#F5B841"/><path d="M22 4v-2M35 9l1.5-1.5M40 22h2M35 35l1.5 1.5M9 35l-1.5 1.5M4 22H2M9 9L7.5 7.5" stroke="${RED}"/></g><circle cx="22" cy="22" r="3" fill="#5BB6E8"/></svg>`,
+  ostern:`<svg class="xsv" viewBox="0 0 44 44" aria-hidden="true"><path d="M3 38c4-6 34-6 38 0" fill="#7CCB7A"/><g transform="rotate(-12 15 26)">${egg(15,26,EGG[0])}</g><g transform="rotate(10 29 27)">${egg(29,27,EGG[1])}</g><g>${egg(22,22,EGG[2])}</g></svg>`};
+ function egg(x,y,c,s=1){const w=8*s,h=10.5*s;return`<path d="M${x} ${y-h}C${x+w} ${y-h} ${x+w*1.05} ${y+h*.75} ${x} ${y+h*.75}C${x-w*1.05} ${y+h*.75} ${x-w} ${y-h} ${x} ${y-h}Z" fill="${c[0]}" stroke="rgba(0,0,0,.25)" stroke-width="${.8*s}"/><path d="M${x-w*.95} ${y}Q${x-w*.45} ${y-h*.25} ${x} ${y}T${x+w*.95} ${y}" stroke="${c[1]}" stroke-width="${2*s}" fill="none"/><circle cx="${x-w*.4}" cy="${y-h*.5}" r="${1.2*s}" fill="${c[1]}"/><circle cx="${x+w*.4}" cy="${y+h*.4}" r="${1.2*s}" fill="${c[1]}"/>`}
+ const NE=5,found=()=>{const v=store.get('ll_xegg',null);return v&&v.s===S?v.n:[]};
+ function gruss(){if(F==='ostern'){const n=found().length;return dO<0?['Schöne Ostertage',n>=NE?'Alle 5 Ostereier gefunden! Frohe Ostern schon jetzt.':`Kolbi hat ${NE} Ostereier auf der Startseite versteckt. ${n?`Gefunden: ${n} von ${NE}.`:'Findest Du alle?'}`]:['Frohe Ostern!',n>=NE?'Alle 5 Ostereier gefunden! Schöne Feiertage.':`Kolbi hat ${NE} Ostereier auf der Startseite versteckt. ${n?`Gefunden: ${n} von ${NE}.`:'Findest Du alle?'}`]}
+  if(F==='silvester')return M===11?['Guten Rutsch!',`Danke fürs Mitmachen in ${Y}. Für das neue Jahr: ein Thema am Tag bringt Dich sicher zur Prüfung.`]:['Frohes neues Jahr!',`Alles Gute für ${Y} und viel Erfolg auf dem Weg zur Prüfung.`];
+  const bis=24-T;if(M===11&&T<24)return['Schöne Adventszeit',`Noch ${bis===1?'1 Tag':bis+' Tage'} bis Heiligabend. Ein Thema am Tag ist auch ein guter Adventskalender.`];
+  if(M===11&&T<=26)return['Frohe Weihnachten!','Schöne Feiertage! Gönn Dir ein paar ruhige Tage. Wenn Du magst, reicht zwischendurch ein Thema am Tag.'];
+  if(M===11)return['Guten Rutsch!','Zwischen den Jahren reicht ein Thema am Tag. Die Prüfung läuft nicht weg.'];
+  return['Frohes neues Jahr!',`Alles Gute für ${Y} und viel Erfolg auf dem Weg zur Prüfung.`]}
  let sn=null;function snow(){if(sn)return;sn=document.createElement('div');sn.id='xsnow';sn.setAttribute('aria-hidden','true');
   const n=innerWidth<700?16:28;let h='';for(let i=0;i<n;i++){const s=2.5+Math.random()*4,d=11+Math.random()*12;h+=`<i style="left:${(Math.random()*100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;--dx:${(Math.random()*40-20).toFixed(0)}px;animation-duration:${d.toFixed(1)}s;animation-delay:-${(Math.random()*d).toFixed(1)}s"></i>`}
   sn.innerHTML=h;const bg=document.getElementById('bg');(bg&&bg.parentNode?bg.parentNode:document.body).insertBefore(sn,bg?bg.nextSibling:document.body.firstChild)}
- function apply(){const H=document.getElementById('home');if(!H)return;const on=!H.hidden&&!aus();document.body.classList.toggle('xmh',on);document.body.classList.toggle('xms',on&&schnee());if(!on)return;
-  const bo=document.querySelector('.brand .bo');if(bo&&!bo.querySelector('.xhat'))bo.insertAdjacentHTML('beforeend',hatLogo);
-  const k=H.querySelector('.kolnx svg');if(k&&!k.querySelector('.xhat')){k.querySelectorAll('circle[fill="#4FD1AE"]').forEach(c=>c.remove());k.insertAdjacentHTML('beforeend',hatKol)}
+ /* Feuerwerk: eine Rakete steigt auf, platzt in drei Farben, etwa 4 s */
+ let fwOn=0;function rakete(){if(fwOn)return;fwOn=1;const c=document.createElement('canvas');c.id='xfw';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
+  const dpr=Math.min(devicePixelRatio||1,2),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
+  const DK=document.documentElement.getAttribute('data-theme')==='dark',COL=DK?['#FFD166','#FF5D73','#5BC0FF','#7CE0B5','#C792FF','#FFFFFF']:['#E0A100','#E63950','#1E88E5','#14A37F','#8E44D9','#F06292'],P=[],R=[];
+  const shot=(dl,x0,tx,ty)=>R.push({t:-dl,x:x0,y:H+5,x0,tx,ty,dur:900+Math.random()*250,tr:[]});
+  shot(0,W*.5,W*.5,H*.24);shot(700,W*.3,W*.24,H*.32);shot(1300,W*.7,W*.78,H*.28);
+  let last=performance.now();function frame(now){const dt=Math.min(40,now-last);last=now;g.clearRect(0,0,W,H);
+   R.forEach(r=>{if(r.done)return;r.t+=dt;if(r.t<0)return;const k=Math.min(1,r.t/r.dur),e=1-(1-k)**2;r.x=r.x0+(r.tx-r.x0)*e;r.y=H+5-(H+5-r.ty)*e;r.tr.push([r.x,r.y]);if(r.tr.length>14)r.tr.shift();
+    g.strokeStyle=DK?'rgba(255,200,120,.85)':'rgba(224,140,40,.85)';g.lineWidth=2;g.beginPath();r.tr.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.fillStyle=DK?'#FFE7B0':'#E08C28';g.beginPath();g.arc(r.x,r.y,2.6,0,7);g.fill();
+    if(k>=1){r.done=1;const a=COL[Math.floor(Math.random()*COL.length)],b=COL[Math.floor(Math.random()*COL.length)],n=W<700?64:96,sp=W<700?3:4;for(let i=0;i<n;i++){const an=i/n*Math.PI*2+Math.random()*.1,v=sp*(.55+Math.random()*.6);P.push({x:r.x,y:r.y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,l:1,c:i%2?a:b})}}});
+   for(const p of P){p.px=p.x;p.py=p.y;p.vx*=.985;p.vy=p.vy*.985+.045;p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.l-=dt/1500}
+   for(let i=P.length-1;i>=0;i--)if(P[i].l<=0)P.splice(i,1);
+   g.lineCap='round';g.lineWidth=2.6;P.forEach(p=>{g.globalAlpha=Math.max(0,p.l);g.strokeStyle=p.c;g.beginPath();g.moveTo(p.px-(p.x-p.px)*2,p.py-(p.y-p.py)*2);g.lineTo(p.x,p.y);g.stroke()});g.globalAlpha=1;
+   if(P.length||R.some(r=>!r.done))requestAnimationFrame(frame);else{c.remove();fwOn=0}}
+  requestAnimationFrame(frame)}
+ const ruhig=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ /* Ostereier: 5 Stück auf den Kanten der Start-Kästen */
+ function eier(H){if(F!=='ostern'||H.querySelector('.xegg'))return;const box=[...H.querySelectorAll('.hc:not(.xmc), .ftiles > *')].filter(b=>b.offsetParent&&b.offsetHeight>40);if(!box.length)return;
+  const f=found(),pick=[...Array(NE)].map((_,i)=>box[Math.min(box.length-1,Math.round(i*(box.length-1)/(NE-1)))]),pos=[['right','14%',-8],['left','60%',10],['right','40%',-14],['left','22%',6],['right','8%',12]];
+  pick.forEach((b,i)=>{b.classList.add('xeh');const [sd,at,r]=pos[i],e=document.createElement('button');e.type='button';e.className='xegg'+(f.includes(i)?' ok':'');e.dataset.e=i;e.setAttribute('aria-label','Osterei '+(i+1));e.style.cssText=b.classList.contains('ftile')?`bottom:5px;right:8px;--r:${r}deg`:`top:-24px;${sd}:${at};--r:${r}deg`;e.innerHTML=`<svg viewBox="0 -1 22 26" aria-hidden="true">${egg(11,13,EGG[i],1.25)}</svg>`;
+   e.onclick=ev=>{ev.stopPropagation();const g=found();if(!g.includes(i))g.push(i);store.set('ll_xegg',{s:S,n:g});e.classList.add('ok');const c=H.querySelector('.xmc');if(c){const [h,p]=gruss();c.querySelector('h2').textContent=h;c.querySelector('p').textContent=p}if(g.length>=NE&&!ruhig())rakete()};b.appendChild(e)})}
+ let auto=0;function apply(){const H=document.getElementById('home');if(!H)return;const on=!H.hidden&&!aus();document.body.classList.toggle('xmh',on);document.body.classList.toggle('xms',on&&schnee());if(!on)return;
+  const bo=document.querySelector('.brand .bo');if(bo&&!bo.querySelector('.xhat'))bo.insertAdjacentHTML('beforeend',LOGO[F]);
+  const k=H.querySelector('.kolnx svg');if(k&&!k.querySelector('.xhat')){k.querySelectorAll('circle[fill="#4FD1AE"]').forEach(c=>c.remove());k.insertAdjacentHTML('beforeend',KOL[F])}
   if(schnee())snow();
-  if(!H.querySelector('.xmc')){const [h,p]=gruss();H.insertAdjacentHTML('afterbegin',`<div class="hc xmc">${tree}<div><h2>${h}</h2><p>${p}</p><div class="xbt"><button type="button" data-x="s">${schnee()?'❄️ Schnee aus':'❄️ Schnee an'}</button><button type="button" data-x="a">Ausblenden</button></div></div></div>`);
-   H.querySelector('.xmc [data-x="s"]').onclick=e=>{store.set('ll_xsnow',schnee()?0:1);e.target.textContent=schnee()?'❄️ Schnee aus':'❄️ Schnee an';apply()};
-   H.querySelector('.xmc [data-x="a"]').onclick=()=>{store.set('ll_xmas',S);const c=H.querySelector('.xmc');if(c)c.remove();apply()}}}
+  if(!H.querySelector('.xmc')){const [h,p]=gruss(),fc={weihnachten:RED,silvester:'#E0A526',ostern:'#7CCB7A'}[F];
+   const bt=(F==='weihnachten'?`<button type="button" data-x="s">${schnee()?'❄️ Schnee aus':'❄️ Schnee an'}</button>`:F==='silvester'?'<button type="button" data-x="r">🎆 Rakete starten</button>':'')+'<button type="button" data-x="a">Ausblenden</button>';
+   H.insertAdjacentHTML('afterbegin',`<div class="hc xmc" style="--xmf:${fc}">${ICON[F]}<div><h2>${h}</h2><p>${p}</p><div class="xbt">${bt}</div></div></div>`);
+   const q=s=>H.querySelector('.xmc [data-x="'+s+'"]');
+   if(q('s'))q('s').onclick=e=>{store.set('ll_xsnow',schnee()?0:1);e.target.textContent=schnee()?'❄️ Schnee aus':'❄️ Schnee an';apply()};
+   if(q('r'))q('r').onclick=rakete;
+   q('a').onclick=()=>{store.set('ll_xmas',S);H.querySelectorAll('.xmc,.xegg').forEach(c=>c.remove());apply()}}
+  eier(H);
+  /* Silvester: beim ersten Öffnen am Tag startet die Rakete von selbst (nicht bei „Bewegung reduzieren“) */
+  if(F==='silvester'&&!auto&&!ruhig()){auto=1;let s='';try{s=sessionStorage.getItem('ll_xfw')}catch(e){}if(s!==md){try{sessionStorage.setItem('ll_xfw',md)}catch(e){}setTimeout(rakete,900)}}}
  const H=document.getElementById('home');if(!H)return;
  new MutationObserver(()=>apply()).observe(H,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true});apply()})();
 </script>
