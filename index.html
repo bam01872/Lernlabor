@@ -27812,15 +27812,15 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
  {id:'druckluft',ic:'💨',h:'Zischt doch nur',r:'Du bist Schichtführer in der Fertigung. An einer Druckluftkupplung zischt es seit Wochen.',wer:'Kollege Peter',sag:'Lass doch zischen. Ist doch nur Luft, und Luft kostet nix. Wenn der Druck mal nicht reicht, stellen wir den Kompressor einfach ein bisschen höher.',
   v:['Was kostet ein Loch von nur 1 mm bei 6 bar im Jahr?',['Praktisch nichts.','Ein paar Euro.','Mehrere hundert Euro.'],2],
   t:'Was sagst Du zu Peter?',
-  w:[['Peter hat recht, das lohnt sich nicht.',0,'Das Leck läuft Tag und Nacht. Über ein Jahr kommt eine Menge Strom für den Kompressor zusammen.'],
+  w:[['Peter hat recht, das lohnt sich nicht.',3,'Das Leck läuft Tag und Nacht. Über ein Jahr kommt eine Menge Strom für den Kompressor zusammen.'],
      ['Leck markieren und melden, Kupplung tauschen. Am Wochenende die Druckluft abschalten.',2,'So ist das Leck in ein paar Minuten weg. Ohne Druck verliert die Anlage am Wochenende auch keine Luft.'],
-     ['Kompressor höher stellen, dann reicht der Druck wieder.',0,'Mehr Druck heißt mehr Verlust an jedem Leck und noch mehr Strom.']],
+     ['Kompressor höher stellen, dann reicht der Druck wieder.',3,'Mehr Druck heißt mehr Verlust an jedem Leck und noch mehr Strom.']],
   x:'Druckluft ist eine der teuersten Energieformen im Betrieb. Der Kompressor muss die Luft erst verdichten, und dabei wird der größte Teil der Energie zu Wärme. Ein 1-mm-Loch bei 6 bar verliert rund 1 Liter Luft pro Sekunde. Dafür braucht der Kompressor etwa 0,3 kW, und das 8760 Stunden im Jahr: rund 2600 kWh, bei 0,25 € je kWh etwa 650 €. Für ein Loch so groß wie ein Stecknadelkopf.',
   m:'Peter, das kleine Loch kostet uns rund 650 Euro im Jahr. Ich melde es, die Kupplung wird heute noch getauscht.',th:'Pneumatik: Luftverbrauch'},
  {id:'ausschuss',ic:'📏',h:'Die neue Maschine taugt nichts',r:'Du bist Meister in der Dreherei. Die neue CNC-Drehmaschine läuft seit gestern.',wer:'Dein Chef',sag:'Heute schon 3 Bolzen von 50 außerhalb der Toleranz! Die Maschine taugt nichts. Ruf den Hersteller an, die geht zurück!',
   v:['Woran kann der Ausschuss liegen?',['Die Maschine streut zu stark, sie ist einfach ungenau.','Die Maschine ist nur verschoben eingestellt: Die Teile liegen nicht in der Mitte der Toleranz.','Beides ist möglich. Erst messen, dann urteilen.'],2],
   t:'Was sagst Du zum Chef?',
-  w:[['Hersteller anrufen, Maschine zurückgeben.',0,'Vielleicht ist die Maschine völlig in Ordnung und nur ein Werkzeug falsch eingestellt. Zurückgeben kostet Zeit und Geld.'],
+  w:[['Hersteller anrufen, Maschine zurückgeben.',3,'Vielleicht ist die Maschine völlig in Ordnung und nur ein Werkzeug falsch eingestellt. Zurückgeben kostet Zeit und Geld.'],
      ['Die 50 Bolzen messen, Mittelwert und Standardabweichung bestimmen. Liegt nur der Mittelwert daneben, Maschine nachstellen. Ist die Streuung zu groß, mit dem Hersteller reden.',2,'Mit Zahlen weiß man, ob man nachstellen muss (Lage) oder ob die Maschine wirklich zu ungenau ist (Streuung).'],
      ['Die Toleranz einfach etwas größer machen.',0,'Die Toleranz legt der Kunde oder die Konstruktion fest. Selbst ändern darf man sie nicht. Die Teile passen dann womöglich nicht mehr.']],
   x:'Ausschuss hat zwei mögliche Ursachen. Entweder liegt der Mittelwert neben der Mitte der Toleranz (Lage), oder die Teile streuen zu stark (Streuung). Gegen die Lage hilft eine Werkzeugkorrektur in zwei Minuten. Ob die Maschine wirklich genau genug ist, zeigen die Kennzahlen Cm (nur Streuung) und Cmk (Streuung und Lage).',
@@ -27857,9 +27857,9 @@ FALL.push(
  t:'Was sagst Du zu Bernd?',
  w:[['Gekippt lassen, frische Luft ist wichtig.',3,'Frische Luft ist wichtig, aber gekippt läuft die Heizung stundenlang gegen das offene Fenster. Die Wand um das Fenster kühlt aus und kann schimmeln.'],
     ['Fenster zu, dafür alle 1 bis 2 Stunden für 5 Minuten weit öffnen (Stoßlüften), Heizung in der Zeit zu.',2,'Beim Stoßlüften ist die Luft in Minuten getauscht. Wände und Möbel bleiben warm und heizen den Raum danach schnell wieder auf.'],
-    ['Fenster zu und nie lüften.',1,'Das spart Heizenergie, aber die Luft wird verbraucht und feucht. Müde Kollegen und Schimmel sind die Folge.']],
+    ['Fenster zu und nie lüften.',0,'Das spart Heizenergie, aber die Luft wird verbraucht und feucht. Müde Kollegen und Schimmel sind die Folge.']],
  x:'Wärme fließt immer von warm nach kalt, und zwar umso mehr, je größer der Temperaturunterschied und je länger es dauert. Ein gekipptes Fenster tauscht die Luft nur langsam, dafür aber den ganzen Tag. Vor allem kühlt es die Wand und den Fenstersturz aus. Beim Stoßlüften fließt in kurzer Zeit kalte Luft herein, aber die Wärme, die in Wänden und Möbeln steckt, bleibt drin.',
- m:'Bernd, mach das Fenster zu und lüfte lieber stündlich fünf Minuten richtig. Dann ist die Luft frisch, und wir heizen nicht den Hof.',th:'Wärmedämmung'},
+ m:'Bernd, mach das Fenster zu und lüfte lieber alle ein bis zwei Stunden fünf Minuten richtig. Dann ist die Luft frisch, und wir heizen nicht den Hof.',th:'Wärmedämmung'},
 {id:'waermepumpe',ic:'♨️',h:'Das ist doch Betrug!',r:'Du bist Meister in einem kleinen Betrieb. Der Chef überlegt, die Werkstatt mit einer Wärmepumpe zu heizen.',wer:'Kollege Uwe',sag:'Der Verkäufer sagt, aus 1 kWh Strom macht die Wärmepumpe 3 bis 4 kWh Wärme. Das geht doch gar nicht, das ist ein Perpetuum mobile! Die wollen uns nur abzocken.',
  v:['Wie kann aus 1 kWh Strom mehr als 1 kWh Wärme werden?',['Gar nicht, das ist Betrug.','Die Wärmepumpe holt zusätzlich Wärme aus der Außenluft oder der Erde. Der Strom treibt nur das Pumpen an.','Der Strom wird in der Wärmepumpe besonders gut genutzt, besser als in einem Heizlüfter.'],1],
  t:'Was sagst Du zu Uwe?',
@@ -28107,10 +28107,10 @@ FALL.push(
  v:['Was passiert, wenn Wasser in brennendes Fett kommt?',['Das Feuer geht aus.','Das Wasser verdampft schlagartig und schleudert brennendes Fett als Feuerball in den Raum.','Es passiert nichts, das Wasser schwimmt oben.'],1],
  t:'Was rufst Du Dana zu?',
  w:[['Ja, schnell Wasser drauf!',0,'Schon ein Becher Wasser reicht für eine Stichflamme bis an die Decke. Menschen im Raum werden schwer verbrannt.'],
-    ['Kein Wasser! Gerät ausschalten, Deckel drauf oder Löschdecke, oder den Fettbrandlöscher (Brandklasse F) nehmen.',2,'Ohne Sauerstoff erlischt das Feuer. Der Fettbrandlöscher kühlt und legt eine Schicht auf das Fett.'],
-    ['Den Pulverlöscher aus dem Flur nehmen.',1,'Pulver kann die Flammen kurz ersticken, aber das heiße Fett kann wieder aufflammen. Für Fettbrände ist der F-Löscher gemacht.']],
+    ['Kein Wasser! Gerät ausschalten und Deckel drauf, wenn das noch gefahrlos geht. Sonst den Fettbrandlöscher (Brandklasse F) nehmen.',2,'Unter dem Deckel fehlt der Sauerstoff, und das Feuer erlischt. Der Fettbrandlöscher kühlt und legt eine Schicht auf das Fett. Eine Löschdecke ist hier nicht geeignet, die Flammen können durchschlagen.'],
+    ['Den Pulverlöscher aus dem Flur nehmen.',0,'Pulver kühlt das Fett nicht, es kann sofort wieder aufflammen. Und der harte Strahl kann brennendes Fett herausschleudern. Für Fettbrände ist der F-Löscher gemacht.']],
  x:'Brennendes Fett hat oft über 300 °C. Wasser sinkt darin nach unten und verdampft sofort. Aus 1 Liter Wasser werden dabei rund 1700 Liter Dampf. Der Dampf reißt das brennende Fett mit nach oben und zerstäubt es: eine Fettexplosion. Fettbrände sind Brandklasse F und brauchen eigene Löschmittel.',
- m:'Dana, kein Wasser! Herd aus, Deckel drauf, oder der F-Löscher neben der Tür.',th:'Brandklassen & Löschmittel'},
+ m:'Dana, kein Wasser! Fritteuse aus, Deckel drauf. Geht das nicht mehr, nimm den F-Löscher neben der Tür.',th:'Brandklassen & Löschmittel'},
 {id:'leinoel',ic:'🪵',h:'Lappen in den Papierkorb',r:'Du bist Meister in einer Schreinerei. Den ganzen Tag wurden Holzplatten mit Leinölfirnis eingelassen.',wer:'Azubi Lea',sag:'Die öligen Lappen knüll ich zusammen und werf sie in den Papierkorb. Morgen früh bring ich den Müll raus.',
  v:['Kann ein Lappen ganz ohne Funken oder Flamme anfangen zu brennen?',['Nein, ohne Zündquelle brennt nichts.','Ja: Das Öl reagiert langsam mit dem Sauerstoff der Luft, die Wärme staut sich im Knäuel, bis er sich selbst entzündet.','Nur wenn die Sonne draufscheint.'],1],
  t:'Was sagst Du zu Lea?',
@@ -28191,7 +28191,7 @@ FALL.push(
  t:'Was sagst Du zum Chef?',
  w:[['Mit 6 Stunden je Reparatur planen.',1,'Das ist für fast jede Reparatur viel zu viel. Die Leute stehen dann herum, während andere Arbeit liegen bleibt.'],
     ['Den Median nennen, also typisch 2 Stunden, und den Ausreißer mit 30 Stunden extra ansehen: Was war da los?',2,'Der Median wird von einem Ausreißer kaum verschoben. Und der Ausreißer selbst zeigt vielleicht ein Problem, das man beheben kann.'],
-    ['Die 30 Stunden einfach aus der Liste löschen.',0,'Unpassende Werte ohne Grund zu löschen, schönt die Statistik. Der Ausreißer gehört dazu, er muss nur getrennt betrachtet werden.']],
+    ['Die 30 Stunden einfach aus der Liste löschen.',3,'Unpassende Werte ohne Grund zu löschen, schönt die Statistik. Der Ausreißer gehört dazu, er muss nur getrennt betrachtet werden.']],
  x:'Mittelwert: (1 + 1 + 2 + 2 + 2 + 3 + 30) h / 7 ≈ 5,9 h. Median: der mittlere Wert der sortierten Liste, hier der vierte, 2 h. Ein einzelner Ausreißer zieht den Mittelwert stark nach oben, den Median aber nicht. Bei schiefen Verteilungen wie Reparaturzeiten, Löhnen oder Wartezeiten beschreibt der Median das Typische besser.',
  m:'Chef, der Schnitt wird von einer einzigen 30-Stunden-Reparatur hochgezogen. Typisch sind 2 Stunden. Die lange Reparatur schauen wir uns extra an.',th:'Mittelwert, Median & Modalwert'},
 {id:'regelkarte',ic:'📈',h:'Ist doch alles in der Toleranz',r:'Du bist Meister in der Fertigung. An der Drehmaschine wird stündlich eine Stichprobe gemessen und in die Regelkarte eingetragen.',wer:'Maschinenbediener Kemal',sag:'Die letzten 7 Mittelwerte sind zwar jedes Mal etwas größer geworden, aber alle liegen noch innerhalb der Grenzen. Also ist alles gut.',
@@ -28465,6 +28465,49 @@ FALL.push(
  x:'Bei gleichförmiger Bewegung gilt t = s / v. Mit 130 km/h: 120 km / 130 km/h ≈ 0,92 h ≈ 55 min. Mit 150 km/h: 120 km / 150 km/h = 0,8 h = 48 min. Das sind gut 7 Minuten, und auch nur, wenn die Bahn ganz frei ist. Mit jeder Baustelle und jedem Lkw schrumpft der Vorteil. Der Bremsweg wächst dagegen mit dem Quadrat der Geschwindigkeit: s = v² / (2 · a). Bei einer Vollbremsung mit 7 m/s² sind es aus 130 km/h rund 93 m, aus 150 km/h rund 124 m. Wo man aus 130 km/h schon steht, ist man aus 150 km/h noch mit 75 km/h unterwegs.',
  m:'Clara, mit 150 sparst Du höchstens 7 Minuten, brauchst aber 30 Meter mehr zum Bremsen. Fahr normal, ich ruf den Kunden an.',th:'Gleichförmige Bewegung'}
 );
+/* Fälle des Tages, Paket 6: Umrechnen, Sicherheit, Histogramm, damit sind es 90 (31.12.2026) */
+FALL.push(
+{id:'psi',ic:'🧭',h:'Da stehen ja 90 drauf!',r:'Du bist Werkstattmeister. Ein Kompressor aus den USA ist neu in der Werkstatt. Der Schlagschrauber braucht 6 bar. Das Manometer zeigt 90.',wer:'Azubi Mia',sag:'90 bar! Das ist ja lebensgefährlich. Ich dreh sofort runter auf 6.',
+ v:['Auf der Skala steht klein „psi“. Wie viel sind 90 psi ungefähr?',['Etwa 0,9 bar.','Etwa 6 bar.','Etwa 90 bar.'],1],
+ t:'Was sagst Du zu Mia?',
+ w:[['Auf 6 herunterdrehen lassen.',3,'6 psi sind nur rund 0,4 bar. Damit dreht der Schlagschrauber gar nicht mehr.'],
+    ['Das Manometer gegen eins mit bar-Skala tauschen lassen.',1,'Auf Dauer ist das eine gute Idee, dann verwechselt es niemand mehr. Heute hilft erst einmal Umrechnen.'],
+    ['Zuerst die Einheit lesen und umrechnen. Die 90 psi passen. Dann gut sichtbar „90 psi ≈ 6 bar“ ans Manometer schreiben.',2,'Die Einstellung stimmt schon, und mit dem Schild weiß es ab jetzt jeder.']],
+ x:'In den USA misst man Druck in psi, das heißt „Pfund je Quadratzoll“. 1 bar sind etwa 14,5 psi. Also: 90 / 14,5 ≈ 6,2 bar. Eine Zahl ohne Einheit sagt nichts. Darum zuerst immer schauen, was hinter der Zahl steht. Dass Mia bei 90 bar erschrickt, ist trotzdem gut: Normale Werkstatt-Kompressoren schaffen nur etwa 8 bis 15 bar.',
+ m:'Mia, gut, dass Du hinschaust. Da steht aber psi, nicht bar. 90 psi sind gut 6 bar, das passt genau. Wir schreiben es groß daneben.',th:'Druck ⇄'},
+{id:'dichtung',ic:'📐',h:'200 Quadratmeter Gummi',r:'Du bist Meister in der Instandhaltung. Ihr braucht 50 Dichtungen, jede aus einem Stück Gummimatte von 20 cm mal 20 cm.',wer:'Azubi Noah',sag:'Eine hat 400 cm², alle zusammen 20 000 cm². 1 Meter sind 100 Zentimeter, also sind das 200 Quadratmeter. Ich bestell gleich.',
+ v:['Wie viele Quadratzentimeter hat 1 m²?',['100 cm².','1000 cm².','10 000 cm².'],2],
+ t:'Was sagst Du zu Noah?',
+ w:[['Genau 2 m² bestellen.',1,'Richtig gerechnet. Wenn die Matte aber nur 1,10 m breit ist oder ein Schnitt danebengeht, reicht es nicht.'],
+    ['Die 200 m² bestellen.',3,'Das ist hundertmal so viel wie nötig, etwa die Fläche eines Tennisfelds.'],
+    ['Auf 2 m² korrigieren, die Breite der Matte prüfen und mit Verschnitt etwa 2,5 m² bestellen.',2,'So reicht das Material auch dann, wenn beim Zuschneiden Reste bleiben.']],
+ x:'Bei Flächen wird zweimal umgerechnet, in der Länge und in der Breite: 1 m² = 100 cm · 100 cm = 10 000 cm². Also: 20 000 cm² / 10 000 = 2 m². Eine schnelle Probe hilft: Fünf Stücke mit 20 cm ergeben nebeneinander 1 m. Auf 1 m² passen also 5 · 5 = 25 Stück, und 50 Stück brauchen 2 m².',
+ m:'Noah, bei Flächen musst Du zweimal mit 100 rechnen. Es sind 2 Quadratmeter, nicht 200. Mit Verschnitt nehmen wir zweieinhalb.',th:'Fläche ⇄'},
+{id:'schutzkontakt',ic:'🔌',h:'Der Stecker passt nicht rein',r:'Du bist Vorarbeiter. Eine alte Ständerbohrmaschine mit Metallgehäuse soll an eine dünne, flache Verlängerung. Der runde Schutzkontakt-Stecker passt nicht in die flache Buchse.',wer:'Kollege Siggi',sag:'Kein Problem, ich feil den Stecker rund herum ab, dann geht er rein. Der Schutzkontakt stört doch nur.',
+ v:['Wofür ist der Schutzkontakt am Stecker da?',['Damit der Stecker fester sitzt.','Er leitet den Strom bei einem Fehler ab, damit die Sicherung oder der FI abschaltet.','Er spart Strom.'],1],
+ t:'Was sagst Du zu Siggi?',
+ w:[['Den Stecker abfeilen lassen, Hauptsache, sie läuft.',0,'Löst sich innen ein Kabel, steht das ganze Metallgehäuse unter 230 V. Dann schaltet nichts ab, bis jemand hinfasst.'],
+    ['Eine geprüfte Verlängerung mit Schutzkontakt holen, die für die Leistung passt, und an einer Steckdose mit FI anschließen.',2,'So ist der Schutzleiter durchgehend verbunden. Und das dickere Kabel wird bei der Maschine nicht heiß.'],
+    ['Die Löcher mit einem Akku-Bohrer machen und die Ständerbohrmaschine stehen lassen.',1,'Sicher ist das, der Akku hat nur eine kleine Spannung. Für genaue, gerade Löcher in Metall ist die Ständerbohrmaschine aber besser.']],
+ x:'Geräte mit Metallgehäuse gehören meist zur Schutzklasse I: Das Gehäuse ist mit dem Schutzleiter verbunden, dem grün-gelben Kabel. Berührt innen ein Leiter das Gehäuse, fließt sofort ein großer Strom über den Schutzleiter, und die Sicherung oder der FI schaltet ab. Geräte der Schutzklasse II sind doppelt isoliert, erkennbar am Zeichen mit zwei Quadraten. Nur sie dürfen einen Stecker ohne Schutzkontakt haben.',
+ m:'Siggi, Finger weg vom Stecker. Der Schutzkontakt rettet Dir das Leben, wenn das Gehäuse unter Strom steht. Hol die gelbe Verlängerung aus dem Lager.',th:'Schutzmaßnahmen & Schutzklassen'},
+{id:'verduennen',ic:'⚗️',h:'Schnell Wasser dazu',r:'Du bist Laborleiter. Für ein Beizbad soll konzentrierte Schwefelsäure (96 %) verdünnt werden. Der Becher mit der Säure steht schon da.',wer:'Neue Kollegin Aylin',sag:'Ich kipp jetzt einfach das Wasser zur Säure, dann ist sie verdünnt.',
+ v:['Was passiert, wenn man Wasser in konzentrierte Schwefelsäure gießt?',['Es wird schlagartig heiß, das Wasser kocht und spritzt mit Säure heraus.','Nichts Besonderes, es mischt sich.','Die Säure wird fest.'],0],
+ t:'Was sagst Du zu Aylin?',
+ w:[['In Zukunft fertig verdünnte Säure kaufen.',1,'Auf Dauer ist das oft die sicherste Lösung, weil niemand mehr mischen muss. Für heute ist damit aber noch nichts verdünnt.'],
+    ['Wasser dazugießen, aber schnell, dann ist es gleich vorbei.',0,'Je mehr auf einmal, desto heftiger. Heiße Säure spritzt ins Gesicht und in die Augen.'],
+    ['Umgekehrt: Wasser vorlegen, die Säure langsam und unter Rühren zugeben. Schutzbrille, Handschuhe und Kittel an, im Abzug arbeiten.',2,'Das viele Wasser nimmt die Wärme auf, und die schwere Säure sinkt nach unten. So bleibt es ruhig.']],
+ x:'Schwefelsäure und Wasser setzen beim Mischen sehr viel Wärme frei. Konzentrierte Säure ist mit 1,84 kg/l fast doppelt so schwer wie Wasser. Gießt man Wasser darauf, bleibt es oben, kocht sofort und spritzt. Gießt man die Säure ins Wasser, sinkt sie, und die Wärme verteilt sich. Der Merkspruch dazu: Erst das Wasser, dann die Säure, sonst geschieht das Ungeheure.',
+ m:'Aylin, stopp, genau andersherum. Erst das Wasser, dann langsam die Säure hinein und rühren. Und vorher bitte die Schutzbrille auf.',th:'Laborregeln'},
+{id:'zweiberge',ic:'⛰️',h:'Zwei Berge im Diagramm',r:'Du bist Meister in der Dreherei. Bolzen sollen 20,00 mm haben, erlaubt sind ± 0,08 mm. Zwei Maschinen drehen in dieselbe Kiste. Das Histogramm zeigt zwei Berge, einen bei 19,95 mm und einen bei 20,05 mm.',wer:'Prüfer Leon',sag:'Der Mittelwert ist genau 20,00. Besser geht es nicht, wir lassen alles so.',
+ v:['Was bedeuten zwei Berge in einem Histogramm meistens?',['Es wurde falsch gemessen.','Zwei verschiedene Quellen wurden gemischt, zum Beispiel zwei Maschinen.','Die Bolzen sind besonders genau.'],1],
+ t:'Was sagst Du zu Leon?',
+ w:[['Alles so lassen, der Mittelwert passt.',3,'Kaum ein Bolzen hat wirklich 20,00 mm. Verstellt sich eine Maschine nur ein wenig, liegen viele Teile außerhalb der Toleranz.'],
+    ['Alle Bolzen einzeln nachmessen und die schlechten aussortieren.',1,'Der Kunde bekommt dann gute Teile. Die Ursache bleibt aber, und das Messen kostet jeden Tag Zeit.'],
+    ['Die Teile nach Maschinen trennen, zwei Histogramme machen und jede Maschine auf 20,00 mm einstellen.',2,'So sieht man sofort, welche Maschine zu klein und welche zu groß dreht. Danach wird aus zwei Bergen einer.']],
+ x:'Ein Histogramm zeigt, wie oft jedes Maß vorkommt. Läuft alles gleichmäßig, entsteht ein Berg in der Mitte. Hier dreht eine Maschine 0,05 mm zu klein und die andere 0,05 mm zu groß. Im Mittel ergibt das (19,95 mm + 20,05 mm) / 2 = 20,00 mm. Der Mittelwert allein sieht also perfekt aus und verdeckt den Fehler. Erst das Bild zeigt ihn.',
+ m:'Leon, der Mittelwert täuscht. Eine Maschine dreht zu klein, die andere zu groß. Trenn die Teile nach Maschine, dann stellen wir beide nach.',th:'Histogramm'}
+);
 /*FALL-ENDE*/
  /* Reihenfolge der Tage gemischt (fester Startwert), Antworten je Fall fest gemischt, damit die beste nicht immer an derselben Stelle steht */
  const hs=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
@@ -28558,7 +28601,7 @@ FALL.push(
   const t1=TD.fall?`<h3>🏭 Aus dem Fall des Tages: ${e(n)}</h3><p>Hier siehst Du, was hinter dem Fall „${e(TD.fall.h)}“ steckt.</p>`:`<h3>🎲 Thema des Tages: ${e(n)}</h3>`;
   const t2=seen?`<p>Das hattest Du schon einmal offen. Schau heute mit frischem Blick hin: Fällt Dir etwas Neues auf?</p>`:`<p>Kann gut sein, dass das im Unterricht noch gar nicht dran war. Genau so ist es gedacht. <b>Du musst heute nicht alles verstehen.</b> Sei einfach neugierig: Was passiert, wenn Du an einem Regler drehst? Was überrascht Dich?</p>`;
   const d=document.createElement('div');d.id='tdth';d.setAttribute('role','note');
-  d.innerHTML=t1+t2+`<p><b>Tipp für 5 Minuten:</b> Geh die Schritte unten durch, <b>1 Vermuten</b>, <b>2 Ansehen</b>, <b>3 Ausprobieren</b>.${hasA?' Wenn Du magst, probier danach den 🎯 Auftrag.':''} Üben darf heute warten.</p><div class="htx"><button type="button" data-h="x">Verstanden</button>${TD.fall?'':'<button type="button" data-h="r">🎲 Anderes Thema</button>'}<button type="button" data-h="n">Nicht mehr zeigen</button></div>`;
+  const um=M[cur].F==='Umrechnen';d.innerHTML=t1+(um?t2.replace('wenn Du an einem Regler drehst','wenn Du eine andere Zahl eingibst'):t2)+`<p><b>Tipp für 5 Minuten:</b> ${um?'Sieh Dir <b>Kurz erklärt</b> an und rechne dann ein paar eigene Werte um.':'Geh die Schritte unten durch, <b>1 Vermuten</b>, <b>2 Ansehen</b>, <b>3 Ausprobieren</b>.'}${hasA?' Wenn Du magst, probier danach den 🎯 Auftrag.':''} Üben darf heute warten.</p><div class="htx"><button type="button" data-h="x">Verstanden</button>${TD.fall?'':'<button type="button" data-h="r">🎲 Anderes Thema</button>'}<button type="button" data-h="n">Nicht mehr zeigen</button></div>`;
   const ds=document.getElementById('desc');if(!ds)return;ds.parentNode.insertBefore(d,ds);
   d.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const k=b.dataset.h;if(k==='r'){const j=tdtReroll();TD={i:j,k:'t'};go(j);window.scrollTo(0,0)}else{if(k==='n')store.set('ll_tdth',0);TD=null;d.remove()}})}
  const n0=nav;nav=function(){const r=n0.apply(this,arguments);try{hint()}catch(x){console.error(x)}return r};
