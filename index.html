@@ -422,6 +422,10 @@ body.prbm #probe{position:sticky;top:8px;z-index:50;box-shadow:0 8px 20px rgba(0
 .simc button{position:relative;width:32px;height:32px;padding:0;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18);display:grid;place-items:center}
 .simc button::after{content:'';position:absolute;inset:-6px}
 .simc .simr{font-size:15px}
+html body .panel.lfrow #pft#pft{flex-wrap:nowrap;align-items:center;gap:8px}html body .panel.lfrow #pft#pft>#gsw.gsw{flex:1 1 auto;min-width:0;justify-content:flex-end}html body .panel.lfrow #pft#pft #gsw .pfts{flex:0 1 auto;min-width:0}.panel.lfrow #pft #gsw .pfts select{min-width:0;min-height:36px}
+.panel.lfrow #pft .simc{position:static;flex:0 0 auto;gap:4px}.panel.lfrow #pft .simc button{width:30px;height:30px;box-shadow:none}
+@media (max-width:600px){html body .panel.lfrow #pft#pft #gsw .pfts{flex:1 1 auto;font-size:0;gap:0}.panel.lfrow #pft #gsw .pfts select{font-size:14px;width:100%;padding:4px 26px 4px 10px}}
+@media (max-width:400px){html body .panel.lfrow #pft#pft{gap:6px}html body .panel.lfrow #pft#pft #gsw .pfts select{font-size:13px;padding:4px 22px 4px 8px;background-position:right 6px center}.panel.lfrow #pft .simc button{width:28px;height:28px}}
 /* SIM-08: Schaltungsart als Knöpfe */
 .gsw .gsb{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 8px}
 .gsw .gsb button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;padding:4px 6px}
@@ -3162,7 +3166,7 @@ M.push({F:FP,g:WL,name:'Luftfeuchte, Taupunkt & Sieden',desc:'Luft kann nur bis 
    C+=`<path d="${d}V330H270Z" fill="var(--ok)" opacity=".08"/><path d="${d}" fill="none" stroke="var(--ok)" stroke-width="3"/>`+LFTX(X(nw?31:33),Y(LFRM(36))-6,nw?'Sättigung':'Sättigung ρ_max','ok','end',13,700);
    const ry=Y(rw);C+=`<line x1="${X(s.T)}" x2="${X(tau)}" y1="${ry}" y2="${ry}" stroke="var(--flow)" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="${X(tau)}" x2="${X(tau)}" y1="${ry}" y2="330" stroke="var(--red)" stroke-dasharray="4 3"/>`;
    C+=`<line x1="${X(s.To)}" x2="${X(s.To)}" y1="40" y2="330" stroke="var(--ink)" stroke-width="1.5" opacity=".55"/>`+LFTX(X(s.To)+(s.To>30?-4:4),52,'Oberfläche','ink',s.To>30?'end':'start',12);
-   C+=`<circle cx="${X(tau)}" cy="${ry}" r="6" fill="var(--card)" stroke="var(--red)" stroke-width="3"/><circle cx="${X(s.T)}" cy="${ry}" r="7" fill="var(--flow)"/>`+LFTX(X(tau)-6,322,'τ = '+nf(tau,3)+' °C','red','end',13,700);
+   C+=`<circle cx="${X(tau)}" cy="${ry}" r="6" fill="var(--card)" stroke="var(--red)" stroke-width="3"/><circle cx="${X(s.T)}" cy="${ry}" r="7" fill="var(--flow)"/>`+(s.To<tau&&tau<30?LFTX(X(tau)+8,322,'τ = '+nf(tau,3)+' °C','red','start',13,700):LFTX(X(tau)-6,322,'τ = '+nf(tau,3)+' °C','red','end',13,700));
    res=[[nf(tau,3)+' °C','Taupunkt τ'],[nf(rw,3)+' g/m³','Wasserdampf ρ_w'],[nf(po,2)+' %',po>=100?'an der Oberfläche: nass':po>=80?'an der Oberfläche: Schimmelgefahr':'an der Oberfläche: unkritisch']];
    rows=[['Lufttemperatur ϑ',nf(s.T)+' °C'],['relative Feuchte φ',nf(s.phi)+' %'],['Sättigungsmenge ρ_max',nf(mx,3)+' g/m³'],['Wasserdampf ρ_w',nf(rw,3)+' g/m³'],['Taupunkt τ',nf(tau,3)+' °C'],['Oberfläche ϑ_O',nf(s.To)+' °C'],['Abstand ϑ_O − τ',nf(s.To-tau,2)+' K'],['Feuchte an der Oberfläche',nf(po,2)+' %']];
    st=[['Wie viel passt hinein?',`Bei ${nf(s.T)} °C höchstens ρ_max = ${nf(mx,3)} g/m³ (Tabelle).`],['Wie viel ist drin?',`ρ_w = φ · ρ_max = ${nf(s.phi/100,2)} · ${nf(mx,3)} g/m³ = ${nf(rw,3)} g/m³. Diese Menge bleibt beim Abkühlen gleich, solange nichts kondensiert.`],['Taupunkt',`Die Luft ist voll, wenn sie auf τ ≈ ${nf(tau,3)} °C abkühlt. Darunter wird eine Oberfläche nass, unter 0 °C entsteht Reif.`],['Schimmelgrenze',`An der ${nf(s.To)} °C kalten Oberfläche hat die Luft ${nf(po,2)} % Feuchte. Ab rund 80 % über mehrere Tage wächst Schimmel, auch ohne Tropfen.`],['Im Haus','Richtwert 40 bis 60 % im Raum. Im Winter 5 bis 10 Minuten stoßlüften: Kalte Außenluft enthält wenig Wasser, im Raum erwärmt sinkt ihre relative Feuchte stark. Möbel 5 bis 10 cm von Außenwänden weg. Keller nicht an schwülen Sommertagen lüften.']]}
@@ -3187,7 +3191,7 @@ M.push({F:FP,g:WL,name:'Luftfeuchte, Taupunkt & Sieden',desc:'Luft kann nur bis 
    rows=[['Lufttemperatur ϑ_L',nf(s.Tf)+' °C'],['relative Feuchte φ_L',nf(s.pf)+' %'],['Wind v_W',nf(s.w)+' km/h'],['gefühlte Temperatur',nf(f.t,2)+' °C ('+f.w+')']];
    st=[['Warum schwül?','Der Körper kühlt sich durch Verdunsten von Schweiß (Verdampfungswärme). In feuchter Luft verdunstet er schlecht, die Kühlung fällt aus.'],['Warum Wind kühlt','Wind trägt die warme Luftschicht an der Haut weg (Windchill), vor allem bei Kälte.'],['Richtwerte','Über 26 °C: Hitzeindex nach NOAA. Bis 10 °C mit Wind: Windchill-Formel. Dazwischen etwa die Lufttemperatur. Der Wetterdienst rechnet zusätzlich mit Sonne und Kleidung.']]}
   const svg=L+C;globalThis.LFK=1;
-  return{vb:nw?'6 4 630 384':'0 0 640 380',svg,res,th:['Größe','Wert'],rows,st}}});
+  return{vb:nw?'6 -2 630 390':'0 0 640 380',svg,res,th:['Größe','Wert'],rows,st}}});
 {const LFB=[null,{T:20,phi:50,To:12},{T:23,phi:85,To:17},{T:21,phi:50,To:6},{T:28,phi:55,To:14}],LFO=[null,{p:1013},{p:700},{p:330},{p:2000},{p:50}];
  {const m=M[M.length-1],L0=m.leg;Object.defineProperty(m,'leg',{get:()=>{let v=0;try{v=S[M.indexOf(m)].v}catch(e){}return v==1?'Rechts die Dampfdruckkurve von Wasser, rot der Luftdruck. Wo beide sich schneiden, liegt der Siedepunkt. Der blaue Punkt ist der Dampfdruck bei der eingestellten Wassertemperatur.':v==2?'Richtwerte: über 26 °C Hitzeindex nach NOAA, bis 10 °C mit Wind Windchill-Formel, dazwischen etwa die Lufttemperatur. Bögen an der Person: verdunstender Schweiß.':L0}})}
  M[M.length-1].sync=(o,k,UI)=>{const put=x=>{Object.assign(o,x);Object.keys(x).forEach(q=>(UI[q]||[]).forEach(e=>e.value=o[q]))};if(k==='v')return;
@@ -28008,6 +28012,8 @@ html body #gsw.gsw.gtop.gwt{display:flex;flex-wrap:wrap;align-items:center;gap:6
 
  }
  const b0=build;build=function(){const r=b0.apply(this,arguments);try{place()}catch(e){}return r};
+ /* Luftfeuchte (Entwurf 01.01.2027, Markus): Pause/Neustart klein in die Zeile mit „mehr“ und Ansicht, kein weißer Streifen über dem Bild */
+ {const LFN='Luftfeuchte, Taupunkt & Sieden',b1=build;build=function(){const r=b1.apply(this,arguments);try{const sv=document.getElementById('svg'),pn=sv&&sv.parentElement,on=cur>=0&&M[cur].name===LFN;if(pn){pn.classList.toggle('lfrow',on);const f=document.getElementById('pft'),c=pn.querySelector('.simc');if(on&&c&&f){f.append(c);c.style.top=c.style.left=c.style.right='';sv.style.marginTop=''}}}catch(e){}return r};setTimeout(()=>{try{if(cur>=0&&M[cur].name===LFN&&!document.querySelector('#pft .simc'))build()}catch(e){}},0)}
  /* Knöpfe ohne Neuaufbau (z. B. Seil/Klimmzug) ändern nur aria-pressed: Auswahlliste nachziehen */
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#gsw .gsb button'))setTimeout(()=>{const s=$('#gsw .pfts select'),bs=[...document.querySelectorAll('#gsw .gsb.pftsel button')];if(!bs.length)return;if(s)s.value=Math.max(0,bs.findIndex(b=>b.getAttribute('aria-pressed')==='true'))},0)});
  try{if(typeof cur!=='undefined'&&cur>=0)place()}catch(e){}
