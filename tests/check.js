@@ -23,7 +23,9 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
   await p.goto(base);await p.waitForTimeout(800);
   const sn=await p.evaluate(()=>{if(typeof M==='undefined')return[];const slug=n=>String(n).toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');const SL={};return M.map((m,i)=>{let k=slug(m.name)||'thema-'+i;if(SL[k]!=null)k+='-'+i;SL[k]=i;return k})});if(sn.length<50)bad('zu wenige Themen: '+sn.length);
   for(const s of sn)for(const h of ['thema/'+s,'ueben/'+s]){errs.length=0;await p.evaluate(x=>location.hash=x,h);await p.waitForTimeout(60);
-   if(errs.length)bad(`${vp.width}px #${h}: ${errs[0]}`)}
+   if(errs.length)bad(`${vp.width}px #${h}: ${errs[0]}`)
+   /* Knopfzeile: kein Knopf doppelt (Wasserkraftwerke zeigte beim ersten Öffnen zweimal Üben/Favorit) */
+   if(h[0]==='t'){const d=await p.evaluate(()=>{const t=[...document.querySelectorAll('#btns>button')].map(b=>b.textContent.trim());return t.filter((x,i)=>t.indexOf(x)!==i)});if(d.length)bad(`${vp.width}px #${h}: Knopf doppelt: ${d[0]}`)}}
   {await p.evaluate(x=>location.hash=x,'thema/'+sn[0]);await p.waitForTimeout(200);const ok=await p.evaluate(()=>document.body.innerText.includes(M[0].name));if(!ok)bad('Thema 1 öffnet nicht per Adresse')}
   // v258: kein Auftrag-Knopf oben neben „Kurz erklärt“, der Auftrag steht nur bei den Reglern
   {await p.evaluate(x=>location.hash=x,'thema/hydraulik');await p.waitForTimeout(300);const r=await p.evaluate(()=>({g:!!document.querySelector('#uig'),a:!!document.querySelector('.panel>#auf+#ctls,.panel #auf.uia')}));if(r.g)bad(vp.width+'px: Auftrag-Knopf oben ist wieder da');if(!r.a)bad(vp.width+'px: Auftrag steht nicht bei den Reglern')}

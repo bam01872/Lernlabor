@@ -26138,7 +26138,7 @@ const build0=build;build=function(){probeBar();build0.apply(this,arguments);cons
  const n=store.get(NK,{})[m.name]||'';$('#notetx').value=n;note.classList.toggle('has',!!n.trim());note.open=false;
  const add=(l,fn,c)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=fn;if(c)b.className=c;$('#btns').appendChild(b);return b};
  /* seltene Aktionen in „⋯ Mehr“, damit die Knöpfe in eine Zeile passen */
- const bx=$('#btns');bx.querySelectorAll('.more').forEach(x=>x.remove());/* CTL-02: nie doppelt */
+ const bx=$('#btns');bx.querySelectorAll('.more').forEach(x=>x.remove());/* CTL-02: nie doppelt */{const g={};[...bx.children].reverse().forEach(b=>{const t=b.tagName==='BUTTON'&&b.textContent.replace(/^★/,'☆').trim();if(t){if(g[t])b.remove();g[t]=1}})}/* build() kann sich selbst aufrufen (Wasserkraftwerke): Üben/Favorit nur einmal */
  const ub=[...bx.children].find(b=>b.textContent.startsWith('✏️')),fv=[...bx.children].find(b=>/Favorit$/.test(b.textContent));
  if(ub)bx.appendChild(ub);if(fv){bx.appendChild(fv);const fs=()=>{const on=FAV.includes(m.name);fv.innerHTML=(on?'★':'☆')+'<span class="lb"> Favorit</span>';fv.setAttribute('aria-pressed',on);fv.title=on?'Aus Favoriten entfernen':'Als Favorit merken'};fs();fv.onclick=()=>{toggleFav(m.name);fs()}}
  bx.classList.toggle('voll',bx.children.length>2);
