@@ -26146,7 +26146,7 @@ const build0=build;build=function(){probeBar();build0.apply(this,arguments);cons
  const n=store.get(NK,{})[m.name]||'';$('#notetx').value=n;note.classList.toggle('has',!!n.trim());note.open=false;
  const add=(l,fn,c)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=fn;if(c)b.className=c;$('#btns').appendChild(b);return b};
  /* seltene Aktionen in „⋯ Mehr“, damit die Knöpfe in eine Zeile passen */
- const bx=$('#btns');bx.querySelectorAll('.more').forEach(x=>x.remove());/* CTL-02: nie doppelt */
+ const bx=$('#btns');bx.querySelectorAll('.more').forEach(x=>x.remove());/* CTL-02: nie doppelt */{const g={};[...bx.children].reverse().forEach(b=>{const t=b.tagName==='BUTTON'&&b.textContent.replace(/^★/,'☆').trim();if(t){if(g[t])b.remove();g[t]=1}})}/* build() kann sich selbst aufrufen (Wasserkraftwerke): Üben/Favorit nur einmal */
  const ub=[...bx.children].find(b=>b.textContent.startsWith('✏️')),fv=[...bx.children].find(b=>/Favorit$/.test(b.textContent));
  if(ub)bx.appendChild(ub);if(fv){bx.appendChild(fv);const fs=()=>{const on=FAV.includes(m.name);fv.innerHTML=(on?'★':'☆')+'<span class="lb"> Favorit</span>';fv.setAttribute('aria-pressed',on);fv.title=on?'Aus Favoriten entfernen':'Als Favorit merken'};fs();fv.onclick=()=>{toggleFav(m.name);fs()}}
  bx.classList.toggle('voll',bx.children.length>2);
@@ -27699,7 +27699,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
 
 <style>/* v333: Knopfzeile unter den Ergebnissen; Werte ruckeln nicht (Markus 18.11.2026) */
 /* Knopfzeile in „Werte einstellen“ unter den Ergebnis-Kästen, mittig (Markus 18.11.2026) */.btns.simbtns{margin:-2px 0 4px;justify-content:center}
-/* „Mehr“-Menü liegt über „Nachschlagen“ */.panel:has(>#btns .more[open]){position:relative;z-index:40}
+/* Englisch: Practise, Favourite, More am Handy in einer Zeile (Markus 01.01.2027) */@media(max-width:599px){html:lang(en) #btns:not(:has(.mbtn)){flex-wrap:nowrap;gap:clamp(4px,1.6vw,6px)}html:lang(en) #btns:not(:has(.mbtn))>button,html:lang(en) #btns:not(:has(.mbtn)) .more>summary{font-size:clamp(12.5px,4vw,16px);padding:6px clamp(5px,2.4vw,10px);white-space:nowrap}}@media(min-width:900px) and (max-width:1023px){html:lang(en) #btns:not(:has(.mbtn)){flex-wrap:nowrap}html:lang(en) #btns:not(:has(.mbtn))>button,html:lang(en) #btns:not(:has(.mbtn)) .more>summary{font-size:14.5px;padding:6px 9px;white-space:nowrap}}/* „Mehr“-Menü liegt über „Nachschlagen“ */.panel:has(>#btns .more[open]){position:relative;z-index:40}
 #res,#steps{box-sizing:border-box}
 /* Bild-Box und „Werte einstellen“ enden am Desktop auf gleicher Höhe; Bild steht mittig in der Box (Markus 21.12.2026) */@media(min-width:900px){#app>div:first-child{display:flex;flex-direction:column}#app>div:first-child>.panel:has(>#svg){flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}#app>div:first-child>.panel:has(>#svg)>*{flex:0 0 auto}#app>div:first-child:has(>#steps:not(:empty))>.panel:has(>#svg){flex-grow:0}#app>div:first-child>#steps{flex:1 0 auto}}
 </style>
