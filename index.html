@@ -26010,15 +26010,13 @@ const fxFind=v=>{const T=[],re=/[^ \n\t]+/g;let m;while((m=re.exec(v)))T.push({s
   R.push([T[a].i,T[b].e,segs.filter(k=>k<b).map(k=>T[k].i),bd]);k0=b+1;r=b}
  // Namen mit Rechenzeichen ohne Leerzeichen: „R₁+(R₂∥R₃)“ nicht am „+“ trennen
  T.forEach(x=>{if(x.s.length>=5&&/[₀-₉]/.test(x.s)&&/[^\s(][+−∥][^\s)]/.test(x.s)&&!R.some(([a,b])=>x.i<b&&x.e>a))R.push([x.i,x.e,[],false])});return R.sort((p,q)=>p[0]-q[0])};
-/* Abschnitt mit eingesetzten Werten („7,5 kW · 3 h“, „3 / 5“) statt Formelzeichen */
-const fxZahl=z=>/\d/.test(z)&&!/\p{L}/u.test(z.replace(/1\/(?:min|s|h|K|°C|a|d|m)(?![\p{L}₀-₉])/gu,'').replace(/\d[\d\s,]*(?:·\s?10[⁻⁰¹²³⁴-⁹]+)?\s?[A-Za-zµΩ°€%][^\s)]*/g,'').replace(/([)²³])\s[A-Za-zµΩ€%°][^\s)]*(?=\s|$)/g,'$1').replace(/π|arc|sin|cos|tan|cot|lg|ln|log/g,''));
+/* Lösungswege: Zeile erst voll schreiben, dann vor dem nächsten „=“ umbrechen, Schrift bleibt gleich groß (Markus 01.01.2027) */
+const FXSOL='#psol,#pvw .pvs,#pgl .pgs,#pgl .pgr,.hwsol,.ssol,.tulw,.sr,.mcri,#idv',fxSol=x=>x.classList.contains('fmc')&&!!x.closest(FXSOL);
 const fxTxt=t=>{const pa=t.parentNode,v=t.nodeValue;if(!pa||pa.nodeType!==1||!(/ [=≈≠≤≥<>+−·×\/±] /.test(v)||FXC.test(v))||pa.namespaceURI===SVGNS||SUBSKIP.test(pa.nodeName.toUpperCase())||(pa.closest&&pa.closest('.fml,.fr,.rt,.sx,svg,pre,code,[contenteditable],.nofx')))return[t];
  const R=fxFind(v);if(!R.length)return[t];const eq=v.includes('='),f=document.createDocumentFragment(),out=[];let last=0;const txt=(x,to)=>{if(!x)return;const n=document.createTextNode(x);n.__eq=eq;(to||f).appendChild(n);out.push(n)};
  R.forEach(([a,b,segs,bd])=>{const pre=v.slice(last,a);txt(bd&&pre.endsWith(' ')?pre.slice(0,-1)+'\u00A0':pre);const x=document.createElement('span');x.className=segs.length?'fml fmc':'fml';
   if(segs.length){const P=[a,...segs,b];
-   /* Markus 01.01.2027: „P =“ bleibt beieinander, und vor dem Einsetzen der Zahlen beginnt in Lösungswegen eine neue Zeile mit „= …“ (br.fzb, sichtbar nur dort) */
-   if(P.length>2&&P[1]-a<=6&&v[P[1]]==='='&&!/[⇒→·+−/]/.test(v.slice(a,P[1])))P.splice(1,1);const kopf=pre.trim().length<33||/[:⇒]\s*$/.test(pre),sg=i=>v.slice(P[i],P[i+1]),re=i=>{const z=sg(i);return i?z.slice(1):z.slice(z.indexOf('=')+1)};
-   for(let i=0;i<P.length-1;i++){if(i&&kopf&&/^[=≈]/.test(sg(i))&&fxZahl(re(i))&&/ [·/+−:] |√|\)/.test(re(i))&&/^[=≈]|^[^=]*=/.test(sg(i-1))&&!fxZahl(re(i-1))){const z=document.createElement('br');z.className='fzb';x.appendChild(z)}const q=document.createElement('span');q.className='fmq';txt(v.slice(P[i],P[i+1]).replace(/ $/,''),q);x.appendChild(q);if(i<P.length-2)x.appendChild(document.createTextNode(' '))}}
+   /* „P =“ bleibt beieinander */if(P.length>2&&P[1]-a<=6&&v[P[1]]==='='&&!/[⇒→·+−/]/.test(v.slice(a,P[1])))P.splice(1,1);for(let i=0;i<P.length-1;i++){const q=document.createElement('span');q.className='fmq';txt(v.slice(P[i],P[i+1]).replace(/ $/,''),q);x.appendChild(q);if(i<P.length-2)x.appendChild(document.createTextNode(' '))}}
   else txt(v.slice(a,b),x);f.appendChild(x);FXN.push(x);last=b});
  txt(v.slice(last));let tgt=f;const d=pa.isConnected?getComputedStyle(pa).display:'';if(/flex|grid/.test(d)){const w=document.createElement('span');w.className='fmp';w.appendChild(f);tgt=w}pa.replaceChild(tgt,t);return out};
 // Einpassen: erst kleiner (bis 80 %), dann bei Ketten Umbruch vor „=“, zuletzt seitlich schieben
@@ -26027,12 +26025,13 @@ const fxFit=x=>{if(!x.isConnected)return;x.classList.remove('fmw','fms');x.style
  if(!x.clientWidth)return;
  // in Tabellen wächst die Spalte mit: ist die Tabelle zu breit, darf eine Kette vor „=“ umbrechen
  const td=x.closest('td,th'),tb=td&&td.closest('table'),tp=tb&&tb.parentElement;if(tp&&tb.offsetWidth>tp.clientWidth+1&&getComputedStyle(tp).overflowX==='visible'){if(Q.length>1){x.classList.add('fmw');return}if(fxShrink(x,.8))return}
+ if(Q.length>1&&fxSol(x)){x.classList.add('fmw');Q.forEach(q=>{if(q.clientWidth&&!fxShrink(q,.8))q.classList.add('fms')});return}
  if(x.scrollWidth<=x.clientWidth)return;if(fxShrink(x,.8))return;
  /* Finalprüfung C2: Formel ohne Umbruchstelle erst bis 60 % verkleinern, bevor sie seitlich scrollt */
  if(Q.length<=1){if(fxShrink(x,.6))return}
  if(Q.length>1){x.style.fontSize='';x.classList.add('fmw');const lo=x.closest('#res')?.6:.8;Q.forEach(q=>{if(q.clientWidth&&!fxShrink(q,lo))q.classList.add('fms')})}else x.classList.add('fms')};
 // Neue Formeln gleich nach dem Einfügen einpassen (vor dem Zeichnen, auch wenn render() jedes Bild neu aufbaut); verdeckte erst, wenn sie sichtbar werden
-let FXN=[];const fxFlush=()=>{if(!FXN.length)return;const a=FXN;FXN=[];const m=a.filter(x=>x.isConnected).map(x=>[x,x.clientWidth,x.scrollWidth]);m.forEach(([x,c,s])=>{fxWatch(x);if(c&&(s>c||x.classList.contains('fmc')&&x.closest('td,th')))fxFit(x)})};
+let FXN=[];const fxFlush=()=>{if(!FXN.length)return;const a=FXN;FXN=[];const m=a.filter(x=>x.isConnected).map(x=>[x,x.clientWidth,x.scrollWidth]);m.forEach(([x,c,s])=>{fxWatch(x);if(c&&(s>c||fxSol(x)||x.classList.contains('fmc')&&x.closest('td,th')))fxFit(x)})};
 // Kurze Ausdrücke (Glossar-Zeichen „E_Spann“, „cos φ“) in einer Zeile halten, dafür kleiner; reicht das nicht, darf umbrechen
 const fitNw=(e,lo)=>{if(!e.isConnected)return;e.style.whiteSpace='nowrap';e.style.fontSize='';const c=e.clientWidth,s=e.scrollWidth;if(!c||s<=c+1)return;const f0=parseFloat(getComputedStyle(e).fontSize),f=Math.max(lo,c/s*.98);e.style.fontSize=(f0*f).toFixed(1)+'px';if(e.scrollWidth>e.clientWidth+1){e.style.whiteSpace='';e.style.fontSize=''}};
 const FXQ=new Set();let FXF=0;const fxRun=()=>{FXF=0;const a=[...FXQ];FXQ.clear();a.forEach(fxFit)},fxLater=x=>{FXQ.add(x);if(!FXF)FXF=requestAnimationFrame(fxRun)};
@@ -26863,7 +26862,7 @@ body.rfon #auf>details>summary>b:first-of-type::before{content:var(--rfn);displa
 :where(main,.tour,dialog) :where(td,th,button,label,summary,nav,footer,.crumb,.ctl) :where(p,li){text-align:start;-webkit-hyphens:manual;hyphens:manual}
 :where(main,.tour,dialog) :where(input,textarea,select,code,pre){-webkit-hyphens:manual;hyphens:manual}
 :where(main) :where(p.big){text-align:start}
-main .nojust{text-align:start!important}main .crumb{text-align:start}/* Blocksatz-Wächter: Absatz mit stark gedehnter Zeile linksbündig */:where(main,.tour,dialog) :is(p,li,dd,blockquote,.legend,.fx>span,#probe,.tumbl .sub,.tiph>span):has(.fmw){text-align:left}/* Umbrochene Gleichung nie im Blocksatz (Markus 01.01.2027) */br.fzb:not(:is(#psol,#pvw .pvs,#pgl .pgs,#pgl .pgr,.hwsol,.ssol,.tulw,.sr,.mcri,#idv) *){display:none}
+main .nojust{text-align:start!important}main .crumb{text-align:start}/* Blocksatz-Wächter: Absatz mit stark gedehnter Zeile linksbündig */:where(main,.tour,dialog) :is(p,li,dd,blockquote,.legend,.fx>span,#probe,.tumbl .sub,.tiph>span):has(.fmw){text-align:left}/* Umbrochene Gleichung nie im Blocksatz (Markus 01.01.2027) */
 .rlist small{white-space:nowrap}#mem p.nj,#mem .mplan li,#home .hc.qk p{text-align:start}/* Lernstand: Kurskalender-Zeile, Wiederholung, Themenlisten und Start-Kasten linksbündig (Markus 18.11.2026) *//* Prüfungsreife: „0 von 48 sicher“ in einer Zeile, der Balken wird schmaler */
 @media(max-width:899px){body.rfnav #desc{margin-bottom:6px;cursor:pointer}/* v302: eigene Kürzung statt line-clamp, damit „…“ im Blocksatz sichtbar bleibt (Safari legte den Text darüber) */body.rfnav #desc.rfcl{display:block;max-height:3em;line-height:1.5;overflow:hidden;position:relative}body.rfnav #desc.rfcl.rfov{-webkit-mask-image:linear-gradient(#000,#000),linear-gradient(to right,#000 calc(100% - 2.4em),transparent calc(100% - 1.3em));mask-image:linear-gradient(#000,#000),linear-gradient(to right,#000 calc(100% - 2.4em),transparent calc(100% - 1.3em));-webkit-mask-size:100% 1.5em,100% 1.5em;mask-size:100% 1.5em,100% 1.5em;-webkit-mask-position:0 0,0 1.5em;mask-position:0 0,0 1.5em;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}#uidots{display:block;position:relative;height:0;pointer-events:none}#uidots::after{content:'…';position:absolute;right:0;bottom:6px;font-size:16px;line-height:24px}body:not(.rfnav) #uidots,#desc:not(.rfcl.rfov)+#uidots{display:none}
  body.rfnav:not(.rfsw) .swr{display:none!important}
