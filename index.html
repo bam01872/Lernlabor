@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<script>try{if(localStorage.getItem('ll_lang')==='en'){document.documentElement.lang='en';document.documentElement.classList.add('llw')}}catch(e){}</script><style>html.llw body{visibility:hidden}</style>
+<script>try{if(localStorage.getItem('ll_lang')==='en'){document.documentElement.lang='en';document.documentElement.classList.add('llw')}}catch(e){}</script><style>html.llw body{visibility:hidden}html.llw::before{content:"Loading the English version …";position:fixed;left:0;right:0;top:40vh;text-align:center;font:600 17px/1.4 system-ui,sans-serif;color:#64748b}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lernlabor</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -907,7 +907,7 @@ const KST=[['Rosten von Eisen (gesamt)','4 Fe + 3 O₂ + 2n H₂O → 2 Fe₂O�
  ['Korrosionsarten','Flächenkorrosion (gleichmäßiger Abtrag), Kontaktkorrosion (zwei Metalle), Lochfraß (punktförmig tief, z. B. durch Chlorid), Spaltkorrosion (in engen Spalten ohne O₂-Nachschub), interkristalline Korrosion (entlang der Korngrenzen), Spannungsrisskorrosion (Zugspannung + Medium), Schwingungsrisskorrosion, Säurekorrosion (H₂-Bildung), Hochtemperaturkorrosion (Verzunderung)'],
  ['Warum ein großes Problem?','Korrosion kostet weltweit rund 2,5 Billionen US-Dollar pro Jahr, etwa 3,4 % der Weltwirtschaftsleistung (NACE-Studie IMPACT, 2016). Folgen: geringere Tragfähigkeit (Brücken, Stahlbau), Leckagen an Rohren und Tanks (Umweltschäden), Anlagenstillstand, Sicherheitsrisiken, verunreinigte Produkte. Mit bekannten Schutzmaßnahmen ließen sich 15 bis 35 % dieser Kosten sparen.'],
  ['Schutz 1: Planen','Passende Werkstoffe wählen, keine edlen und unedlen Metalle direkt verbinden (sonst isolieren), Wasser ablaufen lassen, Spalten und Wassersäcke vermeiden'],['Schutz 2: Passiv (Schicht)','Lacke, Pulverbeschichtung, Kunststoff, Öl und Fett; metallische Überzüge (Feuerverzinken, Vernickeln, Verchromen); Phosphatieren, Brünieren, Eloxieren (Al)'],['Schutz 3: Aktiv (elektrochemisch)','Opferanode aus Zn, Mg oder Al; Fremdstromschutz: eine Gleichspannung macht das Bauteil zur Kathode'],['Schutz 4: Umgebung und Werkstoff','Inhibitoren im Kühlwasser, Entfeuchten, Sauerstoff entfernen; Edelstahl mit mindestens 10,5 % Chrom bildet eine selbstheilende Passivschicht']];
-const RUST='#8b4513',RUST2='#b5651d',TW=(x,y,txt,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" font-weight="700" style="fill:#fff">${txt}</text>`,WRAP=(txt,n)=>{const w=txt.split(' '),L=[''];w.forEach(x=>{if((L[L.length-1]+' '+x).trim().length>n)L.push(x);else L[L.length-1]=(L[L.length-1]+' '+x).trim()});return L};
+const RUST='#8b4513',RUST2='#b5651d',TW=(x,y,txt,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" font-weight="700" style="fill:#fff">${txt}</text>`,WRAP=(txt,n)=>{const w=(window.llTX?window.llTX(txt):txt).split(' '),L=[''];w.forEach(x=>{if((L[L.length-1]+' '+x).trim().length>n)L.push(x);else L[L.length-1]=(L[L.length-1]+' '+x).trim()});return L};
 /* ---- Korrosion realistisch: Teilchen mit Wärmebewegung, Elektronen im Metall, Mengenbilanz, Teilchen-Lupe (Helfer mit Präfix KO, Farben wie bei der galvanischen Zelle) ---- */
 /* Metallradius (KZ 12) und Ionenradius (Shannon, KZ 6) in pm. Maßstab der Lupe: 0,1 px pro pm */
 
@@ -7797,7 +7797,7 @@ fm(FM,MDI,DFN,'Die Ableitung f′(x) gibt an, wie steil der Graph an der Stelle 
    ['Wendepunkt',wp.length?`f″(x) = ${dF2x(k)} = 0 ⇒ x = ${dn(wp[0][0])}, Wendepunkt ${dPt(wp[0][0],wp[0][1])}. Dort ist die Steigung am größten oder am kleinsten.`:'f″(x) ist nie 0 (Parabel oder Gerade): kein Wendepunkt.'],
    ['Nullstellen',k.every(q=>!q)?'f(x) = 0 überall.':!k[0]&&k[1]?'Parabel, Mitternachtsformel: '+dMn(k[1],k[2],k[3]).t+'. Mehr dazu in der Ansicht „Nullstellen (Mitternachtsformel)“.':!k[0]&&!k[1]?(k[2]?`Gerade: x = −d / c = ${dn(-k[3]/k[2])}`:'Waagerechte Gerade.'):!k[3]?`d = 0, also x ausklammern: x · (${dTx([[k[0],'x²'],[k[1],'x'],[k[2],'']])}) = 0. Eine Nullstelle ist x = 0, die anderen liefert die Mitternachtsformel: ${dMn(k[0],k[1],k[2]).t}`:'Funktion 3. Grades: Dafür gibt es keine einfache Formel. Nullstellen im Bild ablesen'+(zs.length?` (${zs.map(dn).join('; ')})`:'')+'. Ist eine Nullstelle bekannt, spaltet man sie ab und löst den Rest mit der Mitternachtsformel.'],
    ['Merke','Ableitung = Steigung der Tangente. f′ = 0: waagerechte Tangente, Kandidat für Hoch- oder Tiefpunkt (Hoch- oder Tiefpunkt nur, wenn f′ dort das Vorzeichen wechselt). f″ = 0 mit Vorzeichenwechsel: Wendepunkt. Ist f′ positiv, steigt f, ist f′ negativ, fällt f.']];
-  return{vb:'0 0 640 720',d:g+tkl+R,res,rows,st}},
+  return{vb:'0 0 640 720',d:g+R,res,rows,st}},
  'Pink: Graph von f. Orange: Tangente im Punkt P mit Steigungsdreieck (1 nach rechts, m nach oben). Blau: Sekante durch P und Q bzw. Ableitungsgraph f′. Grün N: Nullstellen, orange H/T: Hoch- und Tiefpunkte, rot W: Wendepunkt. Unter „Lauf“ wandert x₀ oder h läuft von allein (Start/Pause). a = 0 ergibt eine Parabel. Die Ansicht „Nullstellen (Mitternachtsformel)“ zeigt eine Parabel mit Diskriminante D, den Nullstellen x₁ und x₂ (grün) und ihrem Abstand ± √D / (2 · A) zur Scheitelachse (blau).',1);
 M[M.length-1].vis=o=>o.v==3?['b','c','d']:o.v==1?['a','b','c','d','x0','h']:['a','b','c','d','x0'];
 M[M.length-1].sync=(o,k)=>{if(k=='w'&&o.w==2&&o.v!=1){o.v=1;build()}if(k=='v'&&o.v==3){o.a=0;if(!o.b){o.b=.5;o.c=-1;o.d=-4}build()}};
@@ -7827,7 +7827,7 @@ fm(FM,MDI,INN,'Das Integral misst die Fläche zwischen dem Graphen und der x-Ach
    ['Grenzen einsetzen',`${U[5].replace(/\(.\)/,'('+dn(x2)+')')} − ${U[5].replace(/\(.\)/,'('+dn(x1)+')')} = ${dn(F(x2))} − ${F(x1)<0?'('+dn(F(x1))+')':dn(F(x1))} = ${dn(I)}${un}`],
    ['Unter der x-Achse',(!k[0]&&k[1]?'Nullstellen mit der Mitternachtsformel: '+dMn(k[1],k[2],k[3]).t+'. ':'')+(zin.length?`Bei ${vx} = ${zin.map(dn).join(' und ')} schneidet der Graph die Achse. Teile unter der Achse zählen im Integral negativ. Für die Fläche rechnet man die Teile einzeln und addiert die Beträge: ${dn(A)}${un}.`:'Der Graph schneidet die Achse zwischen den Grenzen nicht. Liegt er darunter, ist das Integral negativ, die Fläche ist sein Betrag.')],
    ...(s.u?[['Im Betrieb',`${U[3]} = Fläche unter ${U[2]}: ${['','Kraft mal Weg. Bei veränderlicher Kraft (Feder, Zylinder) summiert man F · Δs über kleine Wegstücke.','Geschwindigkeit mal Zeit. Bei veränderlicher Geschwindigkeit summiert man v · Δt über kleine Zeitstücke.','Volumenstrom mal Zeit. Bei veränderlichem Zufluss summiert man Q · Δt über kleine Zeitstücke.'][s.u]}`]]:[])];
-  return{vb:'0 0 640 720',d:g+tkl+R,res,rows,st}},
+  return{vb:'0 0 640 720',d:g+R,res,rows,st}},
  'Pink: Graph. Blau: Fläche über der Achse, rot: Fläche unter der Achse (zählt im Integral negativ). Orange gestrichelt: Grenzen x₁ und x₂. Grün N: Nullstellen zwischen den Grenzen. Unter „Lauf“ werden die Rechtecke immer feiner oder x₂ wandert (Start/Pause). „Bedeutung“ beschriftet die Achsen als Kraft-Weg-, Geschwindigkeit-Zeit- oder Volumenstrom-Zeit-Diagramm.',1);
 M[M.length-1].vis=o=>o.v==2?['a','b','c','d','x1','x2']:['a','b','c','d','x1','x2','n'];
 M[M.length-1].sync=(o,k)=>{if(k=='w'&&o.w==1&&o.v==2){o.v=0;build()}};
@@ -12637,10 +12637,10 @@ const KI=(()=>{
  try{vs=Object.assign(vs,JSON.parse(localStorage.getItem(VK)||'{}'))}catch(e){}
  const vsave=()=>{try{localStorage.setItem(VK,JSON.stringify(vs))}catch(e){}};
  const plain=t=>String(t).replace(/([A-Za-z\u0370-\u03FF])_/g,'$1 ').replace(/\*\*/g,'').replace(/`/g,'').replace(/^\s*[-*•]\s+/gm,'').replace(/^#+\s*/gm,'').replace(/\s+/g,' ').trim();
- function pick(per){const l=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));if(!l.length)return null;const re=per==='s'?/male|klaus|markus|conrad|stefan|hans|florian|jonas|martin|reed/i:/female|anna|petra|katja|vicki|marlene|amala|seraphina|hedda|sandy|shelley|flo/i;
+ function pick(per){const l=speechSynthesis.getVoices().filter(v=>(document.documentElement.lang==='en'?/^en/i:/^de/i).test(v.lang));if(!l.length)return null;const re=per==='s'?/male|klaus|markus|conrad|stefan|hans|florian|jonas|martin|reed/i:/female|anna|petra|katja|vicki|marlene|amala|seraphina|hedda|sandy|shelley|flo/i;
   const pool=l.filter(v=>re.test(v.name)&&!(per==='s'&&/female/i.test(v.name)));return pool[0]||l.find(v=>re.test(v.name))||l[per==='s'?l.length-1:0]}
  function say(t,per){if(!SS)return;stop();const s=plain(t);if(!s)return;const parts=s.match(/[^.!?:;]+[.!?:;]?\s*/g)||[s];const ch=[];let cur='';parts.forEach(p=>{if((cur+p).length>180&&cur){ch.push(cur);cur=p}else cur+=p});if(cur)ch.push(cur);
-  const v=pick(per);ch.forEach(c=>{const u=new SpeechSynthesisUtterance(c);u.lang='de-DE';if(v)u.voice=v;u.rate=vs.rate*(per==='s'?1.04:0.97);u.pitch=per==='s'?0.8:1.05;speechSynthesis.speak(u)})}
+  const v=pick(per);ch.forEach(c=>{const u=new SpeechSynthesisUtterance(c);u.lang=document.documentElement.lang==='en'?'en-GB':'de-DE';if(v)u.voice=v;u.rate=vs.rate*(per==='s'?1.04:0.97);u.pitch=per==='s'?0.8:1.05;speechSynthesis.speak(u)})}
  function stop(){if(SS)try{speechSynthesis.cancel()}catch(e){}}
  if(SS)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
  const VNOTE='<p class="sub">Vorlesen nutzt die Stimmen Deines Geräts (Qualität je nach Browser). Die Spracheingabe läuft je nach Browser über Server des Browser-Herstellers (z. B. Google bei Chrome). Nutze sie nicht für vertrauliche Inhalte.</p>';
@@ -12652,13 +12652,13 @@ const KI=(()=>{
   if(SS){q('.vo').checked=vs.on;q('.vr').value=String(vs.rate);q('.vo').onchange=e=>{unlock();vs.on=e.target.checked;vsave();if(!vs.on)stop()};q('.vr').onchange=e=>{vs.rate=+e.target.value;vsave()};q('.vs').onclick=stop}
   if(SR){const mb=q('.vm');let rec=null,base='';
    if(onAuto){q('.va').checked=vs.auto;q('.va').onchange=e=>{vs.auto=e.target.checked;vsave()}}
-   mb.onclick=()=>{unlock();if(rec){rec.stop();return}stop();let r;try{r=new SR()}catch(e){mb.hidden=true;return}rec=r;r.lang='de-DE';r.interimResults=true;r.continuous=false;base=ta.value?ta.value.trim()+' ':'';
+   mb.onclick=()=>{unlock();if(rec){rec.stop();return}stop();let r;try{r=new SR()}catch(e){mb.hidden=true;return}rec=r;r.lang=document.documentElement.lang==='en'?'en-GB':'de-DE';r.interimResults=true;r.continuous=false;base=ta.value?ta.value.trim()+' ':'';
     r.onresult=ev=>{let t='';for(let i=0;i<ev.results.length;i++)t+=ev.results[i][0].transcript;ta.value=base+t};
     r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){mb.hidden=true;alert('Das Mikrofon ist hier nicht freigegeben. Erlaube den Zugriff in Deinem Browser, oder öffne die Seite in einem Fenster, das Mikrofon erlaubt. Tippen funktioniert weiterhin.')}};
     r.onend=()=>{rec=null;mb.textContent='🎤 Sprechen';mb.classList.add('sec');if(onAuto&&vs.auto&&ta.value.trim())onAuto()};
     mb.textContent='⏺ Zuhören … (nochmal tippen = Ende)';mb.classList.remove('sec');try{r.start()}catch(e){rec=null}}}
   return bar}
- const BASE='Du bist ein erfahrener IHK-Prüfer und Dozent für die Industriemeister-Prüfung. Antworte immer auf Deutsch, duze die Person, sei fachlich korrekt und prüfungsnah. Rechtsstand: Oktober 2026. Wenn Du Dir bei Gesetzesstand, Paragrafen oder Zahlen nicht sicher bist, sage das klar. Antworte kompakt (höchstens ca. 200 Wörter), nutze bei Aufzählungen Spiegelstriche.';
+ const BASE='Du bist ein erfahrener IHK-Prüfer und Dozent für die Industriemeister-Prüfung. '+(document.documentElement.lang==='en'?'Antworte immer auf Englisch (britisches Englisch, Fachbegriffe und Formelzeichen wie im englischen Fachbuch)':'Antworte immer auf Deutsch, duze die Person')+', sei fachlich korrekt und prüfungsnah. Rechtsstand: Oktober 2026. Wenn Du Dir bei Gesetzesstand, Paragrafen oder Zahlen nicht sicher bist, sage das klar. Antworte kompakt (höchstens ca. 200 Wörter), nutze bei Aufzählungen Spiegelstriche.';
  const NOKI='<div class="panel"><h3>🤖 KI nur im Claude-Artifact</h3><p>Die KI-Funktionen laufen über Dein eigenes Claude-Konto und sind nur verfügbar, wenn Du diese Lernplattform als Artifact in Claude öffnest. In der installierten App oder auf einer normalen Webseite sind sie nicht nutzbar. Alle anderen Bereiche funktionieren überall.</p></div>';
  const WARN='<p class="sub">KI-Antworten können Fehler enthalten. Prüfe wichtige Aussagen in der Merkbox oder in der Quelle (Gesetz, Norm).</p>';
  function ctxOf(cfg,f,m){const s=cfg.subjects.find(x=>x.key===f)||cfg.subjects[0];const t=m>=0?s.topics[m]:null;return{s,t,txt:t?'Fach: '+s.name+'. Thema: '+t.t+'. Stoffgrundlage der Lernplattform:\n'+t.ctx:'Fach: '+s.name+'. Themen: '+s.topics.map(x=>x.t).join('; ')}}
@@ -27817,7 +27817,7 @@ const st=document.createElement('style');st.textContent=`#langd{border:1px solid
 if(lang!=='en')return;
 const r=document.documentElement,done=()=>r.classList.remove('llw'),s=document.createElement('script');
 s.src='en.js?v='+APPV;s.onload=done;s.onerror=()=>{done();r.lang='de';try{toast('English is not available offline yet. Showing German.')}catch(e){}};
-document.head.appendChild(s);setTimeout(done,4000)})();
+/* erst zeigen, wenn die Übersetzung da ist: sonst bleiben schon aufgebaute Texte deutsch (langsames Handy, 01.01.2027) */document.head.appendChild(s);setTimeout(done,30000)})();
 </script>
 </body>
 </html>
