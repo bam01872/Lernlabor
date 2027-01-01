@@ -701,14 +701,17 @@ M.push({g:'Mechanik',name:'Reibung (schiefe Ebene)',anim:1,desc:'Der Klotz hafte
   const al=rad(s.a),Gw=s.m*G,FH=Gw*Math.sin(al),FN=Gw*Math.cos(al),F0=s.mu0*FN,Fg=s.mu*FN,slide=FH>F0,a=slide?Math.max(0,(FH-Fg)/s.m):0,FR=slide?Fg:FH,ak=Math.atan(s.mu0)*180/PI;
   /* Handy: Zerlegung unter der Ebene, sonst rechts daneben */
   const nar=matchMedia('(max-width:599px)').matches,W=nar?400:640,co=Math.cos(al),si=Math.sin(al);
-  const L=Math.min(nar?330:300,(nar?150:185)/Math.max(si,.01)),k=FLIN(Gw,100*G,30,80)/Gw,O=[nar?20:24,(nar?220:292)-Math.max(0,k*Gw+30-(L-50)*si)],tt=t%3.5,dmin=Math.min(L-50,Math.max(60,(k*Gw+30)/Math.max(si,.01))),mv=slide?Math.min(.5*a*tt*tt*50,L-50-dmin):0,dd=L-50-mv;
-  /* Klotz rutscht nur so weit, dass der F_G-Pfeil samt Beschriftung über dem Boden bleibt */
+  /* 01.01.2027: Klotz rutscht bis kurz vor den Fuß der Ebene (vorher stoppte er nach etwa einem Drittel, damit der F_G-Pfeil über dem Boden blieb).
+     F_G darf jetzt unter die Bodenlinie reichen; die Ebene rückt nur so weit hoch und wird nur so weit kürzer, dass F_G unten und F_N oben ins Bild passen.
+     α steht deshalb mittig unter der Ebene (am Fuß und oben läuft dort F_G durch). Am Handy ist das Bild 40 px höher. */
+  const k=FLIN(Gw,100*G,30,80)/Gw,kG=k*Gw,O0=nar?20:24,Bb=nar?260:292,Bu=nar?282:314,L0=Math.min(nar?330:300,(nar?190:185)/Math.max(si,.01)),dE=Math.max(45,(30-O0+18*si+co*si*kG)/Math.max(co,.01)),dLow=slide?dE:L0-50,O1=Math.min(Bb,Bu-Math.max(0,kG+22-18*co-dLow*si)),up=Math.max(28*si+18*co+4,co*co*kG+18,si*si*kG+16),L=Math.max(110,Math.min(L0,50+(O1-18*co-up-46)/Math.max(si,.01))),O=[O0,O1];
+  const dEnd=Math.min(L-50,dE),sMax=L-50-dEnd,tEnd=slide&&a>0?Math.sqrt(2*sMax/50/a):0,tt=t%Math.min(7,Math.max(2.5,tEnd+1.2)),mv=slide?Math.min(.5*a*tt*tt*50,sMax):0,dd=L-50-mv;
   const P=[O[0]+dd*co,O[1]-dd*si],C=[P[0]-18*si,P[1]-18*co],cx=nar?200:176;
   let h=`<polygon points="${O[0]},${O[1]} ${O[0]+L*co},${O[1]} ${O[0]+L*co},${O[1]-L*si}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><g transform="translate(${P[0]} ${P[1]}) rotate(${-s.a})"><rect class="box" x="-28" y="-36" width="56" height="36" rx="3"/></g>`;
   h+=AR(C[0],C[1],0,Gw*k,'var(--ink)','')+`<text class="t2" x="${C[0]}" y="${C[1]+Gw*k+16}" text-anchor="middle" style="fill:var(--ink)">F_G</text>`+AR(C[0],C[1],si*FN*k,co*FN*k,'var(--ok)','F_N',1)+AR(C[0],C[1],-co*FH*k,si*FH*k,'var(--flow)','',1)+/* Finalprüfung R2: F_H links unter der Spitze, damit es F_R nicht überdeckt */(Math.hypot(co*FH*k,si*FH*k)>=4?`<text class="t2" x="${C[0]-co*FH*k-6}" y="${C[1]+si*FH*k+16}" text-anchor="end" style="fill:var(--flow)">F_H</text>`:'')+AR(C[0],C[1],co*FR*k,-si*FR*k,'var(--red)','F_R',1);
-  h+=T(O[0]+8,O[1]+19,'α = '+nf(s.a)+'°','t2')+T(cx,24,slide?`Gleiten, a = ${nf(a)} m/s²`:'Haftung, Klotz bleibt liegen','t1','middle');
-  h+=KZERL(s.m,s.a,nar);
-  return{vb:nar?'0 0 400 386':'0 0 640 318',svg:h,res:[[fmt(FH,'N'),'Hangabtrieb F_H'],[fmt(FR,'N'),slide?'Gleitreibung':'Haftreibung'],[slide?nf(a)+' m/s²':'Ruhe','Beschleunigung']],th:['Kraft','Wert'],rows:[['F_G = m·g',fmt(Gw,'N')],['F_N',fmt(FN,'N')],['F_H',fmt(FH,'N')],['F_R,max (Haft)',fmt(F0,'N')],['F_R (Gleit)',fmt(Fg,'N')]],
+  h+=T(O[0]+L*co/2,O[1]+19,'α = '+nf(s.a)+'°','t2','middle')+T(cx,24,slide?`Gleiten, a = ${nf(a)} m/s²`:'Haftung, Klotz bleibt liegen','t1','middle');
+  h+=KZERL(s.m,s.a,nar,undefined,100,284);
+  return{vb:nar?'0 0 400 426':'0 0 640 318',svg:h,res:[[fmt(FH,'N'),'Hangabtrieb F_H'],[fmt(FR,'N'),slide?'Gleitreibung':'Haftreibung'],[slide?nf(a)+' m/s²':'Ruhe','Beschleunigung']],th:['Kraft','Wert'],rows:[['F_G = m·g',fmt(Gw,'N')],['F_N',fmt(FN,'N')],['F_H',fmt(FH,'N')],['F_R,max (Haft)',fmt(F0,'N')],['F_R (Gleit)',fmt(Fg,'N')]],
   st:[['F_H = F_G · sin α, F_N = F_G · cos α',`${fmt(FH,'N')} und ${fmt(FN,'N')}`],['Haftung bis F_H ≤ μ₀ · F_N',`${fmt(FH,'N')} ${slide?'>':'≤'} ${fmt(F0,'N')}`],['kritischer Winkel α = arctan μ₀',nf(ak)+'°'],['a = g · (sin α − μ_Gleit · cos α)',slide?nf(a)+' m/s²':'0, der Klotz haftet']]}}});
 /* Beschleunigung */
 M.push({g:'Bewegung',name:'Beschleunigung & Bremsen',anim:1,desc:'Gleichmäßig beschleunigte Bewegung: v = v₀ + a · t und s = v₀ · t + 1/2 · a · t². Ein negatives a ist Bremsen, das Fahrzeug steht dann bei v = 0.',leg:'Das Fahrzeug fährt in Echtzeit und startet nach der Dauer neu. Unten: v(t) und s(t) mit dem aktuellen Zeitpunkt. t_R ist die Reaktionszeit vor dem Bremsen: So lange fährt das Fahrzeug unverändert weiter (nur bei negativem a).',
