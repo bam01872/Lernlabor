@@ -26387,11 +26387,14 @@ const go1=go;go=function(i){const r=go1.apply(this,arguments);if(cur>=0)lastSet(
 const op1=openPractice;openPractice=function(sel,kind){const r=op1.apply(this,arguments);if(!kind)lastSet('u',typeof sel==='string'&&sel.startsWith('M:')?sel.slice(2):'');return r};window.openPractice=openPractice;
 const agoTxt=ts=>{const m=Math.round((Date.now()-ts)/6e4);return m<1?'gerade eben':m<60?'vor '+m+' Min.':m<1440?'vor '+Math.round(m/60)+' Std.':'am '+new Date(ts).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})};
 /* SIM-06 und INT-02 hängen an build(), ONB-01 auch an render() */
+const OHNEPP=new Set(['Gasgesetze']);
 const build1=build;build=function(){const r=build1.apply(this,arguments);const m=M[cur];if(!m)return r;
  const bx=$('#btns');
  /* SIM-06: Pause und Neustart im Bild statt in der Knopfreihe */
  const pn=$('#svg').parentElement;pn.classList.toggle('simh',!!m.anim);{const o=pn.querySelector('.simc');if(o)o.remove()}
- if(m.anim){const pb=[...bx.children].find(b=>b.tagName==='BUTTON'&&/^(Pause|Start)$/.test(b.textContent));if(pb)pb.remove();bx.classList.toggle('voll',bx.children.length>3);
+ /* 01.01.2027: Themen, deren Bewegung einfach immer läuft (Teilchen), zeigen keine Knöpfe Pause/Neustart; so entsteht am Handy auch kein leerer Streifen über dem Bild */
+ const ohne=m.anim&&OHNEPP.has(m.name);if(ohne){const pb=[...bx.children].find(b=>b.tagName==='BUTTON'&&/^(Pause|Start)$/.test(b.textContent));if(pb)pb.remove();bx.classList.toggle('voll',bx.children.length>3);pn.classList.remove('simh');play=!matchMedia('(prefers-reduced-motion:reduce)').matches}
+ if(m.anim&&!ohne){const pb=[...bx.children].find(b=>b.tagName==='BUTTON'&&/^(Pause|Start)$/.test(b.textContent));if(pb)pb.remove();bx.classList.toggle('voll',bx.children.length>3);
   const c=document.createElement('div');c.className='simc';c.innerHTML='<button type="button" class="simp"></button><button type="button" class="simr" aria-label="Von vorn starten" title="Von vorn starten">↺</button>';pn.appendChild(c);
   const p=c.querySelector('.simp'),ps=()=>{p.textContent=play?'❚❚':'▶';p.setAttribute('aria-label',play?'Anhalten':'Abspielen');p.title=p.getAttribute('aria-label')};ps();
   p.onclick=()=>{play=!play;ps()};c.querySelector('.simr').onclick=()=>{clock=0;render()}}
