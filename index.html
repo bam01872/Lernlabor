@@ -27503,6 +27503,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
 .tusl button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
 .tufa{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:4px 0 10px}
 .tufa button{display:flex;justify-content:space-between;gap:6px;align-items:center;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;font:inherit;font-size:.9em;font-weight:600;cursor:pointer;text-align:left;min-height:44px}.tufa .tucn{color:var(--mute);font-weight:500;white-space:nowrap;flex:none}
+@media(max-width:480px){.tusl{grid-template-columns:repeat(4,auto)}.tusl button{font-size:clamp(11px,3.1vw,13px);padding:6px 2px}}@media(max-width:380px){.tusl{grid-template-columns:1fr 1fr}.tusl button{font-size:13px}}
 /* Kapitel 3: Bedienleiste des Erklärvideos */
 .tupl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tupl span{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:5px 9px;font-size:.88em;font-weight:600}
 .tuple{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0 0;font-size:.92em}.tuple dt{font-weight:700;white-space:nowrap}.tuple dd{margin:0}
@@ -27522,6 +27523,10 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
 .tulw{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line)}.tulw p{margin:4px 0}
 .tubet{display:block;margin:10px 0 2px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--amber) 55%,var(--line));background:color-mix(in srgb,var(--amber) 13%,var(--card));line-height:1.45}.tubet b{display:block;margin-bottom:2px}
 .tust{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}.tust span{border-radius:999px;padding:4px 10px;font-size:.88em;font-weight:600;border:1px solid var(--line);background:var(--card)}
+/* Kapitel 5: Mini-Karteikarte, „Neu“-Marke */
+.tuneu{display:inline-block;font-size:.72em;font-weight:700;line-height:1;border-radius:999px;padding:4px 8px;margin-left:6px;vertical-align:.12em;background:color-mix(in srgb,var(--ok) 16%,var(--card));color:var(--ok);white-space:nowrap}
+.tukk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;max-width:420px;min-height:170px;margin:0 auto 10px;padding:14px;border:1px solid var(--line);border-top:8px solid var(--acc);border-radius:18px;background:var(--card);color:var(--ink);font:inherit;text-align:center;cursor:pointer}.tukk b{font-size:1.15em}.tukk .sub{margin:0}
+.tukb{justify-content:center}
 /* Kapitel 6: Aufgabentypen */
 .tuty{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:4px 0 10px}
 .tuty>div{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:6px}
@@ -27534,50 +27539,62 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
  const seen=()=>{try{return JSON.parse(get('ll_tut')||'[]')}catch(e){return[]}};
  const nf=(x,d)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
  const cnt=f=>M.filter(m=>m.F===f&&!m.test).length;/* Test-Themen zählen nicht */
+ const neu='<span class="tuneu">Neu</span>';/* markiert, was mit dem letzten großen Update dazukam */
+ const da={heute:()=>!!window.llHeute,auf3:()=>typeof AUFV!=='undefined',karten:()=>!!(window.IDEE&&IDEE.zeig('karten')),misch:()=>!!(window.IDEE&&IDEE.zeig('misch')),kcheck:()=>!!(window.IDEE&&IDEE.zeig('kcheck'))};/* Kapitel zeigen nur, was es in dieser App wirklich gibt */
  const K=[
  {i:'🧭',t:'Zurechtfinden',z:'Wo ist was, und wie komme ich zurück?',
   p:[['🧩','Unten liegt das <b>Menüband</b> mit vier Reitern: Start, Lernen, Üben & Prüfen und Ich. Bist Du in einem Thema, steht statt „Lernen“ das Fach, z. B. „⚙️ Physik“.'],
      ['↩️','<b>Zurück</b> geht immer mit der Zurück-Taste vom Handy oder Browser. Jede Seite hat eine eigene Adresse, so landest Du genau dort, wo Du vorher warst. Vor geht genauso.'],
      ['🔎','Die <b>Suche</b> oben findet Themen und Formeln, z. B. „Druck“ oder „Wirkungsgrad“.'],
-     ['🏠','Die <b>Startseite</b> zeigt Deinen nächsten Schritt, meist die Hausaufgabe. Unter Lernen steht „↩ Weiter“ mit dem Thema, bei dem Du aufgehört hast.']],
+     ['🏠','Die <b>Startseite</b> zeigt Deinen nächsten Schritt, meist die Hausaufgabe. Unter Lernen steht „↩ Weiter“ mit dem Thema, bei dem Du aufgehört hast.'],
+     ['🧰','<b>Heute im Lernlabor</b> steht auf der Startseite und wechselt jeden Tag. Beim <b>Fall des Tages</b> löst Du in etwa 3 Minuten ein Problem aus dem Betrieb: erst vermuten, dann entscheiden. Das <b>Thema des Tages</b> führt Dich zu etwas, das Du vielleicht noch nicht kennst.','heute']],
   d:'mb'},
  {i:'📚',t:'Fächer und Themen',z:'Sieben Fächer, jedes Thema in vier Schritten.',
   p:[['🗂️','Im Fach wählst Du oben die <b>Gruppe</b> (z. B. Mechanik) oder tippst auf „Thema wechseln ▾“.'],
      ['👣','Jedes Thema hat vier <b>Schritte</b>. Die Leiste oben zeigt, wo Du bist, und springt beim Antippen hin.'],
-     ['📎','Unten im Thema liegt <b>Nachschlagen</b>: Rechenweg, Grundgleichungen, typische Fehler und Deine eigene Notiz. Glossar und Formelsammlung findest Du im Reiter Lernen.']],
+     ['📎','Unten im Thema liegt <b>Nachschlagen</b>: Rechenweg, Grundgleichungen, typische Fehler und Deine eigene Notiz. Glossar und Formelsammlung findest Du im Reiter Lernen.'],
+     ['⭐','Mit <b>„Favorit“</b> unter den Reglern merkst Du Dir ein Thema.']],
   d:'sl'},
  {i:'🎬',t:'Erklärvideos',z:'„Kurz erklärt“: jedes Thema in etwa einer Minute.',
   p:[['▶️','Der Knopf <b>„🎬 Kurz erklärt“</b> steht im Thema über der Skizze. Ein Tipp startet das Video, die Länge steht daneben.'],
      ['💬','Die <b>Untertitel</b> erklären jede Szene. So geht es auch im Zug, ganz ohne Ton.'],
+     ['❓','In vielen Videos gibt es <b>Mitmach-Fragen</b>. Das Video wartet, bis Du geantwortet hast.'],
+     ['🎓','Bei Prüfungsaufgaben und Hausaufgaben zeigt <b>„🎬 Lösung als Video“</b> den ganzen Lösungsweg, sobald Du fertig gerechnet hast.'],
      ['💡','Am besten erst <b>vermuten</b>, dann das Video ansehen. Danach weißt Du, ob Deine Vermutung stimmte, und behältst es besser.']],
   d:'pl'},
  {i:'🎚️',t:'Regler und Simulationen',z:'Ausprobieren, was in der Formel passiert.',
   p:[['👆','<b>Regler</b> ziehen oder die Zahl ins Feld tippen. Skizze, Diagramm und Ergebnis ändern sich sofort.'],
      ['🎯','Der <b>Auftrag</b> bei den Reglern gibt Dir ein Ziel. Antippen klappt ihn auf. Er wird grün, sobald Du es geschafft hast.'],
+     ['🔀','Zu jedem Auftrag gibt es zwei weitere. <b>„Neuer Auftrag“</b> bringt Dir ein neues Ziel mit neuen Werten, der Kasten zeigt „Auftrag 2 von 3“.','auf3'],
+     ['👁️','Bei manchen Themen wählst Du unter <b>„Ansicht“</b> ein anderes Bild, beim Ohmschen Gesetz zum Beispiel die Elektronen im Leiter.'],
      ['🔬','Viele Bilder haben <b>Knöpfe im Bild</b> (Start, Pause, Schalter) und eine <b>Teilchen-Lupe</b>, die zeigt, was im Kleinen passiert.']],
   d:'sim'},
  {i:'✏️',t:'Üben',z:'Rechnen mit immer neuen Zahlen, so oft Du willst.',
   p:[['🎲','Jede Aufgabe kommt mit <b>neuen Werten</b>. Ergebnis eintippen, dann „Antwort prüfen“. Komma ist erlaubt, kleine Rundungsfehler zählen als richtig.'],
      ['💡','<b>Hilfe</b> zeigt erst einen Tipp, dann den Ansatz. <b>Lösungsweg</b> rechnet Schritt für Schritt vor, mit Einheiten.'],
-     ['📶','Drei <b>Stufen</b>, im Üben unter „ändern“ wählbar:'],
-     ['🔁','Falsch gelöste Aufgaben landen in <b>„Meine Fehler“</b> und kommen später wieder. Den Stand siehst Du unter Ich → Lernstand.']],
+     ['🎯','Unter <b>„ändern“</b> wählst Du Fach, Thema und Aufgabentyp, dazu eine von drei <b>Stufen</b>:','','st'],
+     ['🔁','Falsch gelöste Aufgaben landen in <b>„Meine Fehler“</b> und kommen später wieder. Den Stand siehst Du unter Ich → Lernstand.'],
+     ['📘','Wo eine Formel in der <b>IHK-Formelsammlung</b> steht, siehst Du direkt bei der Aufgabe, mit Seite und Abschnitt. So findest Du sie in der Prüfung schnell.'],
+     ['🃏','<b>Karteikarten</b> sind für kurze Pausen: Verständnisfragen, Formeln und <b>Umrechnen</b>, zum Beispiel km/h in m/s. Antworte erst im Kopf, dann drehst Du die Karte um. Was Du konntest, kommt nach 1, 3, 7, 14, 30 und 60 Tagen wieder.','karten'],
+     ['✍️','Unter <b>„Mein Set“</b> schreibst Du eigene Karten. Vergleiche sie mit der Formelsammlung, denn eigene Karten prüft niemand.','karten']],
   st:1,d:'ub'},
  {i:'🎓',t:'Aufgaben für die Prüfung',z:'Alles unter Üben & Prüfen. Tippe auf einen Knopf, um es anzusehen.',d:'ty'},
  {i:'📈',t:'Ich und Lerntipps',z:'Dein Stand, Deine Daten, und wie Du am meisten herausholst.',
   p:[['📈','<b>Lernstand</b> zeigt, welche Themen sitzen. Die Zahl am Reiter Ich sind Wiederholungen, die heute dran sind.'],
      ['📤','<b>Lernfortschritt senden</b> erzeugt eine kleine Datei mit Deinen Ergebnissen für Deinen Dozenten, nur wenn Du es willst. Kurstage stehen unter <b>Meine Kurstermine</b>.'],
      ['🎨','<b>Darstellung</b> unter Ich → Sonstiges: dunkler oder heller Hintergrund, je nach Licht.'],
-     ['🔒','Alles bleibt <b>auf Deinem Gerät</b>, ohne Konto. Für ein neues Handy: Lernstand → Daten → Exportieren.']],
+     ['🔒','Alles bleibt <b>auf Deinem Gerät</b>, ohne Konto. Für ein neues Handy: Lernstand → Daten → Exportieren.'],
+     ['💾','Auch Deine <b>eigenen Karten</b> liegen nur auf diesem Gerät. Exportiere Deinen Lernstand ab und zu, damit nichts verloren geht.','karten']],
   d:'tip'}];
 
  /* ---- Mini-Übungen ---- */
- const MB=[['🏠','Start','Die Startseite mit Deinem nächsten Schritt, den Fächern und der Suche.'],
+ const MBF=()=>[['🏠','Start','Die Startseite mit Deinem nächsten Schritt, '+(da.heute()?'Heute im Lernlabor, ':'')+'den Fächern und der Suche.'],
   ['📚','Lernen','Alle Fächer, dazu Glossar, Formelsammlung und „↩ Weiter“ mit Deinem letzten Thema. Im Thema heißt dieser Reiter wie das Fach.',FA&&FA.length?FA:null],
-  ['🎓','Üben & Prüfen','',['🧮 Mathe-Check','📝 Hausaufgaben','✏️ Üben','✍️ Begründen & Skizzieren','🗣️ Mündliche Prüfung','🎓 Prüfungsaufgaben','⏱️ Prüfungssimulation']],
+  ['🎓','Üben & Prüfen','',[da.kcheck()?'🧭 Mathe- & Kapitel-Check':'🧮 Mathe-Check','📝 Hausaufgaben','✏️ Üben',...(da.misch()?['🔀 Gemischt']:[]),...(da.karten()?['🃏 Karteikarten']:[]),'✍️ Begründen & Skizzieren','🗣️ Mündliche Prüfung','🎓 Prüfungsaufgaben','⏱️ Prüfungssimulation']],
   [(typeof meSym==='function'&&meSym()[0])||'🧑','Ich','',['📈 Lernstand','📤 Lernfortschritt senden','📅 Meine Kurstermine','🗺️ Tutorial','⚙️ Sonstiges (Darstellung, Impressum, Version)']]];
  const SLX=[['Vermuten','Erst raten, dann nachsehen. Eine Frage, drei Antworten, keine Note.'],['Ansehen','Das Erklärvideo „Kurz erklärt“ und die Skizze zum Thema.'],['Ausprobieren','Regler bewegen, Auftrag lösen, Diagramm beobachten.'],['Üben','Rechenaufgaben zum Thema, gleich mit Lösungsweg.']];
  function demo(d,box){
-  if(d==='mb'){box.innerHTML=`<h4>Probier es aus: tippe auf einen Reiter</h4><div class="tumb" role="group" aria-label="Menüband zum Ausprobieren">${MB.map((m,j)=>`<button type="button" data-j="${j}" aria-pressed="false"><span aria-hidden="true">${m[0]}</span>${m[1]}</button>`).join('')}</div><div class="tumbl" aria-live="polite"><span class="sub">Hier erscheint, was hinter dem Reiter steckt.</span></div>
+  if(d==='mb'){const MB=MBF();box.innerHTML=`<h4>Probier es aus: tippe auf einen Reiter</h4><div class="tumb" role="group" aria-label="Menüband zum Ausprobieren">${MB.map((m,j)=>`<button type="button" data-j="${j}" aria-pressed="false"><span aria-hidden="true">${m[0]}</span>${m[1]}</button>`).join('')}</div><div class="tumbl" aria-live="polite"><span class="sub">Hier erscheint, was hinter dem Reiter steckt.</span></div>
    <h4 style="margin-top:12px">So kommst Du zurück</h4><div class="tuweg"><span>⚙️ Ohmsches Gesetz</span><b>→</b><span>✏️ Üben</span><b>→</b><span>‹ Zurück zu Ohmsches Gesetz</span></div><p class="sub" style="margin:6px 0 0">Aus dem Üben führt unten immer ein Knopf zurück ins Thema. Die Zurück-Taste geht auch.</p>`;
    const l=box.querySelector('.tumbl');box.querySelectorAll('.tumb button').forEach(b=>b.onclick=()=>{box.querySelectorAll('.tumb button').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=MB[+b.dataset.j];l.innerHTML=`<b>${m[0]} ${m[1]}</b>${m[2]?`<p style="margin:4px 0 0">${m[2]}</p>`:''}${m[3]?`<ul>${m[3].map(x=>`<li>${IC&&IC[x]?IC[x]+' ':''}${x}</li>`).join('')}</ul>`:''}`});return}
   if(d==='sl'){box.innerHTML=`<h4>Die Schrittleiste im Thema: tippe einen Schritt an</h4><div class="tusl" role="group" aria-label="Schritte">${SLX.map((s,j)=>`<button type="button" data-j="${j}" aria-pressed="${!j}">${j+1} ${s[0]}</button>`).join('')}</div><p class="tumbl" aria-live="polite" style="min-height:0">${SLX[0][1]}</p>
@@ -27586,7 +27603,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
    box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{go(...fLast(b.dataset.f));scrollTo(0,0)});return}
   if(d==='pl'){box.innerHTML=`<h4>Die Knöpfe im Video</h4><div class="tupl" aria-hidden="true"><span>⏮</span><span>⏸ Pause</span><span>⏭</span><span>✕</span></div>
    <dl class="tuple"><dt>⏮ ⏭</dt><dd>eine Szene zurück oder weiter</dd><dt>⏸ Pause</dt><dd>anhalten, in Ruhe das Bild ansehen</dd><dt>✕</dt><dd>Video schließen</dd><dt>Am Ende</dt><dd>„Selbst ausprobieren ↓“ springt zu den Reglern</dd></dl>`;return}
-  if(d==='sim'){let U=12,R=48,dn=false;
+  if(d==='sim'){let U=12,R=48,dn=false,ai=0;const AU=[[.5,'24 V und 48 Ω oder 6 V und 12 Ω'],[1,'12 V und 12 Ω oder 24 V und 24 Ω'],[.2,'12 V und 60 Ω']],a3=da.auf3();
    box.innerHTML=`<h4>Mini-Simulation: Lampe am Netzteil</h4><div class="tusim"><svg viewBox="0 0 120 130" aria-hidden="true"><defs><radialGradient id="tug"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient></defs><circle class="tuglow" cx="60" cy="48" r="44" fill="url(#tug)"/><circle cx="60" cy="48" r="24" fill="none" stroke="currentColor" stroke-width="3"/><path class="tuwd" d="M50 50 q5 -14 10 0 q5 -14 10 0" fill="none" stroke="#f59e0b" stroke-width="3"/><rect x="50" y="72" width="20" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><path d="M60 88 v18 h-40 M60 88 v0" stroke="currentColor" stroke-width="2" fill="none"/><text x="60" y="124" text-anchor="middle" font-size="12" class="tuit">I</text></svg>
    <div><div class="turg"><b>U</b><input type="range" min="0" max="24" step="1" value="${U}" aria-label="Spannung U in V" data-v="U"><input type="number" min="0" max="24" step="1" value="${U}" aria-label="Spannung U in V" data-n="U"><span>V</span></div>
    <div class="turg"><b>R</b><input type="range" min="12" max="96" step="12" value="${R}" aria-label="Widerstand R in Ω" data-v="R"><input type="number" min="12" max="96" step="12" value="${R}" aria-label="Widerstand R in Ω" data-n="R"><span>Ω</span></div>
@@ -27594,10 +27611,15 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
    <div class="tuauf" aria-live="polite"></div>`;
    const glow=box.querySelector('.tuglow'),wd=box.querySelector('.tuwd'),out=box.querySelector('.tuI'),auf=box.querySelector('.tuauf');
    const upd=()=>{const I=R?U/R:0;out.textContent=nf(I,2)+' A';glow.setAttribute('opacity',Math.min(1,I/1));wd.setAttribute('stroke-opacity',.35+.65*Math.min(1,I/1));
-    if(Math.abs(I-.5)<.005)dn=true;auf.classList.toggle('ok',dn);auf.innerHTML=dn?'<b>✓ Auftrag geschafft:</b> Mit 24 V und 48 Ω oder 6 V und 12 Ω fließen 0,5 A. Genau so funktionieren die Aufträge in den Themen.':'<b>🎯 Auftrag:</b> Stelle einen Strom von genau 0,5 A ein. Tipp: I = U / R.'};
+    const z=AU[ai],zt=nf(z[0],1)+' A';if(Math.abs(I-z[0])<.005)dn=true;auf.classList.toggle('ok',dn);auf.innerHTML=(dn?`<b>✓ Auftrag geschafft:</b> Mit ${z[1]} ${z[0]===1?'fließt':'fließen'} ${zt}. Genau so funktionieren die Aufträge in den Themen.`:`<b>🎯 Auftrag${a3?' '+(ai+1)+' von 3':''}:</b> Stelle einen Strom von genau ${zt} ein. Tipp: I = U / R.`)+(a3?'<div class="tugo" style="margin:8px 0 0"><button type="button" class="chip" data-na>🔀 Neuer Auftrag</button></div>':'');
+    const na=auf.querySelector('[data-na]');if(na)na.onclick=()=>{ai=(ai+1)%3;dn=false;U=12;R=48;for(const[k,v]of[['U',U],['R',R]])box.querySelectorAll(`[data-v="${k}"],[data-n="${k}"]`).forEach(x=>x.value=v);upd();auf.querySelector('[data-na]').focus({preventScroll:true})}};
    box.querySelectorAll('[data-v]').forEach(s=>s.oninput=()=>{const k=s.dataset.v;if(k==='U')U=+s.value;else R=+s.value;box.querySelector(`[data-n="${k}"]`).value=s.value;upd()});
    box.querySelectorAll('[data-n]').forEach(s=>s.onchange=()=>{const k=s.dataset.n,r=box.querySelector(`[data-v="${k}"]`);let v=+String(s.value).replace(',','.');if(!isFinite(v))v=+r.value;v=Math.max(+r.min,Math.min(+r.max,v));if(k==='R')v=Math.max(12,Math.round(v/12)*12);s.value=r.value=v;if(k==='U')U=v;else R=v;upd()});
    upd();return}
+  if(d==='kk'){const C=[['Wie viel m/s sind 90 km/h?','90 km/h : 3,6 = 25 m/s','Von km/h zu m/s teilst Du durch 3,6.'],['Was ist der Unterschied zwischen Masse und Gewichtskraft?','Masse in kg, Gewichtskraft in N','Die Masse ist überall gleich. Die Gewichtskraft ist F_G = m · g.'],['Druck p','p = F / A','Kraft durch Fläche, in N/m² = Pa.']];let j=0;
+   const vorn=t=>{box.innerHTML=`<h4>Mini-Karteikarte: erst im Kopf antworten</h4>${t?`<p class="sub" style="margin:0 0 8px;text-align:center" aria-live="polite">${t}</p>`:''}<button type="button" class="tukk"><b>${C[j][0]}</b><span class="sub">↻ Umdrehen</span></button>`;box.querySelector('.tukk').onclick=hint},
+   hint=()=>{box.innerHTML=`<h4>Mini-Karteikarte: erst im Kopf antworten</h4><div class="tukk" style="cursor:default" aria-live="polite"><b>${C[j][1]}</b><span class="sub">${C[j][2]}</span></div><div class="tugo tukb"><button type="button" class="sbtn" data-w="1">✓ Konnte ich</button><button type="button" class="sbtn2" data-w="0">Noch nicht</button></div>`;
+    box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{j=(j+1)%C.length;vorn(b.dataset.w==='1'?'In der App kommt diese Karte morgen wieder, danach in immer größeren Abständen.':'In der App kommt diese Karte noch in derselben Runde wieder.')})};vorn();return}
   if(d==='ub'){let r,u,hi=0,tr=0;const neu=()=>{r=10*(10+Math.floor(Math.random()*40));u=6+2*Math.floor(Math.random()*20);hi=0;tr=0;draw()};
    const draw=()=>{const I=u/r*1000;box.innerHTML=`<h4>Mini-Aufgabe: probier es aus</h4><p class="tuq">An einem Widerstand von ${r} Ω liegen ${u} V. Wie groß ist der Strom?</p>
     <div class="tuin"><input inputmode="decimal" placeholder="Antwort" aria-label="Antwort in mA" autocomplete="off"><b>mA</b><button type="button" class="sbtn tuck">Antwort prüfen</button></div><div class="tufb" aria-live="polite" hidden></div>
@@ -27609,44 +27631,48 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
     box.querySelector('.tuhi').onclick=()=>{hi++;lw.hidden=false;lw.innerHTML=hi<2?'<p><b>Tipp:</b> Spannung, Strom und Widerstand hängen über das Ohmsche Gesetz zusammen.</p><p class="sub">Tippe nochmal auf „💡 Hilfe“ für den Ansatz.</p>':'<p><b>Ansatz:</b> I = U / R, danach A in mA umrechnen (mal 1000).</p>'};
     box.querySelector('.tulb').onclick=()=>{lw.hidden=false;lw.innerHTML=`<p><b>Lösungsweg</b></p><p>I = U / R</p><p>I = ${u} V / ${r} Ω</p><p>I = ${nf(u/r,4)} A</p><p>I = ${nf(I,1)} mA</p>`};
     box.querySelector('.tunw').onclick=neu};neu();return}
-  if(d==='ty'){const T=[['✏️','Üben','Rechenaufgaben zu jedem Thema mit Zufallswerten, Hilfe und Lösungsweg. Der Grundstein für alles andere.',()=>openPractice('Alle')],
+  if(d==='ty'){const T=[...(da.kcheck()?[['🧭','Mathe- & Kapitel-Check','Fang mit dem Mathe-Check an, er dauert etwa 30 Minuten. Danach prüfst Du jedes Kapitel mit 8 Fragen in etwa 10 Minuten. Am Ende siehst Du, womit Du anfangen solltest. Wirst Du beim Kapitel-Check unterbrochen, machst Du innerhalb von 24 Stunden an derselben Stelle weiter.',()=>IDEE.open('kcheck'),1]]:[]),['✏️','Üben','Rechenaufgaben zu jedem Thema mit Zufallswerten, Hilfe und Lösungsweg. Der Grundstein für alles andere.',()=>openPractice('Alle')],
+    ...(da.misch()?[['🔀','Gemischt','5 Aufgaben aus 3 Themen, und niemand verrät Dir, welches Thema dran ist. Erst erkennst Du das Thema, dann rechnest Du. Genau das brauchst Du in der Prüfung.',()=>IDEE.open('misch'),1]]:[]),
+    ...(da.karten()?[['🃏','Karteikarten','Kurze Fragen zu allen Fächern, dazu Umrechnen und Dein eigenes Set. Gut für die Pause oder die Bahn.',()=>IDEE.open('karten'),1]]:[]),
     ['📝','Hausaufgaben','Die Aufgabe von Kurstag zu Kurstag, passend zum Unterricht. Wer im Kurs ist, sieht sie auch auf der Startseite.',()=>hwOpen()],
     ['✍️','Begründen & Skizzieren','Erklären statt rechnen, Skizzen wie das v-t-Diagramm und 🏭 Betriebsfälle: Lage beurteilen, entscheiden, begründen. Du vergleichst mit einer Musterantwort.',()=>openPractice('Alle','bew')],
-    ['🎓','Prüfungsaufgaben','Mehrere Teilaufgaben zu einer Situation aus dem Betrieb, wie in der schriftlichen Prüfung. Rechnest Du mit Deinem eigenen Zwischenergebnis richtig weiter, zählt das.',()=>openExam()],
+    ['🎓','Prüfungsaufgaben','Mehrere Teilaufgaben zu einer Situation aus dem Betrieb, wie in der schriftlichen Prüfung. Rechnest Du mit Deinem eigenen Zwischenergebnis richtig weiter, zählt das. „📋 Gegeben“ listet alle Angaben auf, „Woran lag es?“ hilft Dir nach einem Fehler weiter.',()=>openExam()],
     ['🗣️','Mündliche Prüfung','Fallgespräche wie in einer mündlichen Prüfung: Situation lesen, laut antworten, mit dem Erwartungshorizont vergleichen. Geht auch zu zweit.',()=>openOral()],
     ['⏱️','Prüfungssimulation','90 Minuten, 100 Punkte, bestanden ab 50. Gemischt aus allen Fächern wie in der echten Prüfung. Am besten erst, wenn die Themen sitzen.',()=>simOpen()],
-    ['🧮','Mathe-Check','Etwa 30 Minuten. Zeigt Dir, welche Mathe-Grundlagen Du auffrischen solltest. Gut für den Anfang.',()=>mcOpen()]];
-   box.className='';box.innerHTML=`<div class="tuty">${T.map((t,j)=>`<div><div class="tutyh"><h4>${t[0]} ${t[1]}</h4><button type="button" class="chip" data-j="${j}" aria-label="${t[1]} ansehen">Ansehen ›</button></div><p>${t[2]}</p></div>`).join('')}</div>
-    <div class="tudemo"><h4>Ein guter Weg zur Prüfung</h4><div class="tuwg"><span>✏️ Üben</span><b>→</b><span>🎓 Prüfungsaufgaben</span><b>→</b><span>✍️ Begründen</span><b>→</b><span>🗣️ Mündlich</span><b>→</b><span>⏱️ Simulation</span></div><p class="sub" style="margin:8px 0 0">Ein Vorschlag, keine Pflicht. Mit der Zurück-Taste kommst Du jederzeit wieder ins Tutorial.</p></div>`;
+    ...(da.kcheck()?[]:[['🧮','Mathe-Check','Etwa 30 Minuten. Zeigt Dir, welche Mathe-Grundlagen Du auffrischen solltest. Gut für den Anfang.',()=>mcOpen()]])];
+   box.className='';box.innerHTML=`<div class="tuty">${T.map((t,j)=>`<div><div class="tutyh"><h4>${t[0]} ${t[1]}${t[4]?neu:''}</h4><button type="button" class="chip" data-j="${j}" aria-label="${t[1]} ansehen">Ansehen ›</button></div><p>${t[2]}</p></div>`).join('')}</div>
+    <div class="tudemo"><h4>Ein guter Weg zur Prüfung</h4><div class="tuwg">${da.kcheck()?'<span>🧭 Check</span><b>→</b>':''}<span>✏️ Üben</span><b>→</b>${da.misch()?'<span>🔀 Gemischt</span><b>→</b>':''}<span>🎓 Prüfungsaufgaben</span><b>→</b><span>✍️ Begründen</span><b>→</b><span>🗣️ Mündlich</span><b>→</b><span>⏱️ Simulation</span></div><p class="sub" style="margin:8px 0 0">Ein Vorschlag, keine Pflicht. Mit der Zurück-Taste kommst Du jederzeit wieder ins Tutorial.</p></div>`;
    box.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{T[+b.dataset.j][3]();scrollTo(0,0)});return}
   if(d==='tip'){box.innerHTML=`<h4>So holst Du am meisten heraus</h4><ul class="tupt"><li><span>⏰</span><span><b>Lieber oft und kurz:</b> 15 bis 20 Minuten an mehreren Tagen bringen mehr als drei Stunden am Abend vor dem Kurs.</span></li><li><span>🔮</span><span><b>Erst vermuten, dann ausprobieren:</b> Wer vorher rät, merkt sich das Ergebnis besser, auch wenn die Vermutung falsch war.</span></li><li><span>🔁</span><span><b>Fehler am nächsten Tag wiederholen:</b> „Meine Fehler“ und die Wiederholungen unter Lernstand machen das für Dich.</span></li><li><span>📝</span><span><b>Mit Papier und Taschenrechner rechnen</b>, wie in der Prüfung. Das Handy ist dort nicht erlaubt.</span></li></ul>
 `;return}}
 
- const GO=[[['🏠 Zur Startseite',()=>{cur=-1;prac=false;nav();scrollTo(0,0)}]],
+ const GO=[[['🏠 Zur Startseite',()=>{cur=-1;prac=false;nav();scrollTo(0,0)}],['🧰 Heute im Lernlabor ›',()=>{cur=-1;prac=false;nav();scrollTo(0,0);setTimeout(()=>{const e=document.getElementById('htc');if(e)e.scrollIntoView({block:'center'})},150)},'heute']],
   [['Beispiel: Ohmsches Gesetz ›',()=>{go(SL['ohmsches-gesetz']);scrollTo(0,0)}]],
   [['🎬 Video im Thema ansehen ›',()=>{go(SL['ohmsches-gesetz']);setTimeout(()=>{const b=document.querySelector('#ein .einb');if(b){b.scrollIntoView({block:'center'});b.click()}},250)}]],
-  [['🔬 Teilchen-Lupe: Galvanische Zelle ›',()=>{go(SL['galvanische-zelle-spannungsreihe']);scrollTo(0,0)}]],
-  [['✏️ Zum Üben ›',()=>{openPractice('Alle');scrollTo(0,0)}]],
+  [['🎯 Aufträge ansehen: Ohmsches Gesetz ›',()=>{go(SL['ohmsches-gesetz']);setTimeout(()=>{const b=document.getElementById('auf');if(b){const d=b.querySelector('details');if(d)d.open=true;b.scrollIntoView({block:'center'})}},250)}],['🔬 Teilchen-Lupe: Galvanische Zelle ›',()=>{go(SL['galvanische-zelle-spannungsreihe']);scrollTo(0,0)}]],
+  [['✏️ Zum Üben ›',()=>{openPractice('Alle');scrollTo(0,0)}],['🃏 Zu den Karteikarten ›',()=>IDEE.open('karten'),'karten']],
   [],
   [['📈 Zum Lernstand ›',()=>{memOpen();scrollTo(0,0)}]]];
  const SL=window.llSL||{};
 
- window.tutView=function(){const box=$('#tut');if(!box)return;const k=TUK,c=K[k],s=seen();if(!s.includes(k)){s.push(k);set('ll_tut',JSON.stringify(s))}
-  box.innerHTML=`<div class="panel"><div class="tuh"><div><h2>🗺️ Tutorial</h2><p class="sub" style="margin:0">Freiwillig: sieben kurze Kapitel, je etwa eine Minute. Spring hin und her, wie Du magst, oder entdecke die App einfach selbst.</p></div></div>
+ window.tutView=function(){const box=$('#tut');if(!box)return;const k=TUK,c=K[k],s=seen(),P=(c.p||[]).filter(x=>!x[2]||da[x[2]]()),G=GO[k].filter(g=>!g[2]||da[g[2]]());if(!s.includes(k)){s.push(k);set('ll_tut',JSON.stringify(s))}
+  box.innerHTML=`<div class="panel"><div class="tuh"><div><h2>🗺️ Tutorial</h2><p class="sub" style="margin:0">Freiwillig: sieben kurze Kapitel, je ein bis zwei Minuten. Spring hin und her, wie Du magst, oder entdecke die App einfach selbst.</p></div></div>
   <div class="tunav" role="tablist" aria-label="Kapitel">${K.map((x,j)=>`<button type="button" role="tab" data-k="${j}" aria-current="${j===k}" aria-selected="${j===k}" class="${s.includes(j)&&j!==k?'dn':''}"><i>${s.includes(j)&&j!==k?'✓':j+1}</i>${x.t}</button>`).join('')}</div>
   <div class="tuk" role="tabpanel"><h3>${c.i} ${c.t}</h3><p class="tuz">${c.z}</p>
-  ${c.p?`<ul class="tupt">${c.p.map(x=>`<li><span aria-hidden="true">${x[0]}</span><span>${x[1]}${c.st&&x[0]==='📶'?'<span class="tust"><span>🟢 Grundlagen</span><span>🟡 Anwenden</span><span>🔴 Prüfungsniveau</span></span><span class="tubet"><b>🏭 Besonders lohnend: Aufgaben „Im Betrieb“.</b> Viele Aufgaben spielen in Werkhalle, Werkstatt oder Labor, genau wie in der Prüfung. Jedes Thema hat dazu ein Beispiel „🏭 Im Betrieb“ unter Nachschlagen, Begründen & Skizzieren hat die 🏭 Betriebsfälle.</span>':''}</span></li>`).join('')}</ul>`:''}
-  <div class="${c.d==='ty'?'':'tudemo'}" id="tudm"></div>
-  ${GO[k].length?`<div class="tugo">${GO[k].map((g,j)=>`<button type="button" class="sbtn2" data-go="${j}">${g[0]}</button>`).join('')}</div>`:''}
+  ${c.p?`<ul class="tupt">${P.map(x=>`<li><span aria-hidden="true">${x[0]}</span><span>${x[1]}${x[2]?' '+neu:''}${x[3]==='st'?'<span class="tust"><span>🟢 Grundlagen</span><span>🟡 Anwenden</span><span>🔴 Prüfungsniveau</span></span><span class="tubet"><b>🏭 Besonders lohnend: Aufgaben „Im Betrieb“.</b> Viele Aufgaben spielen in Werkhalle, Werkstatt oder Labor, genau wie in der Prüfung. Jedes Thema hat dazu ein Beispiel „🏭 Im Betrieb“ unter Nachschlagen, Begründen & Skizzieren hat die 🏭 Betriebsfälle.</span>':''}</span></li>`).join('')}</ul>`:''}
+  <div class="${c.d==='ty'?'':'tudemo'}" id="tudm"></div>${c.d==='ub'&&da.karten()?'<div class="tudemo" id="tudk"></div>':''}
+  ${G.length?`<div class="tugo">${G.map((g,j)=>`<button type="button" class="sbtn2" data-go="${j}">${g[0]}</button>`).join('')}</div>`:''}
   <div class="tubt"><button type="button" class="sbtn2" id="tupv"${k?'':' disabled'}>‹ Zurück</button><span class="sub">${k+1} von ${K.length}</span><button type="button" class="sbtn" id="tunx">${k<K.length-1?'Weiter ›':'Fertig ✓'}</button></div></div></div>`;
-  demo(c.d,box.querySelector('#tudm'));
+  demo(c.d,box.querySelector('#tudm'));{const q=box.querySelector('#tudk');if(q)demo('kk',q)}
   const to=j=>{TUK=j;try{history.replaceState(history.state,'','#tutorial/'+(j+1))}catch(e){}tutView();const p=box.querySelector('.tuk');if(p&&p.getBoundingClientRect().top<0)box.scrollIntoView({block:'start'})};
   box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>to(+b.dataset.k));
-  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>GO[k][+b.dataset.go][1]());
+  box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>G[+b.dataset.go][1]());
   box.querySelector('#tupv').onclick=()=>{if(k)to(k-1)};box.querySelector('#tunx').onclick=()=>{if(k<K.length-1)to(k+1);else{cur=-1;prac=false;nav();scrollTo(0,0)}};
   const a=box.querySelector('.tunav [aria-current="true"]'),n=box.querySelector('.tunav');if(a&&n){const ar=a.getBoundingClientRect(),nr=n.getBoundingClientRect();if(ar.right>nr.right||ar.left<nr.left)n.scrollLeft+=ar.left-nr.left-8}};
  /* Direktlink #tutorial/n: Ansicht wurde schon vor diesem Skript geöffnet */
  if(TUV)tutView();
+ /* Karteikarten, Gemischt, Heute im Lernlabor … werden erst weiter unten geladen: danach einmal neu zeichnen */
+ document.addEventListener('DOMContentLoaded',()=>{if(TUV)tutView()});
 })();</script>
 
 <!-- Mehrstufige Aufgaben: zu gelösten Teilschritten zurückblättern, am Ende Gesamtlösung -->
