@@ -27828,7 +27828,7 @@ const ID={an:true,spaeter:false,doz:(typeof DOZENT!=='undefined'&&DOZENT)||!!win
 /* Einzeln freigeben: Was hier steht, ist abgeschaltet und nirgends zu sehen.
    heute, misch, karten, kcheck, luecke, abz (Lernende) · mit, mt, hand, link, beamer (Unterricht) */
 /* Freigegeben sind Karteikarten, Gemischt üben, Mathe- & Kapitel-Check. Die übrigen Ideen bleiben aus, bis ihr Name hier herauskommt. */
-ID.aus=window.IDEEAUS||['abz','heute','luecke','mit','mt','hand','link','beamer','umr'];const an=x=>!ID.aus.includes(x);ID.zeig=x=>x==='kurs'?ID.doz&&(an('hand')||an('mt')||an('beamer')):x==='mit'?an('mit')&&(an('mt')||an('hand')||an('link')):an(x);
+ID.aus=window.IDEEAUS||['abz','heute','luecke','mit','mt','hand','link','beamer'];const an=x=>!ID.aus.includes(x);ID.zeig=x=>x==='kurs'?ID.doz&&(an('hand')||an('mt')||an('beamer')):x==='mit'?an('mit')&&(an('mt')||an('hand')||an('link')):an(x);
 const TEIL={karte:'hand'};
 const $1=(s,r)=>(r||document).querySelector(s),$a=(s,r)=>[...(r||document).querySelectorAll(s)],E=glEsc,box=$1('#idv');
 const rnd=()=>Math.floor(Math.random()*1e9)+1,mix=(a,r)=>{a=a.slice();r=r||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
