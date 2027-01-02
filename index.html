@@ -27541,7 +27541,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
  const nf=(x,d)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
  const cnt=f=>M.filter(m=>m.F===f&&!m.test).length;/* Test-Themen zählen nicht */
  const neu='<span class="tuneu">Neu</span>';/* markiert, was mit dem letzten großen Update dazukam */
- const da={heute:()=>!!window.llHeute,auf3:()=>typeof AUFV!=='undefined',karten:()=>!!(window.IDEE&&IDEE.zeig('karten')),misch:()=>!!(window.IDEE&&IDEE.zeig('misch')),kcheck:()=>!!(window.IDEE&&IDEE.zeig('kcheck'))};/* Kapitel zeigen nur, was es in dieser App wirklich gibt */
+ const da={luecke:()=>!!(window.IDEE&&IDEE.zeig('luecke')),heute:()=>!!window.llHeute,auf3:()=>typeof AUFV!=='undefined',karten:()=>!!(window.IDEE&&IDEE.zeig('karten')),misch:()=>!!(window.IDEE&&IDEE.zeig('misch')),kcheck:()=>!!(window.IDEE&&IDEE.zeig('kcheck'))};/* Kapitel zeigen nur, was es in dieser App wirklich gibt */
  const K=[
  {i:'🧭',t:'Zurechtfinden',z:'Wo ist was, und wie komme ich zurück?',
   p:[['🧩','Unten liegt das <b>Menüband</b> mit vier Reitern: Start, Lernen, Üben & Prüfen und Ich. Bist Du in einem Thema, steht statt „Lernen“ das Fach, z. B. „⚙️ Physik“.'],
@@ -27576,6 +27576,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
      ['🎯','Unter <b>„ändern“</b> wählst Du Fach, Thema und Aufgabentyp, dazu eine von drei <b>Stufen</b>:','','st'],
      ['🔁','Falsch gelöste Aufgaben landen in <b>„Meine Fehler“</b> und kommen später wieder. Den Stand siehst Du unter Ich → Lernstand.'],
      ['📘','Wo eine Formel in der <b>IHK-Formelsammlung</b> steht, siehst Du direkt bei der Aufgabe, mit Seite und Abschnitt. So findest Du sie in der Prüfung schnell.'],
+     ['🧩','<b>Lösungsweg mit Lücken</b> gibt es bei vielen Rechenthemen direkt im Thema: Erst siehst Du eine Aufgabe vorgerechnet, dann füllst Du eine Lücke, danach zwei.','luecke'],
      ['🃏','<b>Karteikarten</b> sind für kurze Pausen: Verständnisfragen, Formeln und <b>Umrechnen</b>, zum Beispiel km/h in m/s. Antworte erst im Kopf, dann drehst Du die Karte um. Was Du konntest, kommt nach 1, 3, 7, 14, 30 und 60 Tagen wieder.','karten'],
      ['✍️','Unter <b>„Mein Set“</b> schreibst Du eigene Karten. Vergleiche sie mit der Formelsammlung, denn eigene Karten prüft niemand.','karten']],
   st:1,d:'ub'},
@@ -27651,7 +27652,7 @@ if($('#home')&&!$('#home').hidden){try{nav()}catch(e){homeView()}}
   [['Beispiel: Ohmsches Gesetz ›',()=>{go(SL['ohmsches-gesetz']);scrollTo(0,0)}]],
   [['🎬 Video im Thema ansehen ›',()=>{go(SL['ohmsches-gesetz']);setTimeout(()=>{const b=document.querySelector('#ein .einb');if(b){b.scrollIntoView({block:'center'});b.click()}},250)}]],
   [['🎯 Aufträge ansehen: Ohmsches Gesetz ›',()=>{go(SL['ohmsches-gesetz']);setTimeout(()=>{const b=document.getElementById('auf');if(b){const d=b.querySelector('details');if(d)d.open=true;b.scrollIntoView({block:'center'})}},250)}],['🔬 Teilchen-Lupe: Galvanische Zelle ›',()=>{go(SL['galvanische-zelle-spannungsreihe']);scrollTo(0,0)}]],
-  [['✏️ Zum Üben ›',()=>{openPractice('Alle');scrollTo(0,0)}],['🃏 Zu den Karteikarten ›',()=>IDEE.open('karten'),'karten']],
+  [['✏️ Zum Üben ›',()=>{openPractice('Alle');scrollTo(0,0)}],['🧩 Beispiel mit Lücken ›',()=>IDEE.open('luecke','hydraulik'),'luecke'],['🃏 Zu den Karteikarten ›',()=>IDEE.open('karten'),'karten']],
   [],
   [['📈 Zum Lernstand ›',()=>{memOpen();scrollTo(0,0)}]]];
  const SL=window.llSL||{};
