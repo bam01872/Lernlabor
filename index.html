@@ -24229,7 +24229,7 @@ const GGHT=s=>{s=String(s).replace(/<[^>]+>/g,'').replace(/\s+/g,' ');
  const R=new RegExp(`(−?\\d+(?: \\d{3})*(?:,\\d+)?(?: · 10[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)?)(?: ?(${UN}))?`,'g');const L=[];let m;
  while(m=R.exec(s)){const b=s.slice(0,m.index);if(/[\wäöü₀-₉]$/.test(b)&&!/[ (=≈]$/.test(b))continue;L.push([m[1],m[2]||''])}return L};
 const GGHV=(t,u)=>{if(!t)return'?';u=u==null?t[1]:u;return t[0]+(u?(u==='°'?'':' ')+u:'')};
-function GGHL(c){const d=GGH[c.n];if(!d)return null;const T=GGHT(c.intro),L=[];
+function GGHL(c){const d=GGH[c.xp||c.px||c.n];/* beim Üben nach Thema ist c.n das Thema, die Aufgabe steht in c.xp/c.px */if(!d)return null;const T=GGHT(c.intro),L=[];
  for(const e of d.split(';')){const [lb,sy,ix]=e.split('|'),[ri,ov]=ix.split('@'),[rg,gs]=ri.split('/');let val;
   if(/^\d+-\d+$/.test(rg)){const [a,b]=rg.split('-').map(Number),g=+gs||1,V=[];for(let k=a;k<=b;k+=g){const G=[];for(let j=0;j<g;j++)G.push(GGHV(T[k+j]));V.push(G.join(g>1?(ov!=null?ov:': '):''))}val=V.join('; ')+(g===1&&ov?' '+ov:'')}
   else if(rg[0]==='~'){const x=String(c.intro).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').split(/(?<=[.:]) /).find(z=>z.includes(rg.slice(1)));val=x?x.replace(' '+rg.slice(1),'').replace(/\.$/,''):'?'}
@@ -26056,7 +26056,7 @@ const PLX={
 };
 /*PLX-ENDE*/
 function plausOf(c,it){const q=c.k==='steps'?String(c.steps[c.i][0]):'',u=String(it.u||'').trim();
- if(c.k==='steps'&&c.ev&&PLX[c.n]){try{const x=PLX[c.n](c.ev)[c.i];if(x)return x}catch(e){}}
+ const pn=c.xp||c.px||c.n;if(c.k==='steps'&&c.ev&&PLX[pn]){try{const x=PLX[pn](c.ev)[c.i];if(x)return x}catch(e){}}
  if(/Gewichtskraft/.test(q)&&/^k?N$/.test(u)&&isFinite(it.a)&&it.a>0){const m=it.a*(u==='kN'?1000:1)/9.81,mr=m>=100?Math.round(m):Math.round(m*10)/10;return`Auf 1 kg wirkt eine Gewichtskraft von etwa 10 N. Auf ${nf(mr)} kg wirken also rund ${nf(mr*10/(u==='kN'?1000:1),3)} ${u}, genauer ${nf(it.a,4)} ${u}.`}
  return PLAUS[c.n]||''}
 function showSol(){const c=PS.cur;if(!c||solLock(c))return;
