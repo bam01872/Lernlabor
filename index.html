@@ -1156,27 +1156,29 @@ function KKON(s,t){
   return out(h)}
 
 /* Aggregatzustand */
-const SU=[['Wasser',0,100],['Ethanol',-114,78],['Stickstoff',-210,-196],['Quecksilber',-39,357],['Eisen',1538,2861]];
+const SU=[['Wasser',0,100],['Ethanol',-114,78],['Stickstoff',-210,-196],['Quecksilber',-39,357],['Eisen',1538,2861],['CO₂ (Trockeneis)',-78,-78]];
 /* v384 Richtwerte je 1 kg: c fest, q_s, c flüssig, q_v, c gasförmig (kJ/(kg·K) bzw. kJ/kg); Balken und Energieachse rechnen mit echten Energien */
-const SUE=[[2.1,334,4.19,2257,2.0],[1.0,108,2.4,840,1.4],[1.0,26,2.0,199,1.04],[0.14,11,0.14,295,0.10],[0.45,247,0.82,6090,0.45]];
+const SUE=[[2.1,334,4.19,2257,2.0],[1.0,108,2.4,840,1.4],[1.0,26,2.0,199,1.04],[0.14,11,0.14,295,0.10],[0.45,247,0.82,6090,0.45],[1.1,573,0,0,0.8]];
+/* CO₂ sublimiert bei Normaldruck (−78,5 °C, 573 kJ/kg, Giauque & Egan 1937): kein flüssiger Abschnitt; Kurve bis +22 °C, damit Raumtemperatur dabei ist */
+const SUSB=i=>SU[i][1]===SU[i][2],SUO=i=>SUSB(i)?100:80;
 /* Reglerbereich je Stoff: Anfang und Ende der Erwärmungskurve (Schmelzpunkt − 80 K bis Siedepunkt + 80 K) */
-const AGT=i=>{const [,mp,bp]=SU[i],a=Math.max(-273,mp-80),b=bp+80;return['T','T',a,b,1,'°C',Math.min(b,Math.max(a,20))]};
-M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmig: Je höher die Temperatur, desto schneller bewegen sich die Teilchen. Bei Schmelz- und Siedepunkt bleibt die Temperatur trotz Heizen konstant.',leg:'Rechts die Erwärmungskurve des Stoffes, der Punkt zeigt den aktuellen Zustand. Das Thermometer zeigt dieselbe Temperatur. Mit „Gleichmäßig heizen“ läuft die Energiezufuhr von selbst: Beim Schmelzen und Sieden bleibt das Thermometer stehen. Die Kurve und der Balken rechnen mit der echten Energie für 1 kg: Das Verdampfen braucht mit Abstand am meisten.',
+const AGT=i=>{const [,mp,bp]=SU[i],a=Math.max(-273,mp-80),b=bp+SUO(i);return['T','T',a,b,1,'°C',Math.min(b,Math.max(a,20))]};
+M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmig: Je höher die Temperatur, desto schneller bewegen sich die Teilchen. Bei Schmelz- und Siedepunkt bleibt die Temperatur trotz Heizen konstant.',leg:'Rechts die Erwärmungskurve des Stoffes, der Punkt zeigt den aktuellen Zustand. Das Thermometer zeigt dieselbe Temperatur. Mit „Gleichmäßig heizen“ läuft die Energiezufuhr von selbst: Beim Schmelzen und Sieden bleibt das Thermometer stehen. Die Kurve und der Balken rechnen mit der echten Energie für 1 kg: Das Verdampfen braucht mit Abstand am meisten. CO₂ wird bei normalem Luftdruck nie flüssig: Trockeneis geht bei −78 °C direkt in Gas über (Sublimieren).',
  p:[['s','Stoff','sel',SU.map(x=>x[0]),0],AGT(0),['m','Ablauf','sel',['Temperatur einstellen','Gleichmäßig heizen'],1]],
  vis:s=>s.m==1?[]:['T'],
  sync(o,k){if(k=='m'){clock=0;return}if(k!='s')return;const q=AGT(o.s);M[cur].p.splice(1,1,q);o.T=Math.min(q[3],Math.max(q[2],o.T));build()},
  f(s,t){
-  const [nm,mp,bp]=SU[s.s],w=250,Ta=Math.max(-273,mp-80),hz=s.m==1,[cs,qs,cl,qv,cg]=SUE[s.s];let Tc,st,f=0,u;
+  const [nm,mp,bp]=SU[s.s],w=250,Ta=Math.max(-273,mp-80),hz=s.m==1,[cs,qs,cl,qv,cg]=SUE[s.s],SB=SUSB(s.s),OB=SUO(s.s);let Tc,st,f=0,u;
   /* v384: Abschnitte fest, schmelzen, flüssig, sieden, gasförmig so breit wie ihre echte Energie (1 kg); sehr kurze Abschnitte mindestens 4 % breit, damit man sie sieht */
-  const EN=[cs*(mp-Ta),qs,cl*(bp-mp),qv,cg*80],ES=EN.reduce((a,b)=>a+b,0),WD=EN.map(e=>Math.max(.04,e/ES)),WS=WD.reduce((a,b)=>a+b,0),U=[0];WD.forEach((d,i)=>U.push(U[i]+d/WS));U[5]=1;
+  const EN=[cs*(mp-Ta),qs,cl*(bp-mp),qv,cg*OB],ES=EN.reduce((a,b)=>a+b,0),WD=EN.map((e,i)=>SB&&(i==2||i==3)?0:Math.max(.04,e/ES)),WS=WD.reduce((a,b)=>a+b,0),U=[0];WD.forEach((d,i)=>U.push(U[i]+d/WS));U[5]=1;
   /* u: Fortschritt der Energiezufuhr entlang der Kurve (0 … 1); beim gleichmäßigen Heizen läuft u gleichmäßig mit der Zeit */
   if(hz){const tt=t%40;u=Math.min(1,tt/36);
-   if(u<U[1]){st=0;Tc=Ta+(mp-Ta)*u/U[1]}else if(u<U[2]){st=1.5;Tc=mp;f=(u-U[1])/(U[2]-U[1])}else if(u<U[3]){st=1;Tc=mp+(bp-mp)*(u-U[2])/(U[3]-U[2])}else if(u<U[4]){st=2.5;Tc=bp;f=(u-U[3])/(U[4]-U[3])}else{st=2;Tc=bp+80*(u-U[4])/(1-U[4])}
+   if(u<U[1]){st=0;Tc=Ta+(mp-Ta)*u/U[1]}else if(u<U[2]){st=1.5;Tc=mp;f=(u-U[1])/(U[2]-U[1])}else if(u<U[3]){st=1;Tc=mp+(bp-mp)*(u-U[2])/(U[3]-U[2])}else if(u<U[4]&&!SB){st=2.5;Tc=bp;f=(u-U[3])/(U[4]-U[3])}else{st=2;Tc=bp+OB*(u-U[4])/(1-U[4])}
    Tc=Math.round(Tc)}
   else{Tc=s.T;st=Tc<mp-.5?0:Tc<=mp+.5?1.5:Tc<bp-.5?1:Tc<=bp+.5?2.5:2;f=.5;
-   const kk=st==0?Math.max(0,(Tc-Ta)/(mp-Ta)):st==1?(Tc-mp)/(bp-mp):st==2?Math.min(1,(Tc-bp)/80):.5,jj=[0,1.5,1,2.5,2].indexOf(st);u=U[jj]+(U[jj+1]-U[jj])*kk}
-  const Tk=Tc+273.15,sp=Math.sqrt(Math.max(Tk,1))/9,PY=[260,200,200,100,100,40],pts=U.map((x,i)=>[370+w*x,PY[i]]);
-  let j=1;while(j<5&&u>U[j])j++;const k=(u-U[j-1])/(U[j]-U[j-1]),mx=370+w*u,my=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*k;
+   const kk=st==0?Math.max(0,(Tc-Ta)/(mp-Ta)):st==1?(Tc-mp)/(bp-mp):st==2?Math.min(1,(Tc-bp)/OB):.5,jj=[0,1.5,1,2.5,2].indexOf(st);u=U[jj]+(U[jj+1]-U[jj])*kk}
+  const Tk=Tc+273.15,sp=Math.sqrt(Math.max(Tk,1))/9,PY=SB?[260,160,160,160,160,66]:[260,200,200,100,100,40],pts=U.map((x,i)=>[370+w*x,PY[i]]);
+  let j=1;while(j<5&&(u>U[j]||U[j]===U[j-1]))j++;const k=(u-U[j-1])/(U[j]-U[j-1]),mx=370+w*u,my=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*k;
   /* echte Energie bisher (kJ für 1 kg): Abschnitte vor j ganz, Abschnitt j zum Anteil k */
   const Ed=EN.map((e,i)=>i<j-1?e:i==j-1?e*k:0),Ekin=Ed[0]+Ed[2]+Ed[4],Ebin=Ed[1]+Ed[3];
   const GA=GLAS(30,34,270,236,{ry:12});let h=GA.b;
@@ -1188,7 +1190,7 @@ M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmi
   if(st==2.5)for(let b=0;b<5;b++){const yb=250-((t*40+b*37)%Math.max(20,250-ys)),xb=70+b*42+6*Math.sin(t*3+b);if(yb>ys+6)h+=`<circle cx="${xb}" cy="${yb}" r="${3+b%2}" fill="none" stroke="var(--flow)" stroke-width="1.5" opacity=".8"/>`}
   for(let i=0;i<30;i++){let p,c;
    if(st==0){p=sol(i);c='var(--ink)'}
-   else if(st==1.5){if(i<L){p=sol(i);c='var(--ink)'}else{p=liq(i,i-L);c='var(--flow)'}}
+   else if(st==1.5){if(SB?i>=n:i<L){p=sol(i);c='var(--ink)'}else if(SB){p=gas(i,Math.max(60,60+Math.floor(n/6)*40));c='var(--amber)'}else{p=liq(i,i-L);c='var(--flow)'}}
    else if(st==1){p=liq(i,i);c='var(--flow)'}
    else if(st==2.5){if(i<L){p=liq(i,i);c='var(--flow)'}else{p=gas(i,ys);c='var(--amber)'}}
    else{p=gas(i,235);c='var(--amber)'}
@@ -1196,23 +1198,23 @@ M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmi
   /* Thermometer im Glas: Säulenhöhe = Höhe des Punktes auf der Kurve */
   const tx=280,pl=st==1.5||st==2.5;
   h+=`<rect x="${tx-7}" y="14" width="14" height="246" rx="7" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5" opacity=".92"/>`;
-  [[200,mp],[100,bp]].forEach(([y])=>h+=`<path d="M${tx-7} ${y}h6" stroke="var(--ink)" stroke-width="1.5"/>`);
+  (SB?[[160,mp]]:[[200,mp],[100,bp]]).forEach(([y])=>h+=`<path d="M${tx-7} ${y}h6" stroke="var(--ink)" stroke-width="1.5"/>`);
   h+=`<rect x="${tx-2.5}" y="${my}" width="5" height="${262-my}" fill="var(--red)"/><circle cx="${tx}" cy="262" r="9" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${tx-3}" cy="259" r="2.5" fill="#fff" opacity=".6"/>`;
   h+=GA.f;
   h+=`<path d="M${tx+8} ${my}H${mx-9}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>`;
   h+=TH(tx-12,17,nf(Tc,5)+' °C','t1','end');
   h+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--wire)" stroke-width="3"/><circle cx="${mx}" cy="${my}" r="8" fill="var(--red)" stroke="var(--ink)" stroke-width="2"/>`;
   const sx=Math.max(370+U[3]*w+66,Math.min(370+U[4]*w-66,370+(U[3]+U[4])/2*w));
-  h+=T(340,285,'Energiezufuhr','t2')+T(330,40,'T','t2','end')+TH(304,196,nf(mp,5)+' °C',st==1.5?'t1':'t2')+TH(304,96,nf(bp,5)+' °C',st==2.5?'t1':'t2')+T(370+U[1]*w+6,224,'Schmelzen','t2')+T(sx,124,'Sieden','t2','middle');
+  h+=T(340,285,'Energiezufuhr','t2')+T(330,40,'T','t2','end')+(SB?TH(304,156,nf(mp,5)+' °C',st==1.5?'t1':'t2')+T(370+(U[1]+U[2])/2*w,184,'Sublimieren','t2','middle')+(st==1.5?'':T(370+(U[1]+U[2])/2*w,204,'keine Flüssigkeit','t2','middle')):TH(304,196,nf(mp,5)+' °C',st==1.5?'t1':'t2')+TH(304,96,nf(bp,5)+' °C',st==2.5?'t1':'t2')+T(370+U[1]*w+6,224,'Schmelzen','t2')+T(sx,124,'Sieden','t2','middle'));
   /* Beschriftungen unter dem Schmelz-Plateau rechts vom Anstieg, beim Sieden über dem Plateau mittig: so kreuzt kein Text die Kurve */
-  if(pl)h+=st==1.5?TH(370+U[1]*w+6,246,'T bleibt gleich','t1'):TH(sx,78,'T bleibt gleich','t1','middle');
-  const zn=st==1.5?(hz?'schmilzt':'schmilzt/erstarrt'):st==2.5?(hz?'siedet':'siedet/kondensiert'):['fest','flüssig','gasförmig'][st];
+  if(pl)h+=SB?TH(370+(U[1]+U[2])/2*w,138,'T bleibt gleich','t1','middle'):st==1.5?TH(370+U[1]*w+6,246,'T bleibt gleich','t1'):TH(sx,78,'T bleibt gleich','t1','middle');
+  const zn=SB&&st==1.5?(hz?'sublimiert':'sublimiert/resublimiert'):st==1.5?(hz?'schmilzt':'schmilzt/erstarrt'):st==2.5?(hz?'siedet':'siedet/kondensiert'):['fest','flüssig','gasförmig'][st];
   /* v369 Energiekonto, v384 mit echten Energien: wohin ging die zugeführte Energie bisher? Voller Balken = alles von der Starttemperatur bis zum Ende der Kurve */
   {const kin=Ekin/ES,bin=Ebin/ES,W=600;
    h+=T(20,312,'Wohin geht die Energie? (1 kg)','t2')+T(620,312,pl?'gerade: Bindungen lösen':'gerade: Tempo der Teilchen',pl?'t1':'t2','end');
    h+=`<rect x="20" y="320" width="${W}" height="14" rx="7" fill="var(--wire)" opacity=".35"/><rect x="20" y="320" width="${W*kin}" height="14" fill="var(--red)"/><rect x="${20+W*kin}" y="320" width="${W*bin}" height="14" fill="var(--flow)"/>`;
    h+=`<rect x="20" y="344" width="10" height="10" fill="var(--red)"/>`+T(36,353,'Tempo der Teilchen (Thermometer steigt)','t2')+`<rect x="340" y="344" width="10" height="10" fill="var(--flow)"/>`+T(356,353,'Bindungen lösen (Thermometer steht)','t2')}
-  return{vb:'0 0 640 362',svg:h,res:[[zn,'Zustand'],[nf(Tc,5)+' °C','Thermometer'],[nf(Tk,5)+' K','Temperatur'],[nm,'Stoff']],th:['Größe','Wert'],rows:[['Schmelzpunkt',mp+' °C ('+nf(mp+273.15,5)+' K)'],['Siedepunkt',bp+' °C ('+nf(bp+273.15,5)+' K)'],['Temperatur',Tc+' °C'],['Teilchen',st==0?'schwingen am Platz':st==2?'frei, sehr schnell':st==2.5?'ein Teil ist frei und sehr schnell':st==1.5?'ein Teil verschiebbar, Rest am Platz':'verschiebbar, nah'],...(pl?[['Zugeführte Energie',st==1.5?'löst die Teilchen aus dem Gitter (Schmelzwärme)':'trennt die Teilchen voneinander (Verdampfungswärme)']]:[]),['Schmelzwärme q_s',nf(qs,5)+' kJ/kg'],['Verdampfungswärme q_v',nf(qv,5)+' kJ/kg'],['Energie bisher (1 kg)',`${nf(Math.round(Ekin),5)} kJ Tempo, ${nf(Math.round(Ebin),5)} kJ Bindungen`]],
+  return{vb:'0 0 640 362',svg:h,res:[[zn,'Zustand'],[nf(Tc,5)+' °C','Thermometer'],[nf(Tk,5)+' K','Temperatur'],[nm,'Stoff']],th:['Größe','Wert'],rows:[...(SB?[['Sublimationspunkt','−78,5 °C (194,65 K) bei 1 bar'],['Flüssig','erst ab etwa 5,2 bar, z. B. in der Gasflasche oder im CO₂-Löscher']]:[['Schmelzpunkt',mp+' °C ('+nf(mp+273.15,5)+' K)'],['Siedepunkt',bp+' °C ('+nf(bp+273.15,5)+' K)']]),['Temperatur',Tc+' °C'],['Teilchen',st==0?'schwingen am Platz':st==2?'frei, sehr schnell':st==2.5?'ein Teil ist frei und sehr schnell':st==1.5?(SB?'ein Teil ist frei und sehr schnell, Rest am Platz':'ein Teil verschiebbar, Rest am Platz'):'verschiebbar, nah'],...(pl?[['Zugeführte Energie',st==1.5?(SB?'löst die Teilchen aus dem Gitter und trennt sie ganz (Sublimationswärme)':'löst die Teilchen aus dem Gitter (Schmelzwärme)'):'trennt die Teilchen voneinander (Verdampfungswärme)']]:[]),...(SB?[['Sublimationswärme',nf(qs,5)+' kJ/kg'],['Gas aus 1 kg','etwa 540 Liter bei 15 °C und 1 bar']]:[['Schmelzwärme q_s',nf(qs,5)+' kJ/kg'],['Verdampfungswärme q_v',nf(qv,5)+' kJ/kg']]),['Energie bisher (1 kg)',`${nf(Math.round(Ekin),5)} kJ Tempo, ${nf(Math.round(Ebin),5)} kJ Bindungen`]],
   st:[['fest → flüssig / flüssig → fest','Schmelzen / Erstarren'],['flüssig → gasförmig / gasförmig → flüssig','Verdampfen / Kondensieren'],['fest → gasförmig / gasförmig → fest','Sublimieren / Resublimieren'],['Kelvin','T in K = T in °C + 273,15']]}}});
 /* Atommodell */
 const SY='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' '),NA='Wasserstoff,Helium,Lithium,Beryllium,Bor,Kohlenstoff,Stickstoff,Sauerstoff,Fluor,Neon,Natrium,Magnesium,Aluminium,Silicium,Phosphor,Schwefel,Chlor,Argon,Kalium,Calcium,Scandium,Titan,Vanadium,Chrom,Mangan,Eisen,Cobalt,Nickel,Kupfer,Zink,Gallium,Germanium,Arsen,Selen,Brom,Krypton,Rubidium,Strontium,Yttrium,Zirconium,Niob,Molybdän,Technetium,Ruthenium,Rhodium,Palladium,Silber,Cadmium,Indium,Zinn,Antimon,Tellur,Iod,Xenon,Cäsium,Barium,Lanthan,Cer,Praseodym,Neodym,Promethium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutetium,Hafnium,Tantal,Wolfram,Rhenium,Osmium,Iridium,Platin,Gold,Quecksilber,Thallium,Blei,Bismut,Polonium,Astat,Radon,Francium,Radium,Actinium,Thorium,Protactinium,Uran,Neptunium,Plutonium,Americium,Curium,Berkelium,Californium,Einsteinium,Fermium,Mendelevium,Nobelium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnerium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flerovium,Moscovium,Livermorium,Tenness,Oganesson'.split(',');
@@ -10692,7 +10694,7 @@ const ERK={
 'Kreisbewegung':['Die Umlaufgeschwindigkeit ist v = ω · r = 2 · π · r · n. Die Winkelgeschwindigkeit ω = 2 · π · n gibt an, wie viele Radiant pro Sekunde überstrichen werden.<br><b>Mit dem Durchmesser:</b> v = π · d · n. Die Drehzahl erst in 1/s umrechnen: 1500 1/min = 25 1/s.',['Die Drehzahl in 1/min einsetzen, ohne durch 60 zu teilen.','Den Durchmesser statt des Radius einsetzen.','ω in rad/s mit n in 1/s gleichsetzen. Es liegt der Faktor 2π dazwischen.']],
 'Sinus & Kosinus':['Sinus und Kosinus beschreiben, wie ein Punkt auf dem Kreis auf eine Achse projiziert wird. Beide schwanken zwischen −1 und +1 und sind um 90° gegeneinander verschoben.',['Taschenrechner im falschen Modus (RAD statt DEG).','Gegenkathete und Ankathete vertauschen.','Amplitude und Spitze-Spitze-Wert verwechseln.']],
 'Schwingung':['Eine Schwingung wird durch Amplitude, Frequenz f und Periodendauer T = 1 / f beschrieben. Mehr Schwingungen pro Sekunde bedeuten eine kürzere Periode.',['f und T nicht als Kehrwerte behandeln.','Kreisfrequenz ω = 2 · π · f mit f gleichsetzen.','Hz und 1/min mischen.']],
-'Aggregatzustand':['Beim Schmelzen und Verdampfen nimmt der Stoff Energie auf, ohne dass die Temperatur steigt. Erst wenn der Wechsel abgeschlossen ist, steigt die Temperatur weiter.<br><b>Sechs Übergänge:</b> Schmelzen, Verdampfen und Sublimieren brauchen Wärme. Erstarren, Kondensieren und Resublimieren geben Wärme ab. <b>Dichteanomalie:</b> Wasser hat bei 4 °C die größte Dichte. Eis ist leichter als Wasser und schwimmt, deshalb frieren Seen von oben zu und Wasserleitungen platzen beim Gefrieren.',['Die Umwandlungswärme (Schmelzen, Verdampfen) vergessen.','Für Eis, Wasser und Dampf dieselbe spezifische Wärmekapazität nehmen.','°C und K mischen.','Meinen, Eis sei dichter als Wasser. Wasser dehnt sich beim Gefrieren um etwa 9 % aus.']],
+'Aggregatzustand':['Beim Schmelzen und Verdampfen nimmt der Stoff Energie auf, ohne dass die Temperatur steigt. Erst wenn der Wechsel abgeschlossen ist, steigt die Temperatur weiter.<br><b>Sechs Übergänge:</b> Schmelzen, Verdampfen und Sublimieren brauchen Wärme. Erstarren, Kondensieren und Resublimieren geben Wärme ab. <b>CO₂</b> wird bei normalem Luftdruck nie flüssig: Trockeneis sublimiert bei −78 °C. Flüssiges CO₂ gibt es erst ab etwa 5,2 bar. <b>Dichteanomalie:</b> Wasser hat bei 4 °C die größte Dichte. Eis ist leichter als Wasser und schwimmt, deshalb frieren Seen von oben zu und Wasserleitungen platzen beim Gefrieren.',['Die Umwandlungswärme (Schmelzen, Verdampfen) vergessen.','Für Eis, Wasser und Dampf dieselbe spezifische Wärmekapazität nehmen.','°C und K mischen.','Meinen, Eis sei dichter als Wasser. Wasser dehnt sich beim Gefrieren um etwa 9 % aus.']],
 'Drehmoment':['M = F · r · sin α: Nur der Anteil der Kraft senkrecht zum Hebelarm dreht. Bei 90° ist das Drehmoment am größten.',['Den Winkel vergessen, wenn die Kraft schräg angreift.','cm statt m einsetzen.','Drehmoment (N·m) und Arbeit (J) verwechseln, obwohl beide dieselbe Einheit haben.']],
 'Gleit-, Haft- & Rollreibung':['Die Haftreibung hält den Körper bis F = μ₀ · F_N. Danach wirkt die kleinere Gleitreibung. Rollen braucht die geringste Kraft. Die Reibungskraft hängt nicht von der Größe der Auflagefläche ab.<br><b>Im Betrieb:</b> Reibung verringern durch Schmieren, Wälzlager statt Gleitlager und glatte Oberflächen. Erwünscht ist Reibung bei Bremsen, Kupplungen, Riementrieben und Schraubverbindungen.',['Haftreibungszahl für einen schon gleitenden Körper verwenden.','Vermuten, dass eine größere Auflagefläche mehr Reibung bringt.','Die Normalkraft F_N auf der schiefen Ebene mit dem Gewicht gleichsetzen.']],
 'Schiefe Ebene':['Eine geneigte Ebene spart Kraft, kostet aber Weg. Hangabtrieb F_H = F_G · sin α, Normalkraft F_N = F_G · cos α.',['sin und cos vertauschen.','Mit der Masse statt der Gewichtskraft rechnen.','Die Reibung vergessen.']],
@@ -14636,6 +14638,11 @@ Object.assign(EIN,{
  {d:13,t:'Alles zusammen für 1 kg Wasser: Erwärmen von 0 auf 100 °C braucht Q = m · c · ΔT = 1 kg · 4,19 kJ/(kg·K) · 100 K = 419 kJ. Schmelzen braucht 334 kJ, Verdampfen sogar 2257 kJ.',
   s:'Alles zusammen für 1 Kilogramm Wasser: Erwärmen von 0 auf 100 Grad braucht Q gleich m c Delta T gleich 419 Kilojoule. Schmelzen braucht 334 Kilojoule, Verdampfen sogar 2257 Kilojoule.',
   f:k=>EFX(k,[['Erwärmen: Q = m · c · ΔT','h'],['Q = 1 kg · 4,19 kJ/(kg·K) · 100 K','m'],['Q = 419 kJ','r'],['Schmelzen 334 kJ, Verdampfen 2257 kJ je kg','m']],['Verdampfen: über fünfmal so viel wie Erwärmen'])},
+ {d:12,t:'Es geht auch ohne Flüssigkeit: Trockeneis ist festes CO₂. Bei −78 °C wird es direkt zu Gas, das heißt Sublimieren. Aus 1 kg werden etwa 540 Liter Gas. Darum immer gut lüften.',
+  s:'Es geht auch ohne Flüssigkeit: Trockeneis ist festes CO 2. Bei minus 78 Grad wird es direkt zu Gas, das heißt Sublimieren. Aus 1 Kilogramm werden etwa 540 Liter Gas. Darum immer gut lüften.',
+  f:(k,t)=>{const a=EINQ(k/.9),F=n=>(+n).toFixed(1),z=78-34*a,x=130-z/2,y=226-z*.8;let h=`<path d="M40 228H220" stroke="var(--ink)" stroke-width="3"/>`+BAR3(+F(x),+F(y),+F(z),+F(z*.8),'#eef4f8',10);
+   for(let i=0;i<9;i++){const p=(t*.22+i/9)%1,sd=i%2?1:-1;h+=`<circle cx="${F(130+sd*(z/2+4+p*46)+4*Math.sin(t*2+i))}" cy="${F(216-(i%3)*12+p*8)}" r="${F(5+p*6)}" fill="var(--line)" opacity="${F(.75*(1-p))}"/>`}
+   return h+EFT(130,90,'−78 °C','ein1','middle')+EFT(130,256,'Trockeneis','ein2','middle')+EFT(350,110,'fest → gasförmig','ein1','middle')+EFT(350,142,'Sublimieren','ein2','middle')+(k>.45?EFT(350,196,'1 kg → 540 Liter','ein1','middle')+EFT(350,226,'CO₂-Gas: lüften!','ein2','middle'):'')}},
  {d:9,t:'Merke: Fest, flüssig, gasförmig. Beim Schmelzen und Sieden bleibt die Temperatur konstant, die Energie steckt in der Umwandlung.',
   s:'Merke: Fest, flüssig, gasförmig. Beim Schmelzen und Sieden bleibt die Temperatur konstant, die Energie steckt in der Umwandlung.',
   f:(k,t)=>EMRK(k,t,EKRV(30,210,190,140,1,[[.6,.1],[2.4,0],[3,.5],[16.2,0],[.6,.1]],{}),'T bleibt konstant','beim Schmelzen und Sieden')}
@@ -21960,6 +21967,7 @@ n='Aggregatzustand';
 P({id:'agg-m1',n,t:'mcq',q:'Wie heißt der Übergang von gasförmig direkt zu fest, z. B. Raureif an kalten Scheiben?',o:['Resublimieren','Kondensieren','Erstarren','Verdunsten'],e:'Beim Resublimieren wird aus Wasserdampf direkt Eis. Der umgekehrte Weg heißt Sublimieren.'});
 P({id:'agg-m2',n,t:'mcq',q:'Was gilt für die Teilchen in einer Flüssigkeit?',o:['Sie liegen dicht beieinander, sind aber gegeneinander verschiebbar.','Sie sitzen auf festen Plätzen und schwingen nur.','Sie sind weit voneinander entfernt und fliegen frei.','Sie bewegen sich gar nicht.'],e:'Deshalb nehmen Flüssigkeiten die Form des Gefäßes an, lassen sich aber kaum zusammendrücken.'});
 P({id:'agg-m3',n,t:'mcq',q:'Warum siedet Wasser im Schnellkochtopf erst über 100 °C?',o:['Der höhere Druck im Topf hebt die Siedetemperatur an.','Der Deckel hält die Wärme fest, deshalb wird es heißer.','Wasser siedet immer bei 120 °C.','Der Topf besteht aus Stahl.'],e:'Die Siedetemperatur hängt vom Druck ab. Bei etwa 2 bar Absolutdruck siedet Wasser bei rund 120 °C, auf hohen Bergen schon unter 100 °C.'});
+P({id:'agg-m4',n,t:'mcq',q:'Ein Block Trockeneis (festes CO₂) liegt offen in der Halle. Was passiert?',o:['Er wird direkt zu Gas und kühlt dabei die Umgebung.','Er schmilzt zu einer CO₂-Pfütze, die langsam verdampft.','Er wird zu Wasser.','Nichts, festes CO₂ ist bei Raumtemperatur beständig.'],e:'Bei normalem Luftdruck sublimiert CO₂ bei −78 °C. Das Gas ist schwerer als Luft und sammelt sich am Boden und in Gruben, deshalb gut lüften.'});
 P({id:'agg-g1',n,t:'gen',lv:2,f:r=>{const m=rg(r,1,5,.5),t=pk(r,[-25,-20,-15,-10,-5]),Q=m*2.1*(-t);return[`${de(m)} kg Eis aus der Tiefkühltruhe haben ${t} °C. Wie viel Wärme braucht man, um sie auf 0 °C zu erwärmen? (c_Eis = 2,1 kJ/(kg · K))`,Q,'kJ',[`ΔT = 0 °C − (${t} °C) = ${-t} K`,`Q = m · c_Eis · ΔT = ${de(m)} kg · 2,1 kJ/(kg · K) · ${-t} K = ${nf(Q)} kJ`]]}});
 P({id:'agg-g2',n,t:'gen',lv:2,f:r=>{const m=rg(r,1,4,.5),Q1=m*4.19*100,Q2=m*2257,p=Q2/(Q1+Q2)*100;return[`${de(m)} kg Wasser von 0 °C werden zum Sieden gebracht und ganz verdampft. Wie viel Prozent der Wärme braucht allein das Verdampfen? (c = 4,19 kJ/(kg · K), q_v = 2257 kJ/kg)`,p,'%',[`Q₁ = ${de(m)} kg · 4,19 kJ/(kg · K) · 100 K = ${nf(Q1)} kJ`,`Q₂ = ${de(m)} kg · 2257 kJ/kg = ${nf(Q2)} kJ`,`Anteil = ${nf(Q2)} kJ / ${nf(Q1+Q2)} kJ = ${nf(p)} %`]]}});
 P({id:'agg-g3',n,t:'gen',lv:2,f:r=>{const Q=rg(r,200,1000,50),m=rg(r,4,8,1),ms=Q/334;return[`In einem Eiswasser-Bad sind ${m} kg Eis bei 0 °C. Es werden ${Q} kJ Wärme zugeführt. Wie viel Eis schmilzt? (q_s = 334 kJ/kg)`,ms,'kg',[`m = Q / q_s = ${Q} kJ / 334 kJ/kg = ${nf(ms)} kg`,'Solange noch Eis da ist, bleibt die Temperatur bei 0 °C.']]}});
@@ -28292,7 +28300,7 @@ FALL.push(
     ['Im Fahrzeug mit getrenntem und belüftetem Laderaum fahren, Lüftung vorn auf Außenluft. Die Kiste ist isoliert, aber nicht luftdicht. Zum Anfassen Kälteschutzhandschuhe.',2,'So kommt kein CO₂ zum Fahrer, und in der Kiste baut sich kein Druck auf. Trockeneis hat −78 °C und macht Erfrierungen.'],
     ['Die Kiste luftdicht zukleben, dann kommt nichts raus.',0,'Aus festem CO₂ wird sehr viel Gas. In einer dichten Kiste steigt der Druck, bis sie platzt.']],
  x:'Trockeneis geht bei −78 °C direkt vom festen in den gasförmigen Zustand über, das heißt Sublimieren. Aus 1 kg werden bei Raumtemperatur etwa 540 Liter Gas. Verdampft auf der Fahrt nur 1/2 kg, sind das etwa 270 Liter. In einem Auto mit 3000 Litern Luft sind das rund 9 %. Schon ab etwa 5 % wird CO₂ gefährlich.',
- m:'Nele, das Trockeneis wird zu Gas, und das atmest Du im Auto ein. Nimm den Transporter mit getrenntem Laderaum und zieh Handschuhe an.',th:'Aggregatzustand'},
+ m:'Nele, das Trockeneis wird zu Gas, und das atmest Du im Auto ein. Nimm den Transporter mit getrenntem Laderaum und zieh Handschuhe an.',th:'Aggregatzustand',s0:{s:5,m:1}},
 {id:'leiter',ic:'🪜',h:'Die Leiter steht doch gut',r:'Du bist Vorarbeiter auf der Baustelle. Eine 5 m lange Anlegeleiter lehnt an der Wand. Der Fuß steht 3 m von der Wand entfernt.',wer:'Kollege Emre',sag:'Schön flach, da kommt man bequem hoch. Steiler wär mir zu wacklig.',
  v:['Was passiert bei einer zu flach stehenden Leiter am ehesten?',['Der Fuß rutscht weg.','Sie kippt nach hinten.','Nichts, flach ist am sichersten.'],0],
  t:'Was sagst Du zu Emre?',
@@ -28595,7 +28603,7 @@ FALL.push(
 
  /* ---------- Themenseite: Neugier-Hinweis ---------- */
  let TD=null;
- function openTopic(i,k){TD={i,k,fall:k==='f'?FX[FS.f]:null};FOPEN=false;go(i);window.scrollTo(0,0)}
+ function openTopic(i,k){TD={i,k,fall:k==='f'?FX[FS.f]:null};FOPEN=false;go(i);if(k==='f'&&TD.fall.s0){/* Fall wählt den passenden Stoff vor */Object.assign(S[i],TD.fall.s0);if(M[i].sync)M[i].sync(S[i],Object.keys(TD.fall.s0)[0])}window.scrollTo(0,0)}
  function hint(){const o=document.getElementById('tdth');if(!TD||cur!==TD.i||store.get('ll_tdth',1)===0){if(o)o.remove();if(TD&&cur!==TD.i)TD=null;return}
   if(o)return;const n=tName(cur),seen=REC.slice(1).includes(M[cur].name),hasA=!!(typeof AUF!=='undefined'&&AUF[M[cur].name]);
   const t1=TD.fall?`<h3>🏭 Aus dem Fall des Tages: ${e(n)}</h3><p>Hier siehst Du, was hinter dem Fall „${e(TD.fall.h)}“ steckt.</p>`:`<h3>🎲 Thema des Tages: ${e(n)}</h3>`;
