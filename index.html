@@ -78,7 +78,7 @@ th:first-child,td:first-child{text-align:left}
 .steps{font-size:14px;margin-top:16px}
 .steps p{margin:0 0 8px}.steps .f{color:var(--mute)}
 h2{font-size:16px;margin:0 0 8px}
-.pred{background:color-mix(in srgb,var(--flow) 9%,var(--card));border:1px solid var(--line);border-left:4px solid var(--flow);border-radius:var(--r);padding:8px 14px;margin:0 0 14px}.pred p{margin:6px 0}.auf{border-left-color:var(--acc)}.auf .aufst{font-weight:600;letter-spacing:-.01em}.auf summary{cursor:pointer;padding:4px 0}.auf .aufhi{font-size:.95em}.auf.aufdone{border-left-color:var(--ok);padding:0 12px;margin-bottom:10px;background:color-mix(in srgb,var(--ok) 7%,var(--card))}.auf.aufdone summary{padding:6px 0;font-size:.92em;opacity:1}.auf.aufdone summary small{color:var(--mute);margin-left:4px}.auf.aufdone details[open]{padding-bottom:6px}.auf details:not([open]) summary{opacity:.85}.auf .aufsm{display:block;font-size:.85em;font-weight:600;color:var(--mute);margin:2px 0 0 1.25em}.auf .aufsm.okt{color:var(--auft)}.auf details[open] .aufsm,.auf details:not([open]) .aufdn{display:none}.predo{display:flex;flex-wrap:wrap;gap:6px}.predo[hidden]{display:none}.predx{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 14px;border:1.5px dashed var(--line);border-radius:var(--r);background:var(--card);color:var(--mute);font:inherit;font-size:1.6em;letter-spacing:.1em;line-height:1;cursor:pointer}.predx span{font-size:.55em;letter-spacing:0}.predo .opt{flex:1 1 220px}
+.pred{background:color-mix(in srgb,var(--flow) 9%,var(--card));border:1px solid var(--line);border-left:4px solid var(--flow);border-radius:var(--r);padding:8px 14px;margin:0 0 14px}.pred p{margin:6px 0}.auf{border-left-color:var(--acc)}.auf .aufst{font-weight:600;letter-spacing:-.01em}.auf summary{cursor:pointer;padding:4px 0}.auf .aufhi{font-size:.95em}.auf.aufdone{border-left-color:var(--ok);padding:0 12px;margin-bottom:10px;background:color-mix(in srgb,var(--ok) 7%,var(--card))}.auf.aufdone summary{padding:6px 0;font-size:.92em;opacity:1}.auf.aufdone summary small{color:var(--mute);margin-left:4px}.auf .aufbt{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}.auf .aufbt .chip{flex:0 1 auto;min-width:0;margin:0;white-space:nowrap}@media(max-width:480px){.auf .aufbt .chip{font-size:clamp(12px,3.3vw,14px);padding:6px 8px}}@media(max-width:480px){#auf.auf>details>summary{flex-wrap:nowrap;gap:2px 5px}#auf.auf>details>summary>b{font-size:14px}#auf.auf>details>summary .okt.aufdn,#auf.auf.aufdone>details>summary .aufsm.okt{font-size:12px;white-space:nowrap;flex:0 1 auto;overflow:visible}#auf.auf>details>summary::after{font-size:13.5px;padding-left:2px}#auf.auf>details>summary .aufsm:not(.okt){flex:1 1 auto}}@media(max-width:389px){#auf.auf>details>summary>b{font-size:13.5px}#auf.auf>details>summary .okt.aufdn,#auf.auf.aufdone>details>summary .aufsm.okt{font-size:11px}#auf.auf>details>summary::after{font-size:13px}}@media(max-width:374px){#auf .okw,#auf .okw2{display:none}}@media(max-width:359px){#auf.auf>details>summary>b{font-size:13px}#auf.auf>details>summary::after{font-size:12.5px}}.auf.aufdone details[open]{padding-bottom:6px}.auf details:not([open]) summary{opacity:.85}.auf .aufsm{display:block;font-size:.85em;font-weight:600;color:var(--mute);margin:2px 0 0 1.25em}.auf .aufsm.okt{color:var(--auft)}.auf details[open] .aufsm,.auf details:not([open]) .aufdn{display:none}.predo{display:flex;flex-wrap:wrap;gap:6px}.predo[hidden]{display:none}.predx{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 14px;border:1.5px dashed var(--line);border-radius:var(--r);background:var(--card);color:var(--mute);font:inherit;font-size:1.6em;letter-spacing:.1em;line-height:1;cursor:pointer}.predx span{font-size:.55em;letter-spacing:0}.predo .opt{flex:1 1 220px}
 .erk{background:color-mix(in srgb,var(--amber) 9%,var(--card));border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:var(--r);padding:8px 14px;margin:0 0 14px}.erk summary{cursor:pointer;font-weight:700}.erk p{margin:8px 0}.erk ul{margin:4px 0 4px 18px;padding:0}.erk li{margin:3px 0}
 .sr.fol{border-color:var(--amber)}.fnote{color:var(--mute);font-size:14px}.hint{background:color-mix(in srgb,var(--amber) 14%,transparent);border-radius:8px;padding:4px 10px}
 #mem .panel{margin-bottom:14px}.mplan{list-style:none;padding:0;margin:8px 0}.mplan li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.mplan li.dn b{text-decoration:line-through;color:var(--mute)}.mplan b{flex:1 1 12em}.mplan small{color:var(--mute)}.mk{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}.mk.kW{color:var(--flow)}.mk.kS{color:var(--red)}.mk.kN{color:var(--ok)}
@@ -13146,29 +13146,33 @@ BEW.push([AEL,'u','Erkläre einer neuen Kollegin den Unterschied zwischen Energi
  'Energie ist der Vorrat, z. B. die Lageenergie der Last oben (E_pot = m · g · h) oder die elektrische Energie aus dem Netz. Arbeit ist die Energie, die beim Anheben übertragen wird: W = F_G · h. Danach steckt sie als Lageenergie in der Last. Leistung sagt, wie schnell der Kran das schafft: P = W / t. Ein stärkerer Motor hebt dieselbe Last in kürzerer Zeit, die Arbeit bleibt gleich. Energie und Arbeit haben die Einheit J (oder kWh), die Leistung W.',
  ['Energie als Vorrat mit Beispiel','Arbeit als übertragene Energie, W = F · s','Leistung als Arbeit pro Zeit, P = W / t','Einheiten J und W richtig zugeordnet','Gleiche Arbeit bei verschiedener Zeit erklärt']]);
 /* TEST-THEMEN: freigeschaltete Aufgaben aus archiv/test-themen/ kommen hier hin (python3 archiv/test-themen/freischalten.py <datei>) */
+/* Neuer Auftrag (30.12.2026): je Thema bis zu 3 Aufträge mit gleicher Idee, aber neuen Werten. AUF[k] = Auftrag 1, AUFV[k] = Aufträge 2 und 3. ll_aufv merkt den gewählten Auftrag, ll_auf speichert „geschafft“ je Auftrag (Auftrag 1 unter k, weitere unter „k|2“, „k|3“) */
+const aufN=k=>1+((typeof AUFV!=='undefined'&&AUFV[k])||[]).length,aufI=k=>{const i=+(store.get('ll_aufv',{})[k]||0);return i>0&&i<aufN(k)?i:0},aufA=k=>aufI(k)?AUFV[k][aufI(k)-1]:AUF[k],aufSK=k=>aufI(k)?k+'|'+(aufI(k)+1):k;
 let AUFAUTO={};const aufQ=k=>M[cur].p.find(x=>x[0]===k),aufLab=k=>{const q=aufQ(k);return q?q[1]:k},aufVal=(k,v)=>{const q=aufQ(k);return q&&q[2]=='sel'?q[3][v]:nf(v,4)+(q&&q[5]?' '+q[5]:'')},aufFix=(A,s)=>Object.keys(A.st).filter(k=>!A.fr.includes(k)&&Math.abs(s[k]-A.st[k])>1e-6*Math.max(1,Math.abs(A.st[k])));
-function aufShow(n,k=n){let b=$('#auf');const A=AUF[k];/* k: Ansicht mit eigenem Auftrag (z. B. „Zugversuch“), n: Thema */if(n!=='Hydraulik')window.PROBEOK=false;/* nach dem Start-Ziel bleibt der Hydraulik-Auftrag bis zum Themenwechsel zu (widersprüchliche Ziele) */
+function aufShow(n,k=n){let b=$('#auf');const A=AUF[k]&&aufA(k),sk=aufSK(k),nv=AUF[k]?aufN(k):1,vi=AUF[k]?aufI(k):0,ttl=`<b>🎯 Auftrag${nv>1?' '+(vi+1)+' von '+nv:''}</b>`,nb=nv>1?'<button type="button" class="chip" data-an>🔀 Neuer Auftrag</button>':'';/* k: Ansicht mit eigenem Auftrag (z. B. „Zugversuch“), n: Thema */if(n!=='Hydraulik')window.PROBEOK=false;/* nach dem Start-Ziel bleibt der Hydraulik-Auftrag bis zum Themenwechsel zu (widersprüchliche Ziele) */
  if(!A||(typeof PROBE!=='undefined'&&(PROBE||window.PROBEOK)&&n==='Hydraulik')){if(b)b.hidden=true;return}
  if(!b){b=document.createElement('div');b.id='auf';b.className='pred auf';$('#ein').after(b)}
- const D=store.get('ll_auf',{})[k]||{};/* Standard eingeklappt (v209); beim Neuaufbau desselben Themas bleibt auf/zu erhalten */const op=b.dataset.n===n&&b.dataset.k===k&&!!b.querySelector('details[open]');b.hidden=false;b.dataset.n=n;b.dataset.k=k;b.dataset.ok=D.ok?'1':'';
+ const D=store.get('ll_auf',{})[sk]||{};/* Standard eingeklappt (v209); beim Neuaufbau desselben Themas bleibt auf/zu erhalten */const op=b.dataset.n===n&&b.dataset.k===k&&!!b.querySelector('details[open]');b.hidden=false;b.dataset.n=n;b.dataset.k=k;b.dataset.ok=D.ok?'1':'';
  /* Erledigt: schmale Leiste, aufgeklappt nur Auftrag, eigene Begründung und Musterantwort */
  b.classList.toggle('aufdone',!!D.ok);b.classList.remove('aufok','aufflash');b.dataset.fl='';
  if(D.ok){const dt=/^\d{4}-\d\d-\d\d$/.test(D.d||'')?' · '+(+D.d.slice(8))+'.'+(+D.d.slice(5,7))+'.':'';
-  b.innerHTML=`<details${op?' open':''}><summary><b>🎯 Auftrag</b><span class="aufsm okt" title="${dt.replace(' · ','')}">✓ geschafft</span></summary><p>${A.t}</p><p><b>Frage:</b> ${A.q}</p>${D.txt?`<p><b>Deine Begründung:</b> ${rEsc(D.txt)}</p>`:''}<p><b>Musterantwort:</b> ${A.a}</p><p><button type="button" class="chip" data-ar>↺ Nochmal versuchen</button></p></details>`;
-  b.querySelector('[data-ar]').onclick=()=>{const X=store.get('ll_auf',{});delete X[k];store.set('ll_auf',X);AUFAUTO[k]=0;Object.assign(S[cur],A.st);aufShow(n,k);build();b.querySelector('details').open=true};
-  return}
- b.innerHTML=`<details${op?' open':''}><summary><b>🎯 Auftrag</b><span class="okt aufdn"${D.ok?'':' hidden'}> ✓ geschafft</span><span class="aufsm"></span></summary><p>${A.t}</p><p class="aufst" aria-live="polite"></p><p class="aufhi"></p><div class="aufw" hidden><p><b>Begründe in einem Satz:</b> ${A.q}</p><textarea class="stxa" rows="3" placeholder="Dein Satz …" aria-label="Begründung">${rEsc(D.txt||'')}</textarea><p><button type="button" class="chip" data-am>Musterantwort zeigen</button></p><p class="aufm" hidden><b>Musterantwort:</b> ${A.a}</p><p class="aufm" hidden><button type="button" class="chip pri" data-ac>✓ Fertig, einklappen</button></p></div><p><button type="button" class="chip" data-a0>Startwerte einstellen</button></p></details>`;
- b.querySelector('[data-a0]').onclick=()=>{Object.assign(S[cur],A.st);build()};
- b.querySelector('[data-am]').onclick=()=>{const t=b.querySelector('textarea').value.trim();const X=store.get('ll_auf',{});X[k]=Object.assign(X[k]||{},{txt:t.slice(0,600)});store.set('ll_auf',X);b.querySelectorAll('.aufm').forEach(x=>x.hidden=false)};
+  b.innerHTML=`<details${op?' open':''}><summary>${ttl}<span class="aufsm okt" title="${dt.replace(' · ','')}">✓<span class="okw"> geschafft</span></span></summary><p>${A.t}</p><p><b>Frage:</b> ${A.q}</p>${D.txt?`<p><b>Deine Begründung:</b> ${rEsc(D.txt)}</p>`:''}<p><b>Musterantwort:</b> ${A.a}</p><p class="aufbt"><button type="button" class="chip" data-ar>↺ Nochmal versuchen</button>${nb}</p></details>`;
+  b.querySelector('[data-ar]').onclick=()=>{const X=store.get('ll_auf',{});delete X[sk];store.set('ll_auf',X);AUFAUTO[sk]=0;Object.assign(S[cur],A.st);aufShow(n,k);build();b.querySelector('details').open=true};
+  aufNeu(b,n,k);return}
+ b.innerHTML=`<details${op?' open':''}><summary>${ttl}<span class="okt aufdn"${D.ok?'':' hidden'}> ✓<span class="okw2"> geschafft</span></span><span class="aufsm"></span></summary><p>${A.t}</p><p class="aufst" aria-live="polite"></p><p class="aufhi"></p><div class="aufw" hidden><p><b>Begründe in einem Satz:</b> ${A.q}</p><textarea class="stxa" rows="3" placeholder="Dein Satz …" aria-label="Begründung">${rEsc(D.txt||'')}</textarea><p><button type="button" class="chip" data-am>Musterantwort zeigen</button></p><p class="aufm" hidden><b>Musterantwort:</b> ${A.a}</p><p class="aufm" hidden><button type="button" class="chip pri" data-ac>✓ Fertig, einklappen</button></p></div><p class="aufbt"><button type="button" class="chip" data-a0>Startwerte einstellen</button>${nb}</p></details>`;
+ b.querySelector('[data-a0]').onclick=()=>{Object.assign(S[cur],A.st);build()};aufNeu(b,n,k);
+ b.querySelector('[data-am]').onclick=()=>{const t=b.querySelector('textarea').value.trim();const X=store.get('ll_auf',{});X[sk]=Object.assign(X[sk]||{},{txt:t.slice(0,600)});store.set('ll_auf',X);b.querySelectorAll('.aufm').forEach(x=>x.hidden=false)};
  b.querySelector('[data-ac]').onclick=()=>{b.querySelector('details').open=false;aufShow(n,k);b.scrollIntoView({block:'nearest'})};
  /* Beim ersten Öffnen mit den Startwerten beginnen, wenn die festen Werte nicht passen */
- /* auch wenn die Grundeinstellung das Ziel schon erfüllt (z. B. Mischungstemperatur m₂ = 2 kg), mit den Startwerten beginnen */if(!D.ok&&!AUFAUTO[k]&&(aufFix(A,S[cur]).length||A.ok(S[cur]))){AUFAUTO[k]=2;Object.assign(S[cur],A.st);build();return}AUFAUTO[k]=1;
+ /* auch wenn die Grundeinstellung das Ziel schon erfüllt (z. B. Mischungstemperatur m₂ = 2 kg), mit den Startwerten beginnen */if(!D.ok&&!AUFAUTO[sk]&&(aufFix(A,S[cur]).length||A.ok(S[cur]))){AUFAUTO[sk]=2;Object.assign(S[cur],A.st);build();return}AUFAUTO[sk]=1;
  aufTick()}
-function aufTick(){const b=$('#auf');if(!b||b.hidden||cur<0||b.dataset.n!==M[cur].name||!b.querySelector('.aufst'))return;const n=b.dataset.n,k=b.dataset.k||n,A=AUF[k],s=S[cur],fx=aufFix(A,s),ok=!fx.length&&A.ok(s),st=b.querySelector('.aufst'),hi=b.querySelector('.aufhi');
+/* „🔀 Neuer Auftrag“: reihum zum nächsten Auftrag des Themas, mit dessen Startwerten, Kasten bleibt offen */
+function aufNeu(b,n,k){const x=b.querySelector('[data-an]');if(!x)return;x.onclick=()=>{const V=store.get('ll_aufv',{});V[k]=(aufI(k)+1)%aufN(k);store.set('ll_aufv',V);const A=aufA(k),sk=aufSK(k);AUFAUTO[sk]=1;if(!(store.get('ll_auf',{})[sk]||{}).ok)Object.assign(S[cur],A.st);aufShow(n,k);build();const d=b.querySelector('details');if(d)d.open=true;b.scrollIntoView({block:'nearest'})}}
+function aufTick(){const b=$('#auf');if(!b||b.hidden||cur<0||b.dataset.n!==M[cur].name||!b.querySelector('.aufst'))return;const n=b.dataset.n,k=b.dataset.k||n,A=aufA(k),sk=aufSK(k),s=S[cur],fx=aufFix(A,s),ok=!fx.length&&A.ok(s),st=b.querySelector('.aufst'),hi=b.querySelector('.aufhi');
  st.className='aufst '+(ok?'okt':'');if(ok&&!b.classList.contains('aufok')&&b.dataset.fl){b.classList.remove('aufflash');void b.offsetWidth;b.classList.add('aufflash')}b.classList.toggle('aufok',ok);b.dataset.fl='1';st.textContent=(ok?'✓ Erreicht: ':'Noch nicht erreicht: ')+A.v(s);if(!ok)st.append(document.createElement('br'),'Ziel: '+A.z);/* Ziel in eigener Zeile statt „ · “ (Blocksatz, Markus 18.11.2026) */
- hi.innerHTML=fx.length?`⚠️ Für den Auftrag ${fx.length>1?'müssen':'muss'} ${fx.map(k=>`<b>${aufLab(k)} = ${aufVal(k,A.st[k])}</b>`).join(', ')} bleiben (gerade ${fx.map(k=>aufVal(k,s[k])).join(', ')}). Tippe auf „Startwerte einstellen“.`:ok?'':(AUFAUTO[k]===2?'Die Regler stehen jetzt auf den Startwerten des Auftrags. ':'')+'💡 '+A.h(s)+(A.fr.some(k=>{const q=aufQ(k);return q&&q[2]!=='sel'})?' Tipp: Du kannst den Wert auch direkt ins Zahlenfeld tippen.':'');hi.hidden=!hi.innerHTML;
+ hi.innerHTML=fx.length?`⚠️ Für den Auftrag ${fx.length>1?'müssen':'muss'} ${fx.map(k=>`<b>${aufLab(k)} = ${aufVal(k,A.st[k])}</b>`).join(', ')} bleiben (gerade ${fx.map(k=>aufVal(k,s[k])).join(', ')}). Tippe auf „Startwerte einstellen“.`:ok?'':(AUFAUTO[sk]===2?'Die Regler stehen jetzt auf den Startwerten des Auftrags. ':'')+'💡 '+A.h(s)+(A.fr.some(k=>{const q=aufQ(k);return q&&q[2]!=='sel'})?' Tipp: Du kannst den Wert auch direkt ins Zahlenfeld tippen.':'');hi.hidden=!hi.innerHTML;
  b.querySelector('.aufw').hidden=!ok&&!b.dataset.ok;{const sm=b.querySelector('.aufsm');sm.className='aufsm'+(ok?' okt':'');sm.textContent=ok?'✓ Erreicht':'Ziel: '+A.z}
- if(ok&&!b.dataset.ok){b.dataset.ok='1';b.querySelector('.aufdn').hidden=false;const X=store.get('ll_auf',{});if(!(X[k]&&X[k].ok)){X[k]=Object.assign(X[k]||{},{ok:1,d:mToday()});store.set('ll_auf',X);memRec(n,true,null,'auf')}}}
+ if(ok&&!b.dataset.ok){b.dataset.ok='1';b.querySelector('.aufdn').hidden=false;const X=store.get('ll_auf',{});if(!(X[sk]&&X[sk].ok)){X[sk]=Object.assign(X[sk]||{},{ok:1,d:mToday()});store.set('ll_auf',X);memRec(n,true,null,'auf')}}}
 // Bildausschnitt v146: engerer viewBox, wo die Zeichnung nur einen Teil der Fläche nutzt (Name|Original-viewBox → Ausschnitt).
 // Ermittelt aus allen Reglerstellungen (Handy und Laptop), Seitenverhältnis nie höher als vorher; tests/check.js prüft, dass nichts abgeschnitten wird.
 const VBC={"Ausmultiplizieren & Ausklammern|0 0 640 300":'-8 12 556 261',"Drehstrom (Stern & Dreieck)|0 0 640 300":'-35 22 549 258',"Gemischt (R₁+R₂)∥(R₃+R₄)|0 0 640 300":'38 61 601 218',"Gemischt (R₁+R₂)∥R₃|0 0 640 300":'38 61 583 218',"Gemischt R₁+(R₂∥R₃)+R₄|0 0 640 300":'35 24 560 263',"Histogramm|0 0 640 300":'24 0 590 270',"Kräfteparallelogramm|0 0 640 300":'0 26 524 243',"Mischungstemperatur|0 0 640 300":'8 87 538 193',"Mittelwert, Median & Modalwert|0 0 640 300":'26 2 588 262',"Ohmsches Gesetz|0 0 640 300":'53 28 580 272',"Oxidationszahlen|0 0 640 300":'35 53 570 247',"Parallel|0 0 640 300":'38 61 602 218',"Pneumatik: Luftverbrauch|0 0 640 300":'16 57 596 215',"Reihe|0 0 640 300":'38 24 566 250',"Schmelz- & Verdampfungswärme|0 0 640 300":'6 48 608 242',"Spannweite, Varianz & Standardabweichung|0 0 640 300":'26 12 589 219',"Wirkungsgrad|0 0 640 300":'26 66 525 202',"Wärmekapazität|0 0 640 300":'16 26 523 238'};
@@ -13580,6 +13584,650 @@ Object.assign(AUF,{
  ok:s=>s.V>=35&&WPK(s).e>=4,v:s=>'ε = '+WDF(WPK(s).e,1)+' bei ϑ_V = '+s.V+' °C',z:'ε ≥ 4 und ϑ_V ≥ 35 °C',h:s=>s.V<35?'Zu kalt für die Fußbodenheizung: ϑ_V größer machen.':'ε noch zu klein: ϑ_V kleiner machen.',
  q:'Warum sinkt ε, wenn das Heizwasser wärmer sein soll?',a:'Der Verdichter muss die Wärme über einen größeren Temperaturhub heben. Bei 0 °C Außenluft und 39 °C Vorlauf: ε_C = 312 K / 39 K = 8,0, also ε = 0,5 · 8,0 = 4,0. Bei 55 °C: ε_C = 328 K / 55 K = 6,0, also ε = 3,0. Jede kWh Wärme braucht dann ein Drittel mehr Strom.'}
 });
+/* Neuer Auftrag (30.12.2026): Aufträge 2 und 3 je Thema, gleiche Idee wie AUF[k], neue Werte (Felder wie bei AUF) */
+const AUFV={};
+/*AUFV-PAKETE*/
+/* Neuer Auftrag – Paket Physik (30.12.2026): je Thema Auftrag 2 und 3 */
+Object.assign(AUFV,{
+'Hydraulik':[
+{t:'Eine Werkstattpresse hat einen Pumpenkolben mit <b>d₁ = 1,5 cm</b>. Du drückst mit F₁ = 150 N, η = 90 %. Die Presse soll mindestens <b>F₂ = 12 kN</b> schaffen, der Arbeitskolben soll aber so klein wie möglich bleiben (höchstens 15 cm). Verändere nur d₂.',st:{F1:150,d1:1.5,d2:10,eta:90},fr:['d2'],
+ ok:s=>s.eta/100*s.F1*(s.d2/s.d1)**2>=12e3&&s.d2<=15,v:s=>'F₂ = '+aufNf(s.eta/100*s.F1*(s.d2/s.d1)**2/1000)+' kN bei d₂ = '+aufNf(s.d2)+' cm',z:'mindestens 12 kN, d₂ höchstens 15 cm',h:s=>s.eta/100*s.F1*(s.d2/s.d1)**2<12e3?'Zu wenig Kraft: d₂ größer machen.':'Reicht, aber der Arbeitskolben darf kleiner sein.',
+ q:'Warum wächst die Kraft mit dem Quadrat des Durchmessers?',a:'Die Kraft hängt an der Fläche, und A = π · d² / 4 wächst mit d². Nötig ist A₂ / A₁ = F₂ / (η · F₁) = 12 000 N / (0,9 · 150 N) = 88,9, also d₂ = 1,5 cm · √88,9 = 1,5 cm · 9,43 = 14,1 cm. Am Regler reichen 14,5 cm.'},
+{t:'Eine 5-t-Presse hat einen Arbeitskolben mit <b>d₂ = 20 cm</b>. Mit F₁ = 300 N und η = 85 % soll sie mindestens <b>F₂ = 50 kN</b> erzeugen. Der Pumpenkolben soll wegen Knickgefahr <b>mindestens 1,3 cm</b> dick bleiben. Verändere nur d₁.',st:{F1:300,d1:2,d2:20,eta:85},fr:['d1'],
+ ok:s=>s.eta/100*s.F1*(s.d2/s.d1)**2>=5e4&&s.d1>=1.3-1e-9,v:s=>'F₂ = '+aufNf(s.eta/100*s.F1*(s.d2/s.d1)**2/1000)+' kN bei d₁ = '+aufNf(s.d1)+' cm',z:'mindestens 50 kN, d₁ mindestens 1,3 cm',h:s=>s.d1<1.3-1e-9?'Zu dünn, der Kolben knickt: d₁ größer machen.':'Zu wenig Kraft: d₁ kleiner machen.',
+ q:'Wie dick darf der Pumpenkolben höchstens sein?',a:'A₂ / A₁ = F₂ / (η · F₁) = 50 000 N / (0,85 · 300 N) = 196, also d₂ / d₁ = √196 = 14. d₁ = 20 cm / 14 = 1,43 cm. Am Regler passen 1,3 cm und 1,4 cm.'}],
+'Hebel':[
+{t:'Eine Schubkarre trägt <b>F₁ = 600 N</b> im Abstand <b>l₁ = 0,5 m</b> vom Rad. Du hebst mit <b>F₂ = 200 N</b>. Wie lang müssen die Griffe sein? Verändere nur l₂.',st:{F1:600,l1:.5,F2:200,l2:1},fr:['l2'],
+ ok:s=>Math.abs(s.F1*s.l1-s.F2*s.l2)<=.01*s.F1*s.l1,v:s=>'M₁ = '+aufNf(s.F1*s.l1)+' N·m, M₂ = '+aufNf(s.F2*s.l2)+' N·m',z:'M₁ = M₂',h:s=>s.F1*s.l1>s.F2*s.l2?'Die Last dreht stärker: l₂ länger machen.':'Deine Seite dreht stärker: l₂ kürzer machen.',
+ q:'Wie rechnest Du l₂ direkt aus?',a:'F₁ · l₁ = F₂ · l₂, also l₂ = F₁ · l₁ / F₂ = 600 N · 0,5 m / 200 N = 1,5 m. Ein Drittel der Kraft braucht den dreifachen Hebelarm.'},
+{t:'Mit einer Brechstange willst Du eine Kiste mit <b>F₁ = 480 N</b> anheben. Du drückst mit <b>F₂ = 80 N</b> am Ende der Stange (<b>l₂ = 1,2 m</b>). Wo muss der Drehpunkt liegen? Verändere nur l₁.',st:{F1:480,l1:.5,F2:80,l2:1.2},fr:['l1'],
+ ok:s=>Math.abs(s.F1*s.l1-s.F2*s.l2)<=.01*s.F1*s.l1,v:s=>'M₁ = '+aufNf(s.F1*s.l1)+' N·m, M₂ = '+aufNf(s.F2*s.l2)+' N·m',z:'M₁ = M₂',h:s=>s.F1*s.l1>s.F2*s.l2?'Die Last dreht stärker: l₁ kürzer machen.':'Deine Seite dreht stärker: l₁ länger machen.',
+ q:'Warum setzt man den Drehpunkt so nah an die Last?',a:'l₁ = F₂ · l₂ / F₁ = 80 N · 1,2 m / 480 N = 0,2 m. Je kürzer der Lastarm, desto weniger Kraft brauchst Du. Dafür hebt sich die Last nur ein kleines Stück, während Deine Hand einen langen Weg macht.'}],
+'Leitungswiderstand':[
+{t:'Eine <b>Aluminium</b>leitung mit <b>2,5 mm²</b> soll mindestens <b>50 m</b> lang sein, aber höchstens <b>0,6 Ω</b> haben. Stell eine passende Länge ein. Verändere nur l.',st:{v:0,mat:1,l:80,A:3,P:2000},fr:['l'],
+ ok:s=>s.l>=50&&RHO[s.mat][1]*s.l/RQA[s.A]<=.6,v:s=>'R = '+aufNf(RHO[s.mat][1]*s.l/RQA[s.A])+' Ω bei l = '+s.l+' m',z:'l ≥ 50 m und R ≤ 0,6 Ω',h:s=>s.l<50?'Zu kurz: mindestens 50 m.':'Zu viel Widerstand: Leitung kürzer machen.',
+ q:'Wie lang darf die Aluminiumleitung höchstens sein?',a:'l = R · A / ρ = 0,6 Ω · 2,5 mm² / (0,028 Ω·mm²/m) = 53,6 m. Aluminium leitet schlechter als Kupfer, deshalb ist die erlaubte Länge kürzer als bei Kupfer mit gleichem Querschnitt.'},
+{t:'Eine Kupferleitung ist <b>40 m</b> lang und darf höchstens <b>0,3 Ω</b> haben. Wähle den kleinsten Querschnitt, der reicht. Verändere nur A.',st:{v:0,mat:0,l:40,A:1,P:2000},fr:['A'],
+ ok:s=>RHO[s.mat][1]*s.l/RQA[s.A]<=.3&&s.A<=3,v:s=>'R = '+aufNf(RHO[s.mat][1]*s.l/RQA[s.A])+' Ω bei A = '+RQN(RQA[s.A])+' mm²',z:'R ≤ 0,3 Ω, Querschnitt so klein wie möglich',h:s=>RHO[s.mat][1]*s.l/RQA[s.A]>.3?'Zu viel Widerstand: größeren Querschnitt wählen.':'Reicht, aber ein kleinerer Querschnitt genügt.',
+ q:'Welcher Querschnitt wäre rechnerisch nötig, und warum nimmt man den nächstgrößeren?',a:'A = ρ · l / R = 0,0178 Ω·mm²/m · 40 m / 0,3 Ω = 2,37 mm². Leitungen gibt es nur in Normgrößen, also nimmt man 2,5 mm². Dann ist R = 0,0178 Ω·mm²/m · 40 m / 2,5 mm² = 0,285 Ω.'}],
+'Ohmsches Gesetz':[
+{t:'Eine Kontrollleuchte braucht bei <b>U = 12 V</b> einen Strom von <b>25 mA</b>. Stell den Vorwiderstand R passend ein.',st:{U:12,R:100},fr:['R'],
+ ok:s=>Math.abs(s.U/s.R*1000-25)<=.75,v:s=>'I = '+aufNf(s.U/s.R*1000)+' mA',z:'25 mA (± 0,75 mA)',h:s=>s.U/s.R*1000>25?'Zu viel Strom: R größer machen.':'Zu wenig Strom: R kleiner machen.',
+ q:'Wie rechnest Du R aus, und was passiert bei halbem Widerstand?',a:'R = U / I = 12 V / 0,025 A = 480 Ω. Bei halbem Widerstand fließt bei gleicher Spannung der doppelte Strom, also 50 mA.'},
+{t:'Ein Widerstand mit <b>R = 220 Ω</b> soll <b>50 mA</b> führen. Stell die passende Spannung ein. Verändere nur U.',st:{U:5,R:220},fr:['U'],
+ ok:s=>Math.abs(s.U/s.R*1000-50)<=1,v:s=>'I = '+aufNf(s.U/s.R*1000)+' mA bei U = '+aufNf(s.U)+' V',z:'50 mA (± 1 mA)',h:s=>s.U/s.R*1000>50?'Zu viel Strom: U kleiner machen.':'Zu wenig Strom: U größer machen.',
+ q:'Wie rechnest Du die Spannung aus?',a:'U = R · I = 220 Ω · 0,05 A = 11 V. Strom und Spannung sind bei festem R proportional: doppelte Spannung, doppelter Strom.'}],
+'Drehmoment':[
+{t:'Eine Radmutter braucht <b>110 N·m</b>. Du schaffst höchstens <b>250 N</b> und ziehst senkrecht (α = 90°). Finde einen möglichst kurzen Schlüssel, der reicht (höchstens 0,48 m). Verändere nur r.',st:{F:250,r:.3,a:90},fr:['r'],
+ ok:s=>s.F*s.r>=110-1e-9&&s.r<=.48+1e-9,v:s=>'M = '+aufNf(s.F*s.r)+' N·m bei r = '+nf(s.r,2)+' m',z:'mindestens 110 N·m, r höchstens 0,48 m',h:s=>s.F*s.r<110?'Reicht noch nicht: r länger machen.':'Reicht, aber es geht kürzer.',
+ q:'Wie lang muss der Schlüssel mindestens sein?',a:'r = M / F = 110 N·m / 250 N = 0,44 m. Mit 0,44 m und 250 N kommen genau 110 N·m heraus, jeder Zentimeter mehr gibt Reserve.'},
+{t:'Du ziehst mit <b>F = 200 N</b> an einem <b>0,5 m</b> langen Hebel und brauchst mindestens <b>80 N·m</b>. Wegen eines Rohrs kannst Du nicht senkrecht ziehen. Finde den flachsten Winkel ab 0°, der reicht (höchstens 60°). Verändere nur α.',st:{F:200,r:.5,a:30},fr:['a'],
+ ok:s=>s.F*s.r*Math.sin(s.a*Math.PI/180)>=80-1e-9&&s.a<=60,v:s=>'M = '+aufNf(s.F*s.r*Math.sin(s.a*Math.PI/180))+' N·m bei α = '+s.a+' °',z:'mindestens 80 N·m, α höchstens 60°',h:s=>s.a>60?'Reicht, aber es geht flacher: α kleiner machen.':'Reicht noch nicht: α größer machen.',
+ q:'Bei welchem Winkel reicht es gerade, und warum wirkt nicht die ganze Kraft?',a:'M = F · r · sin α. sin α = 80 N·m / (200 N · 0,5 m) = 0,8, also α = 53,1°. Nur der Anteil F · sin α steht senkrecht zum Hebel und dreht, der Rest drückt nur in den Hebel hinein.'}],
+'Gasgesetze':[
+{t:'Ein Kolben mit <b>6 l</b> Luft bei 1 bar und 20 °C soll auf mindestens <b>3 bar</b> verdichtet werden, aber nicht über <b>3,5 bar</b>. Die Temperatur bleibt gleich. Verändere nur V₂.',st:{p1:1,V1:6,T1:20,V2:4,T2:20},fr:['V2'],
+ ok:s=>s.p1*s.V1/s.V2>=3-1e-9&&s.p1*s.V1/s.V2<=3.5+1e-9,v:s=>'p₂ = '+aufNf(s.p1*s.V1/s.V2)+' bar bei V₂ = '+aufNf(s.V2)+' l',z:'p₂ zwischen 3 bar und 3,5 bar',h:s=>s.p1*s.V1/s.V2<3?'Zu wenig Druck: V₂ kleiner machen.':'Zu viel Druck: V₂ größer machen.',
+ q:'Welches Volumen gehört genau zu 3 bar?',a:'p₁ · V₁ = p₂ · V₂, also V₂ = 1 bar · 6 l / 3 bar = 2 l. Dreifacher Druck heißt ein Drittel des Volumens. Für 3,5 bar wären es 1,71 l.'},
+{t:'Eine verschlossene Dose (V bleibt 2 l) enthält Luft mit <b>2 bar bei 20 °C</b>. Sie liegt in der Sonne. Ab welcher Temperatur zeigt sie mindestens <b>2,5 bar</b>? Bleib unter 100 °C. Verändere nur T₂.',st:{p1:2,V1:2,T1:20,V2:2,T2:20,dg:1},fr:['T2'],
+ ok:s=>{const p=s.p1*s.V1/s.V2*(s.T2+273.15)/(s.T1+273.15);return p>=2.5-1e-9&&s.T2<=100},v:s=>'p₂ = '+aufNf(s.p1*s.V1/s.V2*(s.T2+273.15)/(s.T1+273.15))+' bar bei ϑ₂ = '+s.T2+' °C',z:'p₂ mindestens 2,5 bar, ϑ₂ unter 100 °C',h:s=>s.T2>100?'Zu heiß: unter 100 °C bleiben.':'Zu wenig Druck: T₂ größer machen.',
+ q:'Warum musst Du mit Kelvin rechnen?',a:'Bei gleichem Volumen gilt p₁ / T₁ = p₂ / T₂ (Gay-Lussac), aber nur mit der absoluten Temperatur. T₂ = 2,5 bar · 293,15 K / 2 bar = 366,4 K = 93,3 °C. Mit °C gerechnet käme 25 °C heraus, und das ist falsch.'}],
+'Wirkungsgrad':[
+{t:'Ein Antrieb mit <b>η = 25 %</b> soll mindestens <b>200 J</b> Nutzarbeit abgeben. Stell die zugeführte Energie so knapp wie möglich ein (höchstens 850 J). Verändere nur W_zu.',st:{v:0,W:500,e:25},fr:['W'],
+ ok:s=>s.W*s.e/100>=200-1e-9&&s.W<=850,v:s=>'W_ab = '+aufNf(s.W*s.e/100)+' J bei W_zu = '+aufNf(s.W)+' J',z:'mindestens 200 J, W_zu höchstens 850 J',h:s=>s.W*s.e/100<200?'Reicht noch nicht: W_zu größer machen.':'Reicht, aber es geht knapper.',
+ q:'Wie viel Energie wird dabei zu Wärme?',a:'W_zu = W_ab / η = 200 J / 0,25 = 800 J. Davon werden 800 J − 200 J = 600 J zu Wärme und Reibung, also drei Viertel.'},
+{t:'In der <b>Antriebskette</b> liefert der Netzanschluss <b>P_zu = 20 kW</b>, Motor η₁ = 90 %, Kupplung η₂ = 98 %. Am Ende sollen mindestens <b>12 kW</b> ankommen. Wähle ein Getriebe, das reicht, aber nicht besser als nötig ist (η₃ höchstens 75 %). Verändere nur η₃.',st:{v:1,P:20,e1:90,e2:98,e3:50},fr:['e3'],
+ ok:s=>s.P*s.e1*s.e2*s.e3/1e6>=12-1e-9&&s.e3<=75,v:s=>'P_ab = '+aufNf(s.P*s.e1*s.e2*s.e3/1e6)+' kW bei η₃ = '+s.e3+' %',z:'P_ab mindestens 12 kW, η₃ höchstens 75 %',h:s=>s.P*s.e1*s.e2*s.e3/1e6<12?'Zu wenig: η₃ größer machen.':'Reicht, aber ein schlechteres Getriebe genügt.',
+ q:'Wie groß muss η₃ mindestens sein?',a:'In der Kette werden die Wirkungsgrade multipliziert: η_ges = 12 kW / 20 kW = 0,6. η₃ = 0,6 / (0,9 · 0,98) = 0,68, also 68 %. Am Regler reichen 69 %.'}],
+'Schiefe Ebene':[
+{t:'Eine Kiste mit <b>150 kg</b> soll <b>0,8 m</b> hoch auf eine Ladefläche. Die Zugkraft darf höchstens <b>300 N</b> sein (ohne Reibung). Wie lang muss die Rampe mindestens sein? Verändere nur l.',st:{m:150,h:.8,l:2},fr:['l'],
+ ok:s=>s.m*9.81*s.h/s.l<=300&&s.l<=4.5,v:s=>'F = '+nf(s.m*9.81*s.h/s.l,4)+' N bei l = '+nf(s.l,2)+' m',z:'höchstens 300 N, Rampe höchstens 4,5 m',h:s=>s.m*9.81*s.h/s.l>300?'Zu viel Kraft: Rampe länger machen.':'Reicht, aber die Rampe darf kürzer sein.',
+ q:'Wie lang muss die Rampe sein, und welche Arbeit ist nötig?',a:'l = F_G · h / F = 1471,5 N · 0,8 m / 300 N = 3,9 m, am Regler 4 m. Die Arbeit ist in jedem Fall F_G · h = 1471,5 N · 0,8 m = 1177 J, die Rampe verteilt sie nur auf einen längeren Weg.'},
+{t:'Die Rampe ist <b>5 m</b> lang. Du kannst eine Last von <b>80 kg</b> mit höchstens <b>250 N</b> hochziehen. Wie hoch darf die Ladekante höchstens sein? Stell eine Höhe zwischen 1,4 m und dem Höchstwert ein. Verändere nur h.',st:{m:80,h:2,l:5},fr:['h'],
+ ok:s=>s.m*9.81*s.h/s.l<=250&&s.h>=1.4-1e-9,v:s=>'F = '+nf(s.m*9.81*s.h/s.l,4)+' N bei h = '+nf(s.h,2)+' m',z:'höchstens 250 N, h mindestens 1,4 m',h:s=>s.m*9.81*s.h/s.l>250?'Zu viel Kraft: h kleiner machen.':'Das geht noch höher: h größer machen.',
+ q:'Wie hoch darf die Ladekante höchstens sein?',a:'F = F_G · h / l, also h = F · l / F_G = 250 N · 5 m / 784,8 N = 1,59 m. Am Regler geht es bis 1,55 m.'}],
+'Parallel':[
+{t:'Bei <b>U = 24 V</b> mit R₁ = 200 Ω und R₂ = 300 Ω soll der Gesamtstrom <b>zwischen 250 mA und 260 mA</b> liegen. Verändere nur R₃.',st:{U:24,R1:200,R2:300,R3:1000},fr:['R3'],
+ ok:s=>{const I=s.U*(1/s.R1+1/s.R2+1/s.R3);return I>=.25-1e-9&&I<=.26+1e-9},v:s=>'I_ges = '+aufNf(s.U*(1/s.R1+1/s.R2+1/s.R3)*1000)+' mA',z:'I_ges zwischen 250 mA und 260 mA',h:s=>s.U*(1/s.R1+1/s.R2+1/s.R3)<.25?'Zu wenig Strom: R₃ kleiner machen.':'Zu viel Strom: R₃ größer machen.',
+ q:'Wie viel Strom muss durch R₃ fließen?',a:'I₁ = 24 V / 200 Ω = 120 mA, I₂ = 24 V / 300 Ω = 80 mA, zusammen 200 mA. Für 250 mA bis 260 mA braucht R₃ 50 mA bis 60 mA, also R₃ = 24 V / 0,05 A = 480 Ω bis 24 V / 0,06 A = 400 Ω.'},
+{t:'Bei 12 V mit R₁ = 60 Ω und R₂ = 120 Ω soll der Gesamtwiderstand genau <b>30 Ω</b> sein. Verändere nur R₃.',st:{U:12,R1:60,R2:120,R3:300},fr:['R3'],
+ ok:s=>Math.abs(1/(1/s.R1+1/s.R2+1/s.R3)-30)<=.3,v:s=>'R_ges = '+aufNf(1/(1/s.R1+1/s.R2+1/s.R3))+' Ω',z:'R_ges = 30 Ω (± 0,3 Ω)',h:s=>1/(1/s.R1+1/s.R2+1/s.R3)>30?'Zu groß: R₃ kleiner machen.':'Zu klein: R₃ größer machen.',
+ q:'Wie rechnest Du R₃ aus?',a:'1 / R_ges = 1 / R₁ + 1 / R₂ + 1 / R₃. 1 / R₃ = 1/30 Ω − 1/60 Ω − 1/120 Ω = (4 − 2 − 1) / 120 Ω = 1/120 Ω, also R₃ = 120 Ω. Der Gesamtwiderstand ist immer kleiner als der kleinste Einzelwiderstand.'}],
+'Wärmekapazität':[
+{t:'<b>2 kg Wasser</b> sollen in höchstens <b>2 Minuten</b> um 30 K wärmer werden. Stell eine möglichst kleine Heizleistung ein (höchstens 2300 W). Verändere nur P.',st:{m:0,k:2,dT:30,P:1000},fr:['P'],
+ ok:s=>4182*s.k*s.dT/s.P<=120&&s.P<=2300,v:s=>'Heizzeit t = '+nf(4182*s.k*s.dT/s.P,3)+' s bei P = '+nf(s.P,4)+' W',z:'höchstens 120 s, P höchstens 2300 W',h:s=>4182*s.k*s.dT/s.P>120?'Dauert zu lange: P größer machen.':'Reicht, aber eine kleinere Leistung genügt.',
+ q:'Welche Leistung ist mindestens nötig?',a:'Q = m · c · ΔT = 2 kg · 4182 J/(kg·K) · 30 K = 250,9 kJ. P = Q / t = 250 920 J / 120 s = 2091 W. Am Regler reichen 2100 W.'},
+{t:'Ein Wasserkocher mit <b>P = 2000 W</b> erwärmt <b>1,5 kg Wasser</b> genau <b>90 s</b> lang. Um wie viel Kelvin wird es höchstens wärmer? Stell ein ΔT zwischen 25 K und dem Höchstwert ein. Verändere nur ΔT.',st:{m:0,k:1.5,dT:50,P:2000},fr:['dT'],
+ ok:s=>4182*s.k*s.dT/s.P<=90&&s.dT>=25,v:s=>'Heizzeit t = '+nf(4182*s.k*s.dT/s.P,3)+' s bei ΔT = '+s.dT+' K',z:'Heizzeit höchstens 90 s, ΔT mindestens 25 K',h:s=>4182*s.k*s.dT/s.P>90?'Das schafft er nicht in 90 s: ΔT kleiner machen.':'Das geht noch wärmer: ΔT größer machen.',
+ q:'Wie groß ist ΔT höchstens?',a:'Q = P · t = 2000 W · 90 s = 180 kJ. ΔT = Q / (m · c) = 180 000 J / (1,5 kg · 4182 J/(kg·K)) = 28,7 K. Am Regler sind es 28 K.'}],
+'Elektrische Arbeit & Leistung':[
+{t:'Ein Gerät mit 230 V und <b>5 A</b> soll täglich <b>mindestens 2 Stunden</b> laufen, darf aber höchstens <b>1,20 €</b> am Tag kosten (40 ct/kWh). Stell eine passende Laufzeit ein. Verändere nur t.',st:{U:230,I:5,t:4,pr:40},fr:['t'],
+ ok:s=>s.U*s.I*s.t/1000*s.pr/100<=1.2+1e-9&&s.t>=2-1e-9,v:s=>'Kosten = '+nf(s.U*s.I*s.t/1000*s.pr/100,3)+' € bei t = '+nf(s.t,3)+' h',z:'mindestens 2 h und höchstens 1,20 €',h:s=>s.U*s.I*s.t/1000*s.pr/100>1.2?'Zu teuer: t kürzer machen.':'Zu kurz: Es soll mindestens 2 Stunden laufen.',
+ q:'Wie lange darf es höchstens laufen?',a:'P = U · I = 230 V · 5 A = 1150 W = 1,15 kW. Für 1,20 € bekommt man 1,20 € / 0,40 €/kWh = 3 kWh. t = W / P = 3 kWh / 1,15 kW = 2,6 h.'},
+{t:'Ein Heizlüfter an 230 V läuft <b>8 Stunden</b> am Tag und darf höchstens <b>2 €</b> kosten (30 ct/kWh). Er soll aber kräftig heizen: <b>mindestens 3 A</b>. Verändere nur I.',st:{U:230,I:6,t:8,pr:30},fr:['I'],
+ ok:s=>s.U*s.I*s.t/1000*s.pr/100<=2+1e-9&&s.I>=3-1e-9,v:s=>'Kosten = '+nf(s.U*s.I*s.t/1000*s.pr/100,3)+' € bei I = '+nf(s.I,3)+' A',z:'höchstens 2 € und I mindestens 3 A',h:s=>s.U*s.I*s.t/1000*s.pr/100>2?'Zu teuer: I kleiner machen.':'Zu schwach: I größer machen.',
+ q:'Welcher Strom ist höchstens erlaubt?',a:'Für 2 € gibt es 2 € / 0,30 €/kWh = 6,67 kWh. Auf 8 h verteilt sind das P = 6,67 kWh / 8 h = 0,833 kW. I = P / U = 833 W / 230 V = 3,6 A.'}],
+'Arbeit, Energie & Leistung (Übersicht)':[
+{t:'B trägt <b>10 kg</b> Bücher <b>6 m</b> hoch und soll dabei mindestens <b>100 W</b> leisten, aber nicht schneller als 4 s oben sein. Verändere nur t_B.',st:{m:10,h:6,tA:20,tB:12},fr:['tB'],
+ ok:s=>s.m*G*s.h/s.tB>=100-1e-9&&s.tB>=4,v:s=>'P_B = '+nf(s.m*G*s.h/s.tB,3)+' W bei t_B = '+s.tB+' s',z:'mindestens 100 W, t_B mindestens 4 s',h:s=>s.m*G*s.h/s.tB<100?'Zu wenig Leistung: t_B kleiner machen.':'Zu schnell: höchstens 4 s.',
+ q:'Wie lange darf B höchstens brauchen?',a:'W = m · g · h = 10 kg · 9,81 m/s² · 6 m = 588,6 J. t = W / P = 588,6 J / 100 W = 5,9 s. Am Regler gehen 4 s und 5 s.'},
+{t:'B steigt <b>3 m</b> hoch und braucht dafür <b>10 s</b>. Er soll mindestens <b>60 W</b> leisten, aber höchstens <b>25 kg</b> tragen. Verändere nur m.',st:{m:10,h:3,tA:20,tB:10},fr:['m'],
+ ok:s=>s.m*G*s.h/s.tB>=60-1e-9&&s.m<=25,v:s=>'P_B = '+nf(s.m*G*s.h/s.tB,3)+' W bei m = '+s.m+' kg',z:'mindestens 60 W, m höchstens 25 kg',h:s=>s.m*G*s.h/s.tB<60?'Zu wenig Leistung: mehr Bücher tragen.':'Zu schwer: höchstens 25 kg.',
+ q:'Wie viele Kilogramm braucht er mindestens?',a:'W = P · t = 60 W · 10 s = 600 J. m = W / (g · h) = 600 J / (9,81 m/s² · 3 m) = 20,4 kg. Am Regler sind es mindestens 21 kg.'}],
+'Dichte':[
+{t:'Ein Bauteil aus <b>Stahl</b> soll <b>4 kg</b> wiegen. Stell das passende Volumen ein. Verändere nur V.',st:{s:8,V:1},fr:['V'],
+ ok:s=>s.s==8&&Math.abs(7.85*s.V-4)<=.2,v:s=>'m = '+aufNf(DICHTE_ST[s.s][1]*s.V/1000)+' kg',z:'4 kg (3,8 bis 4,2 kg)',h:s=>DICHTE_ST[s.s][1]*s.V/1000>4?'Zu schwer: V kleiner machen.':'Zu leicht: V größer machen.',
+ q:'Wie viel würde dasselbe Teil aus Aluminium wiegen?',a:'V = m / ρ = 4 kg / 7,85 kg/dm³ = 0,51 dm³, am Regler 0,5 dm³. Aus Aluminium: m = 2,7 kg/dm³ · 0,5 dm³ = 1,35 kg, also nur gut ein Drittel.'},
+{t:'Ein unbekanntes Metallstück hat <b>V = 2 dm³</b> und wiegt <b>17,9 kg</b>. Aus welchem Stoff ist es? Verändere nur den Stoff.',st:{s:8,V:2},fr:['s'],
+ ok:s=>s.s==9,v:s=>DICHTE_ST[s.s][0]+': m = '+aufNf(DICHTE_ST[s.s][1]*s.V/1000)+' kg',z:'m ≈ 17,9 kg',h:s=>DICHTE_ST[s.s][1]*s.V/1000>17.9?'Zu schwer: Wähle einen Stoff mit kleinerer Dichte.':'Zu leicht: Wähle einen Stoff mit größerer Dichte.',
+ q:'Wie bestimmst Du den Stoff, ohne zu probieren?',a:'ρ = m / V = 17,9 kg / 2 dm³ = 8,95 kg/dm³. Das passt zu Kupfer (8,96 kg/dm³). Stahl hätte nur 7,85 kg/dm³, also 15,7 kg.'}],
+'Reihe':[
+{t:'Bei <b>U = 12 V</b> sollen an <b>R₁ = 220 Ω</b> genau <b>4 V</b> anliegen. R₃ = 100 Ω bleibt. Verändere nur R₂.',st:{U:12,R1:220,R2:100,R3:100},fr:['R2'],
+ ok:s=>Math.abs(s.U*s.R1/(s.R1+s.R2+s.R3)-4)<=.05,v:s=>'U₁ = '+aufNf(s.U*s.R1/(s.R1+s.R2+s.R3))+' V',z:'U₁ = 4 V',h:s=>s.U*s.R1/(s.R1+s.R2+s.R3)>4?'Zu viel Spannung an R₁: R₂ größer machen.':'Zu wenig Spannung an R₁: R₂ kleiner machen.',
+ q:'Wie berechnest Du R₂, ohne zu probieren?',a:'4 V sind ein Drittel von 12 V, also muss R₁ ein Drittel von R_ges sein: R_ges = 3 · 220 Ω = 660 Ω. R₂ = 660 Ω − 220 Ω − 100 Ω = 340 Ω.'},
+{t:'R₁ = 150 Ω, R₂ = 250 Ω und R₃ = 100 Ω liegen in Reihe. An R₁ sollen genau <b>4,5 V</b> anliegen. Stell die passende Gesamtspannung ein. Verändere nur U.',st:{U:24,R1:150,R2:250,R3:100},fr:['U'],
+ ok:s=>Math.abs(s.U*s.R1/(s.R1+s.R2+s.R3)-4.5)<=.05,v:s=>'U₁ = '+aufNf(s.U*s.R1/(s.R1+s.R2+s.R3))+' V bei U = '+aufNf(s.U)+' V',z:'U₁ = 4,5 V',h:s=>s.U*s.R1/(s.R1+s.R2+s.R3)>4.5?'Zu viel: U kleiner machen.':'Zu wenig: U größer machen.',
+ q:'Wie rechnest Du U direkt aus?',a:'I = U₁ / R₁ = 4,5 V / 150 Ω = 0,03 A. U = I · R_ges = 0,03 A · 500 Ω = 15 V. R₁ hat 150 von 500 Ω, also bekommt er 30 % der Spannung.'}],
+'Gemischt R₁+(R₂∥R₃)':[
+{t:'Bei <b>U = 24 V</b>, R₁ = 100 Ω und R₂ = 300 Ω soll der Gesamtstrom genau <b>100 mA</b> betragen. Verändere nur R₃.',st:{U:24,R1:100,R2:300,R3:900},fr:['R3'],
+ ok:s=>{const R=s.R1+s.R2*s.R3/(s.R2+s.R3);return Math.abs(s.U/R*1000-100)<=.5},v:s=>'I = '+aufNf(s.U/(s.R1+s.R2*s.R3/(s.R2+s.R3))*1000)+' mA',z:'I = 100 mA',h:s=>s.U/(s.R1+s.R2*s.R3/(s.R2+s.R3))*1000>100?'Zu viel Strom: R₃ größer machen.':'Zu wenig Strom: R₃ kleiner machen.',
+ q:'Welchen Wert muss der Parallelblock haben, und wie kommst Du auf R₃?',a:'R_ges = 24 V / 0,1 A = 240 Ω. Für den Block bleiben 240 Ω − 100 Ω = 140 Ω. 1 / R₃ = 1/140 Ω − 1/300 Ω, also R₃ = 262,5 Ω.'},
+{t:'Bei <b>U = 12 V</b> und R₂ = R₃ = 400 Ω soll der Gesamtstrom genau <b>40 mA</b> betragen. Verändere nur R₁.',st:{U:12,R1:500,R2:400,R3:400},fr:['R1'],
+ ok:s=>{const R=s.R1+s.R2*s.R3/(s.R2+s.R3);return Math.abs(s.U/R*1000-40)<=.5},v:s=>'I = '+aufNf(s.U/(s.R1+s.R2*s.R3/(s.R2+s.R3))*1000)+' mA',z:'I = 40 mA',h:s=>s.U/(s.R1+s.R2*s.R3/(s.R2+s.R3))*1000>40?'Zu viel Strom: R₁ größer machen.':'Zu wenig Strom: R₁ kleiner machen.',
+ q:'Wie groß ist der Parallelblock, und was bleibt für R₁?',a:'Zwei gleiche Widerstände parallel ergeben die Hälfte: 400 Ω ∥ 400 Ω = 200 Ω. R_ges = 12 V / 0,04 A = 300 Ω, also R₁ = 300 Ω − 200 Ω = 100 Ω.'}],
+'Gemischt (R₁+R₂)∥R₃':[
+{t:'Bei <b>U = 24 V</b>, R₁ = 150 Ω und R₂ = 250 Ω soll durch R₃ <b>doppelt so viel Strom</b> fließen wie durch den Zweig R₁ + R₂. Verändere nur R₃.',st:{U:24,R1:150,R2:250,R3:600},fr:['R3'],
+ ok:s=>Math.abs(s.U/s.R3-2*s.U/(s.R1+s.R2))*1000<=1,v:s=>'I₁₂ = '+aufNf(s.U/(s.R1+s.R2)*1000)+' mA, I₃ = '+aufNf(s.U/s.R3*1000)+' mA',z:'I₃ = 2 · I₁₂',h:s=>s.U/s.R3<2*s.U/(s.R1+s.R2)?'Durch R₃ fließt zu wenig: R₃ kleiner machen.':'Durch R₃ fließt zu viel: R₃ größer machen.',
+ q:'Warum muss R₃ halb so groß sein wie R₁ + R₂?',a:'Beide Zweige liegen an 24 V. I₁₂ = 24 V / 400 Ω = 60 mA. Doppelter Strom bei gleicher Spannung braucht den halben Widerstand: R₃ = 400 Ω / 2 = 200 Ω, I₃ = 120 mA.'},
+{t:'Bei <b>U = 12 V</b> und R₁ = R₂ = 100 Ω soll der <b>Gesamtstrom 100 mA</b> betragen. Verändere nur R₃.',st:{U:12,R1:100,R2:100,R3:100},fr:['R3'],
+ ok:s=>Math.abs((s.U/s.R3+s.U/(s.R1+s.R2))*1000-100)<=.5,v:s=>'I_ges = '+aufNf((s.U/s.R3+s.U/(s.R1+s.R2))*1000)+' mA',z:'I_ges = 100 mA',h:s=>(s.U/s.R3+s.U/(s.R1+s.R2))*1000>100?'Zu viel Strom: R₃ größer machen.':'Zu wenig Strom: R₃ kleiner machen.',
+ q:'Wie viel Strom muss durch R₃ fließen?',a:'Der Zweig R₁ + R₂ = 200 Ω zieht 12 V / 200 Ω = 60 mA. Für R₃ bleiben 100 mA − 60 mA = 40 mA, also R₃ = 12 V / 0,04 A = 300 Ω.'}],
+'Gemischt R₁+(R₂∥R₃)+R₄':[
+{t:'Bei <b>U = 12 V</b>, R₁ = 50 Ω und R₂ = R₃ = 100 Ω sollen am Parallelblock genau <b>3 V</b> liegen. Verändere nur R₄.',st:{U:12,R1:50,R2:100,R3:100,R4:400},fr:['R4'],
+ ok:s=>{const P=s.R2*s.R3/(s.R2+s.R3);return Math.abs(s.U*P/(s.R1+P+s.R4)-3)<=.05},v:s=>{const P=s.R2*s.R3/(s.R2+s.R3);return 'U₂₃ = '+aufNf(s.U*P/(s.R1+P+s.R4))+' V'},z:'U₂₃ = 3 V',h:s=>{const P=s.R2*s.R3/(s.R2+s.R3);return s.U*P/(s.R1+P+s.R4)>3?'Zu viel Spannung am Block: R₄ größer machen.':'Zu wenig Spannung am Block: R₄ kleiner machen.'},
+ q:'Welchen Anteil der Spannung bekommt der Block, und was folgt für R₄?',a:'Der Block hat 100 Ω ∥ 100 Ω = 50 Ω. 3 V sind ein Viertel von 12 V, also R_ges = 4 · 50 Ω = 200 Ω. R₄ = 200 Ω − 50 Ω − 50 Ω = 100 Ω.'},
+{t:'Bei <b>U = 24 V</b>, R₂ = 300 Ω, R₃ = 600 Ω und R₄ = 100 Ω sollen am Parallelblock genau <b>12 V</b> liegen. Verändere nur R₁.',st:{U:24,R1:400,R2:300,R3:600,R4:100},fr:['R1'],
+ ok:s=>{const P=s.R2*s.R3/(s.R2+s.R3);return Math.abs(s.U*P/(s.R1+P+s.R4)-12)<=.05},v:s=>{const P=s.R2*s.R3/(s.R2+s.R3);return 'U₂₃ = '+aufNf(s.U*P/(s.R1+P+s.R4))+' V'},z:'U₂₃ = 12 V',h:s=>{const P=s.R2*s.R3/(s.R2+s.R3);return s.U*P/(s.R1+P+s.R4)>12?'Zu viel Spannung am Block: R₁ größer machen.':'Zu wenig Spannung am Block: R₁ kleiner machen.'},
+ q:'Wie groß ist der Block, und warum muss R₁ + R₄ gleich groß sein?',a:'R₂ ∥ R₃ = 300 Ω · 600 Ω / 900 Ω = 200 Ω. Die halbe Spannung am Block heißt: Der Rest R₁ + R₄ hat ebenfalls 200 Ω. R₁ = 200 Ω − 100 Ω = 100 Ω.'}],
+'Gemischt (R₁+R₂)∥(R₃+R₄)':[
+{t:'Bei R₁ = 200 Ω, R₂ = 400 Ω und R₃ = 100 Ω soll der Gesamtwiderstand genau <b>240 Ω</b> sein. Verändere nur R₄.',st:{U:12,R1:200,R2:400,R3:100,R4:900},fr:['R4'],
+ ok:s=>{const a=s.R1+s.R2,b=s.R3+s.R4;return Math.abs(a*b/(a+b)-240)<=.5},v:s=>{const a=s.R1+s.R2,b=s.R3+s.R4;return 'R_ges = '+aufNf(a*b/(a+b))+' Ω'},z:'R_ges = 240 Ω',h:s=>{const a=s.R1+s.R2,b=s.R3+s.R4;return a*b/(a+b)>240?'Zu groß: R₄ kleiner machen.':'Zu klein: R₄ größer machen.'},
+ q:'Wie groß muss der zweite Zweig sein?',a:'Der erste Zweig hat 600 Ω. 1 / R_b = 1/240 Ω − 1/600 Ω = (5 − 2) / 1200 Ω = 1/400 Ω, also R₃ + R₄ = 400 Ω und R₄ = 300 Ω.'},
+{t:'Bei <b>U = 24 V</b>, R₁ = R₂ = 100 Ω und R₃ = 50 Ω soll der Gesamtstrom genau <b>200 mA</b> betragen. Verändere nur R₄.',st:{U:24,R1:100,R2:100,R3:50,R4:50},fr:['R4'],
+ ok:s=>{const a=s.R1+s.R2,b=s.R3+s.R4;return Math.abs(s.U/(a*b/(a+b))*1000-200)<=1},v:s=>{const a=s.R1+s.R2,b=s.R3+s.R4;return 'I = '+aufNf(s.U/(a*b/(a+b))*1000)+' mA'},z:'I = 200 mA',h:s=>{const a=s.R1+s.R2,b=s.R3+s.R4;return s.U/(a*b/(a+b))*1000>200?'Zu viel Strom: R₄ größer machen.':'Zu wenig Strom: R₄ kleiner machen.'},
+ q:'Wie viel Strom fließt durch jeden Zweig?',a:'Der Zweig R₁ + R₂ = 200 Ω zieht 24 V / 200 Ω = 120 mA. Für den zweiten Zweig bleiben 80 mA: R₃ + R₄ = 24 V / 0,08 A = 300 Ω, also R₄ = 250 Ω.'}],
+'Grundlagen: Stromkreis':[
+{t:'Ein Heizdraht mit <b>R = 8 Ω</b> soll <b>1,5 A</b> aufnehmen. Stell die passende Spannung ein. Verändere nur U.',st:{U:4,R:8,v:0,sw:0},fr:['U'],
+ ok:s=>Math.abs(s.U/s.R-1.5)<=.045,v:s=>'I = '+aufNf(s.U/s.R)+' A',z:'I = 1,5 A',h:s=>s.U/s.R>1.5?'Zu viel Strom: U kleiner machen.':'Zu wenig Strom: U größer machen.',
+ q:'Welche Spannung brauchst Du, und welche Leistung hat der Draht dann?',a:'U = R · I = 8 Ω · 1,5 A = 12 V. P = U · I = 12 V · 1,5 A = 18 W.'},
+{t:'Eine Batterie liefert <b>U = 9 V</b>. Durch den Heizdraht sollen <b>0,6 A</b> fließen. Stell den passenden Widerstand ein. Verändere nur R.',st:{U:9,R:50,v:0,sw:0},fr:['R'],
+ ok:s=>Math.abs(s.U/s.R-.6)<=.02,v:s=>'I = '+aufNf(s.U/s.R)+' A bei R = '+s.R+' Ω',z:'I = 0,6 A',h:s=>s.U/s.R>.6?'Zu viel Strom: R größer machen.':'Zu wenig Strom: R kleiner machen.',
+ q:'Was passiert mit den Elektronen, wenn der Widerstand größer wird?',a:'R = U / I = 9 V / 0,6 A = 15 Ω. Ein größerer Widerstand bremst die Elektronen stärker, bei gleicher Spannung kommen pro Sekunde weniger durch, der Strom sinkt.'}],
+'Drehstrom (Stern & Dreieck)':[
+{t:'Drei Heizwiderstände in <b>Sternschaltung</b> am 400-V-Netz sollen zusammen etwa <b>4 kW</b> liefern (± 100 W). Stell den passenden Strangwiderstand ein. Verändere nur R_Str.',st:{sc:0,UL:400,R:100},fr:['R'],
+ ok:s=>{const U=s.sc==0?s.UL/Math.sqrt(3):s.UL;return Math.abs(3*U*U/s.R-4000)<=100},v:s=>{const U=s.sc==0?s.UL/Math.sqrt(3):s.UL;return 'P = '+aufNf(3*U*U/s.R/1000)+' kW bei R_Str = '+s.R+' Ω'},z:'P ≈ 4 kW (± 100 W)',h:s=>{const U=s.sc==0?s.UL/Math.sqrt(3):s.UL;return 3*U*U/s.R>4000?'Zu viel Leistung: R_Str größer machen.':'Zu wenig Leistung: R_Str kleiner machen.'},
+ q:'Wie rechnest Du R_Str aus?',a:'Im Stern liegt an jedem Strang U_Str = 400 V / √3 = 231 V. Jeder Strang braucht 4000 W / 3 = 1333 W, also R = U² / P = (231 V)² / 1333 W = 40 Ω.'},
+{t:'Drei Heizwiderstände mit je <b>R = 60 Ω</b> sollen am 400-V-Netz <b>mindestens 2 kW</b>, aber <b>höchstens 5 kW</b> liefern (Anschlusswert). Wähle die passende Schaltung.',st:{sc:1,UL:400,R:60},fr:['sc'],
+ ok:s=>{const U=s.sc==0?s.UL/Math.sqrt(3):s.UL,P=3*U*U/s.R;return P>=2000&&P<=5000},v:s=>{const U=s.sc==0?s.UL/Math.sqrt(3):s.UL;return 'P = '+aufNf(3*U*U/s.R/1000)+' kW'},z:'P zwischen 2 kW und 5 kW',h:s=>'Im Dreieck liegen an jedem Strang 400 V, das ist zu viel. Probier die andere Schaltung.',
+ q:'Wie viel Leistung bringen Stern und Dreieck?',a:'Stern: P = 3 · (231 V)² / 60 Ω = 2,67 kW. Dreieck: P = 3 · (400 V)² / 60 Ω = 8 kW, also dreimal so viel und über dem Anschlusswert.'}],
+'Gleich- & Wechselstrom':[
+{t:'In den USA hat das Netz <b>U_eff = 120 V</b> bei 60 Hz. Stell den passenden Spitzenwert ein. Verändere nur û.',st:{u:325,f:60},fr:['u'],
+ ok:s=>Math.abs(s.u/Math.SQRT2-120)<=5,v:s=>'U_eff = '+aufNf(s.u/Math.SQRT2)+' V',z:'U_eff ≈ 120 V (± 5 V)',h:s=>s.u/Math.SQRT2>120?'Zu hoch: û kleiner machen.':'Zu niedrig: û größer machen.',
+ q:'Wie groß ist der Spitzenwert?',a:'û = U_eff · √2 = 120 V · 1,414 = 170 V. Auch hier ist der Spitzenwert etwa 41 % höher als der Effektivwert.'},
+{t:'Ein Sicherheitstransformator liefert Kleinspannung mit <b>U_eff = 24 V</b>. Stell den passenden Spitzenwert ein. Verändere nur û.',st:{u:100,f:50},fr:['u'],
+ ok:s=>Math.abs(s.u/Math.SQRT2-24)<=3,v:s=>'U_eff = '+aufNf(s.u/Math.SQRT2)+' V',z:'U_eff ≈ 24 V (± 3 V)',h:s=>s.u/Math.SQRT2>24?'Zu hoch: û kleiner machen.':'Zu niedrig: û größer machen.',
+ q:'Welche Gleichspannung erzeugt in einem Widerstand dieselbe Wärme?',a:'Genau der Effektivwert: 24 V Gleichspannung. Der Spitzenwert ist û = 24 V · 1,414 = 34 V.'}],
+'Rolle & Flaschenzug':[
+{t:'Eine Last von <b>150 kg</b> soll mit <b>höchstens 400 N</b> gehoben werden, η = 85 %. Nimm möglichst wenige tragende Seile (höchstens 6). Verändere nur n.',st:{m:150,n:2,h:1,eta:85},fr:['n'],
+ ok:s=>s.m*G/(s.n*s.eta/100)<=400&&s.n<=6,v:s=>'F = '+aufNf(s.m*G/(s.n*s.eta/100))+' N bei n = '+s.n,z:'höchstens 400 N, n höchstens 6',h:s=>s.m*G/(s.n*s.eta/100)>400?'Zu viel Kraft: mehr tragende Seile.':'Reicht, aber es geht mit weniger Seilen.',
+ q:'Wie viele Seile sind mindestens nötig?',a:'F = F_G / (n · η), also n = F_G / (F · η) = 1471,5 N / (400 N · 0,85) = 4,3. Es braucht 5 tragende Seile, dann ist F = 1471,5 N / (5 · 0,85) = 346 N.'},
+{t:'Ein Flaschenzug hat <b>4 tragende Seile</b> und η = 90 %. Du ziehst mit <b>höchstens 300 N</b>. Wie schwer darf die Last sein? Stell eine Masse zwischen 100 kg und dem Höchstwert ein. Verändere nur m.',st:{m:150,n:4,h:1,eta:90},fr:['m'],
+ ok:s=>s.m*G/(s.n*s.eta/100)<=300&&s.m>=100,v:s=>'F = '+aufNf(s.m*G/(s.n*s.eta/100))+' N bei m = '+s.m+' kg',z:'höchstens 300 N, m mindestens 100 kg',h:s=>s.m*G/(s.n*s.eta/100)>300?'Zu schwer: m kleiner machen.':'Das geht noch schwerer: m größer machen.',
+ q:'Wie schwer darf die Last höchstens sein?',a:'F_G = F · n · η = 300 N · 4 · 0,9 = 1080 N. m = 1080 N / 9,81 m/s² = 110 kg.'}],
+'Reibung (schiefe Ebene)':[
+{t:'Ein Klotz mit <b>μ₀ = 0,3</b> soll auf einer möglichst steilen Ebene <b>gerade noch haften</b>: mindestens 15°, aber ohne zu rutschen. Verändere nur α.',st:{m:20,a:30,mu0:.3,mu:.2},fr:['a'],
+ ok:s=>Math.tan(s.a*Math.PI/180)<=s.mu0&&s.a>=15,v:s=>'α = '+aufNf(s.a)+' °, '+(Math.tan(s.a*Math.PI/180)<=s.mu0?'haftet':'rutscht'),z:'mindestens 15° und haften',h:s=>Math.tan(s.a*Math.PI/180)>s.mu0?'Er rutscht: α kleiner machen.':'Er haftet, aber es geht steiler.',
+ q:'Bis zu welchem Winkel haftet er?',a:'Er haftet, solange tan α ≤ μ₀. α_max = arctan 0,3 = 16,7°. Am Regler geht es bis 16,5°.'},
+{t:'Eine Ebene ist <b>35°</b> steil. Wähle eine Beschichtung, mit der der Klotz <b>gerade noch haftet</b>: μ₀ höchstens 0,75. Verändere nur μ₀.',st:{m:20,a:35,mu0:.4,mu:.3},fr:['mu0'],
+ ok:s=>Math.tan(s.a*Math.PI/180)<=s.mu0&&s.mu0<=.75+1e-9,v:s=>'μ₀ = '+aufNf(s.mu0)+', '+(Math.tan(s.a*Math.PI/180)<=s.mu0?'haftet':'rutscht'),z:'haften, μ₀ höchstens 0,75',h:s=>Math.tan(s.a*Math.PI/180)>s.mu0?'Er rutscht: μ₀ größer machen.':'Er haftet, aber ein kleineres μ₀ reicht.',
+ q:'Welche Haftreibungszahl braucht es mindestens?',a:'Haften heißt tan α ≤ μ₀. tan 35° = 0,70. Also braucht es mindestens μ₀ = 0,71 am Regler. Die Masse spielt wieder keine Rolle.'}],
+'Gleit-, Haft- & Rollreibung':[
+{t:'Eine Stahlkiste (<b>m = 200 kg</b>) steht auf einer Stahlplatte. Zieh so, dass sie <b>gerade losrutscht</b>: höchstens 15 N mehr als nötig. Verändere nur F.',st:{u:1,m:200,F:100},fr:['F'],
+ ok:s=>{const a=s.m*G*FR[s.u][1];return s.F>a&&s.F-a<=15},v:s=>'F = '+aufNf(s.F)+' N, F_Haft,max = '+aufNf(s.m*G*FR[s.u][1])+' N',z:'höchstens 15 N über der Haftreibung',h:s=>s.F<=s.m*G*FR[s.u][1]?'Sie haftet noch: F größer machen.':'Sie rutscht, aber es geht mit weniger Kraft.',
+ q:'Wie groß ist die Haftreibung, und welche Kraft brauchst Du zum Weiterziehen?',a:'F_Haft,max = μ₀ · m · g = 0,15 · 200 kg · 9,81 m/s² = 294,3 N. Gleitet die Kiste, wirkt nur noch 0,1 · 1962 N = 196,2 N.'},
+{t:'Ein Gummiklotz liegt auf Asphalt. Du schiebst mit <b>F = 600 N</b>. Stell die größte Masse ein, die Du damit <b>gerade noch losreißt</b> (höchstens 15 N Reserve). Verändere nur m.',st:{u:2,m:150,F:600},fr:['m'],
+ ok:s=>{const a=s.m*G*FR[s.u][1];return s.F>a&&s.F-a<=15},v:s=>'F_Haft,max = '+aufNf(s.m*G*FR[s.u][1])+' N bei m = '+s.m+' kg',z:'F knapp über der Haftreibung',h:s=>s.F<=s.m*G*FR[s.u][1]?'Er haftet noch: m kleiner machen.':'Er rutscht, aber es geht noch schwerer.',
+ q:'Wie schwer darf der Klotz höchstens sein?',a:'F_Haft,max = μ₀ · m · g < 600 N, also m < 600 N / (0,9 · 9,81 m/s²) = 68 kg. Mit 67 kg ist F_Haft,max = 591,5 N, Du reißt ihn knapp los.'}],
+'Gesetz von Hooke':[
+{t:'An die Feder kommt eine Masse von <b>3 kg</b>. Sie soll sich <b>zwischen 6 cm und 6,5 cm</b> dehnen. Stell eine passende Feder ein. Verändere nur R.',st:{D:200,m:3,l0:20},fr:['D'],
+ ok:s=>{const d=s.m*G/s.D;return d<=.065&&d>=.06},v:s=>'Δl = '+aufNf(s.m*G/s.D*100)+' cm bei R = '+s.D+' N/m',z:'Δl zwischen 6 cm und 6,5 cm',h:s=>s.m*G/s.D>.065?'Zu viel Dehnung: R größer machen.':'Zu wenig Dehnung: R kleiner machen.',
+ q:'Welche Federrate gehört genau zu 6 cm?',a:'R = F / Δl = 3 kg · 9,81 m/s² / 0,06 m = 490,5 N/m. Für 6,5 cm wären es 452,8 N/m. Am Regler passen 460 N/m bis 490 N/m.'},
+{t:'Eine Feder mit <b>R = 500 N/m</b> soll sich <b>zwischen 3 cm und 3,5 cm</b> dehnen. Welche Masse hängst Du an? Verändere nur m.',st:{D:500,m:3,l0:20},fr:['m'],
+ ok:s=>{const d=s.m*G/s.D;return d<=.035+1e-9&&d>=.03-1e-9},v:s=>'Δl = '+aufNf(s.m*G/s.D*100)+' cm bei m = '+aufNf(s.m)+' kg',z:'Δl zwischen 3 cm und 3,5 cm',h:s=>s.m*G/s.D>.035?'Zu viel Dehnung: m kleiner machen.':'Zu wenig Dehnung: m größer machen.',
+ q:'Wie rechnest Du die Masse aus?',a:'F = R · Δl = 500 N/m · 0,03 m = 15 N, m = 15 N / 9,81 m/s² = 1,53 kg. Für 3,5 cm sind es 1,78 kg. Am Regler passen 1,6 kg und 1,7 kg.'}],
+'Zug-/Druckspannung & Sicherheit':[
+{t:'Ein Zugstab aus <b>S355</b> trägt <b>F = 100 kN</b>, die Sicherheit ist <b>ν = 2</b>. Er soll halten, aber nicht unnötig dick sein: <b>Ausnutzung mindestens 75 %</b>. Verändere nur d.',st:{w:1,F:100,d:20,di:0,nu:2},fr:['d'],
+ ok:s=>{const sg=s.F*1000/(Math.PI/4*s.d*s.d);return sg<=355/s.nu&&sg>=.75*355/s.nu},v:s=>'σ = '+aufNf(s.F*1000/(Math.PI/4*s.d*s.d))+' N/mm² bei d = '+s.d+' mm',z:'σ zwischen 133,1 N/mm² und 177,5 N/mm²',h:s=>s.F*1000/(Math.PI/4*s.d*s.d)>355/s.nu?'Zu viel Spannung: d größer machen.':'Hält, aber zu dick: d kleiner machen.',
+ q:'Wie kommst Du ohne Probieren auf den Durchmesser?',a:'σ_zul = R_e / ν = 355 N/mm² / 2 = 177,5 N/mm². S = F / σ_zul = 100 000 N / 177,5 N/mm² = 563 mm². d = √(4 · 563 mm² / π) = 26,8 mm, also mindestens 27 mm.'},
+{t:'Ein Rundstab aus <b>E295</b> hat <b>d = 20 mm</b>, die Sicherheit ist <b>ν = 2,5</b>. Welche Zugkraft darf er tragen? Stell eine Kraft ein, die er hält und die ihn zu mindestens 75 % ausnutzt. Verändere nur F.',st:{w:2,F:60,d:20,di:0,nu:2.5},fr:['F'],
+ ok:s=>{const sg=s.F*1000/(Math.PI/4*s.d*s.d);return sg<=295/s.nu&&sg>=.75*295/s.nu},v:s=>'σ = '+aufNf(s.F*1000/(Math.PI/4*s.d*s.d))+' N/mm² bei F = '+s.F+' kN',z:'σ zwischen 88,5 N/mm² und 118 N/mm²',h:s=>s.F*1000/(Math.PI/4*s.d*s.d)>295/s.nu?'Zu viel Spannung: F kleiner machen.':'Hält, aber er ist kaum ausgenutzt: F größer machen.',
+ q:'Wie groß ist die zulässige Kraft?',a:'σ_zul = 295 N/mm² / 2,5 = 118 N/mm². S = π · (20 mm)² / 4 = 314,2 mm². F_zul = σ_zul · S = 118 N/mm² · 314,2 mm² = 37 070 N ≈ 37 kN.'}],
+'Scherung & Flächenpressung':[
+{t:'Ein <b>zweischnittiger</b> Bolzen (τ_aB = 300 N/mm²) soll <b>F = 40 kN</b> mit einer <b>Sicherheit zwischen 2 und 3</b> übertragen. Verändere nur d.',st:{F:40,d:10,t:8,n:2,tau:300},fr:['d'],
+ ok:s=>{const nv=s.tau/(s.F*1000/(s.n*Math.PI/4*s.d*s.d));return nv>=2&&nv<=3},v:s=>'ν = '+aufNf(s.tau/(s.F*1000/(s.n*Math.PI/4*s.d*s.d)))+' bei d = '+s.d+' mm',z:'ν zwischen 2 und 3',h:s=>s.tau/(s.F*1000/(s.n*Math.PI/4*s.d*s.d))<2?'Zu wenig Sicherheit: d größer machen.':'Zu viel Sicherheit: d kleiner machen.',
+ q:'Wie dick muss der Bolzen mindestens sein?',a:'τ_zul = 300 N/mm² / 2 = 150 N/mm². Zwei Scherflächen tragen: S = 40 000 N / (2 · 150 N/mm²) = 133,3 mm² je Fläche, d = √(4 · 133,3 mm² / π) = 13,0 mm, also mindestens 14 mm.'},
+{t:'Ein einschnittiger Bolzen mit <b>d = 12 mm</b> und τ_aB = 400 N/mm² soll mit einer <b>Sicherheit zwischen 2,5 und 3</b> laufen. Welche Kraft darf er übertragen? Verändere nur F.',st:{F:40,d:12,t:8,n:1,tau:400},fr:['F'],
+ ok:s=>{const nv=s.tau/(s.F*1000/(s.n*Math.PI/4*s.d*s.d));return nv>=2.5-1e-9&&nv<=3+1e-9},v:s=>'ν = '+aufNf(s.tau/(s.F*1000/(s.n*Math.PI/4*s.d*s.d)))+' bei F = '+s.F+' kN',z:'ν zwischen 2,5 und 3',h:s=>s.tau/(s.F*1000/(s.n*Math.PI/4*s.d*s.d))<2.5?'Zu wenig Sicherheit: F kleiner machen.':'Zu viel Sicherheit: F größer machen.',
+ q:'Wie groß darf die Kraft höchstens sein?',a:'S = π · (12 mm)² / 4 = 113,1 mm². Bei ν = 2,5 ist τ_zul = 400 N/mm² / 2,5 = 160 N/mm², also F = 160 N/mm² · 113,1 mm² = 18,1 kN. Bei ν = 3 sind es 15,1 kN.'}],
+'Kräfteparallelogramm':[
+{t:'Zwei gleich große Kräfte <b>F₁ = F₂ = 200 N</b> greifen am selben Punkt an. Die Resultierende soll genau <b>200 N</b> groß sein. Verändere nur α.',st:{F1:200,F2:200,a:60},fr:['a'],
+ ok:s=>{const r=s.a*Math.PI/180;return Math.abs(Math.hypot(s.F1+s.F2*Math.cos(r),s.F2*Math.sin(r))-200)<=3},v:s=>{const r=s.a*Math.PI/180;return 'F_Res = '+aufNf(Math.hypot(s.F1+s.F2*Math.cos(r),s.F2*Math.sin(r)))+' N'},z:'F_Res ≈ 200 N (± 3 N)',h:s=>{const r=s.a*Math.PI/180;return Math.hypot(s.F1+s.F2*Math.cos(r),s.F2*Math.sin(r))>200?'Zu groß: α größer machen.':'Zu klein: α kleiner machen.'},
+ q:'Warum passt genau 120°?',a:'Bei 120° bilden die beiden Kräfte und die Resultierende ein gleichseitiges Dreieck. Alle drei sind gleich groß: 200 N. Bei 0° wären es 400 N, bei 180° heben sie sich auf.'},
+{t:'<b>F₁ = 240 N</b> und F₂ stehen <b>senkrecht</b> zueinander (α = 90°). Die Resultierende soll genau <b>260 N</b> sein. Verändere nur F₂.',st:{F1:240,F2:300,a:90},fr:['F2'],
+ ok:s=>{const r=s.a*Math.PI/180;return Math.abs(Math.hypot(s.F1+s.F2*Math.cos(r),s.F2*Math.sin(r))-260)<=3},v:s=>{const r=s.a*Math.PI/180;return 'F_Res = '+aufNf(Math.hypot(s.F1+s.F2*Math.cos(r),s.F2*Math.sin(r)))+' N bei F₂ = '+s.F2+' N'},z:'F_Res ≈ 260 N (± 3 N)',h:s=>{const r=s.a*Math.PI/180;return Math.hypot(s.F1+s.F2*Math.cos(r),s.F2*Math.sin(r))>260?'Zu groß: F₂ kleiner machen.':'Zu klein: F₂ größer machen.'},
+ q:'Wie rechnest Du F₂ direkt aus?',a:'Bei 90° gilt Pythagoras: F₂ = √((260 N)² − (240 N)²) = √(10 000 N²) = 100 N.'}],
+'Kräftezerlegung (Seilkräfte)':[
+{t:'Eine Last von <b>800 kg</b> hängt an zwei Seilen, jedes hält <b>höchstens 6 kN</b>. Die Seile sollen möglichst flach hängen: Jedes Seil soll <b>zwischen 5,4 kN und 6 kN</b> tragen. Verändere nur α.',st:{v:0,m:800,a:70},fr:['a'],
+ ok:s=>{const F=s.m*G/(2*Math.sin(s.a*Math.PI/180));return F<=6000&&F>=5400},v:s=>'F_S = '+aufNf(s.m*G/(2*Math.sin(s.a*Math.PI/180))/1000)+' kN bei α = '+s.a+' °',z:'F_S zwischen 5,4 kN und 6 kN',h:s=>s.m*G/(2*Math.sin(s.a*Math.PI/180))>6000?'Zu viel Seilkraft: α größer machen.':'Hält, es geht flacher.',
+ q:'Wie flach darf das Seil höchstens hängen?',a:'F_S = F_G / (2 · sin α), also sin α = 7848 N / (2 · 6000 N) = 0,654 und α = 40,8°. Am Regler ist 41° der flachste Winkel.'},
+{t:'Zwei Seile hängen sehr flach mit <b>α = 20°</b>. Jedes hält <b>höchstens 10 kN</b>. Wie schwer darf die Last sein? Stell eine Masse ein, bei der jedes Seil <b>zwischen 9 kN und 10 kN</b> trägt. Verändere nur m.',st:{v:0,m:1000,a:20},fr:['m'],
+ ok:s=>{const F=s.m*G/(2*Math.sin(s.a*Math.PI/180));return F<=1e4&&F>=9e3},v:s=>'F_S = '+aufNf(s.m*G/(2*Math.sin(s.a*Math.PI/180))/1000)+' kN bei m = '+s.m+' kg',z:'F_S zwischen 9 kN und 10 kN',h:s=>s.m*G/(2*Math.sin(s.a*Math.PI/180))>1e4?'Zu viel Seilkraft: m kleiner machen.':'Hält, es geht schwerer.',
+ q:'Wie schwer darf die Last höchstens sein, und was fällt Dir auf?',a:'F_G = 2 · F_S · sin α = 2 · 10 000 N · 0,342 = 6840 N, m = 6840 N / 9,81 m/s² = 697 kg. Jedes Seil trägt fast das Anderthalbfache der Last, weil es so flach hängt.'}],
+'Arbeit & Leistung':[
+{t:'Ein Motor mit <b>1,2 kW</b> soll mit <b>F = 600 N</b> eine Strecke von <b>8 m</b> ziehen (α = 0°). Er soll gut ausgelastet sein: <b>zwischen 1000 W und 1200 W</b>. Verändere nur t.',st:{F:600,s:8,a:0,t:10},fr:['t'],
+ ok:s=>{const P=s.F*s.s/s.t;return P<=1200+1e-9&&P>=1000-1e-9},v:s=>'P = '+aufNf(s.F*s.s/s.t)+' W bei t = '+aufNf(s.t)+' s',z:'P zwischen 1000 W und 1200 W',h:s=>s.F*s.s/s.t>1200?'Zu viel Leistung: t größer machen.':'Zu wenig ausgelastet: t kleiner machen.',
+ q:'Wie rechnest Du die kürzeste Zeit aus?',a:'W = F · s = 600 N · 8 m = 4800 J. t = W / P = 4800 J / 1200 W = 4 s. Bei 4,8 s braucht er genau 1000 W.'},
+{t:'Du ziehst eine Kiste mit <b>F = 300 N</b> über <b>10 m</b> am Seil. In Zugrichtung sollen mindestens <b>2400 J</b> Arbeit verrichtet werden, das Seil soll aber möglichst steil sein (mindestens 30°). Verändere nur α.',st:{v:1,F:300,s:10,a:60,t:10},fr:['a'],
+ ok:s=>s.F*s.s*Math.cos(s.a*Math.PI/180)>=2400-1e-9&&s.a>=30,v:s=>'W = '+aufNf(s.F*s.s*Math.cos(s.a*Math.PI/180))+' J bei α = '+s.a+' °',z:'W mindestens 2400 J, α mindestens 30°',h:s=>s.F*s.s*Math.cos(s.a*Math.PI/180)<2400?'Zu wenig Arbeit: α kleiner machen.':'Reicht, es geht steiler.',
+ q:'Bis zu welchem Winkel reicht es, und wohin geht der Rest der Kraft?',a:'W = F · s · cos α. cos α = 2400 J / (300 N · 10 m) = 0,8, also α = 36,9°. Der Anteil F · sin α zieht die Kiste nach oben und verrichtet in Fahrtrichtung keine Arbeit.'}],
+'Energieformen & Erhaltung':[
+{t:'Ein Ball (<b>m = 5 kg</b>) fällt aus <b>20 m</b>. Stell den Moment ein, in dem er <b>15 m/s</b> schnell ist. Verändere nur „Fall“.',st:{m:5,h0:20,p:0},fr:['p'],
+ ok:s=>Math.abs(Math.sqrt(2*G*s.h0*s.p/100)-15)<=.2,v:s=>'v = '+aufNf(Math.sqrt(2*G*s.h0*s.p/100))+' m/s',z:'v ≈ 15 m/s (± 0,2 m/s)',h:s=>Math.sqrt(2*G*s.h0*s.p/100)>15?'Zu schnell: „Fall“ kleiner machen.':'Zu langsam: „Fall“ größer machen.',
+ q:'Wie viel Prozent der Fallhöhe hat er dann hinter sich?',a:'Δh = v² / (2 · g) = (15 m/s)² / (2 · 9,81 m/s²) = 11,5 m. Das sind 11,5 m / 20 m = 57 % der Höhe. Schon etwas mehr als die Hälfte der Lageenergie ist dann Bewegungsenergie.'},
+{t:'Ein Ball fällt <b>ganz nach unten</b> (Fall 100 %). Er soll unten mit etwa <b>12 m/s</b> ankommen. Aus welcher Höhe musst Du ihn fallen lassen? Verändere nur h₀.',st:{m:2,h0:20,p:100},fr:['h0'],
+ ok:s=>s.p==100&&Math.abs(Math.sqrt(2*G*s.h0)-12)<=.2,v:s=>'v = '+aufNf(Math.sqrt(2*G*s.h0*s.p/100))+' m/s bei h₀ = '+aufNf(s.h0)+' m',z:'v ≈ 12 m/s (± 0,2 m/s)',h:s=>Math.sqrt(2*G*s.h0*s.p/100)>12?'Zu schnell: h₀ kleiner machen.':'Zu langsam: h₀ größer machen.',
+ q:'Welche Höhe gehört zu 12 m/s, und was ändert eine doppelte Höhe?',a:'h = v² / (2 · g) = (12 m/s)² / (2 · 9,81 m/s²) = 7,3 m, am Regler 7,5 m. Doppelte Höhe gibt nicht doppelte Geschwindigkeit, sondern nur das √2-Fache, weil v = √(2 · g · h).'}],
+'Heizung':[
+{t:'Regelung mit Soll <b>21 °C</b>, außen <b>−10 °C</b>, Störwärme 300 W. Die Raumtemperatur soll <b>höchstens 1,5 K</b> unter dem Sollwert bleiben. Verändere nur K_P.',st:{m:1,w:21,ta:-10,z:300,kp:1000},fr:['kp'],
+ ok:s=>{let T=15;for(let i=0;i<=480;i++){const P=Math.min(6000,Math.max(0,s.kp*(s.w-T)));T+=60*(P+s.z-200*(T-s.ta))/1.5e6}return s.w-T<=1.505},v:s=>{let T=15;for(let i=0;i<=480;i++){const P=Math.min(6000,Math.max(0,s.kp*(s.w-T)));T+=60*(P+s.z-200*(T-s.ta))/1.5e6}return 'Abweichung e = '+aufNf(s.w-T)+' K'},z:'e ≤ 1,5 K',h:s=>'Die Abweichung ist zu groß: K_P größer machen.',
+ q:'Wie groß muss K_P mindestens sein?',a:'Bei e = 1,5 K ist der Raum 19,5 °C warm und verliert 200 W/K · 29,5 K = 5900 W. Die Störwärme bringt 300 W, die Heizung muss also K_P · 1,5 K = 5600 W liefern: K_P ≥ 5600 W / 1,5 K = 3733 W/K, am Regler 3800 W/K.'},
+{t:'Regelung mit Soll <b>22 °C</b>, außen <b>0 °C</b>. Die Sonne bringt <b>1000 W</b> Störwärme. Die Raumtemperatur soll <b>höchstens 0,8 K</b> unter dem Sollwert bleiben. Verändere nur K_P.',st:{m:1,w:22,ta:0,z:1000,kp:1000},fr:['kp'],
+ ok:s=>{let T=15;for(let i=0;i<=480;i++){const P=Math.min(6000,Math.max(0,s.kp*(s.w-T)));T+=60*(P+s.z-200*(T-s.ta))/1.5e6}return s.w-T<=.805},v:s=>{let T=15;for(let i=0;i<=480;i++){const P=Math.min(6000,Math.max(0,s.kp*(s.w-T)));T+=60*(P+s.z-200*(T-s.ta))/1.5e6}return 'Abweichung e = '+aufNf(s.w-T)+' K'},z:'e ≤ 0,8 K',h:s=>'Die Abweichung ist zu groß: K_P größer machen.',
+ q:'Warum hilft die Sonne der Regelung?',a:'Die Störwärme deckt einen Teil des Verlusts, die Heizung muss weniger liefern und braucht dafür eine kleinere Abweichung. K_P ≥ (200 W/K · 22 K − 1000 W) / 0,8 K − 200 W/K = 4050 W/K, am Regler 4100 W/K.'}],
+'Druck':[
+{t:'Ein Rohr hält <b>höchstens 5 bar</b> Schweredruck aus. Bring es im <b>Wasser</b> möglichst tief, aber sicher: <b>zwischen 4,5 bar und 5 bar</b>. Verändere nur h.',st:{f:0,h:10,A:100},fr:['h'],
+ ok:s=>{const p=FL[s.f][1]*G*s.h;return p<=5e5&&p>=4.5e5},v:s=>'p = '+aufNf(FL[s.f][1]*G*s.h/1e5)+' bar bei h = '+aufNf(s.h)+' m',z:'p zwischen 4,5 bar und 5 bar',h:s=>FL[s.f][1]*G*s.h>5e5?'Zu viel Druck: h kleiner machen.':'Hält, es geht tiefer.',
+ q:'Wie tief darf es höchstens?',a:'h = p / (ρ · g) = 500 000 Pa / (1000 kg/m³ · 9,81 m/s²) = 51 m. Faustregel: Alle 10 m Wasser kommt etwa 1 bar dazu.'},
+{t:'Am Boden eines <b>Öltanks</b> sollen <b>zwischen 0,4 bar und 0,5 bar</b> Schweredruck herrschen. Wie hoch darfst Du ihn füllen? Verändere nur h.',st:{f:2,h:10,A:100},fr:['h'],
+ ok:s=>{const p=FL[s.f][1]*G*s.h;return p<=5e4&&p>=4e4},v:s=>'p = '+aufNf(FL[s.f][1]*G*s.h/1e5)+' bar bei h = '+aufNf(s.h)+' m',z:'p zwischen 0,4 bar und 0,5 bar',h:s=>FL[s.f][1]*G*s.h>5e4?'Zu viel Druck: h kleiner machen.':'Zu wenig Druck: h größer machen.',
+ q:'Warum ist der Druck bei Öl kleiner als bei Wasser?',a:'p = ρ · g · h, und Öl hat nur 900 kg/m³. h = 50 000 Pa / (900 kg/m³ · 9,81 m/s²) = 5,7 m. Mit Wasser wären es nur 5,1 m.'}],
+'Auftrieb und Dichte':[
+{t:'Ein Holzbalken (V = 20 dm³) soll im <b>Wasser</b> zu <b>80 %</b> eintauchen. Stell die passende Dichte ein. Verändere nur ρ_K.',st:{f:0,rk:300,V:20},fr:['rk'],
+ ok:s=>Math.abs(s.rk/FL[s.f][1]-.8)<=.02,v:s=>'eingetaucht '+aufNf(Math.min(1,s.rk/FL[s.f][1])*100)+' %',z:'etwa 80 % eingetaucht (78 bis 82 %)',h:s=>s.rk/FL[s.f][1]>.8?'Er taucht zu tief ein: ρ_K kleiner machen.':'Er taucht zu wenig ein: ρ_K größer machen.',
+ q:'Welche Dichte gehört zu 80 %?',a:'Beim Schwimmen ist der eingetauchte Anteil ρ_K / ρ_Fl. ρ_K = 0,8 · 1000 kg/m³ = 800 kg/m³. Das passt zu Eichenholz.'},
+{t:'Ein <b>Eisberg</b> schwimmt im <b>Meerwasser</b> und ragt nur zu etwa einem Zehntel heraus: <b>90 %</b> sind unter Wasser. Stell die passende Dichte ein. Verändere nur ρ_K.',st:{f:1,rk:500,V:20},fr:['rk'],
+ ok:s=>Math.abs(s.rk/FL[s.f][1]-.9)<=.02,v:s=>'eingetaucht '+aufNf(Math.min(1,s.rk/FL[s.f][1])*100)+' %',z:'etwa 90 % eingetaucht (88 bis 92 %)',h:s=>s.rk/FL[s.f][1]>.9?'Er taucht zu tief ein: ρ_K kleiner machen.':'Er taucht zu wenig ein: ρ_K größer machen.',
+ q:'Passt das zur Dichte von Eis?',a:'ρ_K = 0,9 · 1025 kg/m³ = 922 kg/m³. Eis hat etwa 917 kg/m³, also liegen rund 89 % unter Wasser. Daher die Redensart „die Spitze des Eisbergs“.'}],
+'Hydraulische Leistung & Volumenstrom':[
+{t:'Ein Zylinder mit <b>d = 63 mm</b> soll <b>zwischen 0,05 m/s und 0,06 m/s</b> ausfahren. Verändere nur Q.',st:{p:60,Q:2,d:63,e:96},fr:['Q'],
+ ok:s=>{const A=Math.PI*s.d*s.d/400,v=s.Q*1000/60/A/100;return v>=.05-1e-9&&v<=.06+1e-9},v:s=>{const A=Math.PI*s.d*s.d/400;return 'v = '+aufNf(s.Q*1000/60/A/100)+' m/s bei Q = '+aufNf(s.Q)+' l/min'},z:'v zwischen 0,05 m/s und 0,06 m/s',h:s=>{const A=Math.PI*s.d*s.d/400;return s.Q*1000/60/A/100<.05?'Zu langsam: Q größer machen.':'Zu schnell: Q kleiner machen.'},
+ q:'Welcher Volumenstrom gehört zu 0,05 m/s?',a:'A = π · (6,3 cm)² / 4 = 31,2 cm². Q = v · A = 5 cm/s · 31,2 cm² = 156 cm³/s = 9,4 l/min. Für 0,06 m/s sind es 11,2 l/min. Am Regler passen 9,5 l/min bis 11 l/min.'},
+{t:'Die Pumpe fördert <b>Q = 12 l/min</b>. Der Zylinder soll <b>zwischen 0,15 m/s und 0,2 m/s</b> ausfahren. Wähle den passenden Kolbendurchmesser. Verändere nur d.',st:{p:60,Q:12,d:60,e:96},fr:['d'],
+ ok:s=>{const A=Math.PI*s.d*s.d/400,v=s.Q*1000/60/A/100;return v>=.15-1e-9&&v<=.2+1e-9},v:s=>{const A=Math.PI*s.d*s.d/400;return 'v = '+aufNf(s.Q*1000/60/A/100)+' m/s bei d = '+s.d+' mm'},z:'v zwischen 0,15 m/s und 0,2 m/s',h:s=>{const A=Math.PI*s.d*s.d/400;return s.Q*1000/60/A/100<.15?'Zu langsam: d kleiner machen.':'Zu schnell: d größer machen.'},
+ q:'Warum wird der Zylinder mit kleinerem Kolben schneller, und was ist der Preis?',a:'v = Q / A. Q = 12 l/min = 200 cm³/s. Für 15 cm/s braucht es A = 13,3 cm², also d = 41 mm, für 20 cm/s A = 10 cm², d = 36 mm. Der Preis: Bei gleichem Druck ist die Kraft F = p · A kleiner.'}],
+'Pneumatik: Luftverbrauch':[
+{t:'Ein doppelt wirkender Zylinder (<b>d = 32 mm</b>, Hub 200 mm, p_e = 6 bar) hängt an einem Kompressor. Der Verbrauch soll <b>zwischen 60 l/min und 80 l/min</b> liegen. Wie viele Doppelhübe pro Minute sind möglich? Verändere nur n.',st:{k:1,pe:6,d:32,hub:200,n:60},fr:['n'],
+ ok:s=>{const Q=2*Math.PI*s.d*s.d/400*(s.hub/10)*s.n*(s.pe+1)/1000;return Q<=80&&Q>=60},v:s=>'Q = '+aufNf(2*Math.PI*s.d*s.d/400*(s.hub/10)*s.n*(s.pe+1)/1000)+' l/min bei n = '+s.n+' 1/min',z:'Q zwischen 60 l/min und 80 l/min',h:s=>2*Math.PI*s.d*s.d/400*(s.hub/10)*s.n*(s.pe+1)/1000>80?'Zu viel Luft: n kleiner machen.':'Zu wenig: n größer machen.',
+ q:'Wie viel Luft braucht ein Doppelhub?',a:'A = π · (3,2 cm)² / 4 = 8,04 cm². Ein Doppelhub: 2 · 8,04 cm² · 20 cm · 7 bar / 1 bar = 2252 cm³ = 2,25 l angesaugte Luft. 80 l/min / 2,25 l = 35 Hübe pro Minute, 60 l/min / 2,25 l = 26,6.'},
+{t:'Ein doppelt wirkender Zylinder (<b>d = 40 mm</b>, Hub 160 mm, 30 Doppelhübe/min) hängt an einem Kompressor mit <b>90 l/min</b>. Er soll ihn gut ausnutzen (<b>mindestens 70 l/min</b>), aber nicht überlasten. Verändere nur p_e.',st:{k:1,pe:2,d:40,hub:160,n:30},fr:['pe'],
+ ok:s=>{const Q=2*Math.PI*s.d*s.d/400*(s.hub/10)*s.n*(s.pe+1)/1000;return Q<=90&&Q>=70},v:s=>'Q = '+aufNf(2*Math.PI*s.d*s.d/400*(s.hub/10)*s.n*(s.pe+1)/1000)+' l/min bei p_e = '+aufNf(s.pe)+' bar',z:'Q zwischen 70 l/min und 90 l/min',h:s=>2*Math.PI*s.d*s.d/400*(s.hub/10)*s.n*(s.pe+1)/1000>90?'Zu viel Luft: p_e kleiner machen.':'Zu wenig Luft: p_e größer machen.',
+ q:'Welcher Druck ist höchstens möglich?',a:'Q = 2 · 12,57 cm² · 16 cm · 30 1/min · (p_e + 1 bar) / 1 bar = 12,1 l/min · (p_e + 1 bar) / 1 bar. 90 l/min / 12,1 l/min = 7,46, also p_e höchstens 6,46 bar, am Regler 6 bar.'}],
+'Gasdichte (Normzustand → Betrieb)':[
+{t:'<b>Luft</b> soll bei <b>40 °C</b> dieselbe Dichte haben wie im Normzustand (<b>1,293 kg/m³</b>). Stell den passenden Druck ein. Verändere nur p₂.',st:{g:1,p:1010,t:40},fr:['p'],
+ ok:s=>Math.abs(GS[s.g][1]*s.p/1013*273.15/(273.15+s.t)-GS[s.g][1])<=.01,v:s=>'ρ₂ = '+aufNf(GS[s.g][1]*s.p/1013*273.15/(273.15+s.t))+' kg/m³',z:'ρ₂ ≈ 1,293 kg/m³ (± 0,01 kg/m³)',h:s=>GS[s.g][1]*s.p/1013*273.15/(273.15+s.t)>GS[s.g][1]?'Zu dicht: p₂ kleiner machen.':'Zu dünn: p₂ größer machen.',
+ q:'Welcher Druck passt genau?',a:'Gleiche Dichte heißt p₂ / T₂ = p₁ / T₁. p₂ = 1013 mbar · 313,15 K / 273,15 K = 1161 mbar. Am Regler 1160 mbar.'},
+{t:'Erdgas steht in der Leitung unter <b>p₂ = 1100 mbar</b>. Bei welcher Temperatur hat es eine Dichte von <b>0,85 kg/m³</b>? Verändere nur ϑ₂.',st:{g:0,p:1100,t:40},fr:['t'],
+ ok:s=>Math.abs(GS[s.g][1]*s.p/1013*273.15/(273.15+s.t)-.85)<=.005,v:s=>'ρ₂ = '+aufNf(GS[s.g][1]*s.p/1013*273.15/(273.15+s.t))+' kg/m³ bei ϑ₂ = '+s.t+' °C',z:'ρ₂ ≈ 0,85 kg/m³ (± 0,005 kg/m³)',h:s=>GS[s.g][1]*s.p/1013*273.15/(273.15+s.t)>.85?'Zu dicht: ϑ₂ größer machen.':'Zu dünn: ϑ₂ kleiner machen.',
+ q:'Wie rechnest Du die Temperatur aus?',a:'ρ₂ = ρ_n · (p₂ / p_n) · (T_n / T₂), also T₂ = 0,80 kg/m³ · (1100 mbar / 1013 mbar) · 273,15 K / 0,85 kg/m³ = 279 K = 6 °C.'}],
+'Beschleunigung & Bremsen':[
+{t:'Ein Auto fährt <b>25 m/s</b> (90 km/h) und bremst mit <b>8 m/s²</b>. Es soll samt Reaktionsweg <b>innerhalb von 70 m</b> stehen. Stell eine Reaktionszeit ein, bei der der Anhalteweg <b>zwischen 65 m und 70 m</b> liegt. Verändere nur t_R.',st:{v0:25,a:-8,T:8,tr:.5},fr:['tr'],
+ ok:s=>{const S=s.v0*s.tr+s.v0*s.v0/(2*-s.a);return S<=70+1e-9&&S>=65},v:s=>'Anhalteweg '+aufNf(s.v0*s.tr+s.v0*s.v0/(2*-s.a))+' m bei t_R = '+aufNf(s.tr)+' s',z:'Anhalteweg zwischen 65 m und 70 m',h:s=>s.v0*s.tr+s.v0*s.v0/(2*-s.a)>70?'Zu weit: t_R kleiner machen.':'Zu kurz: t_R größer machen.',
+ q:'Wie lang darf die Reaktionszeit höchstens sein?',a:'Bremsweg s_B = v₀² / (2 · a) = (25 m/s)² / (2 · 8 m/s²) = 39,1 m. Für den Reaktionsweg bleiben 30,9 m: t_R = 30,9 m / 25 m/s = 1,24 s.'},
+{t:'Ein Auto fährt <b>15 m/s</b>, die Reaktionszeit ist <b>1 s</b>. Es soll <b>innerhalb von 40 m</b> stehen, aber nicht stärker bremsen als nötig (Anhalteweg mindestens 36 m). Verändere nur a.',st:{v0:15,a:-2,T:8,tr:1},fr:['a'],
+ ok:s=>{if(s.a>=0)return false;const S=s.v0*s.tr+s.v0*s.v0/(2*-s.a);return S<=40+1e-9&&S>=36},v:s=>s.a<0?'Anhalteweg '+aufNf(s.v0*s.tr+s.v0*s.v0/(2*-s.a))+' m bei a = '+aufNf(s.a)+' m/s²':'Das Auto bremst nicht (a muss negativ sein)',z:'Anhalteweg zwischen 36 m und 40 m',h:s=>s.a>=0||s.v0*s.tr+s.v0*s.v0/(2*-s.a)>40?'Zu weit: stärker bremsen (a weiter ins Minus).':'Das reicht schon mit sanfterem Bremsen: a näher an 0.',
+ q:'Wie stark muss es mindestens bremsen?',a:'Reaktionsweg 15 m/s · 1 s = 15 m. Für den Bremsweg bleiben 25 m: a = v₀² / (2 · s_B) = (15 m/s)² / (2 · 25 m) = 4,5 m/s².'}],
+'Sinus & Kosinus':[
+{t:'Stell einen Winkel ein, bei dem die waagerechte Strecke b <b>genau halb so groß</b> ist wie c. Verändere nur α.',st:{a:20,c:10},fr:['a'],
+ ok:s=>Math.abs(Math.cos(s.a*Math.PI/180)-.5)<=.02,v:s=>'b / c = cos α = '+aufNf(Math.cos(s.a*Math.PI/180)),z:'cos α ≈ 0,5 (± 0,02)',h:s=>'Probier Winkel zwischen 0° und 90°. Die waagerechte Strecke soll die Hälfte von c sein.',
+ q:'Welcher zweite Winkel bis 360° erfüllt den Auftrag auch?',a:'b = c · cos α. b = c / 2 heißt cos α = 0,5, also α = 60°. Auch bei 300° ist cos α = 0,5, der Punkt liegt dann rechts unten.'},
+{t:'Die Strecke ist <b>c = 5</b> lang. Die Höhe a soll genau <b>4</b> sein. Verändere nur α.',st:{a:20,c:5},fr:['a'],
+ ok:s=>Math.abs(s.c*Math.sin(s.a*Math.PI/180)-4)<=.1,v:s=>'a = c · sin α = '+aufNf(s.c*Math.sin(s.a*Math.PI/180)),z:'a ≈ 4 (± 0,1)',h:s=>s.c*Math.sin(s.a*Math.PI/180)>4?'Zu hoch: α näher an 0° oder 180°.':'Zu niedrig: α näher an 90°.',
+ q:'Welcher Winkel passt, und wie lang ist dann b?',a:'sin α = a / c = 4 / 5 = 0,8, also α = 53,1° (oder 126,9°). Mit Pythagoras ist b = √(5² − 4²) = 3, das bekannte 3-4-5-Dreieck.'}],
+'Schwingung':[
+{t:'Die Masse <b>m = 4 kg</b> soll genau <b>alle 2 Sekunden</b> einmal schwingen (f = 0,5 Hz). Verändere nur R.',st:{A:20,D:200,m:4,ph:0},fr:['D'],
+ ok:s=>Math.abs(Math.sqrt(s.D/s.m)/(2*Math.PI)-.5)<=.03,v:s=>'f = '+aufNf(Math.sqrt(s.D/s.m)/(2*Math.PI))+' Hz',z:'f ≈ 0,5 Hz (± 0,03 Hz)',h:s=>Math.sqrt(s.D/s.m)/(2*Math.PI)>.5?'Zu schnell: weichere Feder (R kleiner).':'Zu langsam: härtere Feder (R größer).',
+ q:'Wie rechnest Du R direkt aus?',a:'R = (2 · π · f)² · m = (2 · π · 0,5 Hz)² · 4 kg = π² · 4 kg/s² = 39,5 N/m. Vierfache Masse, halbe Frequenz: Die Feder ist dieselbe wie bei 1 kg und 1 Hz.'},
+{t:'Eine Feder mit <b>R = 355 N/m</b> soll mit <b>f = 1,5 Hz</b> schwingen. Welche Masse hängst Du an? Verändere nur m.',st:{A:20,D:355,m:1,ph:0},fr:['m'],
+ ok:s=>Math.abs(Math.sqrt(s.D/s.m)/(2*Math.PI)-1.5)<=.03,v:s=>'f = '+aufNf(Math.sqrt(s.D/s.m)/(2*Math.PI))+' Hz bei m = '+aufNf(s.m)+' kg',z:'f ≈ 1,5 Hz (± 0,03 Hz)',h:s=>Math.sqrt(s.D/s.m)/(2*Math.PI)>1.5?'Zu schnell: m größer machen.':'Zu langsam: m kleiner machen.',
+ q:'Wie rechnest Du m aus?',a:'m = R / (2 · π · f)² = 355 N/m / (2 · π · 1,5 Hz)² = 355 N/m / 88,8 1/s² = 4,0 kg. Mehr Masse macht die Schwingung langsamer.'}],
+'Gleichförmige Bewegung':[
+{t:'A hat <b>150 m Vorsprung</b> und fährt <b>10 m/s</b>. B soll A <b>nach 20 s bis 30 s</b> einholen. Verändere nur v_B.',st:{vA:10,vB:11,s0:150,t:10},fr:['vB'],
+ ok:s=>s.vB>s.vA&&s.s0/(s.vB-s.vA)>=20&&s.s0/(s.vB-s.vA)<=30,v:s=>s.vB>s.vA?'B holt nach '+aufNf(s.s0/(s.vB-s.vA))+' s auf':'B holt nie auf',z:'nach 20 s bis 30 s',h:s=>s.vB<=s.vA||s.s0/(s.vB-s.vA)>30?'B ist zu langsam: v_B größer machen.':'B ist zu schnell: v_B kleiner machen.',
+ q:'Welche Geschwindigkeit braucht B für genau 25 s?',a:'v_B − v_A = 150 m / 25 s = 6 m/s, also v_B = 16 m/s. Für 20 s wären es 17,5 m/s, für 30 s 15 m/s.'},
+{t:'A fährt <b>8 m/s</b>, B fährt <b>12 m/s</b>. B soll A <b>nach 30 s bis 40 s</b> einholen. Wie groß darf der Vorsprung sein? Verändere nur s₀.',st:{vA:8,vB:12,s0:50,t:10},fr:['s0'],
+ ok:s=>s.vB>s.vA&&s.s0/(s.vB-s.vA)>=30&&s.s0/(s.vB-s.vA)<=40,v:s=>s.vB>s.vA?'B holt nach '+aufNf(s.s0/(s.vB-s.vA))+' s auf':'B holt nie auf',z:'nach 30 s bis 40 s',h:s=>s.s0/(s.vB-s.vA)<30?'Das geht zu schnell: s₀ größer machen.':'Das dauert zu lange: s₀ kleiner machen.',
+ q:'Wie rechnest Du den Vorsprung aus?',a:'B kommt pro Sekunde 4 m näher. In 30 s sind das 120 m, in 40 s 160 m. Der Vorsprung muss also zwischen 120 m und 160 m liegen.'}],
+'Kraftgesetz F = m · a':[
+{t:'Ein Wagen (<b>m = 50 kg</b>) soll trotz <b>F_R = 100 N</b> Reibung mit <b>1,5 m/s²</b> beschleunigen. Verändere nur F.',st:{F:100,m:50,FR:100,t:5},fr:['F'],
+ ok:s=>Math.abs(Math.max(0,s.F-s.FR)/s.m-1.5)<=.1,v:s=>'a = '+aufNf(Math.max(0,s.F-s.FR)/s.m)+' m/s²',z:'a ≈ 1,5 m/s² (± 0,1 m/s²)',h:s=>Math.max(0,s.F-s.FR)/s.m>1.5?'Zu viel Beschleunigung: F kleiner machen.':'Zu wenig Beschleunigung: F größer machen.',
+ q:'Welche Kraft ist nötig?',a:'F − F_R = m · a = 50 kg · 1,5 m/s² = 75 N. Mit der Reibung: F = 75 N + 100 N = 175 N.'},
+{t:'Ein Motor zieht mit <b>F = 300 N</b>, die Reibung ist <b>F_R = 60 N</b>. Der Wagen soll mit <b>3 m/s²</b> beschleunigen. Wie schwer darf er sein? Verändere nur m.',st:{F:300,m:20,FR:60,t:5},fr:['m'],
+ ok:s=>Math.abs(Math.max(0,s.F-s.FR)/s.m-3)<=.1,v:s=>'a = '+aufNf(Math.max(0,s.F-s.FR)/s.m)+' m/s² bei m = '+aufNf(s.m)+' kg',z:'a ≈ 3 m/s² (± 0,1 m/s²)',h:s=>Math.max(0,s.F-s.FR)/s.m>3?'Zu viel Beschleunigung: m größer machen.':'Zu wenig Beschleunigung: m kleiner machen.',
+ q:'Wie rechnest Du die Masse aus?',a:'Die Nettokraft ist F − F_R = 300 N − 60 N = 240 N. m = 240 N / 3 m/s² = 80 kg.'}],
+'Kreisbewegung':[
+{t:'Eine Masse von <b>0,5 kg</b> kreist an einem Seil auf <b>r = 1,5 m</b>. Das Seil hält <b>höchstens 60 N</b>. Lass sie möglichst schnell kreisen: Seilkraft <b>zwischen 50 N und 60 N</b>. Verändere nur n.',st:{r:1.5,n:20,m:.5},fr:['n'],
+ ok:s=>{const F=s.m*(2*Math.PI*s.n/60)**2*s.r;return F<=60&&F>=50},v:s=>'F_Z = '+aufNf(s.m*(2*Math.PI*s.n/60)**2*s.r)+' N bei n = '+s.n+' U/min',z:'F_Z zwischen 50 N und 60 N',h:s=>s.m*(2*Math.PI*s.n/60)**2*s.r>60?'Das Seil reißt: n kleiner machen.':'Hält, es geht schneller.',
+ q:'Welche Drehzahl ist höchstens möglich?',a:'ω = √(F / (m · r)) = √(60 N / (0,5 kg · 1,5 m)) = 8,94 1/s. n = ω · 60 s/min / (2 · π) = 85 U/min.'},
+{t:'Eine Masse von <b>2 kg</b> kreist mit <b>n = 30 U/min</b>. Die Seilkraft soll <b>zwischen 40 N und 50 N</b> liegen. Wie lang darf das Seil sein? Verändere nur r.',st:{r:.5,n:30,m:2},fr:['r'],
+ ok:s=>{const F=s.m*(2*Math.PI*s.n/60)**2*s.r;return F<=50&&F>=40},v:s=>'F_Z = '+aufNf(s.m*(2*Math.PI*s.n/60)**2*s.r)+' N bei r = '+aufNf(s.r)+' m',z:'F_Z zwischen 40 N und 50 N',h:s=>s.m*(2*Math.PI*s.n/60)**2*s.r>50?'Zu viel Kraft: r kleiner machen.':'Zu wenig Kraft: r größer machen.',
+ q:'Warum wächst die Seilkraft mit dem Radius?',a:'F_Z = m · ω² · r. Bei 30 U/min ist ω = π 1/s = 3,14 1/s. r = 50 N / (2 kg · 9,87 1/s²) = 2,53 m, für 40 N 2,03 m. Bei gleicher Drehzahl legt die Masse auf einem größeren Kreis mehr Weg zurück und muss stärker umgelenkt werden.'}],
+'Wärmeausdehnung':[
+{t:'Ein <b>5 m</b> langes <b>Aluminium</b>profil darf sich <b>höchstens 5 mm</b> ausdehnen. Stell eine Temperaturänderung ein, bei der es sich <b>zwischen 4 mm und 5 mm</b> ausdehnt. Verändere nur ΔT.',st:{m:1,L:5,dT:100},fr:['dT'],
+ ok:s=>{const d=AU[s.m][1]*s.L*s.dT;return d<=.005+1e-9&&d>=.004-1e-9},v:s=>'ΔL = '+aufNf(AU[s.m][1]*s.L*s.dT*1000)+' mm bei ΔT = '+s.dT+' K',z:'ΔL zwischen 4 mm und 5 mm',h:s=>AU[s.m][1]*s.L*s.dT>.005+1e-9?'Zu viel Dehnung: ΔT kleiner machen.':'Zu wenig Dehnung: ΔT größer machen.',
+ q:'Wie groß darf ΔT höchstens sein?',a:'ΔT = ΔL / (L₀ · α_L) = 0,005 m / (5 m · 23 · 10⁻⁶ 1/K) = 43,5 K. Aluminium dehnt sich fast doppelt so stark wie Stahl.'},
+{t:'Ein Kupferrohr wird um <b>ΔT = 60 K</b> wärmer. Ein Dehnungsausgleicher nimmt <b>zwischen 10 mm und 12 mm</b> auf. Wie lang darf das Rohr sein? Verändere nur L₀.',st:{m:2,L:50,dT:60},fr:['L'],
+ ok:s=>{const d=AU[s.m][1]*s.L*s.dT;return d<=.012+1e-9&&d>=.01-1e-9},v:s=>'ΔL = '+aufNf(AU[s.m][1]*s.L*s.dT*1000)+' mm bei L₀ = '+aufNf(s.L)+' m',z:'ΔL zwischen 10 mm und 12 mm',h:s=>AU[s.m][1]*s.L*s.dT>.012+1e-9?'Zu viel Dehnung: L₀ kürzer machen.':'Zu wenig Dehnung: L₀ länger machen.',
+ q:'Wie lang darf das Rohr höchstens sein?',a:'L₀ = ΔL / (α_L · ΔT) = 0,012 m / (17 · 10⁻⁶ 1/K · 60 K) = 11,8 m. Für 10 mm sind es 9,8 m.'}],
+'Mischungstemperatur':[
+{t:'<b>2 kg Wasser mit 70 °C</b> sollen mit kaltem Wasser (10 °C) auf <b>30 °C</b> gebracht werden. Wie viel kaltes Wasser brauchst Du? Verändere nur m₂.',st:{s:0,m1:2,T1:70,m2:.5,T2:10},fr:['m2'],
+ ok:s=>Math.abs((s.m1*s.T1+s.m2*s.T2)/(s.m1+s.m2)-30)<=1,v:s=>'T_m = '+aufNf((s.m1*s.T1+s.m2*s.T2)/(s.m1+s.m2))+' °C',z:'T_m ≈ 30 °C (± 1 K)',h:s=>(s.m1*s.T1+s.m2*s.T2)/(s.m1+s.m2)>30?'Zu warm: mehr kaltes Wasser.':'Zu kalt: weniger kaltes Wasser.',
+ q:'Warum brauchst Du doppelt so viel kaltes Wasser?',a:'2 kg · c · (70 °C − 30 °C) = m₂ · c · (30 °C − 10 °C). c kürzt sich: m₂ = 2 kg · 40 K / 20 K = 4 kg. Das warme Wasser kühlt um 40 K ab, das kalte wird nur um 20 K wärmer.'},
+{t:'<b>1 kg Wasser mit 90 °C</b> wird mit <b>3 kg</b> Leitungswasser gemischt. Die Mischung soll <b>30 °C</b> haben. Wie kalt muss das Leitungswasser sein? Verändere nur T₂.',st:{s:0,m1:1,T1:90,m2:3,T2:40},fr:['T2'],
+ ok:s=>Math.abs((s.m1*s.T1+s.m2*s.T2)/(s.m1+s.m2)-30)<=1,v:s=>'T_m = '+aufNf((s.m1*s.T1+s.m2*s.T2)/(s.m1+s.m2))+' °C bei T₂ = '+s.T2+' °C',z:'T_m ≈ 30 °C (± 1 K)',h:s=>(s.m1*s.T1+s.m2*s.T2)/(s.m1+s.m2)>30?'Zu warm: T₂ kleiner machen.':'Zu kalt: T₂ größer machen.',
+ q:'Wie rechnest Du T₂ direkt aus?',a:'1 kg · (90 °C − 30 °C) = 3 kg · (30 °C − T₂). 60 kg·K = 90 kg·°C − 3 kg · T₂, also T₂ = 10 °C.'}],
+'Schmelz- & Verdampfungswärme':[
+{t:'Eine Heizplatte mit <b>3 kW</b> erwärmt <b>2 kg Eis von −20 °C</b> genau <b>5 Minuten</b> lang. Stell das höchste T₁ ein, das in dieser Zeit erreicht wird (bis auf 2 K genau). Verändere nur T₁.',st:{m:2,T0:-20,T1:80,P:3},fr:['T1'],
+ ok:s=>{const Q=x=>s.m*2100*(0-s.T0)+s.m*334e3+s.m*4182*Math.min(x,100)+(x>100?s.m*2257e3+s.m*2010*(x-100):0);return Q(s.T1)<=9e5&&Q(s.T1+3)>9e5},v:s=>{const Q=s.m*2100*(0-s.T0)+s.m*334e3+s.m*4182*Math.min(s.T1,100)+(s.T1>100?s.m*2257e3+s.m*2010*(s.T1-100):0);return 'Q = '+aufNf(Q/1000,4)+' kJ bis T₁ = '+s.T1+' °C'},z:'höchstes T₁ mit Q ≤ 900 kJ',h:s=>'In 5 min liefert die Platte 900 kJ. Vergleiche mit Q.',
+ q:'Wohin geht der größte Teil der Energie?',a:'Q = 3 kW · 300 s = 900 kJ. Eis erwärmen 2 kg · 2,1 kJ/(kg·K) · 20 K = 84 kJ, schmelzen 2 kg · 334 kJ/kg = 668 kJ. Für das Wasser bleiben 148 kJ: ΔT = 148 kJ / (2 kg · 4,182 kJ/(kg·K)) = 17,7 K. Das Schmelzen frisst den Löwenanteil.'},
+{t:'Die Heizplatte (2 kW) läuft <b>10 Minuten</b>. Das Eis startet bei <b>−10 °C</b> und soll am Ende <b>100 °C</b> heißes Wasser sein. Wie viel Eis schaffst Du? Stell eine Masse ab 1,4 kg ein. Verändere nur m.',st:{m:3,T0:-10,T1:100,P:2},fr:['m'],
+ ok:s=>{const Q=s.m*2100*(0-s.T0)+s.m*334e3+s.m*4182*Math.min(s.T1,100)+(s.T1>100?s.m*2257e3+s.m*2010*(s.T1-100):0);return Q<=1.2e6&&s.m>=1.4-1e-9},v:s=>{const Q=s.m*2100*(0-s.T0)+s.m*334e3+s.m*4182*Math.min(s.T1,100)+(s.T1>100?s.m*2257e3+s.m*2010*(s.T1-100):0);return 'Q = '+aufNf(Q/1000,4)+' kJ bei m = '+aufNf(s.m)+' kg'},z:'Q höchstens 1200 kJ, m mindestens 1,4 kg',h:s=>s.m<1.4-1e-9?'Das geht mit mehr Eis: m größer machen.':'Zu viel Eis: m kleiner machen.',
+ q:'Wie viel Energie braucht 1 kg Eis bis 100 °C?',a:'Je kg: 21 kJ (Eis erwärmen) + 334 kJ (schmelzen) + 418,2 kJ (Wasser auf 100 °C) = 773,2 kJ. Die Platte liefert 2 kW · 600 s = 1200 kJ, also m = 1200 kJ / 773,2 kJ/kg = 1,55 kg.'}],
+'Aggregatzustand':[
+{t:'Stell für <b>Quecksilber</b> eine Temperatur ein, bei der es noch <b>flüssig</b> ist, Wasser aber schon <b>gefroren</b> wäre. Verändere nur T.',st:{s:3,T:20,m:0},fr:['T'],
+ ok:s=>s.T>SU[3][1]&&s.T<0,v:s=>'T = '+s.T+' °C',z:'Quecksilber flüssig, unter 0 °C',h:s=>s.T>=0?'Bei 0 °C und darüber ist Wasser noch flüssig: T kleiner machen.':'Quecksilber ist schon fest: T größer machen.',
+ q:'Warum taugt Quecksilber für Thermometer im Winter, Wasser aber nicht?',a:'Quecksilber schmilzt bei −39 °C und siedet bei 357 °C. Es bleibt also von −39 °C bis 357 °C flüssig. Wasser würde schon bei 0 °C gefrieren und das Glas sprengen.'},
+{t:'Scheibenwaschwasser enthält <b>Ethanol</b> als Frostschutz. Stell eine Temperatur ein, bei der reines Ethanol noch <b>flüssig</b> ist, Wasser aber schon <b>gefroren</b> wäre. Verändere nur T.',st:{s:1,T:20,m:0},fr:['T'],
+ ok:s=>s.T>SU[1][1]&&s.T<0,v:s=>'T = '+s.T+' °C',z:'Ethanol flüssig, unter 0 °C',h:s=>s.T>=0?'Bei 0 °C und darüber ist Wasser noch flüssig: T kleiner machen.':'Ethanol ist schon fest: T größer machen.',
+ q:'Warum friert ein Wasser-Ethanol-Gemisch erst unter 0 °C?',a:'Reines Ethanol schmilzt erst bei −114 °C. Die Ethanol-Teilchen stören die Wasserteilchen dabei, sich zum Eisgitter zu ordnen. Deshalb sinkt der Gefrierpunkt des Gemischs, je mehr Ethanol drin ist.'}],
+'Zugversuch':[
+{t:'Ein Stab aus <b>S355</b> soll <b>fließen</b>: Er soll bleibend länger werden, die Spannung soll aber noch auf der Streckgrenze liegen. Halte den Versuch dort an (❚❚) oder stell Δl passend ein. Verändere nur Δl.',st:{v:1,w:1,dl:0},fr:['dl'],
+ ok:s=>ZVZ(ZVW[1],s.dl/ZVL0*100)===2&&!(play&&s.dl<15),v:s=>'Δl = '+aufNf(s.dl)+' mm, '+ZVTX[ZVZ(ZVW[1],s.dl/ZVL0*100)].split(':')[0],z:'Fließen an der Streckgrenze',
+ h:s=>{const z=ZVZ(ZVW[1],s.dl/ZVL0*100);return z===2?'Jetzt fließt er: Versuch anhalten (❚❚).':z<2?(play?'Der Versuch läuft, warte auf das Fließen.':'Noch elastisch: Δl etwas größer machen.'):'Zu weit, er verfestigt schon: Δl kleiner machen.'},
+ q:'Welche Kraft liegt beim Fließen an, und warum ist sie größer als bei S235?',a:'R_e = 355 N/mm². F = R_e · S₀ = 355 N/mm² · 78,54 mm² = 27 882 N ≈ 27,9 kN. S355 ist höherfest, es fließt erst bei 355 N/mm² statt 235 N/mm². Dafür ist der Fließbereich kürzer.'},
+{t:'Ein Stab aus <b>C45</b> (Vergütungsstahl) wird gezogen. Stell Δl so ein, dass er <b>einschnürt</b>: Die Kraft sinkt schon, er ist aber noch nicht gerissen. Verändere nur Δl.',st:{v:1,w:3,dl:0},fr:['dl'],
+ ok:s=>ZVZ(ZVW[3],s.dl/ZVL0*100)===4&&!(play&&s.dl<15),v:s=>'Δl = '+aufNf(s.dl)+' mm, '+ZVTX[ZVZ(ZVW[3],s.dl/ZVL0*100)].split(':')[0],z:'Einschnüren, noch nicht gerissen',
+ h:s=>{const z=ZVZ(ZVW[3],s.dl/ZVL0*100);return z===4?'Jetzt schnürt er ein: Versuch anhalten (❚❚).':z<4?(play?'Der Versuch läuft, warte auf das Einschnüren.':'Er verfestigt noch: Δl größer machen.'):'Zu weit, er ist gerissen: Δl kleiner machen.'},
+ q:'Warum hat C45 keine waagerechte Fließlinie wie S235?',a:'Vergütungsstahl hat keine ausgeprägte Streckgrenze. Man nimmt deshalb die Dehngrenze R_p0,2, bei der 0,2 % bleibende Dehnung übrig bleiben. Nach dem Höchstwert R_m = 750 N/mm² wird der Stab an einer Stelle dünner, die Kraft sinkt, bis er reißt.'}]
+});
+/* Neuer Auftrag – Paket Chemie (30.12.2026) */
+Object.assign(AUFV,{
+'Säuren & Basen':[
+{t:'Mit <b>Bromthymolblau</b> soll die Lösung <b>grün</b> sein, also genau im Umschlagbereich liegen. Stell einen passenden pH-Wert ein. Verändere nur pH.',st:{v:0,pH:2.5,ind:3},fr:['pH'],
+ ok:s=>s.pH>=6-1e-9&&s.pH<=7.6+1e-9,v:s=>'pH = '+aufNf(s.pH),z:'pH zwischen 6,0 und 7,6',h:s=>s.pH<6?'Noch gelb: pH größer machen.':'Schon blau: pH kleiner machen.',
+ q:'Warum nimmt man Bromthymolblau gern für die Titration einer starken Säure mit einer starken Lauge?',a:'Bromthymolblau schlägt bei pH 6,0 bis 7,6 von gelb über grün nach blau um. Der Äquivalenzpunkt einer starken Säure mit einer starken Lauge liegt bei pH 7, also mitten im Umschlagbereich.'},
+{t:'Eine Lösung hat <b>pH 3</b>. Stell den pH-Wert einer Lösung ein, die <b>100-mal so viele H₃O⁺-Ionen</b> enthält. Verändere nur pH.',st:{v:0,pH:5,ind:0},fr:['pH'],
+ ok:s=>Math.abs(s.pH-1)<=.05,v:s=>'pH = '+aufNf(s.pH),z:'100-mal so sauer wie pH 3',h:s=>s.pH>1?'Noch nicht sauer genug: pH kleiner machen.':'Zu sauer: pH größer machen.',
+ q:'Warum ändert sich der pH-Wert dabei nur um 2?',a:'Der pH-Wert ist der negative Zehnerlogarithmus der H₃O⁺-Konzentration. Jede pH-Stufe bedeutet den Faktor 10: 100 = 10 · 10, also 2 Stufen. pH 3 → pH 1.'}],
+'Korrosion':[
+{t:'Ein Kupferblech (<b>Metall A = Cu</b>) wird mit einer Schraube aus Metall B verbunden. Das Kupfer soll nicht angegriffen werden, die Spannung zwischen beiden soll aber <b>unter 0,5 V</b> bleiben, damit die Schraube langsam korrodiert. Verändere nur Metall B.',st:{v:0,a:7,b:0},fr:['b'],
+ ok:s=>ME[s.b][1]<ME[s.a][1]&&ME[s.a][1]-ME[s.b][1]<.5,v:s=>ME[s.b][0]+' an Cu: U = '+aufNf(Math.abs(ME[s.a][1]-ME[s.b][1]))+' V',z:'B unedler als Cu, Spannung unter 0,5 V',h:s=>ME[s.b][1]>=ME[s.a][1]?'B ist nicht unedler als Kupfer: Dann würde das Kupfer angegriffen oder nichts passieren.':'Die Spannung ist zu groß: Wähle ein Metall, das in der Spannungsreihe näher an Kupfer steht.',
+ q:'Welches Metall löst sich auf, und warum ist eine kleine Spannung günstiger?',a:'Das unedlere Metall wird zur Anode und löst sich auf, hier Zinn (−0,14 V) oder Blei (−0,13 V) gegen Kupfer (+0,34 V): knapp 0,5 V. Je kleiner die Spannung, desto langsamer läuft die Kontaktkorrosion. Mit Magnesium wären es 2,71 V.'},
+{t:'Ein Stahlblech bekommt einen <b>Kratzer bis aufs Eisen</b>. Wähle in der Ansicht Korrosionsschutz den Überzug, der das Eisen <b>auch am Kratzer</b> schützt, ohne eine Opferanode anzuschrauben. Verändere nur den Schutz.',st:{v:2,sch:0},fr:['sch'],
+ ok:s=>s.sch==2,v:s=>['Ohne Schutz','Lack','Verzinkt','Vernickelt / verchromt','Opferanode','Edelstahl'][s.sch],z:'Eisen bleibt am Kratzer geschützt',h:s=>s.sch==1?'Lack schützt nur, solange er dicht ist.':s.sch==3?'Nickel und Chrom sind edler als Eisen: Am Kratzer rostet das Eisen sogar schneller.':s.sch==4?'Ohne angeschraubte Opferanode.':s.sch==5?'Gesucht ist ein Überzug auf normalem Stahl.':'Wähle einen Überzug.',
+ q:'Warum schützt Zink das Eisen auch am Kratzer?',a:'Zink (−0,76 V) ist unedler als Eisen (−0,44 V). Am Kratzer bilden beide mit Feuchtigkeit eine galvanische Zelle, das Zink wird zur Anode und löst sich auf, das Eisen bleibt Kathode. Die Zinkschicht wirkt wie eine Opferanode auf der ganzen Fläche.'}],
+'Galvanische Zelle & Spannungsreihe':[
+{t:'Baue das <b>Daniell-Element</b> nach: Die Zelle soll etwa <b>1,1 V</b> liefern (± 0,03 V). Verändere die Metalle A und B.',st:{a:0,b:9,sw:0},fr:['a','b'],
+ ok:s=>Math.abs(Math.abs(ME[s.a][1]-ME[s.b][1])-1.1)<=.03,v:s=>'U = '+aufNf(Math.abs(ME[s.a][1]-ME[s.b][1]))+' V ('+ME[s.a][0]+' / '+ME[s.b][0]+')',z:'U ≈ 1,1 V',h:s=>Math.abs(ME[s.a][1]-ME[s.b][1])>1.1?'Zu viel Spannung: Wähle Metalle, die in der Spannungsreihe näher beieinander liegen.':'Zu wenig Spannung: Wähle Metalle, die weiter auseinander liegen.',
+ q:'Welche Metalle passen, und welches ist der Minuspol?',a:'Zink (−0,76 V) und Kupfer (+0,34 V): U = 0,34 V − (−0,76 V) = 1,10 V. Zink ist unedler, gibt Elektronen ab und ist der Minuspol. Kupfer-Ionen nehmen am Pluspol die Elektronen auf.'},
+{t:'Eine Zelle soll <b>Eisen als Pluspol</b> haben und dabei die <b>höchste Spannung</b> liefern. Verändere die Metalle A und B.',st:{a:3,b:7,sw:0},fr:['a','b'],
+ ok:s=>[s.a,s.b].sort().join()==='0,3',v:s=>'U = '+aufNf(Math.abs(ME[s.a][1]-ME[s.b][1]))+' V ('+ME[s.a][0]+' / '+ME[s.b][0]+')',z:'Fe als Pluspol, höchste Spannung',h:s=>s.a!=3&&s.b!=3?'Eines der Metalle muss Eisen sein.':Math.min(ME[s.a][1],ME[s.b][1])>=ME[3][1]?'Eisen ist hier der Minuspol: Der Partner muss unedler sein als Eisen.':'Es geht noch mehr: Wähle das unedelste Metall.',
+ q:'Warum ist Eisen hier der Pluspol, obwohl es sonst oft rostet?',a:'Plus- oder Minuspol hängt vom Partner ab. Magnesium (−2,37 V) ist viel unedler als Eisen (−0,44 V), es gibt die Elektronen ab. U = −0,44 V − (−2,37 V) = 1,93 V. So schützt eine Magnesium-Opferanode einen Stahltank.'}],
+'Atommodell':[
+{t:'Stell ein Teilchen mit <b>18 Elektronen wie Argon</b> ein, das aber <b>kein Argon</b> ist. Verändere Z und die Ladung.',st:{mod:1,Z:18,N:22,ch:0},fr:['Z','N','ch'],
+ ok:s=>s.Z!=18&&s.Z-s.ch==18,v:s=>SY[s.Z-1]+chg(s.ch)+' · Elektronen: '+(s.Z-s.ch),z:'18 Elektronen, aber Z ≠ 18',h:s=>s.Z==18?'Das ist noch Argon: Z ändern, dann die Ladung so einstellen, dass es wieder 18 Elektronen sind.':s.Z-s.ch<18?'Es fehlen Elektronen: Ladung negativer machen.':'Zu viele Elektronen: Ladung positiver machen.',
+ q:'Welche Ionen haben die Elektronenhülle von Argon?',a:'Alle mit 18 Elektronen und der Schale 2, 8, 8: zum Beispiel K⁺ (Z = 19), Ca²⁺ (Z = 20), Cl⁻ (Z = 17) und S²⁻ (Z = 16). Sie bleiben die Elemente, die ihre Protonenzahl festlegt.'},
+{t:'Aluminium gibt in Verbindungen alle <b>Außenelektronen</b> ab. Stell genau dieses Ion ein. Verändere Z und die Ladung.',st:{mod:1,Z:11,N:12,ch:0},fr:['Z','N','ch'],
+ ok:s=>s.Z==13&&s.ch==3,v:s=>SY[s.Z-1]+chg(s.ch)+' · Elektronen: '+(s.Z-s.ch),z:'Aluminium-Ion',h:s=>s.Z!=13?'Aluminium hat Z = 13.':s.ch<3?'Aluminium hat 3 Außenelektronen: Ladung positiver machen.':'So viele Elektronen gibt es nicht ab: Ladung kleiner machen.',
+ q:'Warum bildet Aluminium Al³⁺ und nicht Al⁺?',a:'Aluminium hat die Schalen 2, 8, 3. Gibt es die 3 Außenelektronen ab, bleibt die volle Schale 2, 8 wie bei Neon. Al³⁺ hat 13 Protonen und 10 Elektronen, also die Ladung 3+.'}],
+'Periodensystem':[
+{t:'Finde das Element, das in <b>derselben Periode wie Natrium</b> steht, aber <b>ganz rechts</b> bei den Edelgasen. Verändere nur Z.',st:{Z:11},fr:['Z'],
+ ok:s=>s.Z==18,v:s=>'Z = '+s.Z,z:'Edelgas der 3. Periode',h:s=>'Natrium hat Z = 11 und steht in Periode 3. Die Periode endet nach 8 Elementen.',
+ q:'Warum reagiert Argon kaum, Natrium aber heftig?',a:'Argon (Z = 18) hat eine volle Außenschale mit 8 Elektronen, es muss nichts abgeben oder aufnehmen. Natrium hat nur 1 Außenelektron und gibt es leicht ab.'},
+{t:'Finde das <b>Alkalimetall</b>, das <b>eine Periode unter Natrium</b> steht. Verändere nur Z.',st:{Z:11},fr:['Z'],
+ ok:s=>s.Z==19,v:s=>'Z = '+s.Z,z:'Alkalimetall der 4. Periode',h:s=>'Natrium hat Z = 11. Eine Periode tiefer kommen 8 Elemente dazu.',
+ q:'Warum reagiert Kalium noch heftiger mit Wasser als Natrium?',a:'Kalium (Z = 19) hat wie Natrium 1 Außenelektron, aber eine Schale mehr. Das Außenelektron ist weiter vom Kern entfernt, wird schwächer gehalten und leichter abgegeben.'}],
+'Bindungstypen':[
+{t:'Atom A ist <b>Wasserstoff</b>. Wähle einen Partner B, mit dem eine <b>stark polare Atombindung</b> entsteht (ΔEN über 1). Verändere nur Atom B.',st:{a:0,b:9},fr:['b'],
+ ok:s=>{const A=EL[s.a],B=EL[s.b];return !A[2]&&!B[2]&&Math.abs(A[1]-B[1])>1},v:s=>'ΔEN = '+aufNf(Math.abs(EL[s.a][1]-EL[s.b][1]),2),z:'ΔEN > 1 zwischen Nichtmetallen',h:s=>EL[s.b][2]?'Mit einem Metall entsteht keine Atombindung.':'Noch nicht polar genug: Wähle ein Atom mit größerer Elektronegativität.',
+ q:'Warum ist Wasser ein polares Molekül?',a:'ΔEN(O, H) = 3,44 − 2,20 = 1,24. Der Sauerstoff zieht die Bindungselektronen zu sich und wird teilweise negativ, die H-Atome teilweise positiv. Weil das Molekül gewinkelt ist, heben sich die Ladungsschwerpunkte nicht auf.'},
+{t:'Atom A ist <b>Natrium</b>. Wähle den Partner B, mit dem die <b>Ionenbindung mit dem größten ΔEN</b> entsteht. Verändere nur Atom B.',st:{a:2,b:0},fr:['b'],
+ ok:s=>s.b==15,v:s=>'ΔEN = '+aufNf(Math.abs(EL[s.a][1]-EL[s.b][1]),2),z:'größtes ΔEN mit Natrium',h:s=>EL[s.b][2]?'Metall mit Metall ergibt eine Metallbindung.':'Es geht noch mehr: Wähle das Atom mit der größten Elektronegativität.',
+ q:'Welches Ion bildet jedes der beiden Atome?',a:'Fluor hat mit 3,98 die größte Elektronegativität, ΔEN = 3,98 − 0,93 = 3,05. Natrium gibt sein Außenelektron ab und wird Na⁺, Fluor nimmt es auf und wird F⁻. Beide haben dann die Elektronenhülle von Neon.'}],
+'Reaktionsgleichungen & Mol':[
+{t:'Bei <b>2 Mg + O₂ → 2 MgO</b> sollen etwa <b>2 mol Magnesiumoxid</b> (80,6 g) entstehen. Stell die Masse Magnesium ein. Verändere nur m.',st:{r:5,m:10,v:0},fr:['m'],
+ ok:s=>Math.abs(s.m/24.31-2)<=.1,v:s=>'n(MgO) = '+aufNf(s.m/24.31)+' mol, m(MgO) = '+aufNf(s.m/24.31*40.3)+' g',z:'n(MgO) ≈ 2 mol (± 0,1 mol)',h:s=>s.m/24.31>2?'Zu viel MgO: m kleiner machen.':'Zu wenig MgO: m größer machen.',
+ q:'Wie viel Magnesium brauchst Du genau?',a:'2 Mg ergeben 2 MgO, also n(Mg) = n(MgO) = 2 mol. m = 2 mol · 24,31 g/mol = 48,6 g. Die 32 g Sauerstoff für 80,6 g Oxid kommen aus der Luft.'},
+{t:'Bei <b>N₂ + 3 H₂ → 2 NH₃</b> sollen etwa <b>2 mol Ammoniak</b> (34 g) entstehen. Stell die Masse Stickstoff ein. Verändere nur m.',st:{r:3,m:100,v:0},fr:['m'],
+ ok:s=>Math.abs(2*s.m/28.02-2)<=.1,v:s=>'n(NH₃) = '+aufNf(2*s.m/28.02)+' mol, m(NH₃) = '+aufNf(2*s.m/28.02*17.03)+' g',z:'n(NH₃) ≈ 2 mol (± 0,1 mol)',h:s=>2*s.m/28.02>2?'Zu viel NH₃: m kleiner machen.':'Zu wenig NH₃: m größer machen.',
+ q:'Warum reicht 1 mol Stickstoff für 2 mol Ammoniak?',a:'Laut Gleichung ergibt 1 N₂ zwei NH₃, weil das Molekül N₂ zwei Stickstoffatome hat. n(N₂) = 1 mol, m = 1 mol · 28 g/mol = 28 g. Dazu braucht es 3 mol H₂ = 6 g.'}],
+'Oxidationszahlen':[
+{t:'Finde den <b>neutralen Stoff</b>, in dem <b>Schwefel die Oxidationszahl +6</b> hat. Verändere nur den Stoff.',st:{v:0,c:8,k:3},fr:['c'],
+ ok:s=>s.c==1,v:s=>['KMnO₄','H₂SO₄','K₂Cr₂O₇','NH₄⁺','H₂O₂','CO₂','CH₄','Fe₂O₃','SO₄²⁻'][s.c],z:'S mit +6, ohne Ladung',h:s=>s.c==8?'Im Sulfat-Ion hat S auch +6, es ist aber geladen.':'Suche einen Stoff mit Schwefel.',
+ q:'Wie kommst Du in H₂SO₄ auf +6 für Schwefel?',a:'Wasserstoff hat +1, zusammen +2. Sauerstoff hat −2, vier davon −8. Die Summe muss 0 sein: +2 + x − 8 = 0, also x = +6.'},
+{t:'Normalerweise hat Sauerstoff die Oxidationszahl −2. Finde den Stoff, in dem das <b>nicht</b> stimmt. Verändere nur den Stoff.',st:{v:0,c:5,k:3},fr:['c'],
+ ok:s=>s.c==4,v:s=>['KMnO₄','H₂SO₄','K₂Cr₂O₇','NH₄⁺','H₂O₂','CO₂','CH₄','Fe₂O₃','SO₄²⁻'][s.c],z:'O nicht −2',h:s=>'Suche ein Peroxid: zwei Sauerstoffatome direkt aneinander.',
+ q:'Welche Oxidationszahl hat O in H₂O₂, und warum?',a:'Wasserstoff hat +1, zusammen +2. Die beiden Sauerstoffatome teilen sich −2, jedes hat −1. Zwischen den beiden O-Atomen werden keine Elektronen verschoben.'}],
+'Neutralisation & Titration':[
+{t:'<b>40 ml Salzsäure</b> (0,05 mol/l) sollen mit <b>Natronlauge</b> (0,1 mol/l) bis zum <b>Äquivalenzpunkt</b> titriert werden, auf einen halben Milliliter genau. Verändere nur V_L.',st:{ca:.05,Va:40,cb:.1,Vb:5},fr:['Vb'],
+ ok:s=>Math.abs(s.Vb-s.ca*s.Va/s.cb)<=.5+1e-9,v:s=>'V_L = '+aufNf(s.Vb)+' mL',z:'Äquivalenzpunkt (± 0,5 ml)',h:s=>s.Vb<s.ca*s.Va/s.cb?'Noch sauer: mehr Lauge.':'Schon basisch: weniger Lauge.',
+ q:'Warum brauchst Du nur halb so viel Lauge wie Säure?',a:'n(HCl) = 0,05 mol/l · 0,040 l = 0,002 mol. Die Lauge ist doppelt so konzentriert: V_L = 0,002 mol / (0,1 mol/l) = 0,020 l = 20 ml.'},
+{t:'25 ml einer Salzsäure mit unbekannter Konzentration brauchen <b>17,5 ml Natronlauge</b> (0,1 mol/l) bis zum Äquivalenzpunkt. Stell die Säurekonzentration ein, die dazu passt. Verändere nur c_S.',st:{ca:.15,Va:25,cb:.1,Vb:17.5},fr:['ca'],
+ ok:s=>Math.abs(s.Vb-s.ca*s.Va/s.cb)<=.5+1e-9,v:s=>'Äquivalenzpunkt bei '+aufNf(s.ca*s.Va/s.cb)+' mL für c_S = '+aufNf(s.ca)+' mol/l',z:'Äquivalenzpunkt bei 17,5 ml (± 0,5 ml)',h:s=>s.ca*s.Va/s.cb>17.5?'Die Säure ist zu stark: c_S kleiner machen.':'Die Säure ist zu schwach: c_S größer machen.',
+ q:'Wie rechnest Du die Konzentration aus?',a:'n(NaOH) = 0,1 mol/l · 0,0175 l = 0,00175 mol. Am Äquivalenzpunkt ist n(HCl) genauso groß: c_S = 0,00175 mol / 0,025 l = 0,07 mol/l. So bestimmt man im Labor unbekannte Konzentrationen.'}],
+'Elektrolyse':[
+{t:'Im <b>Galvanikbad</b> (Kupferanode) fließen <b>2 A</b>. Es sollen mindestens <b>3 g Kupfer</b> abgeschieden werden, aber nicht mehr als 3,3 g. Wie lange muss das Bad laufen? Verändere nur t.',st:{e:3,I:2,t:30},fr:['t'],
+ ok:s=>{const m=s.I*s.t*60/96485/2*63.55;return m>=3&&m<=3.3},v:s=>'m(Cu) = '+aufNf(s.I*s.t*60/96485/2*63.55)+' g bei t = '+s.t+' min',z:'m(Cu) zwischen 3 g und 3,3 g',h:s=>s.I*s.t*60/96485/2*63.55<3?'Zu wenig Kupfer: t größer machen.':'Zu viel: t kleiner machen.',
+ q:'Wie rechnest Du mit der Ladung in Ah?',a:'1 Ah scheidet 1,19 g Kupfer ab. Für 3 g braucht es 3 g / 1,19 g/Ah = 2,53 Ah. Bei 2 A sind das 2,53 Ah / 2 A = 1,26 h = 76 min.'},
+{t:'Ein Werkstück soll in <b>einer Stunde</b> (60 min) <b>zwischen 5 g und 5,5 g Kupfer</b> bekommen. Verändere nur I.',st:{e:3,I:1,t:60},fr:['I'],
+ ok:s=>{const m=s.I*s.t*60/96485/2*63.55;return m>=5&&m<=5.5},v:s=>'m(Cu) = '+aufNf(s.I*s.t*60/96485/2*63.55)+' g bei I = '+aufNf(s.I)+' A',z:'m(Cu) zwischen 5 g und 5,5 g',h:s=>s.I*s.t*60/96485/2*63.55<5?'Zu wenig Kupfer: I größer machen.':'Zu viel: I kleiner machen.',
+ q:'Welche Stromstärke ist nötig?',a:'Für 5 g braucht es 5 g / 1,19 g/Ah = 4,2 Ah. In 1 h heißt das I = 4,2 A. Für 5,5 g wären es 4,6 A.'}],
+'Blei-Batterie (Akkumulator)':[
+{t:'Das Aräometer zeigt <b>1,25 g/cm³</b>. Stell den Ladezustand ein, der dazu passt. Verändere nur den Ladezustand.',st:{q:20},fr:['q'],
+ ok:s=>Math.abs(1.1+.18*s.q/100-1.25)<=.005,v:s=>'ρ = '+aufNf(1.1+.18*s.q/100)+' g/cm³',z:'ρ ≈ 1,25 g/cm³ (± 0,005 g/cm³)',h:s=>1.1+.18*s.q/100>1.25?'Zu dicht: Ladezustand kleiner machen.':'Zu dünn: Ladezustand größer machen.',
+ q:'Welcher Ladezustand gehört zu 1,25 g/cm³?',a:'ρ = 1,10 g/cm³ + 0,18 g/cm³ · q. q = (1,25 − 1,10) / 0,18 = 0,83, also etwa 83 %.'},
+{t:'Unter <b>1,15 g/cm³</b> gilt die Batterie als tiefentladen. Stell einen Ladezustand ein, bei dem sie <b>gerade noch nicht</b> tiefentladen ist: ρ zwischen 1,15 und 1,16 g/cm³. Verändere nur den Ladezustand.',st:{q:100},fr:['q'],
+ ok:s=>{const r=1.1+.18*s.q/100;return r>=1.15-1e-9&&r<=1.16+1e-9},v:s=>'ρ = '+aufNf(1.1+.18*s.q/100)+' g/cm³',z:'ρ zwischen 1,15 und 1,16 g/cm³',h:s=>1.1+.18*s.q/100>1.16?'Noch zu voll: Ladezustand kleiner machen.':'Schon tiefentladen: Ladezustand größer machen.',
+ q:'Warum schadet Tiefentladen der Blei-Batterie?',a:'Bei 1,15 g/cm³ ist q = (1,15 − 1,10) / 0,18 = 28 %. Wird weiter entladen, wachsen grobe Bleisulfat-Kristalle auf den Platten. Sie lösen sich beim Laden schlecht wieder auf, die Batterie verliert dauerhaft Kapazität.'}],
+'Wasserhärte':[
+{t:'Im Wasserkocher bildet sich Kalk. Wähle das Verfahren, bei dem <b>genau dieser Teil der Härte</b> ausfällt, der Rest aber gelöst bleibt. Verändere nur die Methode.',st:{v:0,ca:80,mg:15,mt:0,cb:70},fr:['mt'],
+ ok:s=>s.mt==1,v:s=>['keine','Abkochen','Ionentauscher','Destillation'][s.mt],z:'nur die Carbonathärte fällt aus',h:s=>s.mt==2?'Der Ionentauscher entfernt fast alle Härte.':s.mt==3?'Bei der Destillation verdampft das Wasser.':'Wähle ein Verfahren.',
+ q:'Warum bleibt beim Abkochen ein Teil der Härte im Wasser?',a:'Beim Erhitzen zerfällt Calciumhydrogencarbonat: Ca(HCO₃)₂ → CaCO₃ + H₂O + CO₂. Der Kalk fällt aus, das ist die Carbonathärte (hier 70 %). Calcium- und Magnesiumsulfate fallen nicht aus, sie bilden die bleibende Nichtcarbonathärte.'},
+{t:'Das Wasser enthält <b>15 mg/l Mg²⁺</b>. Wie viel Ca²⁺ darf es höchstens haben, damit es noch als <b>weich</b> gilt (unter 8,4 °dH)? Stell einen Wert ab 30 mg/l ein. Verändere nur Ca²⁺.',st:{v:0,ca:80,mg:15,mt:0,cb:70},fr:['ca'],
+ ok:s=>(s.ca/40.08+s.mg/24.31)*5.6<8.4&&s.ca>=30,v:s=>'Härte = '+aufNf((s.ca/40.08+s.mg/24.31)*5.6)+' °dH bei Ca²⁺ = '+s.ca+' mg/l',z:'unter 8,4 °dH, Ca²⁺ mindestens 30 mg/l',h:s=>(s.ca/40.08+s.mg/24.31)*5.6>=8.4?'Zu hart: Ca²⁺ kleiner machen.':'Das geht noch mehr: Ca²⁺ größer machen.',
+ q:'Wie rechnest Du die Grenze aus?',a:'Weich heißt unter 1,5 mmol/l (8,4 °dH). Mg²⁺: 15 mg/l / 24,31 g/mol = 0,62 mmol/l. Für Ca²⁺ bleiben 0,88 mmol/l, das sind 0,88 mmol/l · 40,08 g/mol = 35 mg/l.'}]
+});
+/* Neuer Auftrag – Paket Sicherheit (30.12.2026) */
+Object.assign(AUFV,{
+'GHS-Gefahrenpiktogramme':[
+{t:'Lies das Etikett von <b>Sauerstoff, verdichtet</b> (Gasflasche beim Autogenschweißen) und wähle eine Raute, die dazugehört.',st:{v:1,k:1,c:3,p:0},fr:['p'],
+ ok:s=>s.v==1&&s.c==3&&GHSE[3][3].includes(s.p-1),v:s=>s.p?SXGH[s.p-1][0]:'?',z:'passendes Piktogramm',h:s=>'H270 heißt: verstärkt einen Brand (Oxidationsmittel). H280 heißt: Gas unter Druck.',
+ q:'Warum darf an Sauerstoff-Armaturen kein Öl oder Fett kommen?',a:'Sauerstoff brennt nicht selbst, er lässt andere Stoffe heftiger brennen (GHS03, Flamme über einem Kreis). Öl und Fett können sich in reinem Sauerstoff unter Druck von selbst entzünden. Die Gasflasche (GHS04) warnt zusätzlich vor dem hohen Druck.'},
+{t:'Lies das Etikett von <b>Kupfer(II)-sulfat</b>. Wähle die Raute, die zeigt, dass Reste <b>nicht in den Ausguss</b> dürfen.',st:{v:1,k:1,c:4,p:0},fr:['p'],
+ ok:s=>s.v==1&&s.c==4&&s.p==9,v:s=>s.p?SXGH[s.p-1][0]:'?',z:'Raute für die Umwelt',h:s=>s.p&&GHSE[4][3].includes(s.p-1)?'Diese Raute gehört dazu, sie warnt aber vor der Gesundheit.':'H410 heißt: sehr giftig für Wasserorganismen.',
+ q:'Wohin gehören Reste aus dem Galvanikbad?',a:'Die Raute GHS09 (toter Fisch und Baum) warnt vor Gefahr für Gewässer. Kupfersalze schädigen schon in kleinen Mengen Wasserlebewesen. Reste kommen in den beschrifteten Sammelbehälter und werden als Sondermüll entsorgt.'}],
+'Laborregeln':[
+{t:'Beurteile <b>Bild 1</b>: Wird die Säure richtig verdünnt?',st:{v:1,k:0,z:3,a:0},fr:['z','a'],
+ ok:s=>s.v==1&&s.z==0&&s.a==2,v:s=>['?','richtig','falsch'][s.a],z:'Fehler erkannt',h:s=>s.z!=0?'Wähle Bild 1.':'Was wird zuerst ins Glas gegeben, was danach?',
+ q:'Wie lautet die Merkregel, und warum ist sie wichtig?',a:'„Erst das Wasser, dann die Säure, sonst geschieht das Ungeheure.“ Beim Mischen wird viel Wärme frei. Gibt man Wasser in konzentrierte Säure, kocht es an der Oberfläche schlagartig und spritzt Säure heraus.'},
+{t:'Beurteile <b>Bild 10</b>: Werden die Reste richtig entsorgt?',st:{v:1,k:0,z:3,a:0},fr:['z','a'],
+ ok:s=>s.v==1&&s.z==9&&s.a==1,v:s=>['?','richtig','falsch'][s.a],z:'richtig beurteilt',h:s=>s.z!=9?'Wähle Bild 10.':'Wohin kommen die Reste auf dem Bild?',
+ q:'Warum gehören Reste nicht in den Ausguss?',a:'Viele Stoffe schädigen das Abwasser und die Umwelt, manche reagieren im Abfluss miteinander, zum Beispiel Säure mit Laugen oder Metallen. Deshalb kommen sie in den passenden, beschrifteten Sammelbehälter.'}],
+'Brand löschen':[
+{t:'Beurteile <b>Bild 9</b>: Wird der Wandbrand richtig gelöscht?',st:{v:1,k:0,z:0,a:0},fr:['z','a'],
+ ok:s=>s.v==1&&s.z==8&&s.a==2,v:s=>['?','richtig','falsch'][s.a],z:'Fehler erkannt',h:s=>s.z!=8?'Wähle Bild 9.':'Wo beginnt das Feuer an einer Wand?',
+ q:'Warum löscht man einen Wandbrand von unten nach oben?',a:'Feuer steigt nach oben, sein Ursprung liegt unten. Löscht man zuerst unten, nimmt man dem Brand die Nahrung. Wer oben beginnt, lässt unten den Herd weiterbrennen, und das Feuer frisst sich wieder hoch.'},
+{t:'Beurteile <b>Bild 4</b>: Wird der Wandbrand richtig gelöscht?',st:{v:1,k:0,z:0,a:0},fr:['z','a'],
+ ok:s=>s.v==1&&s.z==3&&s.a==1,v:s=>['?','richtig','falsch'][s.a],z:'richtig beurteilt',h:s=>s.z!=3?'Wähle Bild 4.':'Wo setzt der Löschstrahl an?',
+ q:'Was musst Du nach dem Ablöschen noch tun?',a:'Den Brandort beobachten und Glutnester ablöschen, sonst droht eine Rückzündung. Den benutzten Löscher nicht zurückhängen, sondern neu füllen lassen.'}],
+'Strom durch den Körper':[
+{t:'Wie groß muss der Übergangswiderstand <b>R_Ü</b> mindestens sein, damit bei <b>400 V</b> (zwischen zwei Außenleitern) höchstens <b>10 mA</b> durch den Körper fließen?',st:{u:400,rk:1000,ru:0,v:0},fr:['ru'],
+ ok:s=>s.v==0&&s.u/(s.rk+s.ru)<=.01+1e-12&&s.ru<=4e4,v:s=>nf(s.ru/1000)+' kΩ, I = '+nf(s.u/(s.rk+s.ru)*1000,3)+' mA',z:'kleinstes R_Ü für I ≤ 10 mA',h:s=>s.v!=0?'Wähle die Ansicht Ein Fall.':s.u/(s.rk+s.ru)>.01?'Noch über 10 mA. Mehr Übergangswiderstand.':'Das reicht, gesucht ist aber der kleinste Wert.',
+ q:'Wie rechnest Du R_Ü aus?',a:'R_ges = U / I = 400 V / 0,01 A = 40 000 Ω. Abzüglich Körperwiderstand: R_Ü = 40 000 Ω − 1000 Ω = 39 000 Ω = 39 kΩ. Bei 400 V braucht es fast doppelt so viel wie bei 230 V.'},
+{t:'Mit <b>nasser Haut</b> ist der Körperwiderstand nur <b>R_K = 500 Ω</b>. Wie groß muss R_Ü bei 230 V mindestens sein, damit höchstens <b>30 mA</b> fließen?',st:{u:230,rk:500,ru:0,v:0},fr:['ru'],
+ ok:s=>s.v==0&&s.u/(s.rk+s.ru)<=.03+1e-12&&s.ru<=8000,v:s=>nf(s.ru/1000)+' kΩ, I = '+nf(s.u/(s.rk+s.ru)*1000,3)+' mA',z:'kleinstes R_Ü für I ≤ 30 mA',h:s=>s.v!=0?'Wähle die Ansicht Ein Fall.':s.u/(s.rk+s.ru)>.03?'Noch über 30 mA. Mehr Übergangswiderstand.':'Das reicht, gesucht ist aber der kleinste Wert.',
+ q:'Warum ist die Grenze 30 mA wichtig?',a:'R_ges = 230 V / 0,03 A = 7667 Ω, R_Ü = 7667 Ω − 500 Ω = 7167 Ω, am Regler 7,5 kΩ. Ab etwa 30 mA droht Herzkammerflimmern. Genau bei diesem Fehlerstrom löst ein RCD 30 mA aus.'}],
+'Schutzmaßnahmen & Schutzklassen':[
+{t:'Eine Leuchte für die <b>Waschhalle</b> muss <b>staubdicht</b> und gegen <b>Strahlwasser</b> geschützt sein. Stell in der Ansicht <b>IP-Code</b> die passende Schutzart ein.',st:{a:3,e:0,f:0,k:1,x:2,w:0},fr:['x','w'],
+ ok:s=>s.a==3&&s.x==6&&s.w==5,v:s=>'IP'+s.x+s.w,z:'staubdicht und strahlwassergeschützt',h:s=>s.x!=6?'Ziffer 1 steht für Fremdkörper und Staub: Staubdicht ist die höchste Stufe.':'Ziffer 2 steht für Wasser: Gesucht ist Strahlwasser aus beliebiger Richtung.',
+ q:'Was bedeuten die beiden Ziffern von IP65?',a:'Die erste Ziffer (6) heißt staubdicht. Die zweite Ziffer (5) heißt geschützt gegen Strahlwasser aus jeder Richtung. Für den Hochdruckreiniger aus kurzer Entfernung bräuchte es IP69.'},
+{t:'Ein Außenleiter berührt im Fehlerfall das <b>Metallgehäuse</b> eines Geräts. Wähle in der Ansicht <b>Fehlerarten</b> den passenden Fehler.',st:{a:1,e:0,f:1,k:1,x:5,w:4},fr:['f'],
+ ok:s=>s.a==1&&s.f==0,v:s=>['Körperschluss','Kurzschluss','Leiterschluss','Erdschluss'][s.f],z:'Fehler am Gehäuse',h:s=>s.f==1?'Beim Kurzschluss berühren sich Außenleiter und Neutralleiter.':s.f==2?'Beim Leiterschluss berühren sich zwei aktive Leiter über einen Verbraucher.':s.f==3?'Beim Erdschluss fließt der Strom direkt zur Erde.':'Wähle eine Fehlerart.',
+ q:'Warum ist der Körperschluss für Menschen besonders gefährlich?',a:'Beim Körperschluss liegt Spannung am Gehäuse, das man im Alltag anfasst. Ohne Schutzleiter fließt der Fehlerstrom über den Menschen zur Erde. Mit Schutzleiter fließt ein hoher Strom, und der LS-Schalter oder RCD schaltet ab.'}],
+'Schutzleiter & RCD':[
+{t:'An einem Gerät tritt ein Körperschluss auf, die Schleifenimpedanz ist mit <b>Z_s = 4 Ω</b> zu groß für den LS B16. Wähle einen Schutz, der trotzdem sicher abschaltet. Verändere nur den Schutz.',st:{m:1,f:1,z:4},fr:['m'],
+ ok:s=>s.m==2&&s.f==1,v:s=>['Ohne Schutzleiter','Schutzleiter + LS B16','Schutzleiter + RCD 30 mA','Schutzisolierung (Klasse II)'][s.m],z:'sichere Abschaltung bei Z_s = 4 Ω',h:s=>s.m==1?'I_k = 230 V / 4 Ω = 57,5 A, der LS B16 braucht 80 A.':s.m==3?'Das ist ein anderes Gerät. Gesucht ist ein Schutz, der abschaltet.':'Ohne Schutzleiter schaltet nichts ab.',
+ q:'Warum hilft der RCD, obwohl Z_s so groß ist?',a:'Der RCD vergleicht den Strom im Außenleiter mit dem im Neutralleiter. Fließen mehr als 30 mA über den Schutzleiter ab, schaltet er aus. Bei 230 V / 4 Ω = 57,5 A Fehlerstrom löst er sofort aus, wie groß Z_s auch ist.'},
+{t:'Schutz mit <b>LS B16</b>: Der Elektromeister will beim Körperschluss <b>doppelte Reserve</b>, also mindestens <b>160 A</b> Fehlerstrom. Wie groß darf Z_s dann höchstens sein? Stell einen Wert ab 1,3 Ω ein. Verändere nur Z_s.',st:{m:1,f:1,z:4},fr:['z'],
+ ok:s=>s.m==1&&s.f==1&&230/s.z>=160&&s.z>=1.3-1e-9,v:s=>nf(s.z)+' Ω, I_k = '+nf(230/s.z,3)+' A',z:'I_k mindestens 160 A, Z_s ab 1,3 Ω',h:s=>230/s.z<160?'Zu wenig Fehlerstrom: Z_s kleiner.':'Das passt, es geht aber noch etwas größer.',
+ q:'Wie rechnest Du die Grenze aus?',a:'Z_s = U / I_k = 230 V / 160 A = 1,44 Ω. Am Regler sind es 1,4 Ω. Die Reserve deckt warme Leitungen ab, deren Widerstand im Betrieb steigt.'}],
+'Branddreieck':[
+{t:'Ein Holzfeuer brennt. Lösche es <b>nur mit dem Temperatur-Regler</b>, als ob Du es abkühlst. Ab welcher Temperatur geht es aus? Stell die höchste Temperatur ein, bei der es nicht mehr brennt (bis auf 30 K genau).',st:{b:0,o:21,t:600,l:0},fr:['t'],
+ ok:s=>s.b==0&&s.l==0&&s.t<SXBS[0][1]&&s.t>=SXBS[0][1]-30,v:s=>nf(s.t)+' °C',z:'knapp unter der Zündtemperatur',h:s=>s.t>=SXBS[0][1]?'Es brennt noch. Kühler machen.':'Es ist aus, aber schon bei einer höheren Temperatur.',
+ q:'Warum löscht Wasser ein Holzfeuer so gut?',a:'Holz zündet bei etwa 280 °C. Wasser verdampft an der Glut und nimmt dabei sehr viel Wärme auf (Verdampfungswärme 2257 kJ/kg). Das Holz kühlt unter die Zündtemperatur, das Feuer geht aus.'},
+{t:'Am Gabelstapler brennt <b>Erdgas</b> aus einer undichten Leitung. Wähle das Löschverfahren, das zuerst kommt.',st:{b:3,o:21,t:700,l:0},fr:['l'],
+ ok:s=>s.b==3&&s.l==3,v:s=>['nicht löschen','Kühlen','Ersticken','Brennstoff entziehen','Kettenreaktion stören'][s.l],z:'Gasbrand richtig gelöscht',h:s=>s.l==2||s.l==4?'Damit ginge die Flamme aus, aber das Gas strömt weiter: Explosionsgefahr.':s.l==1?'Kühlen allein hilft beim Gasbrand kaum.':'Wähle ein Löschverfahren.',
+ q:'Warum löscht man einen Gasbrand nicht einfach mit Pulver?',a:'Die Flamme wäre aus, aber das Gas strömt weiter aus und sammelt sich. Ein Funke reicht dann für eine Explosion. Deshalb zuerst die Gaszufuhr schließen (Brennstoff entziehen). Brennt es danach noch, wird gelöscht.'}],
+'Gefährdungsbeurteilung':[
+{t:'Senke das Risiko bei <b>Ölfleck im Gang: Ausrutschen</b> mit einer Maßnahme so weit wie möglich.',st:{v:1,b:2,w:3,s:4,c:2,m:0},fr:['m'],
+ ok:s=>s.v==1&&s.c==2&&s.m==1,v:s=>s.m?'STOP'[s.m-1]+': R = '+GBM[2][3][s.m-1][1]*GBM[2][3][s.m-1][2]:'–',z:'kleinstes Risiko',h:s=>'Welche Maßnahme sorgt dafür, dass gar kein Öl mehr ausläuft?',
+ q:'Warum ist die Auffangwanne nur die zweitbeste Lösung?',a:'Die Leckage abdichten beseitigt die Ursache, R = 1 · 2 = 2. Die Auffangwanne fängt das Öl nur ab, R = 2 · 2 = 4. Sie muss geleert werden und kann überlaufen.'},
+{t:'Beim <b>Schleifen ohne Schutzbrille</b> sollen die Teile weiter im eigenen Betrieb geschliffen werden. Wähle eine Maßnahme, die das Risiko trotzdem auf <b>gering</b> senkt (R ≤ 4).',st:{v:1,b:2,w:3,s:4,c:0,m:0},fr:['m'],
+ ok:s=>s.v==1&&s.c==0&&s.m==2,v:s=>s.m?'STOP'[s.m-1]+': R = '+GBM[0][3][s.m-1][1]*GBM[0][3][s.m-1][2]:'–',z:'R ≤ 4, Teile weiter selbst schleifen',h:s=>s.m==1?'Zukaufen hieße, nicht mehr selbst zu schleifen.':s.m==3||s.m==4?'Das senkt das Risiko nicht bis „gering“.':'Wähle eine Maßnahme.',
+ q:'Warum wirkt die Schutzhaube besser als die Schutzbrille?',a:'Haube und Absaugung fangen Funken und Späne technisch ab, für alle und immer: R = 1 · 3 = 3. Die Brille schützt nur die Person, die sie trägt, und nur, wenn sie getragen wird: R = 3 · 2 = 6.'}],
+'STOP-Prinzip':[
+{t:'Ordne bei <b>Lösemittel beim Reinigen</b> alle vier Karten richtig zu: S, T, O oder P.',st:{v:1,k:1,z1:0,z2:0,z3:0,z4:0},fr:['z1','z2','z3','z4'],
+ ok:s=>s.v==1&&s.k==1&&[s.z1,s.z2,s.z3,s.z4].every((z,i)=>z==STPM[1][i]+1),v:s=>[s.z1,s.z2,s.z3,s.z4].filter((z,i)=>z==STPM[s.k][i]+1).length+' von 4 richtig',z:'alle vier Karten richtig',h:s=>'Frag bei jeder Karte: Ist die Gefahr weg (S), technisch abgetrennt (T), durch Regeln begrenzt (O) oder schützt sie nur eine Person (P)?',
+ q:'Was ist beim Lösemittel die beste Maßnahme?',a:'Substitution: Ein wässriger Reiniger statt Lösemittel beseitigt die Gefahr durch Dämpfe und Brand. Absaugung (T) sowie Unterweisung und nur der Tagesbedarf am Platz (O) senken sie nur, Handschuhe und Atemschutz (P) schützen nur die Person.'},
+{t:'Ordne bei <b>Arbeit in großer Höhe</b> alle vier Karten richtig zu: S, T, O oder P.',st:{v:1,k:3,z1:0,z2:0,z3:0,z4:0},fr:['z1','z2','z3','z4'],
+ ok:s=>s.v==1&&s.k==3&&[s.z1,s.z2,s.z3,s.z4].every((z,i)=>z==STPM[3][i]+1),v:s=>[s.z1,s.z2,s.z3,s.z4].filter((z,i)=>z==STPM[s.k][i]+1).length+' von 4 richtig',z:'alle vier Karten richtig',h:s=>'Frag bei jeder Karte: Ist die Gefahr weg (S), technisch abgetrennt (T), durch Regeln begrenzt (O) oder schützt sie nur eine Person (P)?',
+ q:'Warum kommt der Auffanggurt erst ganz zum Schluss?',a:'Der Gurt verhindert keinen Absturz, er fängt ihn nur ab, und das auch nur, wenn er richtig angeschlagen ist. Besser ist, die Arbeit vom Boden aus zu machen (S) oder ein Geländer bzw. eine Arbeitsbühne (T) zu nutzen.'}],
+'Brandklassen & Löschmittel':[
+{t:'An der CNC-Maschine brennen <b>Aluminiumspäne</b>. Wähle den Löscher, der sicher löscht.',st:{v:1,b:4,l:0},fr:['l'],
+ ok:s=>s.v==1&&s.b==4&&s.l==4,v:s=>BRB[s.b][0]+': '+SXLMN[s.l],z:'Metallbrand sicher gelöscht',h:s=>'Für Metallbrände (Klasse D) gibt es ein eigenes Löschpulver.',
+ q:'Warum ist Wasser beim Metallbrand gefährlich?',a:'Am heißen Metall zersetzt sich Wasser, es entsteht Wasserstoff, der explosionsartig verbrennt. Metallbrandpulver deckt die Glut ab und erstickt sie, ohne mit dem Metall zu reagieren.'},
+{t:'Im Schaltschrank gibt es einen <b>Kabelbrand</b>. Die Elektronik soll danach möglichst sauber bleiben. Wähle den passenden Löscher.',st:{v:1,b:6,l:0},fr:['l'],
+ ok:s=>s.v==1&&s.b==6&&s.l==3,v:s=>BRB[s.b][0]+': '+SXLMN[s.l],z:'sicher gelöscht, ohne Rückstände',h:s=>s.l==2?'Pulver löscht, verschmutzt aber die ganze Elektronik.':s.l==0?'Unter Spannung kein Wasserstrahl.':'Welches Löschmittel verdampft rückstandslos?',
+ q:'Worauf musst Du beim CO₂-Löscher achten?',a:'CO₂ verdrängt den Sauerstoff und hinterlässt keine Rückstände, ideal für Elektronik. In engen Räumen kann es aber auch Menschen ersticken: nach dem Löschen sofort lüften. Den Mindestabstand zu Teilen unter Spannung einhalten.'}]
+});
+/* Altfehler v390: Die Ansicht „Fehlerfall durchspielen“ gibt es nicht mehr, Auftrag 1 nutzt jetzt die Ansicht Schutzklassen */
+Object.assign(AUF['Schutzmaßnahmen & Schutzklassen'],{t:'Ein Gerät hat einen Isolationsfehler, ein Mensch fasst es an. Finde in der Ansicht <b>Schutzklassen</b> die Schutzklasse, bei der es <b>lebensgefährlich</b> wird.',st:{a:2,e:0,f:0,k:1,x:5,w:4},fr:['k'],ok:s=>s.a==2&&s.k==0,h:s=>s.a!=2?'Wähle die Ansicht Schutzklassen.':'Bei welcher Klasse gibt es nur die Basisisolierung?'});
+/* Neuer Auftrag – Paket Mathematik (30.12.2026) */
+Object.assign(AUFV,{
+'Prozentrechnung':[
+{t:'Finde den Prozentsatz, bei dem nach <b>− p % und danach + p %</b> genau <b>4 % vom Start fehlen</b>. Verändere nur p.',st:{v:2,G:400,p:50},fr:['p'],
+ ok:s=>s.v==2&&s.p==20,v:s=>'p = '+nf(s.p)+' %, es fehlen '+nf(s.p*s.p/100)+' %',z:'genau 4 % fehlen',h:s=>s.p>20?'Es fehlt noch zu viel: p kleiner machen.':'Es fehlt zu wenig: p größer machen.',
+ q:'Warum fehlen bei 20 % genau 4 %?',a:'(1 − 0,2) · (1 + 0,2) = 0,8 · 1,2 = 0,96. Es fehlen (p/100)² = 0,2² = 0,04, also 4 %. Bei 400 € bleiben 384 €.'},
+{t:'Eine Maschine kostet <b>1200 €</b>. Nach dem <b>Rabatt</b> zahlst Du <b>1020 €</b>. Stell in der Ansicht Balken den passenden Rabatt ein. Verändere nur p.',st:{v:0,a:3,G:1200,p:25},fr:['p'],
+ ok:s=>s.a==3&&s.G==1200&&s.p==15,v:s=>'p = '+nf(s.p)+' %, Preis = '+nf(s.G*(1-s.p/100))+' €',z:'Preis nach Rabatt 1020 €',h:s=>s.G*(1-s.p/100)>1020?'Noch zu teuer: p größer machen.':'Zu billig: p kleiner machen.',
+ q:'Wie rechnest Du den Rabatt aus?',a:'Der Nachlass ist 1200 € − 1020 € = 180 €. p = 180 € / 1200 € · 100 % = 15 %. Probe: 1200 € · 0,85 = 1020 €.'}],
+'Bruchrechnung':[
+{t:'Wähle <b>Addieren und Subtrahieren</b> und stelle <b>2/3 + 1/6</b> ein. Was kommt heraus?',st:{m:6,a:3,b:4,c:1,d:4,k:3},fr:['m','a','b','c','d'],
+ ok:s=>s.m==2&&s.a==2&&s.b==3&&s.c==1&&s.d==6,v:s=>`${s.a}/${s.b} + ${s.c}/${s.d}`,z:'2/3 + 1/6 = 5/6',h:s=>s.m!=2?'Wähle die Regel Addieren und Subtrahieren.':'Zähler a = 2, Nenner b = 3, Zähler c = 1, Nenner d = 6.',
+ q:'Warum musst Du 2/3 erst erweitern?',a:'Addieren geht nur bei gleichem Nenner. 2/3 = 4/6 (mit 2 erweitert). 4/6 + 1/6 = 5/6. Der Nenner bleibt 6, nur die Zähler werden addiert.'},
+{t:'Wähle <b>Dividieren (mit dem Kehrwert)</b> und stelle <b>3/4 : 3/8</b> ein. Wie oft passen 3/8 in 3/4?',st:{m:6,a:3,b:4,c:1,d:6,k:3},fr:['m','a','b','c','d'],
+ ok:s=>s.m==4&&s.a==3&&s.b==4&&s.c==3&&s.d==8,v:s=>`${s.a}/${s.b} : ${s.c}/${s.d}`,z:'3/4 : 3/8 = 2',h:s=>s.m!=4?'Wähle die Regel Dividieren.':'Zähler a = 3, Nenner b = 4, Zähler c = 3, Nenner d = 8.',
+ q:'Wie rechnest Du mit dem Kehrwert?',a:'Durch einen Bruch teilen heißt mit seinem Kehrwert malnehmen: 3/4 : 3/8 = 3/4 · 8/3 = 24/12 = 2. 3/8 passt also genau zweimal in 3/4.'}],
+'Negative Zahlen':[
+{t:'In <b>Temperatur im Betrieb</b>: Ein Gefrierhaus wird von <b>−25 °C</b> auf <b>+5 °C</b> aufgetaut. Stelle beide Temperaturen ein. Um wie viel Kelvin ändert sich die Temperatur?',st:{m:0,a:-3,b:5,v:1,ta:-18,tb:5},fr:['ta','tb'],
+ ok:s=>s.v==1&&s.ta==-25&&s.tb==5,v:s=>`Δϑ = ${ngq(s.tb-s.ta)} K`,z:'Δϑ = +30 K',h:s=>s.v!=1?'Wähle die Ansicht Temperatur im Betrieb.':s.ta!=-25?'ϑ₁ = −25 °C einstellen.':'ϑ₂ = +5 °C einstellen.',
+ q:'Warum sind es 30 K und nicht 20 K?',a:'Δϑ = ϑ₂ − ϑ₁ = 5 − (−25) = 5 + 25 = 30 K. Minus mal Minus ergibt Plus: Von −25 °C bis 0 °C sind es 25 K, dann noch 5 K bis +5 °C.'},
+{t:'Am <b>Zahlenstrahl</b>: Stelle die Rechnung <b>−3 − (−8)</b> ein. Was kommt heraus?',st:{m:0,a:-3,b:5,v:0,ta:-18,tb:5},fr:['m','a','b'],
+ ok:s=>s.v==0&&s.m==1&&s.a==-3&&s.b==-8,v:s=>`${ngq(s.a)} ${['+','−','·',':'][s.m]} (${ngq(s.b)})`,z:'−3 − (−8) = 5',h:s=>s.m!=1?'Wähle die Rechenart a − b.':s.a!=-3?'a = −3 einstellen.':'b = −8 einstellen.',
+ q:'Warum wird das Ergebnis positiv?',a:'Eine negative Zahl abziehen heißt sie addieren: −3 − (−8) = −3 + 8 = 5. Am Zahlenstrahl gehst Du von −3 aus 8 Schritte nach rechts.'}],
+'Ausmultiplizieren & Ausklammern':[
+{t:'Wähle <b>Ausmultiplizieren</b> und stelle <b>(2 + x) · (3x + 5)</b> ein. Wie lautet das Ergebnis?',st:{m:1,p:4,q:2,r:2},fr:['m','p','q','r'],
+ ok:s=>s.m==0&&s.p==2&&s.q==3&&s.r==5,v:s=>`(${s.p} + x) · (${s.q}x + ${s.r})`,z:'3x² + 11x + 10',h:s=>s.m!=0?'Wähle die Aufgabe Ausmultiplizieren.':'p = 2, q = 3, r = 5.',
+ q:'Woher kommen die 11x?',a:'Jedes Glied der ersten Klammer mal jedes Glied der zweiten: 2 · 3x = 6x, 2 · 5 = 10, x · 3x = 3x², x · 5 = 5x. Zusammen 3x² + 6x + 5x + 10 = 3x² + 11x + 10.'},
+{t:'Wähle <b>Ausmultiplizieren</b> und finde p, q und r so, dass <b>2x² + 7x + 6</b> herauskommt.',st:{m:1,p:4,q:3,r:2},fr:['m','p','q','r'],
+ ok:s=>s.m==0&&s.q==2&&s.p*s.q+s.r==7&&s.p*s.r==6,v:s=>`(${s.p} + x) · (${s.q}x + ${s.r}) = ${s.q}x² + ${s.p*s.q+s.r}x + ${s.p*s.r}`,z:'2x² + 7x + 6',h:s=>s.m!=0?'Wähle die Aufgabe Ausmultiplizieren.':s.q!=2?'Vor x² steht q: q = 2.':s.p*s.r!=6?'Die Zahl ohne x ist p · r = 6.':'Vor x steht p · q + r = 7.',
+ q:'Wie findest Du die Zahlen ohne langes Probieren?',a:'x² kommt nur aus x · qx, also q = 2. Die Zahl ohne x ist p · r = 6, vor x steht p · q + r = 2p + r = 7. Mit p = 2 und r = 3 passt beides: (2 + x) · (2x + 3) = 2x² + 7x + 6.'}],
+'Runden und Überschlag':[
+{t:'Prüfe die Aufgabe <b>Stahlplatte</b> mit einem Überschlag und wähle das richtige Ergebnis.',st:{v:1,q:0,w:0},fr:['q','w'],
+ ok:s=>s.v==1&&s.q==1&&s.w==3,v:s=>s.w?['A','B','C','D'][s.w-1]:'?',z:'113 kg',h:s=>s.q!=1?'Wähle die Aufgabe Stahlplatte.':'1 m · 1 m · 0,015 m = 0,015 m³, mal 8000 kg/m³ ≈ 120 kg.',
+ q:'Welcher Fehler steckt hinter 1130 kg?',a:'Meist eine falsche Umrechnung der Dicke: 15 mm = 0,15 dm, nicht 1,5 dm. Der Überschlag mit rund 120 kg zeigt den Faktor 10 sofort.'},
+{t:'Prüfe die Aufgabe <b>Stromkosten</b> mit einem Überschlag und wähle das richtige Ergebnis.',st:{v:1,q:0,w:0},fr:['q','w'],
+ ok:s=>s.v==1&&s.q==3&&s.w==1,v:s=>s.w?['A','B','C','D'][s.w-1]:'?',z:'1764 €',h:s=>s.q!=3?'Wähle die Aufgabe Stromkosten.':'4 kW · 2000 h = 8000 kWh, mal 0,3 €/kWh ≈ 2400 €.',
+ q:'Warum rundet man beim Überschlag auf eine Stelle?',a:'Mit 4 kW, 2000 h und 0,3 €/kWh rechnet man im Kopf: 8000 kWh · 0,3 €/kWh = 2400 €. Genau sind es 1764 €. Der Überschlag soll nur die Größenordnung zeigen, hier: über tausend, unter zehntausend Euro.'}],
+'Dreisatz (proportional & umgekehrt)':[
+{t:'<b>3 m</b> Rohr kosten <b>12 €</b>. Was kosten <b>7 m</b>? Stelle es im Bild ein.',st:{v:1,a:1,n1:4,b1:15,n2:6},fr:['a','n1','b1','n2'],
+ ok:s=>s.a==0&&s.n1==3&&s.b1==12&&s.n2==7,v:s=>`${s.n1} → ${s.b1}, ${s.n2}`,z:'proportional, 3 → 12, 7',h:s=>s.a!=0?'Mehr Rohr, mehr Kosten: proportional.':'n₁ = 3, b₁ = 12, n₂ = 7.',
+ q:'Wie rechnest Du über die Einheit?',a:'1 m kostet 12 € : 3 = 4 €. 7 m kosten 7 · 4 € = 28 €. Beim proportionalen Dreisatz bleibt der Quotient b / n gleich.'},
+{t:'Mit <b>2 Pumpen</b> ist ein Becken in <b>9 Stunden</b> leer. Wie lange dauert es mit <b>3 Pumpen</b>? Stelle es im Bild ein.',st:{v:1,a:0,n1:4,b1:12,n2:6},fr:['a','n1','b1','n2'],
+ ok:s=>s.a==1&&s.n1==2&&s.b1==9&&s.n2==3,v:s=>`${s.n1} → ${s.b1}, ${s.n2}`,z:'umgekehrt, 2 → 9, 3',h:s=>s.a!=1?'Mehr Pumpen, weniger Zeit: umgekehrt proportional.':'n₁ = 2, b₁ = 9, n₂ = 3.',
+ q:'Wie rechnest Du über die Einheit?',a:'Eine Pumpe allein bräuchte 2 · 9 h = 18 h. Drei Pumpen schaffen es in 18 h : 3 = 6 h. Beim umgekehrten Dreisatz bleibt das Produkt n · b gleich.'}],
+'Lineare Gleichungen lösen':[
+{t:'Löse <b>5x + 4 = 2x + 19</b> auf der Waage bis zur Probe.',st:{v:1,g:0,k:0},fr:['g','k'],
+ ok:s=>s.v==1&&s.g==1&&s.k==4,v:s=>'Schritt '+s.k,z:'Probe stimmt',h:s=>s.g!=1?'Wähle die Aufgabe 5x + 4 = 2x + 19.':'Schiebe den Schritt-Regler bis zur Probe.',
+ q:'Welche Schritte führen zu x?',a:'Auf beiden Seiten − 2x: 3x + 4 = 19. Dann − 4: 3x = 15. Dann : 3: x = 5. Probe: 5 · 5 + 4 = 29 und 2 · 5 + 19 = 29.'},
+{t:'Löse <b>3x + 2 = x + 10</b> auf der Waage bis zur Probe.',st:{v:1,g:1,k:0},fr:['g','k'],
+ ok:s=>s.v==1&&s.g==0&&s.k==4,v:s=>'Schritt '+s.k,z:'Probe stimmt',h:s=>s.g!=0?'Wähle die Aufgabe 3x + 2 = x + 10.':'Schiebe den Schritt-Regler bis zur Probe.',
+ q:'Warum nimmst Du zuerst auf beiden Seiten x weg?',a:'Erst müssen alle x auf eine Seite: 3x + 2 − x = x + 10 − x, also 2x + 2 = 10. Dann − 2: 2x = 8. Dann : 2: x = 4. Probe: 3 · 4 + 2 = 14 und 4 + 10 = 14.'}],
+'Formeln umstellen (Formeldreieck)':[
+{t:'Stelle <b>P = U² / R</b> nach der Spannung U um.',st:{v:1,f:0,g:0,u:0,k:0},fr:['u','k'],
+ ok:s=>s.v==1&&s.u==6&&s.k>=FUS[6][2].length-1,v:s=>FUS[s.u][1].replace('_','')+', Schritt '+s.k,z:'U steht allein',h:s=>s.u!=6?'Wähle die Formel P = U² / R.':'Gehe bis zum letzten Schritt.',
+ q:'Warum kommt zum Schluss eine Wurzel?',a:'Erst mal R: P · R = U². U steht im Quadrat, und die Umkehrung des Quadrierens ist die Wurzel: U = √(P · R).'},
+{t:'Stelle <b>η = P_ab / P_zu</b> nach der zugeführten Leistung P_zu um.',st:{v:1,f:0,g:0,u:0,k:0},fr:['u','k'],
+ ok:s=>s.v==1&&s.u==2&&s.k>=FUS[2][2].length-1,v:s=>FUS[s.u][1].replace('_','')+', Schritt '+s.k,z:'P_zu steht allein',h:s=>s.u!=2?'Wähle die Formel η = P_ab / P_zu.':'Gehe bis zum letzten Schritt.',
+ q:'Warum steht P_zu am Ende im Nenner?',a:'Erst mal P_zu, damit der Bruch weg ist: η · P_zu = P_ab. Dann durch η: P_zu = P_ab / η. Weil η kleiner als 1 ist, wird P_zu größer als P_ab.'}],
+'Grundrechenregeln':[
+{t:'Rechne <b>(9 + 6) / 5</b> mit dem Taschenrechner. Stelle bei „Taschenrechner: Brüche eintippen“ a = 9, b = 6 und c = 5 ein.',st:{m:9,a:3,b:4,c:7},fr:['m','a','b','c'],
+ ok:s=>s.m==9&&s.a==9&&s.b==6&&s.c==5,v:s=>`a = ${s.a}, b = ${s.b}, c = ${s.c}`,z:'a = 9, b = 6, c = 5',h:s=>s.m!=9?'Wähle die Regel „Taschenrechner: Brüche eintippen“.':'Stelle a = 9, b = 6 und c = 5 ein.',
+ q:'Was zeigt der Rechner ohne Klammer?',a:'9 + 6 ÷ 5 = 10,2, denn er rechnet zuerst 6 ÷ 5 = 1,2. Richtig mit Klammer: (9 + 6) ÷ 5 = 3.'},
+{t:'Wähle <b>Begriffe</b> und stelle a und b so ein, dass die <b>Summe 15</b> und das <b>Produkt 56</b> ist.',st:{m:1,a:3,b:4,c:5},fr:['m','a','b'],
+ ok:s=>s.m==0&&s.a+s.b==15&&s.a*s.b==56,v:s=>`Summe ${s.a+s.b}, Produkt ${s.a*s.b}`,z:'Summe 15, Produkt 56',h:s=>s.m!=0?'Wähle die Regel Begriffe.':s.a+s.b!=15?'Die Summe ist a + b: Sie soll 15 sein.':'Die Summe stimmt, das Produkt a · b noch nicht.',
+ q:'Welche Zahlen sind es, und wie heißen die Teile?',a:'7 und 8: 7 + 8 = 15 (Summe, die Zahlen heißen Summanden) und 7 · 8 = 56 (Produkt, die Zahlen heißen Faktoren). Weil man vertauschen darf, passt auch a = 8, b = 7.'}]
+});
+/* Neuer Auftrag – Paket Energie (30.12.2026) */
+Object.assign(AUFV,{
+'Wasserkraftwerke':[
+{t:'Ein <b>Laufwasserkraftwerk</b> hat <b>H = 8 m</b> Gefälle und η = 88 %. Es soll mindestens <b>30 MW</b> liefern. Wie viel Wasser muss je Sekunde durch die Turbinen? Verändere nur Q.',st:{w:0,b:0,H:8,Q:200,e:88,V:5},fr:['Q'],
+ ok:s=>s.w==0&&1000*G*s.H*s.Q*s.e/100/1e6>=30,v:s=>'P = '+nf(1000*G*s.H*s.Q*s.e/100/1e6,3)+' MW',z:'mindestens 30 MW',h:s=>'Q größer machen: Die Leistung wächst linear mit dem Volumenstrom.',
+ q:'Warum braucht ein Laufwasserkraftwerk so viel Wasser?',a:'Q = P / (ρ · g · H · η) = 30 000 000 W / (1000 kg/m³ · 9,81 m/s² · 8 m · 0,88) ≈ 434 m³/s. Bei kleiner Fallhöhe steckt in jedem Kubikmeter wenig Lageenergie, also muss sehr viel Wasser fließen.'},
+{t:'Ein <b>Pumpspeicherkraftwerk</b> pumpt <b>V = 2 Mio m³</b> auf <b>H = 300 m</b> hoch. Der Strombedarf zum Füllen soll höchstens <b>1900 MWh</b> sein. Wie gut muss die Pumpe mindestens arbeiten? Verändere nur η.',st:{w:2,b:1,H:300,Q:100,e:70,V:2},fr:['e'],
+ ok:s=>s.w==2&&s.b==1&&1000*G*s.H*s.V*1e6/3.6e9/(s.e/100)<=1900,v:s=>'E = '+nf(1000*G*s.H*s.V*1e6/3.6e9/(s.e/100),3)+' MWh',z:'höchstens 1900 MWh',h:s=>'η größer machen: Eine bessere Pumpe braucht weniger Strom.',
+ q:'Warum braucht das Pumpen mehr Strom, als später zurückkommt?',a:'Die Lageenergie oben ist E = ρ · V · g · H = 1000 kg/m³ · 2 · 10⁶ m³ · 9,81 m/s² · 300 m ≈ 1635 MWh. Beim Pumpen teilt man durch η: 1635 MWh / 0,87 ≈ 1880 MWh. Beim Ablassen multipliziert man mit η. Hin und zurück gehen so rund 25 % verloren.'}],
+'Kraftwerke im Überblick':[
+{t:'Stell das Kraftwerk ein, das von <b>100 Kästchen die meisten als Strom</b> liefert. Verändere nur den Typ.',st:{v:1,k:0,w:0},fr:['k'],
+ ok:s=>s.k==3,v:s=>KWD[s.k][0]+': '+KWD[s.k][2]+' von 100',z:'höchster elektrischer Wirkungsgrad',h:s=>KWD[s.k][1].length>3?'Viele Stufen über Wärme kosten viel. Such ein Kraftwerk ohne Wärme in der Kette.':'Wenige Stufen sind gut. Es gibt eines mit noch weniger Verlust.',
+ q:'Warum ist das Laufwasserkraftwerk so gut?',a:'Die Kette ist kurz: Lageenergie → Turbine → Generator, ohne Umweg über Wärme. Rund 85 von 100 Kästchen kommen als Strom an. Bei Kohle oder Kern geht der Weg über Dampf, dabei bleibt mehr als die Hälfte als Abwärme zurück.'},
+{t:'Gesucht ist ein Kraftwerk, das <b>wetterunabhängig rund um die Uhr</b> läuft, aber von 100 Kästchen <b>weniger als 20</b> als Strom liefert. Verändere nur den Typ.',st:{v:1,k:0,w:0},fr:['k'],
+ ok:s=>s.k==8,v:s=>KWD[s.k][0]+': '+KWD[s.k][2]+' von 100',z:'wetterunabhängig und unter 20 von 100',h:s=>KWD[s.k][2]>=20?'Dieses Kraftwerk nutzt mehr als 20 von 100. Such eines mit viel weniger.':'Wenig Strom stimmt, aber dieses hängt von Sonne oder Wetter ab.',
+ q:'Warum baut man Geothermiekraftwerke trotz 12 % Wirkungsgrad?',a:'Die Erdwärme ist kostenlos und immer da, Tag und Nacht, Sommer wie Winter. Weil das Wasser aus der Tiefe nur gut 100 °C hat, ist der Wirkungsgrad klein. Oft nutzt man die restliche Wärme zusätzlich zum Heizen.'}],
+'Verbrennungsmotor (Viertakt)':[
+{t:'Ein <b>Ottomotor</b> gibt bei <b>5000 1/min</b> ein Drehmoment von <b>100 N·m</b> ab und verbraucht <b>20 l/h</b>. Stelle ein und lies den Wirkungsgrad ab.',st:{a:1,n:2000,M:300,V:15},fr:['a','n','M','V'],
+ ok:s=>s.a==0&&s.n==5000&&s.M==100&&s.V==20,v:s=>['Otto','Diesel'][s.a|0]+', '+s.n+' 1/min, '+s.M+' N·m, '+nf(s.V)+' l/h',z:'η ≈ 29,6 %',h:s=>s.a!=0?'Wähle den Ottomotor.':s.n!=5000?'n = 5000 1/min.':s.M!=100?'M = 100 N·m.':'Verbrauch 20 l/h.',
+ q:'Wie kommt man auf rund 30 %?',a:'P = M · 2π · n = 100 N·m · 2π · 5000 / 60 s ≈ 52,4 kW. Kraftstoffleistung: 20 l/h · 0,74 kg/l · 43 MJ/kg / 3600 s ≈ 176,8 kW. η = 52,4 kW / 176,8 kW ≈ 0,296, also rund 30 %. Der Rest geht als Wärme ins Kühlwasser und ins Abgas.'},
+{t:'Ein <b>Dieselmotor</b> läuft bei <b>1800 1/min</b> mit <b>250 N·m</b>. Der Wirkungsgrad soll zwischen <b>39 % und 45 %</b> liegen. Stelle den Motor ein und finde einen passenden Verbrauch.',st:{a:0,n:3000,M:150,V:20},fr:['a','n','M','V'],
+ ok:s=>{if(s.a!=1||s.n!=1800||s.M!=250)return false;const e=s.M*2*PI*s.n/60/(s.V*.83*42.7/3.6*1000);return e>=.39&&e<=.45},v:s=>{const D=s.a==1,e=s.M*2*PI*s.n/60/(s.V*(D?.83:.74)*(D?42.7:43)/3.6*1000);return['Otto','Diesel'][s.a|0]+', η = '+nf(e*100,3)+' %'},z:'Diesel, 1800 1/min, 250 N·m, η 39 bis 45 %',
+ h:s=>{if(s.a!=1)return'Wähle den Dieselmotor.';if(s.n!=1800)return'n = 1800 1/min.';if(s.M!=250)return'M = 250 N·m.';const e=s.M*2*PI*s.n/60/(s.V*.83*42.7/3.6*1000);return e<.39?'η zu klein: Verbrauch kleiner machen.':'Unrealistisch hoch: Verbrauch größer machen.'},
+ q:'Wie viel Diesel braucht der Motor bei η = 40 %?',a:'P = 250 N·m · 2π · 1800 / 60 s ≈ 47,1 kW. Bei η = 0,40 braucht er 47,1 kW / 0,40 ≈ 118 kW Kraftstoffleistung. 1 l Diesel pro Stunde liefert 0,83 kg · 42,7 MJ/kg / 3600 s ≈ 9,8 kW, also etwa 118 / 9,8 ≈ 12 l/h. Mehr als 45 % schafft auch ein guter Diesel nicht.'}],
+'Wärmedämmung':[
+{t:'Eine <b>Kalksandsteinwand (24 cm)</b> bekommt <b>EPS</b>. Gefordert ist <b>U ≤ 0,24 W/(m²·K)</b>, die Dämmung soll höchstens <b>14 cm</b> dick sein. Verändere nur d.',st:{v:0,w:1,s:1,d:0,ta:-10},fr:['d'],
+ ok:s=>s.w==1&&s.s==1&&WDU(s.w,s.s,s.d)<=.24&&s.d<=14,v:s=>'U = '+WDF(WDU(s.w,s.s,s.d))+' W/(m²·K) bei d = '+s.d+' cm',z:'U ≤ 0,24 W/(m²·K) und d ≤ 14 cm',h:s=>WDU(s.w,s.s,s.d)>.24?'U noch zu groß: d größer machen.':'Reicht, aber unnötig dick: d kleiner machen.',
+ q:'Warum reichen 12 cm EPS knapp nicht?',a:'Gebraucht wird R_ges ≥ 1 / 0,24 = 4,17 m²·K/W. Ohne Dämmung: 0,17 + 0,24 m / 0,99 W/(m·K) = 0,41 m²·K/W. Die Dämmung muss also 3,75 m²·K/W liefern: d = 3,75 · 0,032 m ≈ 0,12 m. Mit genau 12 cm ist U = 0,2402, also ein Hauch zu groß. Ab 13 cm passt es (U ≈ 0,22).'},
+{t:'Eine <b>Betonwand (20 cm)</b> soll mit nur <b>10 cm</b> Dämmung <b>U ≤ 0,25 W/(m²·K)</b> erreichen. Welcher Dämmstoff schafft das? Verändere nur den Dämmstoff.',st:{v:0,w:2,s:0,d:10,ta:-10},fr:['s'],
+ ok:s=>s.w==2&&s.d==10&&WDU(s.w,s.s,s.d)<=.25,v:s=>WDS[s.s][0]+': U = '+WDF(WDU(s.w,s.s,s.d))+' W/(m²·K)',z:'U ≤ 0,25 W/(m²·K) mit 10 cm',h:s=>'U noch zu groß: Du brauchst einen Dämmstoff mit kleinerem λ.',
+ q:'Warum schafft es nur PUR?',a:'Bei gleicher Dicke entscheidet λ: R = d / λ. PUR hat λ = 0,024 W/(m·K), also R = 0,10 m / 0,024 = 4,17 m²·K/W. Dazu kommen 0,17 + 0,2 / 2,1 = 0,27 m²·K/W. U = 1 / 4,43 ≈ 0,23 W/(m²·K). Mineralwolle (0,035) liefert nur R = 2,86 und U ≈ 0,32.'}],
+'Wärmepumpe':[
+{t:'Ein Altbau braucht <b>50 °C Vorlauf</b>, draußen sind <b>−5 °C</b>. Die Wärmepumpe soll trotzdem <b>ε ≥ 4</b> schaffen. Welche Wärmequelle brauchst Du? Verändere nur die Wärmequelle.',st:{v:0,q:0,T:-5,V:50,Q:15000},fr:['q'],
+ ok:s=>s.V==50&&WPK(s).e>=4,v:s=>'ε = '+WDF(WPK(s).e,1)+' mit Quelle bei '+WPK(s).TQ+' °C',z:'ε ≥ 4 bei 50 °C Vorlauf',h:s=>'ε noch zu klein: Du brauchst eine wärmere Wärmequelle.',
+ q:'Warum ist Grundwasser im Winter so gut?',a:'Grundwasser hat das ganze Jahr etwa 10 °C. Der Temperaturhub ist dann nur 50 °C − 10 °C = 40 K: ε_C = 323 K / 40 K ≈ 8,1, also ε ≈ 0,5 · 8,1 ≈ 4,1. Mit Außenluft bei −5 °C sind es 55 K Hub und nur ε ≈ 3,0.'},
+{t:'Ein Haus braucht <b>20 000 kWh</b> Wärme im Jahr und hat eine <b>Erdsonde</b>. Der Strombedarf soll höchstens <b>5000 kWh</b> sein, der Vorlauf mindestens <b>35 °C</b>. Finde eine passende Vorlauftemperatur. Verändere nur ϑ_V.',st:{v:0,q:1,T:2,V:55,Q:20000},fr:['V'],
+ ok:s=>s.q==1&&s.Q==20000&&s.V>=35&&WPK(s).W<=5000,v:s=>'Strom = '+nf(WPK(s).W)+' kWh bei ϑ_V = '+s.V+' °C',z:'höchstens 5000 kWh Strom und ϑ_V ≥ 35 °C',h:s=>s.V<35?'Zu kalt für die Fußbodenheizung: ϑ_V größer machen.':'Zu viel Strom: ϑ_V kleiner machen.',
+ q:'Welches ε brauchst Du dafür?',a:'Strom = Wärme / ε, also ε ≥ 20 000 kWh / 5000 kWh = 4. Die Sonde liefert etwa 5 °C. Bei 45 °C Vorlauf: ε_C = 318 K / 40 K ≈ 8,0, ε = 0,5 · 8,0 = 4,0. Jedes Grad weniger Vorlauf spart Strom.'}]
+});
+/* Neuer Auftrag – Paket Statistik (30.12.2026) */
+Object.assign(AUFV,{
+'Qualitätsregelkarte (x̄-Karte)':[
+{t:'Eine Schleifmaschine streut mit <b>σ = 0,020 mm</b>. Die Eingriffsgrenzen sollen höchstens <b>± 0,020 mm</b> um 20,000 mm liegen. Wie viele Teile musst Du je Stichprobe messen? Verändere nur n.',st:{sd:.02,n:3,st:0,sh:.04,z:2},fr:['n'],
+ ok:s=>3*s.sd/Math.sqrt(Math.round(s.n))<=.0200001,v:s=>'OEG − 20 mm = '+nf(3*s.sd/Math.sqrt(Math.round(s.n)),3)+' mm',z:'höchstens 0,020 mm',h:s=>'n größer machen: Mittelwerte streuen weniger als Einzelteile.',
+ q:'Warum braucht man hier genau 9 Teile?',a:'3 · σ / √n ≤ 0,020 mm heißt √n ≥ 3 · 0,020 mm / 0,020 mm = 3, also n ≥ 9. Mit 9 Teilen liegen die Eingriffsgrenzen bei 20,000 mm ± 0,020 mm.'},
+{t:'Welche Störung lässt die Mittelwerte <b>allmählich immer weiter in eine Richtung</b> wandern? Stell sie ein. Verändere nur die Art.',st:{sd:.025,n:5,st:0,sh:.04,z:2},fr:['st'],
+ ok:s=>s.st==2,v:s=>['keine Störung','Sprung','Trend','Streuung'][s.st|0],z:'Trend',h:s=>s.st==1?'Ein Sprung kommt plötzlich. Gesucht ist etwas, das langsam passiert.':s.st==3?'Hier wird die Streuung größer, die Lage bleibt. Gesucht ist eine Lageänderung.':'Ohne Störung wandert nichts.',
+ q:'Woran erkennst Du einen Trend auf der Karte, bevor eine Eingriffsgrenze überschritten wird?',a:'An 7 Punkten in Folge, die steigen (oder fallen). Typische Ursache ist ein Werkzeug, das verschleißt. Man greift ein, bevor Ausschuss entsteht, zum Beispiel durch Nachstellen oder Werkzeugwechsel.'}],
+'Prozess- & Maschinenfähigkeit':[
+{t:'Ein Prozess mit <b>s = 0,3</b> liegt bei x̄ = 51,0 (Grenzen 48 und 52). Gefordert ist <b>c_pk ≥ 1,67</b>. Wohin musst Du den Mittelwert verschieben? Verändere nur x̄.',st:{t:0,mu:51,sd:.3,u:48,o:52},fr:['mu'],
+ ok:s=>Math.min(s.o-s.mu,s.mu-s.u)/(3*s.sd)>=1.67,v:s=>'c_pk = '+nf(Math.min(s.o-s.mu,s.mu-s.u)/(3*s.sd),3),z:'mindestens 1,67',h:s=>s.mu>50?'x̄ liegt zu nah an der OSG: kleiner machen.':'x̄ liegt zu nah an der USG: größer machen.',
+ q:'Warum reicht hier das Verschieben, ohne die Streuung zu verkleinern?',a:'c_p = 4 / (6 · 0,3) = 2,22 ist groß genug, nur die Lage stimmt nicht: c_pk = (52 − 51) / 0,9 = 1,11. Nötig ist ein Abstand von mindestens 1,67 · 0,9 ≈ 1,5 zu beiden Grenzen, also x̄ zwischen 49,6 und 50,4. Am besten in der Mitte bei 50,0.'},
+{t:'<b>Maschinenabnahme</b>: x̄ = 20,0 und s = 0,2. Wie eng darf die Toleranz höchstens sein, damit <b>c_mk ≥ 1,67</b> gilt? Die Toleranz soll höchstens 3 breit sein. Verändere USG und OSG.',st:{t:1,mu:20,sd:.2,u:19.5,o:20.5},fr:['u','o'],
+ ok:s=>s.t==1&&Math.min(s.o-s.mu,s.mu-s.u)/(3*s.sd)>=1.67&&s.o-s.u<=3,v:s=>'USG '+nf(s.u)+', OSG '+nf(s.o)+', c_mk = '+nf(Math.min(s.o-s.mu,s.mu-s.u)/(3*s.sd),3),z:'c_mk ≥ 1,67 bei T ≤ 3',h:s=>s.o-s.u>3?'Toleranz zu breit: Grenzen näher an x̄.':Math.min(s.o-s.mu,s.mu-s.u)<1.5?'Eine Grenze ist zu nah an x̄. Beide Grenzen gleich weit weg legen.':'Fast: Beide Grenzen gleich weit von x̄ weg legen.',
+ q:'Warum reichen 19 und 21 nicht?',a:'Δ_krit muss mindestens 1,67 · 3 · 0,2 = 1,002 sein. Bei 19 und 21 ist Δ_krit = 1,0, also c_mk = 1,0 / 0,6 = 1,667, ein Hauch zu wenig. Mit 18,5 und 21,5 ist c_mk = 1,5 / 0,6 = 2,5.'}],
+'Wahrscheinlichkeitsnetz':[
+{t:'In <b>Zwei Punkte</b>: Eine Messreihe hat <b>μ = 50,00</b> und <b>σ = 0,05</b>. P₁ liegt schon bei 50 %. Setze P₂ bei 84,13 % an die richtige Stelle. Verändere nur x₂.',st:{v:0,x1:50,p1:50,x2:50.2,p2:84.13,u:49.75,o:50.25},fr:['x2'],
+ ok:s=>{const z1=iPhi(s.p1/100),z2=iPhi(s.p2/100),sd=(s.x2-s.x1)/(z2-z1),mu=s.x1-z1*sd;return s.v==0&&Math.abs(sd-.05)<.002&&Math.abs(mu-50)<.002},v:s=>{const z1=iPhi(s.p1/100),z2=iPhi(s.p2/100),sd=(s.x2-s.x1)/(z2-z1);return'σ = '+(sd>0?nf(sd,3):'–')},z:'σ = 0,05',h:s=>s.x2>50.05?'σ zu groß: x₂ kleiner machen.':'σ zu klein: x₂ größer machen.',
+ q:'Warum liegt P₂ bei 50,05?',a:'Bei 84,13 % liegt im Netz genau μ + σ. Also x₂ = 50,00 + 0,05 = 50,05. Der Abstand zwischen 50 % und 84,13 % ist im Netz immer eine Standardabweichung.'},
+{t:'In <b>Zwei Punkte</b> ist μ = 50,00 und σ = 0,10. Unter der USG sollen <b>zwischen 0,5 % und 1 %</b> Ausschuss liegen. Wohin gehört die USG? Verändere nur USG.',st:{v:0,x1:49.9,p1:15.87,x2:50.2,p2:97.72,u:49.9,o:50.25},fr:['u'],
+ ok:s=>{const z1=iPhi(s.p1/100),z2=iPhi(s.p2/100),sd=(s.x2-s.x1)/(z2-z1),mu=s.x1-z1*sd,p=Phi((s.u-mu)/sd)*100;return s.v==0&&p<=1&&p>=.5},v:s=>{const z1=iPhi(s.p1/100),z2=iPhi(s.p2/100),sd=(s.x2-s.x1)/(z2-z1),mu=s.x1-z1*sd;return'unter USG: '+nf(Phi((s.u-mu)/sd)*100,3)+' %'},z:'0,5 % bis 1 % unter USG',
+ h:s=>{const z1=iPhi(s.p1/100),z2=iPhi(s.p2/100),sd=(s.x2-s.x1)/(z2-z1),mu=s.x1-z1*sd;return Phi((s.u-mu)/sd)*100>1?'Zu viel Ausschuss: USG kleiner machen.':'Zu wenig: USG etwas größer machen.'},
+ q:'Bei welchem z liegt 1 % Ausschuss?',a:'Φ(z) = 0,01 gilt bei z ≈ −2,33. Also USG = μ − 2,33 · σ = 50,00 − 0,233 ≈ 49,77. Für 0,5 % ist z ≈ −2,58, also USG ≈ 49,74. Dazwischen passt zum Beispiel 49,75.'}],
+'Histogramm':[
+{t:'In <b>Form erkennen</b>: Welche Form zeigt das Histogramm, wenn die Teile von <b>zwei Maschinen gemischt</b> wurden, die auf verschiedene Maße eingestellt sind?',st:{n:50,mu:50,sd:5,k:7,z:4,v:1,f:0},fr:['f'],
+ ok:s=>s.v==1&&s.f==2,v:s=>HFO[s.f|0][0],z:'zweigipflig',h:s=>s.v!=1?'Wähle die Ansicht Form erkennen.':'Jede Maschine hat ihren eigenen Mittelwert. Wie viele Gipfel entstehen?',
+ q:'Was tust Du, wenn das Histogramm zwei Gipfel hat?',a:'Die Daten nach Maschine (oder Schicht, Werkzeug, Charge) trennen und jede Gruppe für sich auswerten. Danach beide Maschinen auf dasselbe Sollmaß einstellen.'},
+{t:'In <b>Klassen bilden</b>: Du hast <b>100 Messwerte</b>. Stelle n ein und wähle die Klassenzahl nach der Faustregel <b>k ≈ √n</b>.',st:{n:50,mu:50,sd:5,k:7,z:4,v:0,f:2},fr:['n','k'],
+ ok:s=>s.v==0&&s.n==100&&s.k==10,v:s=>'n = '+s.n+', k = '+s.k,z:'n = 100, k = 10',h:s=>s.n!=100?'Stelle n = 100 ein.':'√100 = 10 Klassen.',
+ q:'Was passiert bei viel zu wenigen oder viel zu vielen Klassen?',a:'Mit 3 Klassen sieht man die Form nicht, alles ist ein Klotz. Mit 15 Klassen bei 100 Werten bleiben einzelne Klassen fast leer und das Bild wird zackig. Die Faustregel k ≈ √n = √100 = 10 liegt dazwischen.'}]
+});
+/*AUFV-ENDE*/
 /* Formeln in Erklärbildern (v1.11.): „a / b“ als Bruch mit Bruchstrich, „√(…)“ mit Wurzelstrich über dem ganzen Term. Breiten per Canvas gemessen, Boxen mit Zeilenhöhe; T in den Sequenzen heißt ET */
 const EQC=document.createElement('canvas').getContext('2d'),EMF='"Schibsted Grotesk",system-ui,sans-serif';
 const EQW=(s,fs,wt)=>{EQC.font=`${wt} ${fs}px ${EMF}`;return EQC.measureText(s.includes('&')?s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,'\u00A0').replace(/&quot;/g,'"').replace(/&amp;/g,'&'):s).width};
