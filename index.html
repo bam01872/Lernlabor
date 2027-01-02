@@ -1156,27 +1156,29 @@ function KKON(s,t){
   return out(h)}
 
 /* Aggregatzustand */
-const SU=[['Wasser',0,100],['Ethanol',-114,78],['Stickstoff',-210,-196],['Quecksilber',-39,357],['Eisen',1538,2861]];
+const SU=[['Wasser',0,100],['Ethanol',-114,78],['Stickstoff',-210,-196],['Quecksilber',-39,357],['Eisen',1538,2861],['CO₂ (Trockeneis)',-78,-78]];
 /* v384 Richtwerte je 1 kg: c fest, q_s, c flüssig, q_v, c gasförmig (kJ/(kg·K) bzw. kJ/kg); Balken und Energieachse rechnen mit echten Energien */
-const SUE=[[2.1,334,4.19,2257,2.0],[1.0,108,2.4,840,1.4],[1.0,26,2.0,199,1.04],[0.14,11,0.14,295,0.10],[0.45,247,0.82,6090,0.45]];
+const SUE=[[2.1,334,4.19,2257,2.0],[1.0,108,2.4,840,1.4],[1.0,26,2.0,199,1.04],[0.14,11,0.14,295,0.10],[0.45,247,0.82,6090,0.45],[1.1,573,0,0,0.8]];
+/* CO₂ sublimiert bei Normaldruck (−78,5 °C, 573 kJ/kg, Giauque & Egan 1937): kein flüssiger Abschnitt; Kurve bis +22 °C, damit Raumtemperatur dabei ist */
+const SUSB=i=>SU[i][1]===SU[i][2],SUO=i=>SUSB(i)?100:80;
 /* Reglerbereich je Stoff: Anfang und Ende der Erwärmungskurve (Schmelzpunkt − 80 K bis Siedepunkt + 80 K) */
-const AGT=i=>{const [,mp,bp]=SU[i],a=Math.max(-273,mp-80),b=bp+80;return['T','T',a,b,1,'°C',Math.min(b,Math.max(a,20))]};
-M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmig: Je höher die Temperatur, desto schneller bewegen sich die Teilchen. Bei Schmelz- und Siedepunkt bleibt die Temperatur trotz Heizen konstant.',leg:'Rechts die Erwärmungskurve des Stoffes, der Punkt zeigt den aktuellen Zustand. Das Thermometer zeigt dieselbe Temperatur. Mit „Gleichmäßig heizen“ läuft die Energiezufuhr von selbst: Beim Schmelzen und Sieden bleibt das Thermometer stehen. Die Kurve und der Balken rechnen mit der echten Energie für 1 kg: Das Verdampfen braucht mit Abstand am meisten.',
+const AGT=i=>{const [,mp,bp]=SU[i],a=Math.max(-273,mp-80),b=bp+SUO(i);return['T','T',a,b,1,'°C',Math.min(b,Math.max(a,20))]};
+M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmig: Je höher die Temperatur, desto schneller bewegen sich die Teilchen. Bei Schmelz- und Siedepunkt bleibt die Temperatur trotz Heizen konstant.',leg:'Rechts die Erwärmungskurve des Stoffes, der Punkt zeigt den aktuellen Zustand. Das Thermometer zeigt dieselbe Temperatur. Mit „Gleichmäßig heizen“ läuft die Energiezufuhr von selbst: Beim Schmelzen und Sieden bleibt das Thermometer stehen. Die Kurve und der Balken rechnen mit der echten Energie für 1 kg: Das Verdampfen braucht mit Abstand am meisten. CO₂ wird bei normalem Luftdruck nie flüssig: Trockeneis geht bei −78 °C direkt in Gas über (Sublimieren).',
  p:[['s','Stoff','sel',SU.map(x=>x[0]),0],AGT(0),['m','Ablauf','sel',['Temperatur einstellen','Gleichmäßig heizen'],1]],
  vis:s=>s.m==1?[]:['T'],
  sync(o,k){if(k=='m'){clock=0;return}if(k!='s')return;const q=AGT(o.s);M[cur].p.splice(1,1,q);o.T=Math.min(q[3],Math.max(q[2],o.T));build()},
  f(s,t){
-  const [nm,mp,bp]=SU[s.s],w=250,Ta=Math.max(-273,mp-80),hz=s.m==1,[cs,qs,cl,qv,cg]=SUE[s.s];let Tc,st,f=0,u;
+  const [nm,mp,bp]=SU[s.s],w=250,Ta=Math.max(-273,mp-80),hz=s.m==1,[cs,qs,cl,qv,cg]=SUE[s.s],SB=SUSB(s.s),OB=SUO(s.s);let Tc,st,f=0,u;
   /* v384: Abschnitte fest, schmelzen, flüssig, sieden, gasförmig so breit wie ihre echte Energie (1 kg); sehr kurze Abschnitte mindestens 4 % breit, damit man sie sieht */
-  const EN=[cs*(mp-Ta),qs,cl*(bp-mp),qv,cg*80],ES=EN.reduce((a,b)=>a+b,0),WD=EN.map(e=>Math.max(.04,e/ES)),WS=WD.reduce((a,b)=>a+b,0),U=[0];WD.forEach((d,i)=>U.push(U[i]+d/WS));U[5]=1;
+  const EN=[cs*(mp-Ta),qs,cl*(bp-mp),qv,cg*OB],ES=EN.reduce((a,b)=>a+b,0),WD=EN.map((e,i)=>SB&&(i==2||i==3)?0:Math.max(.04,e/ES)),WS=WD.reduce((a,b)=>a+b,0),U=[0];WD.forEach((d,i)=>U.push(U[i]+d/WS));U[5]=1;
   /* u: Fortschritt der Energiezufuhr entlang der Kurve (0 … 1); beim gleichmäßigen Heizen läuft u gleichmäßig mit der Zeit */
   if(hz){const tt=t%40;u=Math.min(1,tt/36);
-   if(u<U[1]){st=0;Tc=Ta+(mp-Ta)*u/U[1]}else if(u<U[2]){st=1.5;Tc=mp;f=(u-U[1])/(U[2]-U[1])}else if(u<U[3]){st=1;Tc=mp+(bp-mp)*(u-U[2])/(U[3]-U[2])}else if(u<U[4]){st=2.5;Tc=bp;f=(u-U[3])/(U[4]-U[3])}else{st=2;Tc=bp+80*(u-U[4])/(1-U[4])}
+   if(u<U[1]){st=0;Tc=Ta+(mp-Ta)*u/U[1]}else if(u<U[2]){st=1.5;Tc=mp;f=(u-U[1])/(U[2]-U[1])}else if(u<U[3]){st=1;Tc=mp+(bp-mp)*(u-U[2])/(U[3]-U[2])}else if(u<U[4]&&!SB){st=2.5;Tc=bp;f=(u-U[3])/(U[4]-U[3])}else{st=2;Tc=bp+OB*(u-U[4])/(1-U[4])}
    Tc=Math.round(Tc)}
   else{Tc=s.T;st=Tc<mp-.5?0:Tc<=mp+.5?1.5:Tc<bp-.5?1:Tc<=bp+.5?2.5:2;f=.5;
-   const kk=st==0?Math.max(0,(Tc-Ta)/(mp-Ta)):st==1?(Tc-mp)/(bp-mp):st==2?Math.min(1,(Tc-bp)/80):.5,jj=[0,1.5,1,2.5,2].indexOf(st);u=U[jj]+(U[jj+1]-U[jj])*kk}
-  const Tk=Tc+273.15,sp=Math.sqrt(Math.max(Tk,1))/9,PY=[260,200,200,100,100,40],pts=U.map((x,i)=>[370+w*x,PY[i]]);
-  let j=1;while(j<5&&u>U[j])j++;const k=(u-U[j-1])/(U[j]-U[j-1]),mx=370+w*u,my=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*k;
+   const kk=st==0?Math.max(0,(Tc-Ta)/(mp-Ta)):st==1?(Tc-mp)/(bp-mp):st==2?Math.min(1,(Tc-bp)/OB):.5,jj=[0,1.5,1,2.5,2].indexOf(st);u=U[jj]+(U[jj+1]-U[jj])*kk}
+  const Tk=Tc+273.15,sp=Math.sqrt(Math.max(Tk,1))/9,PY=SB?[260,160,160,160,160,66]:[260,200,200,100,100,40],pts=U.map((x,i)=>[370+w*x,PY[i]]);
+  let j=1;while(j<5&&(u>U[j]||U[j]===U[j-1]))j++;const k=(u-U[j-1])/(U[j]-U[j-1]),mx=370+w*u,my=pts[j-1][1]+(pts[j][1]-pts[j-1][1])*k;
   /* echte Energie bisher (kJ für 1 kg): Abschnitte vor j ganz, Abschnitt j zum Anteil k */
   const Ed=EN.map((e,i)=>i<j-1?e:i==j-1?e*k:0),Ekin=Ed[0]+Ed[2]+Ed[4],Ebin=Ed[1]+Ed[3];
   const GA=GLAS(30,34,270,236,{ry:12});let h=GA.b;
@@ -1188,7 +1190,7 @@ M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmi
   if(st==2.5)for(let b=0;b<5;b++){const yb=250-((t*40+b*37)%Math.max(20,250-ys)),xb=70+b*42+6*Math.sin(t*3+b);if(yb>ys+6)h+=`<circle cx="${xb}" cy="${yb}" r="${3+b%2}" fill="none" stroke="var(--flow)" stroke-width="1.5" opacity=".8"/>`}
   for(let i=0;i<30;i++){let p,c;
    if(st==0){p=sol(i);c='var(--ink)'}
-   else if(st==1.5){if(i<L){p=sol(i);c='var(--ink)'}else{p=liq(i,i-L);c='var(--flow)'}}
+   else if(st==1.5){if(SB?i>=n:i<L){p=sol(i);c='var(--ink)'}else if(SB){p=gas(i,Math.max(60,60+Math.floor(n/6)*40));c='var(--amber)'}else{p=liq(i,i-L);c='var(--flow)'}}
    else if(st==1){p=liq(i,i);c='var(--flow)'}
    else if(st==2.5){if(i<L){p=liq(i,i);c='var(--flow)'}else{p=gas(i,ys);c='var(--amber)'}}
    else{p=gas(i,235);c='var(--amber)'}
@@ -1196,23 +1198,23 @@ M.push({g:'Chemie',name:'Aggregatzustand',anim:1,desc:'Fest, flüssig, gasförmi
   /* Thermometer im Glas: Säulenhöhe = Höhe des Punktes auf der Kurve */
   const tx=280,pl=st==1.5||st==2.5;
   h+=`<rect x="${tx-7}" y="14" width="14" height="246" rx="7" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5" opacity=".92"/>`;
-  [[200,mp],[100,bp]].forEach(([y])=>h+=`<path d="M${tx-7} ${y}h6" stroke="var(--ink)" stroke-width="1.5"/>`);
+  (SB?[[160,mp]]:[[200,mp],[100,bp]]).forEach(([y])=>h+=`<path d="M${tx-7} ${y}h6" stroke="var(--ink)" stroke-width="1.5"/>`);
   h+=`<rect x="${tx-2.5}" y="${my}" width="5" height="${262-my}" fill="var(--red)"/><circle cx="${tx}" cy="262" r="9" fill="var(--red)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="${tx-3}" cy="259" r="2.5" fill="#fff" opacity=".6"/>`;
   h+=GA.f;
   h+=`<path d="M${tx+8} ${my}H${mx-9}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>`;
   h+=TH(tx-12,17,nf(Tc,5)+' °C','t1','end');
   h+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--wire)" stroke-width="3"/><circle cx="${mx}" cy="${my}" r="8" fill="var(--red)" stroke="var(--ink)" stroke-width="2"/>`;
   const sx=Math.max(370+U[3]*w+66,Math.min(370+U[4]*w-66,370+(U[3]+U[4])/2*w));
-  h+=T(340,285,'Energiezufuhr','t2')+T(330,40,'T','t2','end')+TH(304,196,nf(mp,5)+' °C',st==1.5?'t1':'t2')+TH(304,96,nf(bp,5)+' °C',st==2.5?'t1':'t2')+T(370+U[1]*w+6,224,'Schmelzen','t2')+T(sx,124,'Sieden','t2','middle');
+  h+=T(340,285,'Energiezufuhr','t2')+T(330,40,'T','t2','end')+(SB?TH(304,156,nf(mp,5)+' °C',st==1.5?'t1':'t2')+T(370+(U[1]+U[2])/2*w,184,'Sublimieren','t2','middle')+(st==1.5?'':T(370+(U[1]+U[2])/2*w,204,'keine Flüssigkeit','t2','middle')):TH(304,196,nf(mp,5)+' °C',st==1.5?'t1':'t2')+TH(304,96,nf(bp,5)+' °C',st==2.5?'t1':'t2')+T(370+U[1]*w+6,224,'Schmelzen','t2')+T(sx,124,'Sieden','t2','middle'));
   /* Beschriftungen unter dem Schmelz-Plateau rechts vom Anstieg, beim Sieden über dem Plateau mittig: so kreuzt kein Text die Kurve */
-  if(pl)h+=st==1.5?TH(370+U[1]*w+6,246,'T bleibt gleich','t1'):TH(sx,78,'T bleibt gleich','t1','middle');
-  const zn=st==1.5?(hz?'schmilzt':'schmilzt/erstarrt'):st==2.5?(hz?'siedet':'siedet/kondensiert'):['fest','flüssig','gasförmig'][st];
+  if(pl)h+=SB?TH(370+(U[1]+U[2])/2*w,138,'T bleibt gleich','t1','middle'):st==1.5?TH(370+U[1]*w+6,246,'T bleibt gleich','t1'):TH(sx,78,'T bleibt gleich','t1','middle');
+  const zn=SB&&st==1.5?(hz?'sublimiert':'sublimiert/resublimiert'):st==1.5?(hz?'schmilzt':'schmilzt/erstarrt'):st==2.5?(hz?'siedet':'siedet/kondensiert'):['fest','flüssig','gasförmig'][st];
   /* v369 Energiekonto, v384 mit echten Energien: wohin ging die zugeführte Energie bisher? Voller Balken = alles von der Starttemperatur bis zum Ende der Kurve */
   {const kin=Ekin/ES,bin=Ebin/ES,W=600;
    h+=T(20,312,'Wohin geht die Energie? (1 kg)','t2')+T(620,312,pl?'gerade: Bindungen lösen':'gerade: Tempo der Teilchen',pl?'t1':'t2','end');
    h+=`<rect x="20" y="320" width="${W}" height="14" rx="7" fill="var(--wire)" opacity=".35"/><rect x="20" y="320" width="${W*kin}" height="14" fill="var(--red)"/><rect x="${20+W*kin}" y="320" width="${W*bin}" height="14" fill="var(--flow)"/>`;
    h+=`<rect x="20" y="344" width="10" height="10" fill="var(--red)"/>`+T(36,353,'Tempo der Teilchen (Thermometer steigt)','t2')+`<rect x="340" y="344" width="10" height="10" fill="var(--flow)"/>`+T(356,353,'Bindungen lösen (Thermometer steht)','t2')}
-  return{vb:'0 0 640 362',svg:h,res:[[zn,'Zustand'],[nf(Tc,5)+' °C','Thermometer'],[nf(Tk,5)+' K','Temperatur'],[nm,'Stoff']],th:['Größe','Wert'],rows:[['Schmelzpunkt',mp+' °C ('+nf(mp+273.15,5)+' K)'],['Siedepunkt',bp+' °C ('+nf(bp+273.15,5)+' K)'],['Temperatur',Tc+' °C'],['Teilchen',st==0?'schwingen am Platz':st==2?'frei, sehr schnell':st==2.5?'ein Teil ist frei und sehr schnell':st==1.5?'ein Teil verschiebbar, Rest am Platz':'verschiebbar, nah'],...(pl?[['Zugeführte Energie',st==1.5?'löst die Teilchen aus dem Gitter (Schmelzwärme)':'trennt die Teilchen voneinander (Verdampfungswärme)']]:[]),['Schmelzwärme q_s',nf(qs,5)+' kJ/kg'],['Verdampfungswärme q_v',nf(qv,5)+' kJ/kg'],['Energie bisher (1 kg)',`${nf(Math.round(Ekin),5)} kJ Tempo, ${nf(Math.round(Ebin),5)} kJ Bindungen`]],
+  return{vb:'0 0 640 362',svg:h,res:[[zn,'Zustand'],[nf(Tc,5)+' °C','Thermometer'],[nf(Tk,5)+' K','Temperatur'],[nm,'Stoff']],th:['Größe','Wert'],rows:[...(SB?[['Sublimationspunkt','−78,5 °C (194,65 K) bei 1 bar'],['Flüssig','erst ab etwa 5,2 bar, z. B. in der Gasflasche oder im CO₂-Löscher']]:[['Schmelzpunkt',mp+' °C ('+nf(mp+273.15,5)+' K)'],['Siedepunkt',bp+' °C ('+nf(bp+273.15,5)+' K)']]),['Temperatur',Tc+' °C'],['Teilchen',st==0?'schwingen am Platz':st==2?'frei, sehr schnell':st==2.5?'ein Teil ist frei und sehr schnell':st==1.5?(SB?'ein Teil ist frei und sehr schnell, Rest am Platz':'ein Teil verschiebbar, Rest am Platz'):'verschiebbar, nah'],...(pl?[['Zugeführte Energie',st==1.5?(SB?'löst die Teilchen aus dem Gitter und trennt sie ganz (Sublimationswärme)':'löst die Teilchen aus dem Gitter (Schmelzwärme)'):'trennt die Teilchen voneinander (Verdampfungswärme)']]:[]),...(SB?[['Sublimationswärme',nf(qs,5)+' kJ/kg'],['Gas aus 1 kg','etwa 540 Liter bei 15 °C und 1 bar']]:[['Schmelzwärme q_s',nf(qs,5)+' kJ/kg'],['Verdampfungswärme q_v',nf(qv,5)+' kJ/kg']]),['Energie bisher (1 kg)',`${nf(Math.round(Ekin),5)} kJ Tempo, ${nf(Math.round(Ebin),5)} kJ Bindungen`]],
   st:[['fest → flüssig / flüssig → fest','Schmelzen / Erstarren'],['flüssig → gasförmig / gasförmig → flüssig','Verdampfen / Kondensieren'],['fest → gasförmig / gasförmig → fest','Sublimieren / Resublimieren'],['Kelvin','T in K = T in °C + 273,15']]}}});
 /* Atommodell */
 const SY='H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og'.split(' '),NA='Wasserstoff,Helium,Lithium,Beryllium,Bor,Kohlenstoff,Stickstoff,Sauerstoff,Fluor,Neon,Natrium,Magnesium,Aluminium,Silicium,Phosphor,Schwefel,Chlor,Argon,Kalium,Calcium,Scandium,Titan,Vanadium,Chrom,Mangan,Eisen,Cobalt,Nickel,Kupfer,Zink,Gallium,Germanium,Arsen,Selen,Brom,Krypton,Rubidium,Strontium,Yttrium,Zirconium,Niob,Molybdän,Technetium,Ruthenium,Rhodium,Palladium,Silber,Cadmium,Indium,Zinn,Antimon,Tellur,Iod,Xenon,Cäsium,Barium,Lanthan,Cer,Praseodym,Neodym,Promethium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutetium,Hafnium,Tantal,Wolfram,Rhenium,Osmium,Iridium,Platin,Gold,Quecksilber,Thallium,Blei,Bismut,Polonium,Astat,Radon,Francium,Radium,Actinium,Thorium,Protactinium,Uran,Neptunium,Plutonium,Americium,Curium,Berkelium,Californium,Einsteinium,Fermium,Mendelevium,Nobelium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnerium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flerovium,Moscovium,Livermorium,Tenness,Oganesson'.split(',');
@@ -6225,8 +6227,8 @@ const BEW=[
  '1. Freischalten. 2. Gegen Wiedereinschalten sichern. 3. Spannungsfreiheit allpolig feststellen. 4. Erden und kurzschließen. 5. Benachbarte, unter Spannung stehende Teile abdecken oder abschranken. Würde man eine Anlage erden, die noch unter Spannung steht, entstünde ein Kurzschluss mit Lichtbogen. Deshalb muss vorher sicher festgestellt werden, dass keine Spannung mehr anliegt.',
  ['Alle fünf Regeln','Richtige Reihenfolge','Begründung: Kurzschluss und Lichtbogen','Allpolig prüfen']],
 ['Brandklassen & Löschmittel','u','In der Kantine brennt das Fett in einer Fritteuse. Ein Mitarbeiter will mit Wasser löschen. Beurteile das.',
- 'Das ist lebensgefährlich. Fettbrände gehören zur Brandklasse F. Wasser sinkt in das über 300 °C heiße Fett, verdampft schlagartig und reißt brennendes Fett mit. Es entsteht eine Fettexplosion, eine Stichflamme. Richtig: Hitzezufuhr abschalten, mit Deckel oder Löschdecke ersticken oder einen Fettbrandlöscher der Klasse F benutzen.',
- ['Brandklasse F','Wasser verdampft schlagartig: Fettexplosion','Ersticken mit Deckel oder Löschdecke','Fettbrandlöscher Klasse F']],
+ 'Das ist lebensgefährlich. Fettbrände gehören zur Brandklasse F. Wasser sinkt in das über 300 °C heiße Fett, verdampft schlagartig und reißt brennendes Fett mit. Es entsteht eine Fettexplosion, eine Stichflamme. Richtig: Hitzezufuhr abschalten, mit dem Deckel ersticken, solange das gefahrlos geht, oder einen Fettbrandlöscher der Klasse F benutzen. Eine Löschdecke ist nicht geeignet, die Flammen können durchschlagen.',
+ ['Brandklasse F','Wasser verdampft schlagartig: Fettexplosion','Ersticken mit Deckel, keine Löschdecke','Fettbrandlöscher Klasse F']],
 ['Schutzmaßnahmen & Schutzklassen','b','Ordne die drei Schutzebenen den Berührungsarten zu und nenne je zwei technische Maßnahmen.',
  'Basisschutz schützt gegen direktes Berühren aktiver Teile im Normalbetrieb: Isolierung, Abdeckung oder Gehäuse, in abgeschlossenen elektrischen Betriebsstätten auch Hindernisse und Abstand. Fehlerschutz schützt bei indirektem Berühren, also wenn ein Gehäuse durch einen Fehler Spannung führt: Schutzleiter mit automatischer Abschaltung durch LS-Schalter oder RCD, Schutzisolierung, Schutztrennung mit Trenntransformator, Schutzkleinspannung. Zusatzschutz greift, wenn Basis- und Fehlerschutz versagen: RCD mit höchstens 30 mA. Er darf nie die einzige Schutzmaßnahme sein.',
  ['Basisschutz: direktes Berühren, Isolierung, Abdeckung','Fehlerschutz: indirektes Berühren, PE + Abschaltung, Schutzisolierung','Zusatzschutz: RCD ≤ 30 mA','RCD nie alleiniger Schutz']],
@@ -10692,7 +10694,7 @@ const ERK={
 'Kreisbewegung':['Die Umlaufgeschwindigkeit ist v = ω · r = 2 · π · r · n. Die Winkelgeschwindigkeit ω = 2 · π · n gibt an, wie viele Radiant pro Sekunde überstrichen werden.<br><b>Mit dem Durchmesser:</b> v = π · d · n. Die Drehzahl erst in 1/s umrechnen: 1500 1/min = 25 1/s.',['Die Drehzahl in 1/min einsetzen, ohne durch 60 zu teilen.','Den Durchmesser statt des Radius einsetzen.','ω in rad/s mit n in 1/s gleichsetzen. Es liegt der Faktor 2π dazwischen.']],
 'Sinus & Kosinus':['Sinus und Kosinus beschreiben, wie ein Punkt auf dem Kreis auf eine Achse projiziert wird. Beide schwanken zwischen −1 und +1 und sind um 90° gegeneinander verschoben.',['Taschenrechner im falschen Modus (RAD statt DEG).','Gegenkathete und Ankathete vertauschen.','Amplitude und Spitze-Spitze-Wert verwechseln.']],
 'Schwingung':['Eine Schwingung wird durch Amplitude, Frequenz f und Periodendauer T = 1 / f beschrieben. Mehr Schwingungen pro Sekunde bedeuten eine kürzere Periode.',['f und T nicht als Kehrwerte behandeln.','Kreisfrequenz ω = 2 · π · f mit f gleichsetzen.','Hz und 1/min mischen.']],
-'Aggregatzustand':['Beim Schmelzen und Verdampfen nimmt der Stoff Energie auf, ohne dass die Temperatur steigt. Erst wenn der Wechsel abgeschlossen ist, steigt die Temperatur weiter.<br><b>Sechs Übergänge:</b> Schmelzen, Verdampfen und Sublimieren brauchen Wärme. Erstarren, Kondensieren und Resublimieren geben Wärme ab. <b>Dichteanomalie:</b> Wasser hat bei 4 °C die größte Dichte. Eis ist leichter als Wasser und schwimmt, deshalb frieren Seen von oben zu und Wasserleitungen platzen beim Gefrieren.',['Die Umwandlungswärme (Schmelzen, Verdampfen) vergessen.','Für Eis, Wasser und Dampf dieselbe spezifische Wärmekapazität nehmen.','°C und K mischen.','Meinen, Eis sei dichter als Wasser. Wasser dehnt sich beim Gefrieren um etwa 9 % aus.']],
+'Aggregatzustand':['Beim Schmelzen und Verdampfen nimmt der Stoff Energie auf, ohne dass die Temperatur steigt. Erst wenn der Wechsel abgeschlossen ist, steigt die Temperatur weiter.<br><b>Sechs Übergänge:</b> Schmelzen, Verdampfen und Sublimieren brauchen Wärme. Erstarren, Kondensieren und Resublimieren geben Wärme ab. <b>CO₂</b> wird bei normalem Luftdruck nie flüssig: Trockeneis sublimiert bei −78 °C. Flüssiges CO₂ gibt es erst ab etwa 5,2 bar. <b>Dichteanomalie:</b> Wasser hat bei 4 °C die größte Dichte. Eis ist leichter als Wasser und schwimmt, deshalb frieren Seen von oben zu und Wasserleitungen platzen beim Gefrieren.',['Die Umwandlungswärme (Schmelzen, Verdampfen) vergessen.','Für Eis, Wasser und Dampf dieselbe spezifische Wärmekapazität nehmen.','°C und K mischen.','Meinen, Eis sei dichter als Wasser. Wasser dehnt sich beim Gefrieren um etwa 9 % aus.']],
 'Drehmoment':['M = F · r · sin α: Nur der Anteil der Kraft senkrecht zum Hebelarm dreht. Bei 90° ist das Drehmoment am größten.',['Den Winkel vergessen, wenn die Kraft schräg angreift.','cm statt m einsetzen.','Drehmoment (N·m) und Arbeit (J) verwechseln, obwohl beide dieselbe Einheit haben.']],
 'Gleit-, Haft- & Rollreibung':['Die Haftreibung hält den Körper bis F = μ₀ · F_N. Danach wirkt die kleinere Gleitreibung. Rollen braucht die geringste Kraft. Die Reibungskraft hängt nicht von der Größe der Auflagefläche ab.<br><b>Im Betrieb:</b> Reibung verringern durch Schmieren, Wälzlager statt Gleitlager und glatte Oberflächen. Erwünscht ist Reibung bei Bremsen, Kupplungen, Riementrieben und Schraubverbindungen.',['Haftreibungszahl für einen schon gleitenden Körper verwenden.','Vermuten, dass eine größere Auflagefläche mehr Reibung bringt.','Die Normalkraft F_N auf der schiefen Ebene mit dem Gewicht gleichsetzen.']],
 'Schiefe Ebene':['Eine geneigte Ebene spart Kraft, kostet aber Weg. Hangabtrieb F_H = F_G · sin α, Normalkraft F_N = F_G · cos α.',['sin und cos vertauschen.','Mit der Masse statt der Gewichtskraft rechnen.','Die Reibung vergessen.']],
@@ -15285,6 +15287,11 @@ Object.assign(EIN,{
  {d:13,t:'Alles zusammen für 1 kg Wasser: Erwärmen von 0 auf 100 °C braucht Q = m · c · ΔT = 1 kg · 4,19 kJ/(kg·K) · 100 K = 419 kJ. Schmelzen braucht 334 kJ, Verdampfen sogar 2257 kJ.',
   s:'Alles zusammen für 1 Kilogramm Wasser: Erwärmen von 0 auf 100 Grad braucht Q gleich m c Delta T gleich 419 Kilojoule. Schmelzen braucht 334 Kilojoule, Verdampfen sogar 2257 Kilojoule.',
   f:k=>EFX(k,[['Erwärmen: Q = m · c · ΔT','h'],['Q = 1 kg · 4,19 kJ/(kg·K) · 100 K','m'],['Q = 419 kJ','r'],['Schmelzen 334 kJ, Verdampfen 2257 kJ je kg','m']],['Verdampfen: über fünfmal so viel wie Erwärmen'])},
+ {d:12,t:'Es geht auch ohne Flüssigkeit: Trockeneis ist festes CO₂. Bei −78 °C wird es direkt zu Gas, das heißt Sublimieren. Aus 1 kg werden etwa 540 Liter Gas. Darum immer gut lüften.',
+  s:'Es geht auch ohne Flüssigkeit: Trockeneis ist festes CO 2. Bei minus 78 Grad wird es direkt zu Gas, das heißt Sublimieren. Aus 1 Kilogramm werden etwa 540 Liter Gas. Darum immer gut lüften.',
+  f:(k,t)=>{const a=EINQ(k/.9),F=n=>(+n).toFixed(1),z=78-34*a,x=130-z/2,y=226-z*.8;let h=`<path d="M40 228H220" stroke="var(--ink)" stroke-width="3"/>`+BAR3(+F(x),+F(y),+F(z),+F(z*.8),'#eef4f8',10);
+   for(let i=0;i<9;i++){const p=(t*.22+i/9)%1,sd=i%2?1:-1;h+=`<circle cx="${F(130+sd*(z/2+4+p*46)+4*Math.sin(t*2+i))}" cy="${F(216-(i%3)*12+p*8)}" r="${F(5+p*6)}" fill="var(--line)" opacity="${F(.75*(1-p))}"/>`}
+   return h+EFT(130,90,'−78 °C','ein1','middle')+EFT(130,256,'Trockeneis','ein2','middle')+EFT(350,110,'fest → gasförmig','ein1','middle')+EFT(350,142,'Sublimieren','ein2','middle')+(k>.45?EFT(350,196,'1 kg → 540 Liter','ein1','middle')+EFT(350,226,'CO₂-Gas: lüften!','ein2','middle'):'')}},
  {d:9,t:'Merke: Fest, flüssig, gasförmig. Beim Schmelzen und Sieden bleibt die Temperatur konstant, die Energie steckt in der Umwandlung.',
   s:'Merke: Fest, flüssig, gasförmig. Beim Schmelzen und Sieden bleibt die Temperatur konstant, die Energie steckt in der Umwandlung.',
   f:(k,t)=>EMRK(k,t,EKRV(30,210,190,140,1,[[.6,.1],[2.4,0],[3,.5],[16.2,0],[.6,.1]],{}),'T bleibt konstant','beim Schmelzen und Sieden')}
@@ -22609,6 +22616,7 @@ n='Aggregatzustand';
 P({id:'agg-m1',n,t:'mcq',q:'Wie heißt der Übergang von gasförmig direkt zu fest, z. B. Raureif an kalten Scheiben?',o:['Resublimieren','Kondensieren','Erstarren','Verdunsten'],e:'Beim Resublimieren wird aus Wasserdampf direkt Eis. Der umgekehrte Weg heißt Sublimieren.'});
 P({id:'agg-m2',n,t:'mcq',q:'Was gilt für die Teilchen in einer Flüssigkeit?',o:['Sie liegen dicht beieinander, sind aber gegeneinander verschiebbar.','Sie sitzen auf festen Plätzen und schwingen nur.','Sie sind weit voneinander entfernt und fliegen frei.','Sie bewegen sich gar nicht.'],e:'Deshalb nehmen Flüssigkeiten die Form des Gefäßes an, lassen sich aber kaum zusammendrücken.'});
 P({id:'agg-m3',n,t:'mcq',q:'Warum siedet Wasser im Schnellkochtopf erst über 100 °C?',o:['Der höhere Druck im Topf hebt die Siedetemperatur an.','Der Deckel hält die Wärme fest, deshalb wird es heißer.','Wasser siedet immer bei 120 °C.','Der Topf besteht aus Stahl.'],e:'Die Siedetemperatur hängt vom Druck ab. Bei etwa 2 bar Absolutdruck siedet Wasser bei rund 120 °C, auf hohen Bergen schon unter 100 °C.'});
+P({id:'agg-m4',n,t:'mcq',q:'Ein Block Trockeneis (festes CO₂) liegt offen in der Halle. Was passiert?',o:['Er wird direkt zu Gas und kühlt dabei die Umgebung.','Er schmilzt zu einer CO₂-Pfütze, die langsam verdampft.','Er wird zu Wasser.','Nichts, festes CO₂ ist bei Raumtemperatur beständig.'],e:'Bei normalem Luftdruck sublimiert CO₂ bei −78 °C. Das Gas ist schwerer als Luft und sammelt sich am Boden und in Gruben, deshalb gut lüften.'});
 P({id:'agg-g1',n,t:'gen',lv:2,f:r=>{const m=rg(r,1,5,.5),t=pk(r,[-25,-20,-15,-10,-5]),Q=m*2.1*(-t);return[`${de(m)} kg Eis aus der Tiefkühltruhe haben ${t} °C. Wie viel Wärme braucht man, um sie auf 0 °C zu erwärmen? (c_Eis = 2,1 kJ/(kg · K))`,Q,'kJ',[`ΔT = 0 °C − (${t} °C) = ${-t} K`,`Q = m · c_Eis · ΔT = ${de(m)} kg · 2,1 kJ/(kg · K) · ${-t} K = ${nf(Q)} kJ`]]}});
 P({id:'agg-g2',n,t:'gen',lv:2,f:r=>{const m=rg(r,1,4,.5),Q1=m*4.19*100,Q2=m*2257,p=Q2/(Q1+Q2)*100;return[`${de(m)} kg Wasser von 0 °C werden zum Sieden gebracht und ganz verdampft. Wie viel Prozent der Wärme braucht allein das Verdampfen? (c = 4,19 kJ/(kg · K), q_v = 2257 kJ/kg)`,p,'%',[`Q₁ = ${de(m)} kg · 4,19 kJ/(kg · K) · 100 K = ${nf(Q1)} kJ`,`Q₂ = ${de(m)} kg · 2257 kJ/kg = ${nf(Q2)} kJ`,`Anteil = ${nf(Q2)} kJ / ${nf(Q1+Q2)} kJ = ${nf(p)} %`]]}});
 P({id:'agg-g3',n,t:'gen',lv:2,f:r=>{const Q=rg(r,200,1000,50),m=rg(r,4,8,1),ms=Q/334;return[`In einem Eiswasser-Bad sind ${m} kg Eis bei 0 °C. Es werden ${Q} kJ Wärme zugeführt. Wie viel Eis schmilzt? (q_s = 334 kJ/kg)`,ms,'kg',[`m = Q / q_s = ${Q} kJ / 334 kJ/kg = ${nf(ms)} kg`,'Solange noch Eis da ist, bleibt die Temperatur bei 0 °C.']]}});
@@ -29607,6 +29615,866 @@ const n0=nav;nav=function(){if(bmb)beamer(false);if(!(window.IDN&&window.IDN.v==
 /* Seite schon offen (Link mit #…): Ansicht nachziehen */
 try{const h=decodeURIComponent((window.LLH0||'').slice(1)),[a,...b]=h.split('/');if(window.IDV)draw();else if(h&&window.llQuiet&&(()=>{let k;llQuiet(()=>{k=ID.openRoute(a,b.join('/'))});return k})()){}else{/* Menü wurde vor diesem Block gebaut: mit den neuen Punkten neu aufbauen. Die offene Ansicht (Lernstand, Glossar, Tutorial …) bleibt dabei offen, sonst landet Neuladen auf der Startseite */SIMN=SIMV;MEMN=MEMV;KIN=KIV;DOZN=DOZV;HWN=HWV;MCN=MCV;GLN=GLV;FSN=FSV;TUN=TUV;llQuiet(()=>nav());if(cur>=0){build();predShow((M[cur].vk&&M[cur].vk(S[cur]))||M[cur].name)}else if(!$1('#home').hidden)homeView()}}catch(e){console.error(e)}
 })();/*IDEEN-ENDE*/</script>
+<script>/* ---------- Heute im Lernlabor (Entwurf 30.12.2026, Markus): Thema des Tages + Fall des Tages auf der Startseite ----------
+   Thema des Tages: feste Reihenfolge (gemischt), jeden Tag das nächste Thema, für alle gleich. „🎲 Anderes Thema“ würfelt neu (nur für heute, ll_tdt).
+   Beim Öffnen über den Knopf erscheint auf der Themenseite der Neugier-Hinweis (#tdth). „Hinweis nicht mehr zeigen“ = ll_tdth 0. Derselbe Gedanke steht kurz in Schritt 1 jedes Falls (.fnh), „Nicht mehr zeigen“ = ll_fdth 0.
+   Fall des Tages: kurzer Betriebsfall als Rollenspiel (Szene → Vermutung → eigene Antwort → Was tust Du? → Auflösung → Thema ausprobieren). Ganz aus: HT.an=false. */
+(function(){const HT={an:true};if(!HT.an)return;
+ const H0=document.getElementById('home');if(!H0)return;
+ const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const today=()=>{const d=(typeof MEMNOW==='function'?MEMNOW():new Date());return{k:dkey(d),n:Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)}};
+ /* Themen-Pool: alles außer Umrechnen, Test-Vertiefungen und den weiteren Varianten von „Gemischt“ */
+ const POOL=(()=>{let g1=false;const a=[];M.forEach((m,i)=>{if(m.F==='Umrechnen'||m.test)return;if(isGem(i)){if(g1)return;g1=true}a.push(i)});
+  let s=20261230;const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+ const tName=i=>isGem(i)?'Gemischte Schaltungen':M[i].name;
+ function tdtIdx(){const T=today(),st=store.get('ll_tdt',null);if(st&&st.d===T.k){const i=M.findIndex(m=>m.name===st.n);if(i>=0)return i}return POOL[T.n%POOL.length]}
+ function tdtReroll(){const T=today(),c=tdtIdx(),seen=new Set(REC);let c2=POOL.filter(i=>i!==c&&!seen.has(M[i].name));if(!c2.length)c2=POOL.filter(i=>i!==c);const i=c2[Math.floor(Math.random()*c2.length)];store.set('ll_tdt',{d:T.k,n:M[i].name});return i}
+
+ /* ---------- Fälle (Entwurf: 7 Stück, ein Fall je Wochentag) ----------
+    r = Rolle, wer/sag = wer ruft an und was sagt er/sie, v = Vermutung [Frage, Antworten, Index der besten], t = Frage für die eigene Antwort,
+    w = Was tust Du? [Text, Note 2 gut / 1 geht / 0 riskant, Rückmeldung], x = Was steckt dahinter, m = Musterantwort an den Kollegen, th = Thema zum Ausprobieren */
+ const FALL=[
+ {id:'kanister',ic:'🛢️',h:'Die Kanister blähen sich auf',r:'Du bist Schichtführer im Lager. Es ist Juli, 34 °C, der Hof liegt in der prallen Sonne.',wer:'Staplerfahrer Kevin',sag:'Chef, die Kanister mit dem Reinigungs-Lösemittel draußen am Tor sind ganz dick aufgebläht! Heute Morgen waren die noch normal. Soll ich die mal schnell aufdrehen, damit der Druck rausgeht?',
+  v:['Warum blähen sich die Kanister auf?',['Der Kunststoff wird in der Sonne weich und dehnt sich von allein aus.','Die eingeschlossene Luft und der Lösemitteldampf werden warm, der Druck innen steigt.','Im Kanister läuft eine chemische Reaktion ab.'],1],
+  t:'Was sagst Du zu Kevin?',
+  w:[['Kevin soll sie gleich aufdrehen, dann ist der Druck weg.',0,'Beim Aufdrehen unter Druck spritzt Lösemittel heraus, oft direkt ins Gesicht, dazu kommt eine Wolke Dampf. Genau das will man vermeiden.'],
+     ['Kanister in den Schatten oder ins kühle Gefahrstofflager bringen, abkühlen lassen, später mit Schutzbrille und Handschuhen langsam öffnen, ohne Feuer oder Funken in der Nähe.',2,'Kühlt der Inhalt ab, sinkt der Druck von selbst. Danach kann man langsam und sicher entlüften.'],
+     ['Ein kleines Loch in den Deckel stechen, damit der Druck langsam entweicht.',0,'Dann ist der Kanister kaputt, Dämpfe entweichen dauerhaft, und beim Anstechen kann es trotzdem spritzen.']],
+  x:'Im Kanister ist Gas eingeschlossen: Luft und verdampftes Lösemittel. Das Volumen kann kaum wachsen. Wird das Gas wärmer, bewegen sich die Teilchen schneller und stoßen öfter an die Wand: Der Druck steigt. Von 15 °C auf 55 °C (288 K → 328 K) sind das schon rund 14 % mehr Druck, und das Lösemittel verdampft in der Wärme zusätzlich.',
+  m:'Kevin, Finger weg vom Deckel. Wir stellen die Kanister ins kühle Lager. Wenn sie abgekühlt sind, öffnen wir sie langsam mit Schutzbrille.',th:'Gasgesetze'},
+ {id:'trommel',ic:'🔌',h:'Die Kabeltrommel wird heiß',r:'Du bist Vorarbeiter in der Werkstatt. Es ist Januar, die Halle ist kalt.',wer:'Kollegin Sandra',sag:'Ich hab den Heizlüfter an die Kabeltrommel gehängt, damit es an meinem Platz warm wird. Jetzt riecht es komisch und die Trommel ist richtig heiß. Ist doch normal bei 2000 Watt, oder?',
+  v:['Warum wird die Kabeltrommel so heiß?',['Der Heizlüfter strahlt seine Wärme auf die Trommel ab.','Der Strom erwärmt die Leitung. Aufgewickelt kann die Wärme nicht weg und staut sich.','Die Trommel ist einfach zu alt.'],1],
+  t:'Was sagst Du zu Sandra?',
+  w:[['Weiterlaufen lassen, warm werden Kabel immer ein bisschen.',0,'Der komische Geruch ist schmelzende Isolierung. Im schlimmsten Fall gibt es einen Kurzschluss oder einen Brand.'],
+     ['Heizlüfter ausschalten, Stecker ziehen, Trommel ganz abrollen und auf Schäden prüfen. Ist die Isolierung angeschmolzen, kommt die Trommel aus dem Verkehr.',2,'Ganz abgerollt kann die Leitung ihre Wärme abgeben. Eine beschädigte Trommel darf nicht weiter benutzt werden.'],
+     ['Die Trommel mit etwas Wasser abkühlen.',0,'Wasser an einem Gerät unter Spannung ist lebensgefährlich. Erst abschalten, nie mit Wasser kühlen.']],
+  x:'Jede Leitung hat einen kleinen Widerstand. Bei 2000 W fließen rund 8,7 A. In 25 m Kabel (hin und zurück 50 m Kupfer, 1,5 mm²) sind das etwa 0,6 Ω. Das ergibt rund 45 W Wärme, so viel wie ein kleiner Lötkolben. Abgerollt verteilt sich das über 25 m, aufgewickelt staut es sich in der Trommel. Darum steht auf jeder Trommel eine kleinere Höchstleistung für den aufgerollten Zustand.',
+  m:'Sandra, sofort ausschalten und abrollen. Aufgerollt verträgt die Trommel viel weniger Leistung, das steht auch auf dem Schild. Wir schauen gleich, ob die Isolierung noch heil ist.',th:'Leitungswiderstand'},
+ {id:'frost',ic:'🧊',h:'Die Wasserleitung ist geplatzt',r:'Du bist Meister in einer Kfz-Werkstatt. Heute Nacht hatte es −8 °C.',wer:'Azubi Leon',sag:'Die Leitung zum Waschplatz draußen hat einen Riss, und aus dem Hahn kommt nichts. Ich hol den Gasbrenner und taue das Rohr schnell auf, okay?',
+  v:['Warum ist die Leitung geplatzt?',['Die Kälte macht das Rohr spröde, dann reißt es von allein.','Das Wasser im Rohr ist gefroren. Eis braucht mehr Platz als Wasser und sprengt das Rohr.','In der Nacht ist der Wasserdruck aus dem Netz höher.'],1],
+  t:'Was sagst Du zu Leon?',
+  w:[['Ja, mit dem Gasbrenner geht es am schnellsten.',0,'Mit offener Flamme an der Hauswand drohen Brand, angeschmolzene Dämmung und ein überhitztes Rohr. Und sobald das Eis taut, läuft Wasser aus dem Riss.'],
+     ['Erst die Leitung absperren, dann langsam mit warmen Tüchern oder einem Haartrockner auftauen und den Riss reparieren. Künftig die Außenleitung vor dem Frost entleeren.',2,'Abgesperrt läuft beim Auftauen kein Wasser aus dem Riss. Eine leere Leitung kann nicht platzen. Eine Heißluftpistole ist zu heiß, auch damit kann die Dämmung anfangen zu brennen.'],
+     ['Gar nichts tun, das taut mittags von selbst.',1,'Auftauen tut es wirklich, aber dann läuft Wasser aus dem Riss. Mindestens absperren muss man vorher.']],
+  x:'Wasser hat eine Dichte von etwa 1,00 g/cm³, Eis nur etwa 0,92 g/cm³. Die gleiche Masse braucht als Eis also rund 9 % mehr Platz. Im geschlossenen Rohr kann das Eis nicht ausweichen und drückt mit enormer Kraft gegen die Wand, bis sie reißt.',
+  m:'Leon, Gasbrenner bleibt im Schrank. Wir sperren zuerst ab, tauen vorsichtig mit warmen Tüchern auf und flicken den Riss.',th:'Dichte'},
+ {id:'kalk',ic:'☕',h:'Entkalken mit Rohrreiniger?',r:'Du bist Schichtleiter. In der Pausenküche ist der Wasserkocher voller Kalk.',wer:'Kollege Murat',sag:'Ich kipp da einfach Rohrreiniger rein. Der löst ja sogar Haare im Abfluss, dann schafft der den Kalk erst recht. Oder noch besser: Rohrreiniger und Essig zusammen, doppelt hält besser!',
+  v:['Was passiert mit dem Kalk, wenn Murat Rohrreiniger nimmt?',['Der Kalk löst sich schnell auf, Rohrreiniger ist ja stark.','Der Kalk bleibt praktisch liegen. Kalk löst sich in Säure, Rohrreiniger ist eine Lauge.','Das Wasser wird giftig, aber der Kalk geht weg.'],1],
+  t:'Was sagst Du zu Murat?',
+  w:[['Rohrreiniger rein, gut einwirken lassen.',0,'Gegen Kalk hilft das kaum. Und Laugenreste im Wasserkocher sind ätzend, die will niemand im Tee haben.'],
+     ['Zitronensäure oder Entkalker nach Anleitung nehmen, danach zwei-, dreimal mit klarem Wasser aufkochen und ausgießen.',2,'Die Säure löst den Kalk unter Sprudeln auf. Durch das Nachspülen bleibt nichts im Gerät.'],
+     ['Rohrreiniger und Essig mischen.',0,'Säure und Lauge heben sich gegenseitig auf (Neutralisation). Es wird warm und kann spritzen, gegen den Kalk bringt es aber nichts mehr.']],
+  x:'Kalk ist Calciumcarbonat. Eine Säure (Zitronensäure, Essig) reagiert damit. Dabei entsteht Kohlenstoffdioxid, man sieht es sprudeln, und der Kalk geht in Lösung. Rohrreiniger enthält Natriumhydroxid, also eine starke Lauge. Die zersetzt Haare und Fett, aber mit Kalk reagiert sie kaum. Mischt man Lauge und Säure, neutralisieren sie sich, und keine von beiden wirkt mehr.',
+  m:'Murat, lass den Rohrreiniger zu. Kalk braucht eine Säure. Ich hab Zitronensäure da, danach kochen wir zweimal mit klarem Wasser nach.',th:'Säuren & Basen'},
+ {id:'rohr',ic:'🔧',h:'Ein Rohr auf den Schlüssel',r:'Du bist Meister in der Instandhaltung. An einem Pumpenflansch sitzt eine Mutter M12 völlig fest, alles rostig.',wer:'Monteur Jonas',sag:'Die Mutter bewegt sich keinen Millimeter. Ich steck jetzt ein Meter langes Rohr auf den Ringschlüssel und häng mich voll rein. Das klappt immer!',
+  v:['Was bringt das Rohr auf dem Schlüssel? Der Schlüssel ist 25 cm lang.',['Nichts, Jonas drückt ja nicht fester.','Bei gleicher Handkraft rund viermal so viel Drehmoment.','Doppelt so viel Drehmoment.'],1],
+  t:'Was sagst Du zu Jonas?',
+  w:[['Rohr drauf und voll reinhängen.',0,'Mit vierfachem Drehmoment reißt eine M12-Schraube leicht ab, oder der Schlüssel rutscht ab. Dann stürzt Jonas mit voller Kraft gegen die Anlage.'],
+     ['Erst die Pumpe abschalten, sichern und die Leitung drucklos machen. Rostlöser einwirken lassen, dann passendes Werkzeug nehmen (z. B. Schlagschrauber) und sicher stehen.',2,'Ohne Druck spritzt am Flansch nichts heraus. Rostlöser senkt die Reibung im Gewinde, dann reicht weniger Drehmoment. Mit dem richtigen Werkzeug rutscht nichts ab.'],
+     ['Mit dem Hammer auf den Schlüssel schlagen.',0,'Ein normaler Ringschlüssel ist dafür nicht gebaut. Er kann abrutschen, und Splitter können abspringen. Dafür gibt es Schlagschlüssel und Schlagschrauber.']],
+  x:'Das Drehmoment ist Kraft mal Hebelarm: M = F · l. Mit 400 N Handkraft am 25-cm-Schlüssel sind das 100 N·m. Mit dem 1-m-Rohr sind es 400 N·m. Eine M12-Schraube wird je nach Festigkeit mit etwa 80 bis 130 N·m angezogen. Bei 400 N·m kann sie abreißen, und dann wird aus fünf Minuten Arbeit ein halber Tag.',
+  m:'Jonas, das Rohr macht viermal so viel Drehmoment, da reißt die Schraube ab. Pumpe aus, Druck weg, dann Rostlöser und der Schlagschrauber.',th:'Drehmoment'},
+ {id:'druckluft',ic:'💨',h:'Zischt doch nur',r:'Du bist Schichtführer in der Fertigung. An einer Druckluftkupplung zischt es seit Wochen.',wer:'Kollege Peter',sag:'Lass doch zischen. Ist doch nur Luft, und Luft kostet nix. Wenn der Druck mal nicht reicht, stellen wir den Kompressor einfach ein bisschen höher.',
+  v:['Was kostet ein Loch von nur 1 mm bei 6 bar im Jahr?',['Praktisch nichts.','Ein paar Euro.','Mehrere hundert Euro.'],2],
+  t:'Was sagst Du zu Peter?',
+  w:[['Peter hat recht, das lohnt sich nicht.',3,'Das Leck läuft Tag und Nacht. Über ein Jahr kommt eine Menge Strom für den Kompressor zusammen.'],
+     ['Leck markieren und melden, Leitung drucklos machen und die Kupplung tauschen. Am Wochenende die Druckluft abschalten.',2,'So ist das Leck in ein paar Minuten weg. Ohne Druck verliert die Anlage am Wochenende auch keine Luft.'],
+     ['Kompressor höher stellen, dann reicht der Druck wieder.',3,'Mehr Druck heißt mehr Verlust an jedem Leck und noch mehr Strom.']],
+  x:'Druckluft ist eine der teuersten Energieformen im Betrieb. Der Kompressor muss die Luft erst verdichten, und dabei wird der größte Teil der Energie zu Wärme. Ein 1-mm-Loch bei 6 bar verliert rund 1 Liter Luft pro Sekunde. Dafür braucht der Kompressor etwa 0,3 kW, und das 8760 Stunden im Jahr: rund 2600 kWh, bei 0,25 € je kWh etwa 650 €. Für ein Loch so groß wie ein Stecknadelkopf.',
+  m:'Peter, das kleine Loch kostet uns rund 650 Euro im Jahr. Ich melde es, die Kupplung wird heute noch getauscht.',th:'Pneumatik: Luftverbrauch'},
+ {id:'ausschuss',ic:'📏',h:'Die neue Maschine taugt nichts',r:'Du bist Meister in der Dreherei. Die neue CNC-Drehmaschine läuft seit gestern.',wer:'Dein Chef',sag:'Heute schon 3 Bolzen von 50 außerhalb der Toleranz! Die Maschine taugt nichts. Ruf den Hersteller an, die geht zurück!',
+  v:['Woran kann der Ausschuss liegen?',['Die Maschine streut zu stark, sie ist einfach ungenau.','Die Maschine ist nur verschoben eingestellt: Die Teile liegen nicht in der Mitte der Toleranz.','Beides ist möglich. Erst messen, dann urteilen.'],2],
+  t:'Was sagst Du zum Chef?',
+  w:[['Hersteller anrufen, Maschine zurückgeben.',3,'Vielleicht ist die Maschine völlig in Ordnung und nur ein Werkzeug falsch eingestellt. Zurückgeben kostet Zeit und Geld.'],
+     ['Die 50 Bolzen messen, Mittelwert und Standardabweichung bestimmen. Liegt nur der Mittelwert daneben, Maschine nachstellen. Ist die Streuung zu groß, mit dem Hersteller reden.',2,'Mit Zahlen weiß man, ob man nachstellen muss (Lage) oder ob die Maschine wirklich zu ungenau ist (Streuung).'],
+     ['Die Toleranz einfach etwas größer machen.',0,'Die Toleranz legt der Kunde oder die Konstruktion fest. Selbst ändern darf man sie nicht. Die Teile passen dann womöglich nicht mehr.']],
+  x:'Ausschuss hat zwei mögliche Ursachen. Entweder liegt der Mittelwert neben der Mitte der Toleranz (Lage), oder die Teile streuen zu stark (Streuung). Gegen die Lage hilft eine Werkzeugkorrektur in zwei Minuten. Ob die Maschine wirklich genau genug ist, zeigen die Kennzahlen Cm (nur Streuung) und Cmk (Streuung und Lage).',
+  m:'Chef, geben Sie mir eine Stunde. Ich messe die 50 Bolzen und rechne Cm und Cmk aus. Oft ist nur das Werkzeug versetzt, dann ist das in zwei Minuten korrigiert.',th:'Prozess- & Maschinenfähigkeit'}];
+/*FALL-PAKETE*/
+/* Fälle des Tages, Paket 1: Wärme, Mechanik, Bewegung (31.12.2026) */
+FALL.push(
+{id:'rolltor',ic:'🚪',h:'Das Schiebetor klemmt',r:'Du bist Schichtführer in einer Spedition. Es ist ein heißer Sommernachmittag.',wer:'Lagerist Tobias',sag:'Das große Stahl-Schiebetor klemmt schon wieder! Morgens geht es butterweich, nachmittags hakt es an der Schiene. Ich drück es einfach mit dem Stapler auf.',
+ v:['Warum klemmt das Tor nur am Nachmittag?',['In der Schiene sammelt sich nachmittags mehr Staub.','Das Tor wird in der Sonne warm und dadurch ein paar Millimeter länger.','Der Antrieb wird nachmittags schwächer.'],1],
+ t:'Was sagst Du zu Tobias?',
+ w:[['Mit dem Stapler aufdrücken.',0,'Damit verbiegt er Tor oder Schiene, und das Tor kann aus der Führung springen. Ein mehrere hundert Kilo schweres Tor, das kippt, ist lebensgefährlich.'],
+    ['Tor nicht mit Gewalt bewegen, den Hausmeister oder die Torfirma rufen: Spiel an Schiene und Anschlag nachstellen lassen.',2,'Das Tor braucht genug Spiel für seine Ausdehnung. Ist das richtig eingestellt, klemmt es auch im Sommer nicht.'],
+    ['Mit dem Gartenschlauch abkühlen.',1,'Das hilft für den Moment, weil das Tor wieder kürzer wird. Das Problem kommt aber jeden warmen Tag wieder.']],
+ x:'Metall dehnt sich beim Erwärmen aus: Δl = α · l₀ · Δϑ. Stahl hat α ≈ 0,000012 1/K. Ein 8 m langes Tor, das sich in der Sonne um 40 K erwärmt, wird um 0,000012 · 8 m · 40 K ≈ 3,8 mm länger. Das klingt wenig, reicht aber, wenn das Tor ohne Spiel eingebaut ist.',
+ m:'Tobias, lass den Stapler weg. Das Tor dehnt sich in der Sonne aus. Ich rufe die Torfirma, die soll mehr Spiel einstellen.',th:'Wärmeausdehnung'},
+{id:'abschrecken',ic:'🔥',h:'Ab in den Eimer!',r:'Du bist Meister in der Schlosserei. Ein Flansch aus Stahl wurde gerade geschweißt und glüht noch.',wer:'Azubi Melanie',sag:'Ich werf den Flansch einfach in den Eimer mit Wasser, dann ist er gleich kalt. Das Wasser kocht dann halt kurz, oder?',
+ v:['Der Flansch wiegt 2 kg und hat 800 °C. Im Eimer sind 10 Liter Wasser mit 15 °C. Wie warm wird das Wasser am Ende?',['Es kocht.','Etwa 30 °C.','Es bleibt bei 15 °C.'],1],
+ t:'Was sagst Du zu Melanie?',
+ w:[['Reinwerfen, geht am schnellsten.',0,'Direkt am glühenden Teil verdampft das Wasser schlagartig. Heißes Wasser und Dampf spritzen aus dem Eimer.'],
+    ['Mit Zange, Schutzbrille und Handschuhen langsam eintauchen.',1,'So spritzt es weniger. Die Schweißnaht kann beim schnellen Abkühlen aber hart werden und reißen. Das macht man nur, wenn es für das Bauteil ausdrücklich erlaubt ist.'],
+    ['An der Luft abkühlen lassen, Bereich mit einem Schild sichern.',2,'Das dauert länger, schont aber die Naht. Und das Schild „Heiß“ schützt die Kollegen vor Verbrennungen.']],
+ x:'Die Wärme, die der Stahl abgibt, nimmt das Wasser auf. Stahl speichert pro kg und Kelvin nur 0,46 kJ, Wasser 4,19 kJ, also rund neunmal so viel. Die Mischungstemperatur ist (2 · 0,46 · 800 + 10 · 4,19 · 15) / (2 · 0,46 + 10 · 4,19) ≈ 32 °C. Gefährlich ist die dünne Wasserschicht direkt am glühenden Stahl, die sofort verdampft. Und die Naht verträgt schnelles Abkühlen schlecht: Stahl kann dabei hart und spröde werden.',
+ m:'Melanie, nicht ins Wasser. Das ganze Wasser kocht zwar nicht, aber direkt am Teil spritzt es, und die Naht kann reißen. Wir lassen ihn an der Luft abkühlen und stellen ein Schild dazu.',th:'Mischungstemperatur'},
+{id:'eisbox',ic:'🧊',h:'Kaltes Wasser statt Eis',r:'Du organisierst das Sommerfest der Firma. 100 Flaschen sollen in Kühlboxen kalt werden.',wer:'Kollegin Aylin',sag:'Eiswürfel kaufen? Viel zu teuer. Wir füllen die Boxen einfach mit kaltem Leitungswasser, das ist doch auch kalt.',
+ v:['Was kühlt besser: 10 kg Eis von 0 °C oder 10 kg Wasser von 0 °C?',['Beides gleich, beides hat 0 °C.','Das Eis, und zwar viel besser.','Das Wasser, weil es die Flaschen besser umspült.'],1],
+ t:'Was sagst Du zu Aylin?',
+ w:[['Nur Leitungswasser nehmen.',3,'Leitungswasser hat 10 bis 15 °C und wird schnell warm. Kalt werden die Getränke damit kaum.'],
+    ['Eis kaufen und etwas Wasser dazugeben, damit die Flaschen ringsum Kontakt haben. Boxen zu und in den Schatten.',2,'Eiswasser verbindet beides: Das Eis schluckt beim Schmelzen viel Wärme, das Wasser leitet sie gut von den Flaschen weg.'],
+    ['Eis kaufen, aber trocken in Tüten auf die Flaschen legen.',1,'Das Eis kühlt, aber es berührt die Flaschen nur an wenigen Stellen. Das dauert viel länger.']],
+ x:'Wasser von 0 °C nimmt bis 10 °C nur 4,19 kJ/(kg · K) · 10 K ≈ 42 kJ pro kg auf. Eis braucht allein zum Schmelzen 334 kJ pro kg, ohne dabei wärmer zu werden. Bis das Schmelzwasser auf 10 °C kommt, schluckt 1 kg Eis rund 376 kJ, also etwa neunmal so viel Wärme wie das Wasser.',
+ m:'Aylin, ein Kilo Eis kühlt beim Schmelzen so viel wie neun Kilo kaltes Wasser. Wir kaufen Eis und machen Eiswasser daraus.',th:'Schmelz- & Verdampfungswärme'},
+{id:'kipplueften',ic:'🪟',h:'Das Fenster bleibt gekippt',r:'Du bist Teamleiter im Büro der Fertigung. Es ist Januar, draußen −5 °C.',wer:'Kollege Bernd',sag:'Ich lass das Fenster den ganzen Tag gekippt, dann ist immer frische Luft drin. Die Heizung läuft ja eh auf Stufe 5.',
+ v:['Was kostet mehr Heizenergie?',['Den ganzen Tag gekippt.','Dreimal am Tag 5 Minuten weit offen.','Beides gleich viel.'],0],
+ t:'Was sagst Du zu Bernd?',
+ w:[['Gekippt lassen, frische Luft ist wichtig.',3,'Frische Luft ist wichtig, aber gekippt läuft die Heizung stundenlang gegen das offene Fenster. Die Wand um das Fenster kühlt aus und kann schimmeln.'],
+    ['Fenster zu, dafür jede Stunde für 3 bis 5 Minuten weit öffnen (Stoßlüften), Heizung in der Zeit zu.',2,'Beim Stoßlüften ist die Luft in Minuten getauscht. Wände und Möbel bleiben warm und heizen den Raum danach schnell wieder auf.'],
+    ['Fenster zu und nie lüften.',0,'Das spart Heizenergie, aber die Luft wird verbraucht und feucht. Müde Kollegen und Schimmel sind die Folge.']],
+ x:'Wärme fließt immer von warm nach kalt, und zwar umso mehr, je größer der Temperaturunterschied und je länger es dauert. Ein gekipptes Fenster tauscht die Luft nur langsam, dafür aber den ganzen Tag. Vor allem kühlt es die Wand und den Fenstersturz aus. Beim Stoßlüften fließt in kurzer Zeit kalte Luft herein, aber die Wärme, die in Wänden und Möbeln steckt, bleibt drin.',
+ m:'Bernd, mach das Fenster zu und lüfte lieber jede Stunde ein paar Minuten richtig. Dann ist die Luft frisch, und wir heizen nicht den Hof.',th:'Wärmedämmung'},
+{id:'waermepumpe',ic:'♨️',h:'Das ist doch Betrug!',r:'Du bist Meister in einem kleinen Betrieb. Der Chef überlegt, die Werkstatt mit einer Wärmepumpe zu heizen.',wer:'Kollege Uwe',sag:'Der Verkäufer sagt, aus 1 kWh Strom macht die Wärmepumpe 3 bis 4 kWh Wärme. Das geht doch gar nicht, das ist ein Perpetuum mobile! Die wollen uns nur abzocken.',
+ v:['Wie kann aus 1 kWh Strom mehr als 1 kWh Wärme werden?',['Gar nicht, das ist Betrug.','Die Wärmepumpe holt zusätzlich Wärme aus der Außenluft oder der Erde. Der Strom treibt nur das Pumpen an.','Der Strom wird in der Wärmepumpe besonders gut genutzt, besser als in einem Heizlüfter.'],1],
+ t:'Was sagst Du zu Uwe?',
+ w:[['Uwe hat recht, lieber gleich mit Elektro-Heizlüftern heizen.',3,'Ein Heizlüfter macht aus 1 kWh Strom genau 1 kWh Wärme. Die Wärmepumpe schafft mit demselben Strom drei- bis viermal so viel.'],
+    ['Erklären, wie es funktioniert, und vom Verkäufer die Jahresarbeitszahl für unsere Werkstatt schriftlich verlangen.',2,'Die Jahresarbeitszahl sagt, wie viel Wärme pro kWh Strom übers ganze Jahr wirklich herauskommt. Damit kann der Chef ehrlich rechnen.'],
+    ['Abstimmen lassen, wer dafür ist.',1,'Mitreden ist gut, aber Physik wird nicht abgestimmt. Erst die Zahlen klären, dann entscheiden.']],
+ x:'Eine Wärmepumpe funktioniert wie ein Kühlschrank, nur andersherum. Sie nimmt Wärme aus der kalten Außenluft auf und pumpt sie auf eine höhere Temperatur. Der Strom treibt dabei nur den Verdichter an. Die Energie bleibt erhalten: 1 kWh Strom + 2 bis 3 kWh Umweltwärme = 3 bis 4 kWh Heizwärme. Gratis ist nur die Wärme aus der Umgebung.',
+ m:'Uwe, die Wärmepumpe erzeugt die Wärme nicht aus dem Strom. Sie holt sie aus der Außenluft. Lass uns die Jahresarbeitszahl ansehen, dann wissen wir, ob es sich lohnt.',th:'Wärmepumpe'},
+{id:'thermostat',ic:'🌡️',h:'Auf 5, dann geht es schneller',r:'Du bist Schichtleiter. Montagmorgen, der Pausenraum ist nach dem Wochenende kalt.',wer:'Kollegin Jana',sag:'Ich dreh das Thermostat ganz auf 5, dann wird es schneller warm. Wenn es warm ist, dreh ich wieder runter.',
+ v:['Wird der Raum mit Stufe 5 schneller warm als mit Stufe 3?',['Ja, ungefähr doppelt so schnell.','Nein. Solange der Raum kalt ist, ist das Ventil bei 3 genauso weit offen. Stufe 5 heißt nur: höheres Ziel.','Nur wenn die Heizung im Keller auch hochgedreht wird.'],1],
+ t:'Was sagst Du zu Jana?',
+ w:[['Auf 5 lassen und später runterdrehen.',1,'Es wird nicht schneller warm. Und wer das Runterdrehen vergisst, heizt den Raum auf 28 °C.'],
+    ['Gleich auf die gewünschte Stufe (etwa 3 für 20 °C) stellen. Der Regler öffnet das Ventil von selbst voll, solange es zu kalt ist.',2,'Der Thermostat ist ein Regler: Er vergleicht Ist- und Sollwert. Ist der Raum kalt, ist das Ventil ganz offen, egal ob 3 oder 5.'],
+    ['Zusätzlich den Heizlüfter anmachen.',1,'Das macht es wirklich schneller, kostet aber teuren Strom. Besser: die Heizung vor Arbeitsbeginn automatisch hochfahren lassen.']],
+ x:'Ein Heizkörperthermostat ist ein Regler. Die Zahl ist der Sollwert, etwa Stufe 3 ≈ 20 °C und Stufe 5 ≈ 28 °C. Ist der Raum kälter als der Sollwert, öffnet das Ventil ganz. Dann kommt so viel heißes Wasser durch, wie geht. Schneller als ganz offen geht es nicht. Stufe 5 sorgt nur dafür, dass der Regler erst bei 28 °C wieder zumacht.',
+ m:'Jana, stell gleich auf 3. Schneller wird es mit 5 nicht, das Ventil ist sowieso ganz offen. Mit 5 wird es nur am Ende zu heiß.',th:'Heizung'},
+{id:'brechstange',ic:'🪨',h:'Wo kommt das Kantholz hin?',r:'Du bist Meister in der Instandhaltung. Unter eine 600 kg schwere Maschine sollen Schwingungsdämpfer.',wer:'Monteur Dennis',sag:'Ich heb die Ecke mit der Brechstange an. Das Kantholz als Drehpunkt leg ich in die Mitte der Stange, dann hab ich Platz zum Drücken.',
+ v:['Wo muss der Drehpunkt hin, damit Dennis möglichst wenig Kraft braucht?',['Möglichst nah an die Maschine.','Genau in die Mitte der Stange.','Möglichst nah an die Hände.'],0],
+ t:'Was sagst Du zu Dennis?',
+ w:[['Drehpunkt in die Mitte, und zu zweit drücken.',1,'Das geht, braucht aber rund 15-mal so viel Kraft wie nötig. Zu zweit auf einer Stange rutscht man leicht ab.'],
+    ['Drehpunkt dicht an die Maschine. Langsam anheben, sofort Klötze unterlegen, Hände und Füße nie unter die Last.',2,'Kurzer Lastarm, langer Kraftarm: Dann reicht wenig Kraft. Die Klötze sichern die Maschine, falls die Stange abrutscht.'],
+    ['Auf die Stange springen, dann geht sie auf jeden Fall hoch.',0,'Ein Ruck kann die Stange wegschleudern, und die Maschine fällt unkontrolliert zurück.']],
+ x:'Hebelgesetz: Kraft · Kraftarm = Last · Lastarm. Beim Anheben einer Seite drücken etwa 3000 N auf die Stange. Liegt das Kantholz 10 cm von der Maschine und Dennis drückt 1,5 m davon entfernt, braucht er 3000 N · 0,1 m / 1,5 m = 200 N. Liegt es in der Mitte einer 1,6-m-Stange, sind es 3000 N · 0,8 m / 0,8 m = 3000 N. Das schafft niemand allein.',
+ m:'Dennis, das Holz ganz nah an die Maschine. Dann reichen 20 kg Druck statt 300. Und sofort Klötze drunter.',th:'Hebel'},
+{id:'festerolle',ic:'🪢',h:'Mit der Rolle geht es leichter',r:'Du bist Meister in einer Kfz-Werkstatt. Ein 80 kg schwerer Motor soll auf die Werkbank.',wer:'Mechaniker Sven (70 kg)',sag:'Ich häng eine Umlenkrolle an den Deckenträger, Seil drüber, und dann zieh ich den Motor hoch. Mit Rolle ist das doch leichter.',
+ v:['Wie viel Kraft braucht Sven an einer einzelnen festen Rolle?',['Halb so viel wie das Gewicht des Motors.','Genauso viel, wie der Motor wiegt.','Fast gar keine.'],1],
+ t:'Was sagst Du zu Sven?',
+ w:[['Probier es einfach.',0,'Sven müsste mit 800 N ziehen, wiegt aber selbst nur 700 N. Er kann den Motor nicht oben halten und wird mit hochgezogen. Der Motor fällt.'],
+    ['Einen Kettenzug oder Flaschenzug mit mehreren tragenden Seilsträngen nehmen, der die Last auch von selbst hält.',2,'Mit vier tragenden Strängen braucht man nur etwa ein Viertel der Kraft. Ein Kettenzug hat zusätzlich eine Bremse.'],
+    ['Zu zweit am Seil ziehen.',1,'Hochziehen geht dann, aber festhalten müssen beide die ganze Zeit, ohne Bremse. Rutscht einer ab, fällt der Motor.']],
+ x:'Eine feste Rolle lenkt die Kraft nur um, sie verkleinert sie nicht. Am Seil muss Sven die ganze Gewichtskraft aufbringen: 80 kg · 9,81 m/s² ≈ 785 N. Erst eine lose Rolle oder ein Flaschenzug verteilt die Last auf mehrere Seilstränge. Bei 4 Strängen trägt jeder ein Viertel, dafür muss man viermal so viel Seil ziehen.',
+ m:'Sven, die feste Rolle ändert nur die Richtung. Du müsstest mehr ziehen, als Du wiegst. Wir nehmen den Kettenzug.',th:'Rolle & Flaschenzug'},
+{id:'palette',ic:'📦',h:'Die ist schwer, die rutscht nicht',r:'Du bist Disponent. Eine Gitterbox mit 600 kg Schrauben soll im Transporter zum Kunden.',wer:'Fahrer Marco',sag:'Die Box wiegt 600 Kilo, die rutscht doch nicht. Spanngurte brauch ich da nicht, das kostet nur Zeit.',
+ v:['Hilft das große Gewicht, dass die Box bei einer Vollbremsung liegen bleibt?',['Ja, je schwerer, desto sicherer.','Nein. Die Reibkraft wächst mit dem Gewicht, die Kraft beim Bremsen aber genauso.','Nur in Kurven nicht.'],1],
+ t:'Was sagst Du zu Marco?',
+ w:[['Ohne Sicherung fahren, er fährt ja vorsichtig.',0,'Eine Notbremsung plant niemand. Dann rutscht die Box mit voller Wucht nach vorn gegen die Trennwand, oder durch sie hindurch.'],
+    ['Antirutschmatte unter die Box, direkt an die Stirnwand schieben und mit Zurrgurten sichern.',2,'Die Matte erhöht die Reibung, die Stirnwand hält formschlüssig, die Gurte sichern den Rest. So bleibt die Box auch bei einer Vollbremsung stehen.'],
+    ['Einfach langsamer fahren.',1,'Das senkt das Risiko, ersetzt aber keine Sicherung. Auch bei 30 km/h kann man voll bremsen müssen.']],
+ x:'Die Reibkraft ist F_R = μ · F_N. Für Holz auf einer Ladefläche ist μ ≈ 0,3. Die Box wird also nur mit 30 % ihrer Gewichtskraft festgehalten. Bei einer Vollbremsung drückt sie aber mit etwa 80 % ihrer Gewichtskraft nach vorn. Beides wächst mit der Masse. Darum ist eine schwere Box nicht sicherer als eine leichte: Ohne Sicherung rutscht jede.',
+ m:'Marco, das Gewicht hilft nicht, die Reibung reicht nur für ein Drittel. Matte drunter, an die Stirnwand und zwei Gurte drüber.',th:'Gleit-, Haft- & Rollreibung'},
+{id:'kette',ic:'⛓️',h:'Da ist doch Sicherheit drin',r:'Du bist Meister in der Montage. Ein Getriebe mit 1,4 t soll mit dem Hallenkran versetzt werden.',wer:'Kranführer Stefan',sag:'Die Kette ist nur für 1 t zugelassen, aber da ist doch Faktor 4 Sicherheit drin. Die reißt erst bei 4 t. Passt also locker.',
+ v:['Wofür ist der Sicherheitsfaktor einer Anschlagkette da?',['Als Reserve, die man im Notfall ausnutzen darf.','Für das, was man nicht sieht: Ruck beim Anheben, Verschleiß, scharfe Kanten, schräger Zug.','Nur für die Prüfung beim TÜV.'],1],
+ t:'Was sagst Du zu Stefan?',
+ w:[['Langsam anheben, dann passt es.',0,'Die Kette ist 40 % überlastet. Schon ein kleiner Ruck oder eine Kante kann reichen, und 1,4 t fallen herunter.'],
+    ['Ein Anschlagmittel mit ausreichender Tragfähigkeit nehmen, zum Beispiel eine stärkere Kette oder zwei Stränge mit passendem Winkel.',2,'Die Tragfähigkeit auf dem Anhänger (WLL) ist eine Grenze, keine Empfehlung. Die Reserve bleibt für das Unerwartete.'],
+    ['Probieren, aber alle gehen vorher aus dem Bereich.',0,'Absperren ist gut, aber Überlasten bleibt verboten. Die Kette kann vorgeschädigt werden und reißt dann beim nächsten Mal.']],
+ x:'Bei einer Kette der Güteklasse 8 liegt die Bruchkraft etwa beim Vierfachen der Tragfähigkeit. Diese Reserve ist eingeplant für dynamische Kräfte (ein Ruck kann die Kraft verdoppeln), Verschleiß, Kerben, Kanten und Schrägzug. In der Festigkeitslehre heißt das: Die zulässige Spannung ist die Bruchspannung geteilt durch die Sicherheitszahl. Wer die Reserve verbraucht, hat keine mehr.',
+ m:'Stefan, die Reserve ist für den Ruck und die Kante, nicht zum Verbrauchen. Wir nehmen die 2-t-Kette.',th:'Zug-/Druckspannung & Sicherheit'},
+{id:'abstuetzung',ic:'🏗️',h:'Die Stütze steht direkt auf dem Pflaster',r:'Du bist Bauleiter. Eine Hubarbeitsbühne soll vor der Halle auf dem Pflaster abgestützt werden.',wer:'Bühnenfahrer Ali',sag:'Die Unterlegplatten liegen ganz hinten im Wagen. Ich stell die Stützen direkt aufs Pflaster, das ist doch fest genug.',
+ v:['Unter einem Stützteller (15 cm Durchmesser) drücken 3 t. Was ändert eine Unterlegplatte von 60 × 60 cm?',['Nichts, die Kraft bleibt ja gleich.','Die Kraft verteilt sich auf eine rund 20-mal größere Fläche, der Druck auf den Boden sinkt entsprechend.','Die Bühne wird dadurch leichter.'],1],
+ t:'Was sagst Du zu Ali?',
+ w:[['Ohne Platten abstützen, das Pflaster hält.',0,'Unter dem kleinen Teller ist der Druck so hoch, dass Pflaster und Unterbau nachgeben können. Sinkt eine Stütze ein, kippt die Bühne.'],
+    ['Platten holen und unter jede Stütze legen, die Bühne mit der Libelle waagerecht ausrichten.',2,'Mit Platten ist der Druck auf den Boden nur noch ein Zwanzigstel. Das trägt ein fester Hof in der Regel. Nie auf Schachtdeckel, Kanäle oder frisch aufgefüllten Boden stellen.'],
+    ['Holzbretter unterlegen.',1,'Besser als nichts, aber dünne Bretter können brechen. Die Platten sind genau dafür gebaut.']],
+ x:'Flächenpressung p = F / A. 3 t entsprechen etwa 30 000 N. Ein Teller mit 15 cm Durchmesser hat A ≈ 177 cm², also p ≈ 30 000 N / 17 700 mm² ≈ 1,7 N/mm². Eine Platte mit 60 × 60 cm hat 3600 cm², dann sind es nur noch 0,08 N/mm². Viele Böden tragen dauerhaft nur einige Zehntel N/mm².',
+ m:'Ali, hol bitte die Platten. Ohne sie drückt die Stütze zwanzigmal stärker aufs Pflaster, und dann sackt sie weg.',th:'Scherung & Flächenpressung'},
+{id:'spreizwinkel',ic:'🪝',h:'Die Ketten sind zu kurz',r:'Du bist Meister in einer Stahlbaufirma. Ein 2 t schwerer Träger hängt am Zweistrang-Gehänge.',wer:'Anschläger Paul',sag:'Die Ketten sind ein bisschen kurz, die stehen jetzt ganz schön breit. Aber jede Kette trägt ja eh nur die Hälfte, also 1 t. Passt.',
+ v:['Die Ketten bilden oben einen Winkel von 120°. Wie viel trägt jede Kette?',['Die Hälfte, also je 1 t.','Etwas mehr als die Hälfte.','Jede die volle Last, also je 2 t.'],2],
+ t:'Was sagst Du zu Paul?',
+ w:[['So anheben, jede Kette trägt nur 1 t.',0,'Bei 120° trägt jede Kette die vollen 2 t. Sind die Ketten für 1,4 t pro Strang ausgelegt, sind sie überlastet.'],
+    ['Längere Ketten nehmen, sodass jeder Strang höchstens 45° zur Senkrechten geneigt ist, besser weniger.',2,'Je steiler die Ketten hängen, desto kleiner die Kraft in jedem Strang. Bei kleinem Winkel trägt jede Kette wirklich nur gut die Hälfte.'],
+    ['Eine Traverse nehmen, damit die Ketten senkrecht hängen.',2,'Mit Traverse hängen die Stränge senkrecht und teilen sich die Last genau. Bei langen Teilen ist das oft die beste Lösung.']],
+ x:'Die beiden Kettenkräfte zusammen müssen die Gewichtskraft tragen. Hängen die Ketten schräg, zieht jede auch seitlich, und diese Seitenkräfte heben sich gegenseitig auf. Je flacher, desto größer die Kettenkraft: F = G / (2 · cos β), β = Neigung zur Senkrechten. Bei 120° oben ist β = 60°, cos 60° = 0,5, also F = G. Bei β = 30° wären es nur 0,58 · G.',
+ m:'Paul, bei so breiten Ketten trägt jede die vollen 2 Tonnen. Wir nehmen die langen Ketten oder die Traverse.',th:'Kräftezerlegung (Seilkräfte)'},
+{id:'radmuttern',ic:'🛞',h:'Nach Gefühl angezogen',r:'Du bist Werkstattmeister. Am Firmentransporter wurden die Winterreifen montiert.',wer:'Azubi Lukas',sag:'Die Radmuttern hab ich mit dem Radkreuz nach Gefühl angezogen. Richtig fest! Den Drehmomentschlüssel brauch ich doch nicht.',
+ v:['Vorgeschrieben sind 180 N·m. Wie stark muss Lukas am 40 cm langen Radkreuz ziehen?',['Etwa 45 N, wie eine Wasserflasche.','Etwa 450 N, wie 45 kg.','Etwa 4500 N, wie eine halbe Tonne.'],1],
+ t:'Was sagst Du zu Lukas?',
+ w:[['Passt schon, Hauptsache fest.',0,'Zu locker kann sich das Rad lösen, zu fest werden die Radbolzen überdehnt und können brechen. Nach Gefühl weiß niemand, wo er liegt.'],
+    ['Die Muttern nacheinander noch einmal lösen und mit dem Drehmomentschlüssel über Kreuz auf 180 N·m anziehen. Nach 50 km noch einmal prüfen.',2,'Nur nachziehen reicht nicht: Ist eine Mutter schon zu fest, klickt der Schlüssel sofort, und keiner merkt es. Über Kreuz sitzt die Felge gleichmäßig an. Nach den ersten Kilometern setzt sich alles, darum wird nachgezogen.'],
+    ['Mit dem Schlagschrauber auf volle Kraft nachziehen.',0,'Ein Schlagschrauber schafft oft 400 N·m und mehr. Die Bolzen werden überdehnt und können später abreißen.']],
+ x:'Drehmoment M = F · l. Bei 180 N·m und 0,4 m Hebel braucht man F = 180 N·m / 0,4 m = 450 N, so viel, als würde man sich mit 45 kg daranhängen. Wie fest man wirklich zieht, kann man nicht fühlen. Der Drehmomentschlüssel misst es und klickt, wenn der Wert erreicht ist.',
+ m:'Lukas, nach Gefühl ist zu ungenau. Mach sie noch mal lose und zieh sie mit dem Drehmomentschlüssel auf 180 Newtonmeter an, über Kreuz.',th:'Drehmoment'},
+{id:'flex',ic:'⚙️',h:'Die Scheibe passt doch drauf',r:'Du bist Vorarbeiter in der Schlosserei. Am Winkelschleifer muss eine neue Trennscheibe drauf.',wer:'Kollege Kai',sag:'Ich hab nur noch eine alte 125er Scheibe gefunden, auf der steht max. 8500 1/min. Die Flex macht 11 000. Ist doch egal, die Scheibe passt drauf.',
+ v:['Um wie viel stärker zerrt die Fliehkraft bei 11 000 statt 8500 Umdrehungen?',['Um etwa 30 %, wie die Drehzahl.','Um etwa 70 %, weil die Drehzahl im Quadrat eingeht.','Gar nicht, die Scheibe ist ja dieselbe.'],1],
+ t:'Was sagst Du zu Kai?',
+ w:[['Nimm sie, wird schon halten.',0,'Platzt die Scheibe, fliegen die Bruchstücke mit über 250 km/h davon. Das sind lebensgefährliche Verletzungen.'],
+    ['Nur Scheiben nehmen, deren zulässige Drehzahl mindestens so hoch ist wie die der Maschine und deren Verfallsdatum nicht vorbei ist. Neue Scheibe holen.',2,'Die Angabe auf der Scheibe ist eine harte Grenze. Bei 11 000 1/min muss draufstehen: mindestens 11 000 1/min oder 80 m/s.'],
+    ['Die Schutzhaube abnehmen, damit man die Scheibe besser im Blick hat.',0,'Die Haube ist das Einzige, was Bruchstücke abfängt. Ohne Haube ist es noch gefährlicher.']],
+ x:'Jedes Teilchen am Rand der Scheibe will geradeaus weiterfliegen und muss mit der Zentripetalkraft F = m · v² / r auf der Kreisbahn gehalten werden. Die Randgeschwindigkeit wächst mit der Drehzahl: v = π · d · n. Bei 11 000 1/min sind es π · 0,125 m · 183 1/s ≈ 72 m/s (260 km/h). Weil v im Quadrat steht, steigt die Kraft um (11 000 / 8500)² ≈ 1,67, also um rund 70 %.',
+ m:'Kai, die Scheibe ist für 8500 gebaut. Bei 11 000 zieht es 70 % stärker an ihr, die kann platzen. Ich hol Dir eine passende.',th:'Kreisbewegung'},
+{id:'tempo',ic:'🚚',h:'Doppelt so schnell auf dem Hof',r:'Du bist Schichtleiter im Lager. Auf dem Werksgelände gilt Tempo 15.',wer:'Fahrer Jens',sag:'15 km/h ist doch Schritttempo. Ich fahr 30, dann brauch ich halt doppelt so lang zum Bremsen. Ich pass schon auf.',
+ v:['Wie verändert sich der Bremsweg, wenn man doppelt so schnell fährt?',['Er bleibt gleich.','Er wird doppelt so lang.','Er wird viermal so lang.'],2],
+ t:'Was sagst Du zu Jens?',
+ w:[['Okay, wenn er aufpasst.',0,'Der Anhalteweg steigt von etwa 7 m auf etwa 20 m. Ein Kollege, der hinter einem Regal hervortritt, hat keine Chance.'],
+    ['Die 15 km/h gelten. Ihm die Zahlen zeigen: Der Anhalteweg wird fast dreimal so lang.',2,'Mit Zahlen versteht man, warum die Regel da ist. Das wirkt oft besser als jede Ermahnung.'],
+    ['Er soll halt öfter hupen.',1,'Hupen warnt, aber hält den Wagen nicht früher an. Auf dem Hof ist es oft zu laut, um es zu hören.']],
+ x:'Beim Bremsen wird die Bewegungsenergie abgebaut, und die wächst mit v². Der Bremsweg ist s = v² / (2 · a). Mit a = 3 m/s² sind es bei 15 km/h (4,2 m/s) etwa 2,9 m, bei 30 km/h (8,3 m/s) etwa 11,6 m. Dazu kommt der Reaktionsweg in 1 s: 4,2 m bzw. 8,3 m. Zusammen ergibt das 7 m gegen 20 m.',
+ m:'Jens, bei 30 statt 15 bremst Du nicht doppelt, sondern viermal so lang. Insgesamt sind das 20 statt 7 Meter. Bitte halt Dich an die 15.',th:'Beschleunigung & Bremsen'},
+{id:'werkzeugkiste',ic:'🧰',h:'Die Kiste liegt doch gut',r:'Du bist Kundendienstleiter. Ein Monteur fährt mit dem Firmenwagen zum Kunden.',wer:'Monteur Erik',sag:'Die Werkzeugkiste, 20 Kilo, leg ich einfach auf den Rücksitz. Die liegt doch gut, die fällt da nicht runter.',
+ v:['Bei einem Aufprall mit 50 km/h: Welche Kraft bräuchte man, um die Kiste festzuhalten?',['Etwa 200 N, so viel wie ihr Gewicht.','Rund 2800 N, wie ein Gewicht von 280 kg.','Gar keine, sie liegt ja nur.'],1],
+ t:'Was sagst Du zu Erik?',
+ w:[['Auf dem Rücksitz ist sie gut aufgehoben.',0,'Beim Aufprall wird sie zum Geschoss: Sie fliegt mit 50 km/h weiter und trifft den Fahrer von hinten.'],
+    ['Kiste in den Laderaum oder Kofferraum, an die Rückwand, mit Gurt oder Netz sichern.',2,'Im Laderaum hinter einer Trennwand und gesichert kann sie niemanden treffen.'],
+    ['Auf den Beifahrersitz legen und anschnallen.',1,'Angeschnallt ist besser als lose. Ein Gurt ist aber für Menschen gemacht, eine harte Kiste kann herausrutschen. Der Laderaum ist sicherer.']],
+ x:'Kraftgesetz F = m · a. Bei einem Aufprall mit 50 km/h (13,9 m/s) steht das Auto in etwa 0,1 s. Die Verzögerung ist a ≈ 13,9 m/s / 0,1 s ≈ 139 m/s², das 14-Fache der Erdbeschleunigung. Die lose Kiste wird nicht mitgebremst, sie fliegt mit 50 km/h weiter. Um sie festzuhalten, bräuchte man F = 20 kg · 139 m/s² ≈ 2800 N, so viel wie das Gewicht von 280 kg.',
+ m:'Erik, beim Aufprall fliegt Dir die Kiste mit 50 Sachen in den Rücken. Zum Festhalten bräuchte man so viel Kraft wie für 280 Kilo. Bitte in den Laderaum und festgurten.',th:'Kraftgesetz F = m · a'},
+{id:'hammer',ic:'🔨',h:'Fang!',r:'Du bist Polier auf einer Baustelle. Ein Kollege steht oben auf dem Gerüst, 20 m hoch.',wer:'Gerüstbauer Robert',sag:'Ich hab den Hammer noch oben. Ich werf ihn Dir runter, fang!',
+ v:['Wie schnell ist der Hammer nach 20 m freiem Fall unten?',['Etwa 20 km/h.','Etwa 70 km/h.','Etwa 200 km/h.'],1],
+ t:'Was rufst Du Robert zu?',
+ w:[['Okay, ich fang!',0,'Mit 70 km/h ist ein Hammer nicht zu fangen. Er kann Hand, Kopf oder Schulter schwer verletzen, auch mit Helm.'],
+    ['Nicht werfen! Werkzeug in einem Eimer am Seil herunterlassen und den Bereich unten absperren.',2,'So kommt das Werkzeug langsam und kontrolliert an. Abgesperrt läuft auch niemand zufällig darunter durch.'],
+    ['Erst „Achtung!“ rufen und dann fallen lassen.',0,'Warnen ist gut, aber ein fallendes Werkzeug kann abprallen und Leute weiter weg treffen.']],
+ x:'Im freien Fall wird ein Körper mit g ≈ 9,81 m/s² immer schneller. Nach der Höhe h ist v = √(2 · g · h) = √(2 · 9,81 m/s² · 20 m) ≈ 19,8 m/s, also gut 70 km/h. Der Luftwiderstand bremst einen Hammer auf 20 m kaum. Ein 1 kg schwerer Hammer hat dann so viel Energie wie ein 10 kg schwerer Stein aus 2 m.',
+ m:'Robert, nicht werfen! Der kommt mit 70 Sachen unten an. Lass ihn im Eimer runter, ich sperr unten ab.',th:'Freier Fall (mit Luftwiderstand)'},
+{id:'bremsen',ic:'⛰️',h:'Motorbremse ist was für Lkw',r:'Du bist Fuhrparkleiter. Ein beladener Transporter (3,5 t) fährt über einen Alpenpass mit 500 m Gefälle.',wer:'Fahrer Igor',sag:'Runter bremse ich einfach normal mit dem Pedal. Runterschalten und Motorbremse, das ist doch was für Lkw.',
+ v:['Wohin geht die Lageenergie, wenn Igor nur mit dem Pedal bremst?',['Sie verschwindet einfach.','Sie wird fast ganz zu Wärme in den Bremsen.','Sie fließt in den Tank zurück.'],1],
+ t:'Was sagst Du zu Igor?',
+ w:[['Normal bremsen, die Bremsen sind ja neu.',0,'Die Bremsen werden so heiß, dass sie kaum noch wirken (Fading). Mitten in der Abfahrt kann das Pedal ins Leere gehen.'],
+    ['In einem niedrigen Gang fahren, damit der Motor mitbremst, das Pedal nur zusätzlich und mit Pausen nutzen.',2,'Der Motor nimmt einen großen Teil der Energie auf. Die Bremsen bleiben kühl und haben Reserve für den Notfall.'],
+    ['Im Leerlauf rollen lassen und unten kräftig bremsen.',0,'Im Leerlauf wird der Wagen immer schneller, und am Ende muss die ganze Energie auf einmal weg. Das schaffen die Bremsen nicht.']],
+ x:'Die Lageenergie ist E = m · g · h = 3500 kg · 9,81 m/s² · 500 m ≈ 17 MJ. Energie geht nicht verloren, sie wird umgewandelt. Bremst Igor nur mit dem Pedal, landet fast alles als Wärme in den Bremsscheiben. Damit könnte man rund 50 Liter Wasser von 20 °C zum Kochen bringen.',
+ m:'Igor, auf 500 Höhenmeter müssen 17 Megajoule weg. Das schaffen die Bremsen allein nicht. Fahr im kleinen Gang und lass den Motor mitbremsen.',th:'Energieformen & Erhaltung'},
+{id:'saecke',ic:'🧱',h:'Arbeit ist Arbeit',r:'Du bist Vorarbeiter. 50 Säcke Fliesenkleber à 25 kg müssen in den ersten Stock, 4 m höher.',wer:'Helfer Kevin',sag:'Ob ich die Säcke trage oder der Lastenaufzug sie hochfährt, die Arbeit ist doch die gleiche. Dann kann ich sie auch gleich tragen.',
+ v:['Was ist beim Tragen und beim Aufzug wirklich gleich?',['Die Hubarbeit an den Säcken.','Die Leistung.','Beides.'],0],
+ t:'Was sagst Du zu Kevin?',
+ w:[['Er soll tragen, dann ist er auch fit.',1,'Das geht, aber 50-mal 25 kg die Treppe hoch belastet den Rücken stark. Und er schleppt dabei 50-mal sich selbst mit hoch.'],
+    ['Den Lastenaufzug oder eine Treppensackkarre nehmen. Kevin belädt nur.',2,'Die Hubarbeit erledigt die Maschine in wenigen Minuten, Kevins Rücken bleibt heil.'],
+    ['Zwei Säcke auf einmal tragen, dann geht es doppelt so schnell.',0,'50 kg auf der Treppe sind zu viel. Ein Fehltritt, und er stürzt mit der Last.']],
+ x:'Hubarbeit W = m · g · h = 50 · 25 kg · 9,81 m/s² · 4 m ≈ 49 kJ. Die ist gleich, egal wer hebt. Verschieden ist die Leistung P = W / t: Der Aufzug schafft es in 5 Minuten, Kevin braucht vielleicht 40. Dazu muss Kevin bei jedem Gang auch sich selbst heben: 50 · 80 kg · 9,81 m/s² · 4 m ≈ 157 kJ. Das ist dreimal mehr als die Arbeit an den Säcken.',
+ m:'Kevin, die Arbeit an den Säcken ist gleich, aber Du müsstest Dich selbst 50-mal mit hochschleppen. Wir nehmen den Aufzug.',th:'Arbeit & Leistung'}
+);
+/* Fälle des Tages, Paket 2: Hydraulik, Pneumatik, Elektro, Sicherheit (31.12.2026) */
+FALL.push(
+{id:'schlauchleck',ic:'💧',h:'Mit dem Finger das Leck suchen',r:'Du bist Meister in der Instandhaltung. An einer Presse tropft Öl, irgendwo hat ein Hydraulikschlauch ein winziges Loch.',wer:'Schlosser Mario',sag:'Ich fahr mit der Hand am Schlauch entlang, da merk ich gleich, wo es spritzt. Die Presse lass ich laufen, sonst find ich das Loch nicht.',
+ v:['Was kann ein haarfeiner Ölstrahl mit 200 bar anrichten?',['Nur die Hand ölig machen.','Durch die Haut ins Gewebe dringen.','Höchstens ein bisschen kitzeln.'],1],
+ t:'Was sagst Du zu Mario?',
+ w:[['Okay, aber mit Handschuhen.',0,'Ein feiner Strahl mit 200 bar geht auch durch Handschuhe. Das Öl wird unter die Haut gespritzt, oft muss operiert werden.'],
+    ['Presse abschalten, drucklos machen und gegen Einschalten sichern. Dann den Schlauch im Stillstand ansehen und tauschen.',2,'Ohne Druck gibt es keinen Strahl. Findet man das Loch so nicht, sucht eine Fachkraft bei möglichst kleinem Druck und mit Abstand, nie mit der Hand. Wurde jemand getroffen: sofort ins Krankenhaus, auch wenn man kaum etwas sieht.'],
+    ['Schlauch mit Klebeband umwickeln.',0,'Klebeband hält 200 bar nicht, und beim Wickeln ist die Hand direkt am Strahl. Der Schlauch muss getauscht werden.']],
+ x:'Druck ist Kraft pro Fläche: p = F / A. 200 bar sind 20 N/mm². Auf einen Quadratmillimeter drücken also 20 N, das ist wie ein 2-kg-Gewicht auf einer Nadelspitze. Ein feiner Strahl mit so viel Druck durchschlägt die Haut. Solche Einspritzverletzungen sehen anfangs harmlos aus, sind aber ein Notfall.',
+ m:'Mario, Hand weg! Ein feiner Strahl mit 200 bar geht durch die Haut. Wir machen die Presse drucklos, dann sehen wir uns den Schlauch an und tauschen ihn.',th:'Druck'},
+{id:'wagenheber',ic:'🚗',h:'Der Wagenheber hält doch',r:'Du bist Meister in einer Kfz-Werkstatt. Ein Kunde wartet, der Kollege will schnell den Auspuff prüfen.',wer:'Mechaniker Timo',sag:'Ich bock das Auto mit dem Rangierwagenheber hoch und leg mich kurz drunter. Der hebt 2 Tonnen, der hält das locker.',
+ v:['Warum kann Timo mit dem Wagenheber so leicht eine Tonne heben?',['Die Pumpe erzeugt immer mehr Druck, je länger man pumpt.','Derselbe Öldruck wirkt auf den großen Kolben, große Fläche heißt große Kraft.','Luft im Öl federt die Last ab.'],1],
+ t:'Was sagst Du zu Timo?',
+ w:[['Ist okay, ist ja nur kurz.',0,'Ein Wagenheber ist zum Heben da, nicht zum Halten. Eine undichte Dichtung, ein Rutschen, und das Auto sackt in Sekunden ab.'],
+    ['Auto gegen Wegrollen sichern, Unterstellböcke an die Aufnahmepunkte, dann Wagenheber etwas ablassen, erst dann drunter.',2,'Die Böcke halten mechanisch, ohne Öl und Dichtungen. Der Wagenheber ist dann nur noch Reserve.'],
+    ['Holzklötze stapeln und das Auto darauf ablassen.',0,'Holz kann splittern, und ein Stapel kann kippen, während Timo darunterliegt. Sicher sind nur geprüfte Unterstellböcke mit ausreichender Tragkraft.']],
+ x:'Im Hydrauliköl ist der Druck überall gleich: p = F₁ / A₁ = F₂ / A₂. Der kleine Pumpkolben hat vielleicht 1 cm², der große Hubkolben 20 cm². Dann wird die Kraft am großen Kolben 20-mal so groß. Dafür bewegt er sich auch nur ein Zwanzigstel des Weges. Gehalten wird die Last nur vom Öl. Gibt eine Dichtung nach, sinkt die Last.',
+ m:'Timo, nicht unter ein Auto, das nur auf dem Wagenheber steht. Erst die Böcke drunter.',th:'Hydraulik'},
+{id:'zylinder',ic:'🛢️',h:'Mehr Druck, dann fährt er schneller',r:'Du bist Schichtführer in der Umformtechnik. Der Zylinder einer Presse fährt seit Tagen immer langsamer aus.',wer:'Einrichter Holger',sag:'Ich dreh am Druckbegrenzungsventil den Druck von 160 auf 220 bar hoch. Dann fährt der Zylinder wieder schneller.',
+ v:['Wovon hängt ab, wie schnell der Kolben ausfährt?',['Vom Druck.','Davon, wie viel Öl pro Sekunde hineinfließt (Volumenstrom).','Vom Ölstand im Tank.'],1],
+ t:'Was sagst Du zu Holger?',
+ w:[['Druck hochdrehen.',0,'Die Schläuche und Dichtungen sind für 160 bar ausgelegt. Mit 220 bar können sie platzen. Schneller wird der Kolben dadurch nicht.'],
+    ['Druck so lassen. Volumenstrom suchen: Filter verstopft? Pumpe verschlissen? Stromregelventil verstellt? Instandhaltung holen.',2,'Langsamer werden heißt fast immer: Es kommt weniger Öl an. Die Ursache liegt bei Pumpe, Filter oder Ventilen.'],
+    ['Die Kolbenstange gut einölen.',3,'Das ändert an der Geschwindigkeit nichts. Die hängt am Öl, das in den Zylinder strömt.']],
+ x:'Die Kolbengeschwindigkeit ist v = Q / A: Volumenstrom geteilt durch Kolbenfläche. Der Druck bestimmt die Kraft (F = p · A), nicht die Geschwindigkeit. Wird der Zylinder langsamer, kommt weniger Öl an. Mehr Druck hilft dann nicht, er belastet nur Schläuche und Dichtungen.',
+ m:'Holger, Druck macht Kraft, nicht Tempo. Wenn er langsamer wird, kommt zu wenig Öl. Lass uns Filter und Pumpe prüfen.',th:'Hydraulische Leistung & Volumenstrom'},
+{id:'reifen',ic:'❄️',h:'Der Sensor spinnt',r:'Du bist Fuhrparkleiter. Es ist ein klirrend kalter Januarmorgen mit −10 °C.',wer:'Außendienstlerin Petra',sag:'Bei meinem Firmenwagen leuchtet die Reifendruck-Warnung. Die Reifen hab ich im Oktober bei 20 °C aufgepumpt. Der Sensor spinnt bestimmt.',
+ v:['Warum zeigt der Sensor zu wenig Druck an?',['Der Reifen ist sicher kaputt.','Kalte Luft hat weniger Druck als warme.','Sensoren gehen bei Kälte immer falsch.'],1],
+ t:'Was sagst Du zu Petra?',
+ w:[['Ignorieren, der Sensor spinnt.',0,'Mit zu wenig Druck wird der Reifen heiß, der Bremsweg länger und das Auto schwammig. Vielleicht ist er auch wirklich undicht.'],
+    ['An der Tankstelle im kalten Zustand auf den vorgeschriebenen Druck auffüllen und nach ein paar Tagen erneut prüfen, ob er hält.',2,'Auffüllen gleicht die Kälte aus. Das erneute Prüfen zeigt, ob es nur die Kälte war oder doch ein Loch.'],
+    ['Im Sommer einfach mehr aufpumpen, dann reicht es im Winter.',1,'Dann fährt sie im Sommer mit zu viel Druck. Besser: zum Jahreszeitwechsel nachprüfen.']],
+ x:'Bei gleichem Volumen gilt p / T = konstant, mit absoluter Temperatur und absolutem Druck. 2,5 bar auf dem Reifenfüller sind 3,5 bar absolut. Von 293 K auf 263 K sinkt der absolute Druck auf 3,5 bar · 263 / 293 ≈ 3,14 bar. Angezeigt werden dann nur noch 2,14 bar, also 0,36 bar oder 14 % weniger. Darum warnt der Sensor.',
+ m:'Petra, das ist die Kälte: Bei −10 °C fehlen rund 0,4 bar. Füll an der Tankstelle auf und schau in ein paar Tagen noch mal.',th:'Gasgesetze'},
+{id:'propan',ic:'🔥',h:'Die Gasflasche kommt in den Keller',r:'Du bist Meister in einem Dachdeckerbetrieb. Die Propanflaschen für die Brenner brauchen einen Platz.',wer:'Geselle Frank',sag:'Ich stell die Propanflaschen unten in den Keller, da stehen sie keinem im Weg.',
+ v:['Wohin verteilt sich Propan, das unbemerkt aus einem Ventil entweicht?',['Es steigt nach oben, wie Rauch.','Es sammelt sich am Boden und in Senken.','Es verteilt sich sofort gleichmäßig im Raum.'],1],
+ t:'Was sagst Du zu Frank?',
+ w:[['Ab in den Keller.',0,'Propan ist schwerer als Luft und bleibt unten liegen. Im Keller kann es sich unbemerkt sammeln, ein Funke vom Lichtschalter reicht dann für eine Explosion.'],
+    ['Flaschen ebenerdig in einem gut belüfteten Gasflaschenschrank oder im Freien lagern, nie unter Erdgleiche.',2,'Draußen und ebenerdig kann sich entweichendes Gas nicht ansammeln. Unter Erdgleiche ist das Lagern von Flüssiggas grundsätzlich verboten.'],
+    ['Im Keller lagern, aber das Fenster gekippt lassen.',0,'Das Gas liegt unten am Boden, das Fenster ist oben. Es bleibt trotzdem liegen.']],
+ x:'Propan hat eine Dichte von etwa 2,0 kg/m³, Luft nur 1,29 kg/m³. Es ist also rund anderthalbmal so schwer und sinkt nach unten, wie Wasser in eine Mulde. Schon zwischen 1,7 und 10,9 % Propan in der Luft ist das Gemisch explosionsfähig. Weil man das Gas am Boden nicht sieht, ist ein Keller der gefährlichste Lagerort.',
+ m:'Frank, Propan ist schwerer als Luft und sammelt sich im Keller. Die Flaschen kommen in den Gasschrank draußen.',th:'Dichte'},
+{id:'kranwasser',ic:'🌊',h:'Der Kran schafft das',r:'Du bist Bauleiter am Hafenbecken. Ein Betonteil von 2 t liegt unter Wasser und soll herausgehoben werden.',wer:'Kranführerin Nina',sag:'Die Kranwaage zeigt unter Wasser nur 1,2 t an. Der Kran darf 1,5 t heben. Passt also!',
+ v:['Was passiert, sobald das Betonteil aus dem Wasser kommt?',['Es bleibt gleich schwer.','Es wird schwerer, weil der Auftrieb wegfällt: wieder 2 t.','Es wird leichter, weil das Wasser abläuft.'],1],
+ t:'Was sagst Du zu Nina?',
+ w:[['Hochziehen, der Kran schafft 1,5 t.',0,'In dem Moment, in dem das Teil aus dem Wasser kommt, hängen plötzlich 2 t am Haken. Der Kran ist überlastet und kann kippen.'],
+    ['Mit dem echten Gewicht von 2 t planen und einen Kran nehmen, der das sicher hebt.',2,'Für die Kranplanung zählt das Gewicht an Land. Unter Wasser hilft der Auftrieb, darauf darf man sich nicht verlassen.'],
+    ['Nur bis kurz unter die Wasseroberfläche heben und dann weitersehen.',1,'Dann hängt das Teil im Wasser, aber die Aufgabe ist nicht gelöst. Mit einem großen Kran wäre es in einem Zug erledigt.']],
+ x:'Ein Körper im Wasser wird um das Gewicht des verdrängten Wassers leichter (Auftrieb). Beton hat ρ ≈ 2400 kg/m³. Ein 2-t-Teil hat also ein Volumen von 2000 kg / 2400 kg/m³ ≈ 0,83 m³. Das verdrängte Wasser wiegt 830 kg, darum zeigt die Waage unter Wasser nur etwa 1,2 t. Kommt das Teil heraus, fällt der Auftrieb weg.',
+ m:'Nina, unter Wasser trägt das Wasser 800 kg mit. Oben hängen wieder 2 Tonnen am Haken. Wir brauchen den größeren Kran.',th:'Auftrieb und Dichte'},
+{id:'lichterkette',ic:'🎄',h:'Die ganze Kette ist dunkel',r:'Du bist Hausmeister in der Firma. Die alte Lichterkette im Foyer leuchtet nicht mehr.',wer:'Kollege Ralf',sag:'Ein Lämpchen ist durchgebrannt, und jetzt ist die ganze Kette aus. Ich überbrück das kaputte einfach mit einem Stück Alufolie.',
+ v:['Warum ist die ganze Kette dunkel, wenn nur ein Lämpchen kaputt ist?',['Die Sicherung hat ausgelöst.','Die Lämpchen hängen in Reihe. Ist eines kaputt, ist der einzige Stromweg unterbrochen.','Alle sind gleichzeitig durchgebrannt.'],1],
+ t:'Was sagst Du zu Ralf?',
+ w:[['Alufolie rein.',0,'Die Kette hängt an 230 V, an der Fassung liegt dann blanke Spannung. Und die übrigen Lämpchen bekommen mehr Spannung und brennen schneller durch.'],
+    ['Stecker ziehen, das kaputte Lämpchen suchen und durch ein gleiches ersetzen.',2,'Mit dem richtigen Ersatz teilt sich die Spannung wieder gleichmäßig auf alle Lämpchen auf.'],
+    ['Wegwerfen und eine neue LED-Kette kaufen.',1,'Das ist sicher und spart Strom. Schade nur, wenn es bloß an einem Lämpchen lag.']],
+ x:'In einer Reihenschaltung fließt derselbe Strom nacheinander durch alle Lämpchen. Die Spannung teilt sich auf: bei 20 Lämpchen an 230 V hat jedes etwa 11,5 V. Ist eines durchgebrannt, ist der Kreis offen und alle gehen aus. Überbrückt man es, teilen sich die 230 V auf nur noch 19 Lämpchen auf.',
+ m:'Ralf, die Kette hängt an 230 Volt, keine Alufolie. Stecker ziehen und ein passendes Ersatzlämpchen rein.',th:'Reihe'},
+{id:'mehrfachstecker',ic:'🔌',h:'Alles an eine Steckdosenleiste',r:'Du bist Schichtleiter. In der Pausenküche hängen Wasserkocher (2000 W), Heizlüfter (2000 W) und Kaffeemaschine (1000 W) an einer Steckdosenleiste.',wer:'Kollegin Steffi',sag:'Die Sicherung fliegt ständig raus! Ich hol noch eine zweite Leiste und steck die dahinter, dann ist mehr Platz.',
+ v:['Welcher Strom fließt durch die Zuleitung der Leiste, wenn alle drei laufen?',['So viel wie beim größten Gerät, etwa 9 A.','Die Summe aller Geräte, etwa 22 A.','Der Durchschnitt, etwa 7 A.'],1],
+ t:'Was sagst Du zu Steffi?',
+ w:[['Zweite Leiste dahinterstecken.',0,'Mehr Steckplätze machen den Strom nicht kleiner. Hintereinander gesteckte Leisten werden heiß und können brennen.'],
+    ['Geräte auf verschiedene Steckdosen und Stromkreise verteilen, den Heizlüfter direkt in eine Wandsteckdose.',2,'Jeder Stromkreis trägt dann nur seinen Teil. Große Verbraucher gehören nicht an eine Leiste.'],
+    ['Eine stärkere Sicherung einbauen lassen.',0,'Die Sicherung schützt die Leitung in der Wand. Mit einer stärkeren wird die Leitung heiß, bevor etwas auslöst.']],
+ x:'In der Steckdosenleiste sind alle Geräte parallel geschaltet. Jedes bekommt 230 V, und die Ströme addieren sich: I = P / U, also 8,7 A + 8,7 A + 4,3 A ≈ 22 A. Eine normale Leiste und ein Haushaltsstromkreis sind meist mit 16 A abgesichert. Darum löst die Sicherung aus, und zwar zu Recht.',
+ m:'Steffi, zusammen ziehen die drei 22 Ampere, die Leitung schafft 16. Lass uns den Heizlüfter an die Wandsteckdose drüben hängen.',th:'Parallel'},
+{id:'lampe24',ic:'💡',h:'Die 12-Volt-Birne passt doch',r:'Du bist Werkstattmeister in einer Lkw-Werkstatt. Lkw haben ein 24-V-Bordnetz.',wer:'Azubi Jonas',sag:'Wir haben keine 24-V-Birne für die Innenleuchte mehr. Ich nehm die 12-V-Birne aus dem Pkw-Regal, die passt in die Fassung.',
+ v:['Was passiert mit der Leistung der 12-V-Birne an 24 V, wenn ihr Widerstand gleich bleibt?',['Sie bleibt gleich.','Sie verdoppelt sich.','Sie wird ungefähr viermal so groß.'],2],
+ t:'Was sagst Du zu Jonas?',
+ w:[['Reinschrauben, mal sehen.',0,'Die Birne glüht kurz grell auf und brennt durch. Dabei wird die Leuchte sehr heiß, der Kunststoff kann schmelzen.'],
+    ['Eine 24-V-Birne mit passender Leistung bestellen, bis dahin bleibt die Leuchte leer.',2,'Nur eine Birne für die richtige Spannung bekommt den richtigen Strom.'],
+    ['Zwei gleiche 12-V-Birnen in Reihe schalten.',1,'Dann bekommt jede 12 V, technisch geht das. Es ist aber Bastelei an der Fahrzeugelektrik, und fällt eine aus, ist es dunkel.']],
+ x:'Wir rechnen so, als bliebe der Widerstand der Birne gleich. Nach dem Ohmschen Gesetz I = U / R fließt bei doppelter Spannung doppelter Strom. Die Leistung P = U · I wird dann viermal so groß: Aus 10 W würden 40 W. In Wirklichkeit sind es etwas weniger, weil der heiße Glühdraht einen größeren Widerstand hat. Viel zu viel ist es trotzdem. Dafür ist der Glühdraht nicht gebaut.',
+ m:'Jonas, an 24 V bekommt die Birne fast viermal so viel Leistung. Die brennt sofort durch. Wir bestellen die richtige.',th:'Ohmsches Gesetz'},
+{id:'drehrichtung',ic:'🔄',h:'Die Pumpe läuft rückwärts',r:'Du bist Meister in der Instandhaltung. Eine Kühlwasserpumpe wurde in eine andere Halle umgesetzt.',wer:'Kollege Detlef',sag:'Die Pumpe läuft, aber sie fördert nichts. Ich glaub, sie dreht falsch herum. Ich mach den Stecker auf und tausch zwei Adern, das hab ich schon oft gesehen.',
+ v:['Warum dreht der Motor in der neuen Halle andersherum?',['Der Motor ist beim Transport kaputtgegangen.','Die drei Außenleiter sind an der neuen Steckdose in anderer Reihenfolge angeschlossen, das Drehfeld läuft andersherum.','Die Spannung in der neuen Halle ist zu niedrig.'],1],
+ t:'Was sagst Du zu Detlef?',
+ w:[['Selber zwei Adern tauschen.',0,'Arbeiten an Steckern und Leitungen dürfen nur Elektrofachkräfte machen. Ein Fehler, und der Schutzleiter liegt falsch, das Gehäuse steht unter Spannung.'],
+    ['Pumpe ausschalten und die Elektrofachkraft holen: Drehfeld messen und zwei Außenleiter tauschen.',2,'Die Elektrofachkraft prüft das Drehfeld mit einem Messgerät und tauscht fachgerecht, oft direkt an der Steckdose.'],
+    ['Laufen lassen, irgendwas fördert sie schon.',0,'Viele Pumpen werden rückwärts heiß oder beschädigt, und die Maschine bekommt kein Kühlwasser.']],
+ x:'Ein Drehstrommotor dreht sich mit dem Drehfeld, das die drei Außenleiter L1, L2, L3 erzeugen. Ihre Spannungen sind jeweils um 120° versetzt. Vertauscht man zwei Außenleiter, läuft das Drehfeld andersherum und der Motor auch. Steckdosen sollten ein Rechtsdrehfeld haben. Ist eine falsch angeschlossen, dreht dort jeder Motor rückwärts.',
+ m:'Detlef, Finger weg vom Stecker. Das Drehfeld ist andersherum. Die Elektrofachkraft misst nach und tauscht zwei Phasen.',th:'Drehstrom (Stern & Dreieck)'},
+{id:'taschenlampe',ic:'🔦',h:'Trotz neuer Batterien dunkel',r:'Du bist Vorarbeiter. Für die Kontrolle im Kabelschacht braucht ihr die große Handlampe.',wer:'Kollegin Sabine',sag:'Ich hab neue Batterien reingemacht, und die Lampe geht immer noch nicht. Die ist kaputt, die werf ich weg.',
+ v:['Woran kann es liegen, dass die Lampe trotz neuer Batterien nicht leuchtet?',['Die neuen Batterien sind sicher leer.','Irgendwo ist der Stromkreis unterbrochen: Kontakt, Schalter oder Leuchtmittel.','Die Lampe braucht erst eine Aufwärmzeit.'],1],
+ t:'Was sagst Du zu Sabine?',
+ w:[['Wegwerfen.',3,'Oft ist nur ein Kontakt korrodiert, und die Lampe ist in zwei Minuten wieder gut.'],
+    ['Kontakte im Batteriefach ansehen. Ist dort weiße oder grüne Kruste von ausgelaufenen Batterien: mit Handschuhen reinigen, dann Schalter und Leuchtmittel prüfen.',2,'Strom fließt nur im geschlossenen Kreis. Eine Kruste auf den Kontakten reicht schon, um ihn zu unterbrechen.'],
+    ['Batterien einfach noch mal andersherum einlegen.',1,'Wenn sie falsch drin waren, hilft das. Sonst ändert es nichts, und Leuchtdioden leuchten ohnehin nur in einer Richtung.']],
+ x:'Ein Stromkreis braucht eine Quelle (Batterie), einen Verbraucher (Lampe) und einen geschlossenen Weg hin und zurück. Ist er irgendwo offen, fließt kein Strom, egal wie voll die Batterie ist. Ausgelaufene Batterien hinterlassen eine nicht leitende Kruste auf den Kontakten. Sie ist ätzend, darum nur mit Handschuhen anfassen.',
+ m:'Sabine, nicht wegwerfen. Schau zuerst ins Batteriefach, da ist bestimmt Kruste auf den Kontakten. Handschuhe an und sauber machen.',th:'Grundlagen: Stromkreis'},
+{id:'verlaengerung',ic:'🧵',h:'Der Kompressor brummt nur',r:'Du bist Polier auf einer Baustelle. Der Kompressor (2,2 kW) steht 50 m vom Baustromverteiler entfernt.',wer:'Maurer Achim',sag:'Der Kompressor brummt nur und springt nicht an. Ich steck noch eine zweite Kabeltrommel dazwischen, dann reicht es vielleicht.',
+ v:['Warum läuft der Kompressor am langen dünnen Kabel nicht an?',['Der Motor ist kaputt.','Beim Anlaufen fließt ein sehr großer Strom. Im langen Kabel geht dabei so viel Spannung verloren, dass am Motor zu wenig ankommt.','Der Kompressor hat zu wenig Öl.'],1],
+ t:'Was sagst Du zu Achim?',
+ w:[['Noch eine Trommel dazwischen.',3,'Dann ist das Kabel noch länger, und es geht noch mehr Spannung verloren.'],
+    ['Ein kurzes, dickes Kabel nehmen (2,5 mm² statt 1,5 mm²) oder den Kompressor näher an den Verteiler stellen und lange Druckluftschläuche nehmen.',2,'Kurz und dick heißt kleiner Widerstand. Dann kommt beim Anlaufen genug Spannung am Motor an.'],
+    ['Immer wieder ein- und ausschalten, irgendwann springt er an.',0,'Der Motor wird bei jedem Versuch heiß, weil er unter Strom steht und sich nicht dreht. Dann kann die Wicklung durchbrennen.']],
+ x:'Ein Kupferkabel mit 50 m Länge (hin und zurück 100 m) und 1,5 mm² hat R = 0,0178 Ω·mm²/m · 100 m / 1,5 mm² ≈ 1,2 Ω. Im Betrieb zieht der Kompressor etwa 10 A, dann fallen 12 V im Kabel ab, das geht noch. Beim Anlaufen zieht der Motor aber leicht das Fünffache, 50 A. Dann fallen rund 60 V im Kabel ab, und am Motor kommt zu wenig an.',
+ m:'Achim, das Kabel ist zu lang und zu dünn, beim Anlaufen kommen 60 Volt weniger an. Wir holen die dicke Trommel oder stellen den Kompressor näher an den Verteiler.',th:'Leitungswiderstand'},
+{id:'gewischt',ic:'⚡',h:'Hab schon öfter eine gewischt bekommen',r:'Du bist Meister in der Werkstatt. Ein Kollege will eine Steckdose tauschen, ohne die Sicherung herauszunehmen.',wer:'Kollege Hans',sag:'Ach, 230 Volt, ich hab schon öfter eine gewischt bekommen. Das kribbelt nur. Ich pass halt auf.',
+ v:['Wie viel Strom kann bei 230 V durch Deinen Körper fließen, wenn Du mit nasser Hand und gutem Kontakt zum Boden hinlangst?',['Ein paar Milliampere, ungefährlich.','Über 200 mA, das kann tödlich sein.','So viel, wie die Sicherung zulässt.'],1],
+ t:'Was sagst Du zu Hans?',
+ w:[['Er weiß, was er tut.',0,'Dass es bisher nur gekribbelt hat, war Glück: trockene Haut, schlechter Kontakt. Beim nächsten Mal kann es anders ausgehen.'],
+    ['Arbeit stoppen. Steckdosen tauscht nur die Elektrofachkraft, und nur spannungsfrei nach den fünf Sicherheitsregeln.',2,'Spannungsfrei ist die einzige sichere Art. Nach den fünf Regeln kann niemand einen Schlag bekommen.'],
+    ['Er soll Gummihandschuhe aus dem Baumarkt anziehen.',0,'Normale Gummihandschuhe sind nicht für Spannung geprüft. Sie können Löcher haben und schützen nicht sicher.']],
+ x:'Der Körperwiderstand liegt von Hand zu Fuß bei nasser Haut bei etwa 1000 Ω. Nach dem Ohmschen Gesetz fließen dann I = 230 V / 1000 Ω = 230 mA. Schon ab etwa 50 mA kann das Herz aus dem Takt geraten (Herzkammerflimmern). Ob es „nur kribbelt“, hängt von Haut, Schuhen und Boden ab, nicht von der Erfahrung. Nach jedem Stromschlag gilt: gleich zum Arzt, auch wenn man sich gut fühlt. Das Herz kann aus dem Takt geraten sein.',
+ m:'Hans, dass es bisher nur gekribbelt hat, war Glück. Schon 50 Milliampere können das Herz stoppen. Sicherung raus, und die Elektrofachkraft macht es.',th:'Strom durch den Körper'},
+{id:'fi',ic:'🛡️',h:'Der FI fliegt ständig raus',r:'Du bist Schichtführer in der Fahrzeugpflege. Bei jedem Einschalten des Hochdruckreinigers löst der FI-Schalter aus.',wer:'Kollege Murat',sag:'Der FI ist einfach zu empfindlich. Ich steck den Hochdruckreiniger an die alte Steckdose drüben in der Garage, die hat keinen FI.',
+ v:['Warum löst der FI-Schalter aus?',['Weil er zu empfindlich eingestellt ist.','Weil ein Teil des Stroms nicht über die Leitungen zurückfließt, sondern über einen Fehler im Gerät oder Kabel abfließt.','Weil die Steckdose überlastet ist.'],1],
+ t:'Was sagst Du zu Murat?',
+ w:[['An die Steckdose ohne FI stecken.',0,'Dann fließt der Fehlerstrom weiter, nur merkt es keiner mehr, bis er durch einen Menschen fließt. Mit Wasser in der Nähe ist das lebensgefährlich.'],
+    ['Gerät nicht mehr benutzen, kennzeichnen und von der Elektrofachkraft prüfen lassen.',2,'Der FI hat genau das getan, wofür er da ist: einen Fehler gemeldet. Das Gerät muss repariert werden.'],
+    ['Den FI überbrücken lassen.',0,'Damit wird der wichtigste Schutz gegen tödliche Stromschläge abgeschaltet. Das ist verboten.']],
+ x:'Der FI-Schalter (RCD) vergleicht den Strom, der hinfließt, mit dem, der zurückkommt. Normalerweise sind beide gleich. Fehlt auf dem Rückweg etwas, fließt Strom woanders hin, über einen Isolationsfehler, Feuchtigkeit oder einen Menschen. Spätestens bei 30 mA Unterschied schaltet er in Sekundenbruchteilen ab.',
+ m:'Murat, der FI ist nicht zu empfindlich, der Reiniger hat einen Fehler. Wir sperren ihn und lassen ihn prüfen.',th:'Schutzleiter & RCD'},
+{id:'lampetausch',ic:'🔧',h:'Der Schalter ist doch aus',r:'Du bist Meister in der Halle. Eine Deckenleuchte flackert und soll getauscht werden.',wer:'Kollege Pascal',sag:'Ich hab den Lichtschalter ausgemacht, dann ist die Lampe stromlos. Ich schraub sie gleich ab.',
+ v:['Ist die Leuchte sicher spannungsfrei, wenn der Lichtschalter aus ist?',['Ja, immer.','Nein, nicht sicher. Der Schalter kann falsch angeschlossen sein, und jemand kann ihn wieder einschalten.','Nur bei Leuchtstoffröhren nicht.'],1],
+ t:'Was sagst Du zu Pascal?',
+ w:[['Okay, Schalter ist ja aus.',0,'Schaltet der Schalter nur den Neutralleiter, liegt an der Leuchte trotzdem Spannung an. Und ein Kollege kann das Licht jederzeit wieder einschalten.'],
+    ['Die Elektrofachkraft macht es nach den fünf Sicherheitsregeln: freischalten, sichern, Spannungsfreiheit feststellen, erden und kurzschließen, benachbarte Teile abdecken.',2,'Mit allen fünf Regeln ist sicher, dass keine Spannung anliegt und auch keine wiederkommt.'],
+    ['Mit dem Phasenprüfer-Schraubendreher testen und dann loslegen.',0,'Ein Phasenprüfer ist kein Messgerät. Er zeigt oft nichts an, obwohl Spannung da ist. Spannungsfreiheit stellt man mit einem zweipoligen Spannungsprüfer fest.']],
+ x:'Die fünf Sicherheitsregeln: 1. Freischalten (Sicherung aus). 2. Gegen Wiedereinschalten sichern (Schild, Schloss). 3. Spannungsfreiheit allpolig feststellen. 4. Erden und kurzschließen. 5. Benachbarte, unter Spannung stehende Teile abdecken. Ein Lichtschalter erfüllt keine einzige davon sicher. Bei Anlagen bis 1000 V kann Regel 4 meist entfallen, wenn die ersten drei erfüllt sind. Das entscheidet die Elektrofachkraft.',
+ m:'Pascal, der Schalter reicht nicht. Lass das die Elektrofachkraft machen, Sicherung raus, sichern und nachmessen.',th:'Fünf Sicherheitsregeln'},
+{id:'fettbrand',ic:'🍟',h:'Schnell Wasser drauf!',r:'Du bist Schichtleiter. In der Betriebskantine brennt plötzlich das Fett in der Fritteuse.',wer:'Küchenhilfe Dana',sag:'Es brennt! Ich hol schnell einen Eimer Wasser!',
+ v:['Was passiert, wenn Wasser in brennendes Fett kommt?',['Das Feuer geht aus.','Das Wasser verdampft schlagartig und schleudert brennendes Fett als Feuerball in den Raum.','Es passiert nichts, das Wasser schwimmt oben.'],1],
+ t:'Was rufst Du Dana zu?',
+ w:[['Ja, schnell Wasser drauf!',0,'Schon ein Becher Wasser reicht für eine Stichflamme bis an die Decke. Menschen im Raum werden schwer verbrannt.'],
+    ['Kein Wasser! Alarm geben, Gerät ausschalten und Deckel drauf, wenn das noch gefahrlos geht. Sonst den Fettbrandlöscher (Brandklasse F) nehmen.',2,'Unter dem Deckel fehlt der Sauerstoff, und das Feuer erlischt. Der Fettbrandlöscher kühlt und legt eine Schicht auf das Fett. Eine Löschdecke ist hier nicht geeignet, die Flammen können durchschlagen. Geht das Feuer nicht gleich aus: alle raus und 112 rufen.'],
+    ['Den Pulverlöscher aus dem Flur nehmen.',0,'Pulver kühlt das Fett nicht, es kann sofort wieder aufflammen. Und der harte Strahl kann brennendes Fett herausschleudern. Für Fettbrände ist der F-Löscher gemacht.']],
+ x:'Brennendes Fett hat oft über 300 °C. Wasser sinkt darin nach unten und verdampft sofort. Aus 1 Liter Wasser werden dabei rund 1700 Liter Dampf. Der Dampf reißt das brennende Fett mit nach oben und zerstäubt es: eine Fettexplosion. Fettbrände sind Brandklasse F und brauchen eigene Löschmittel.',
+ m:'Dana, kein Wasser! Fritteuse aus, Deckel drauf. Geht das nicht mehr, nimm den F-Löscher neben der Tür.',th:'Brandklassen & Löschmittel'},
+{id:'leinoel',ic:'🪵',h:'Lappen in den Papierkorb',r:'Du bist Meister in einer Schreinerei. Den ganzen Tag wurden Holzplatten mit Leinölfirnis eingelassen.',wer:'Azubi Lea',sag:'Die öligen Lappen knüll ich zusammen und werf sie in den Papierkorb. Morgen früh bring ich den Müll raus.',
+ v:['Kann ein Lappen ganz ohne Funken oder Flamme anfangen zu brennen?',['Nein, ohne Zündquelle brennt nichts.','Ja: Das Öl reagiert langsam mit dem Sauerstoff der Luft, die Wärme staut sich im Knäuel, bis er sich selbst entzündet.','Nur wenn die Sonne draufscheint.'],1],
+ t:'Was sagst Du zu Lea?',
+ w:[['Ab in den Papierkorb.',0,'Über Nacht kann sich der Knäuel bis zur Zündtemperatur aufheizen. Werkstattbrände entstehen genau so.'],
+    ['Lappen ausgebreitet im Freien trocknen lassen oder in einem dicht schließenden Metallbehälter mit Wasser sammeln.',2,'Ausgebreitet kann die Wärme entweichen. Im Wasser fehlt der Sauerstoff. Beides unterbricht das Branddreieck.'],
+    ['Lappen in eine Plastiktüte, gut zuknoten.',0,'In der Tüte staut sich die Wärme noch besser. Der Sauerstoff in der Tüte reicht für den Anfang.']],
+ x:'Für ein Feuer braucht es drei Dinge: brennbaren Stoff, Sauerstoff und genug Wärme (Zündtemperatur). Leinöl härtet, indem es mit Sauerstoff reagiert, und dabei wird Wärme frei. In einem Knäuel kann sie nicht weg, die Temperatur steigt immer weiter, bis der Lappen sich selbst entzündet. Das kann Stunden dauern.',
+ m:'Lea, ölige Lappen nie zusammengeknüllt in den Müll, die können sich selbst anzünden. Häng sie draußen auf oder in den Blecheimer mit Wasser.',th:'Branddreieck'},
+{id:'umgefuellt',ic:'🧴',h:'In die Wasserflasche umgefüllt',r:'Du bist Teamleiter in der Montage. Auf der Werkbank steht eine Wasserflasche mit klarer Flüssigkeit.',wer:'Kollegin Tanja',sag:'Das ist Kaltreiniger. Ich hab ihn in die leere Wasserflasche gefüllt, der große Kanister ist so unhandlich.',
+ v:['Was ist das größte Problem daran?',['Die Flasche ist nicht dicht.','Jemand verwechselt die Flasche mit einem Getränk, und die Gefahrenkennzeichnung fehlt.','Der Reiniger verliert in Kunststoff seine Wirkung.'],1],
+ t:'Was sagst Du zu Tanja?',
+ w:[['Mit Edding „Reiniger“ draufschreiben.',0,'Eine Getränkeflasche lädt trotzdem zum Trinken ein. Gefahrstoffe in solchen Flaschen sind verboten, auch mit Aufschrift.'],
+    ['Reiniger in eine dafür zugelassene, gekennzeichnete Spritzflasche mit Gefahrenpiktogrammen umfüllen, die Wasserflasche entsorgen.',2,'So sieht jeder sofort, was drin ist und wie gefährlich es ist, und niemand greift aus Versehen zu.'],
+    ['Lassen, sie weiß ja, was drin ist.',0,'Tanja weiß es, der Kollege mit Durst nicht. Kaltreiniger zu trinken kann tödlich sein.']],
+ x:'Gefahrstoffe müssen so gekennzeichnet sein, dass jeder die Gefahr erkennt: Produktname, GHS-Piktogramme, Signalwort, Gefahrenhinweise. Behälter, die mit Lebensmitteln verwechselt werden können, sind für Gefahrstoffe verboten. Gerade bei klaren Flüssigkeiten ist eine Verwechslung schnell passiert.',
+ m:'Tanja, das darf nicht in eine Wasserflasche, da trinkt sonst jemand draus. Wir füllen es in eine gekennzeichnete Spritzflasche um.',th:'GHS-Gefahrenpiktogramme'}
+);
+/* Fälle des Tages, Paket 3: Chemie, Energie, Statistik, Mathe (31.12.2026) */
+FALL.push(
+{id:'streusalz',ic:'🧂',h:'Waschen bringt im Winter nichts',r:'Du bist Fuhrparkleiter. Die Firmenwagen sind den ganzen Winter auf gesalzenen Straßen unterwegs.',wer:'Fahrer Olaf',sag:'Im Winter wasch ich den Wagen nie. Bringt doch nichts, der ist ja eh gleich wieder dreckig.',
+ v:['Warum rosten Autos im Winter besonders schnell?',['Weil die Kälte das Blech spröde macht.','Weil Salzwasser den Strom gut leitet. Dadurch läuft die Rost-Reaktion viel schneller.','Weil der Schnee auf den Lack drückt.'],1],
+ t:'Was sagst Du zu Olaf?',
+ w:[['Stimmt, Waschen lohnt sich erst im Frühling.',3,'Bis dahin hat das Salz monatelang am Unterboden gearbeitet. Rost an Bremsleitungen ist ein Sicherheitsproblem.'],
+    ['Bei Tauwetter regelmäßig mit Unterbodenwäsche waschen, Steinschläge im Lack ausbessern lassen.',2,'Die Wäsche spült das Salz weg, bevor es wirken kann. Wo der Lack heil ist, kommt kein Salzwasser ans Blech.'],
+    ['Den nassen Wagen über Nacht in die warme Halle stellen.',3,'In der Wärme läuft die Rost-Reaktion sogar schneller. Ohne Wäsche bleibt das Salz dran.']],
+ x:'Rosten ist eine elektrochemische Reaktion: Eisen gibt Elektronen ab, Sauerstoff nimmt sie auf. Dafür braucht es Wasser als Elektrolyt. Reines Wasser leitet schlecht. Mit gelöstem Salz leitet es viel besser, und die Reaktion läuft deutlich schneller. Darum rostet ein Auto im Salzwinter oder an der Küste schneller als in trockener Luft.',
+ m:'Olaf, gerade im Winter muss das Salz runter, sonst frisst es den Unterboden. Fahr bei Tauwetter durch die Waschanlage mit Unterbodenwäsche.',th:'Korrosion'},
+{id:'ladegeraet',ic:'🔋',h:'Kurz eine rauchen beim Laden',r:'Du bist Meister in der Werkstatt. Im kleinen Batterieraum wird gerade eine Starterbatterie geladen.',wer:'Kollege Rainer',sag:'Die Batterie lädt noch eine Stunde. Ich rauch hier drin kurz eine, draußen ist es zu kalt. Dann zieh ich die Klemmen ab.',
+ v:['Was entsteht, wenn eine Bleibatterie geladen wird?',['Nur etwas Wärme.','Wasserstoff und Sauerstoff, zusammen ein explosives Gas.','Kohlenmonoxid.'],1],
+ t:'Was sagst Du zu Rainer?',
+ w:[['Okay, aber Fenster auf.',0,'Wasserstoff ist schon ab 4 % in der Luft explosiv. Ein Funke vom Feuerzeug reicht, und die Batterie kann zerplatzen und Säure versprühen.'],
+    ['Im Batterieraum nicht rauchen, kein offenes Feuer. Gut lüften. Zum Schluss erst das Ladegerät ausschalten, dann mit Schutzbrille die Klemmen abnehmen.',2,'So entsteht kein Funke, wo sich Knallgas gesammelt haben kann. Rauchverbot gilt im Batterieraum immer.'],
+    ['Er soll die Klemmen gleich unter Strom abziehen und draußen rauchen.',0,'Beim Abziehen unter Strom entsteht ein Funke direkt an der Batterie, genau dort, wo das Gas austritt.']],
+ x:'Beim Laden laufen in der Bleibatterie die Reaktionen rückwärts. Gegen Ende, wenn sie fast voll ist, wird zusätzlich Wasser zerlegt: An einer Elektrode entsteht Wasserstoff, an der anderen Sauerstoff. Dieses Knallgas ist farblos und geruchlos. Wasserstoff ist schon ab etwa 4 % in der Luft zündfähig.',
+ m:'Rainer, beim Laden entsteht Knallgas. Hier wird nicht geraucht. Und am Ende erst das Ladegerät aus, dann die Klemmen ab.',th:'Blei-Batterie (Akkumulator)'},
+{id:'saeureverschuettet',ic:'🧪',h:'Lauge drauf, dann ist es neutral',r:'Du bist Schichtleiter in der Galvanik. Ein Kanister mit Salzsäure (30 %) ist umgekippt, ein Liter läuft über den Boden.',wer:'Kollege Werner',sag:'Ich kipp einfach Natronlauge drüber, dann ist es neutral, und wir wischen es auf.',
+ v:['Was passiert, wenn man konzentrierte Lauge auf konzentrierte Säure kippt?',['Es beruhigt sich, und es passiert nichts.','Es wird schlagartig heiß, kann sieden und spritzen.','Es entsteht eine Explosion.'],1],
+ t:'Was sagst Du zu Werner?',
+ w:[['Lauge drauf.',0,'Bei der Neutralisation wird viel Wärme frei. Das Gemisch kann kochen und Säure und Lauge in die Augen spritzen.'],
+    ['Bereich absperren und lüften. Schutzbrille, Handschuhe, Schürze und Atemschutz gegen saure Gase (Filter E) anziehen. Mit dem Bindemittel oder Neutralisationsmittel aus dem Notfallset nach Betriebsanweisung aufnehmen.',2,'Salzsäure gibt stechende Dämpfe ab, die die Atemwege reizen. Das Neutralisationsmittel reagiert langsam und kontrolliert. Die Betriebsanweisung sagt genau, was zu tun ist.'],
+    ['Mit viel Wasser in den Gully spülen.',0,'Säure im Abwasser schadet Leitungen und Kläranlage, das ist verboten. Und auch beim Verdünnen mit Wasser kann es spritzen.']],
+ x:'Säure und Lauge neutralisieren sich: H₃O⁺ + OH⁻ → 2 H₂O. Diese Reaktion setzt viel Wärme frei. Bei konzentrierten Lösungen reicht das, um das Gemisch zum Kochen zu bringen. Darum nimmt man für verschüttete Säure ein mildes Mittel wie Natriumhydrogencarbonat oder ein spezielles Bindemittel, das langsam reagiert.',
+ m:'Werner, keine Lauge drauf, das kocht und spritzt. Absperren, lüften, Schutzausrüstung mit Atemschutz an und das Neutralisationsmittel aus dem Notfallschrank.',th:'Neutralisation & Titration'},
+{id:'kaffeeautomat',ic:'☕',h:'Der Automat ist Schrott',r:'Du bist Schichtleiter. Die Firma ist umgezogen, und der Kaffeeautomat ist nach drei Monaten schon wieder voller Kalk.',wer:'Kollegin Emma',sag:'Am alten Standort musste man den nur einmal im Jahr entkalken. Der Automat ist Schrott, den müssen wir umtauschen.',
+ v:['Warum verkalkt der Automat am neuen Standort so viel schneller?',['Der Automat wird mit dem Alter schlechter.','Das Wasser am neuen Standort ist härter: Es enthält mehr Calcium- und Magnesium-Ionen.','Es wird mehr Kaffee getrunken.'],1],
+ t:'Was sagst Du zu Emma?',
+ w:[['Automat umtauschen.',3,'Ein neuer Automat verkalkt mit diesem Wasser genauso schnell.'],
+    ['Wasserhärte mit einem Teststreifen messen, im Automaten einstellen, einen Wasserfilter einsetzen und öfter entkalken.',2,'Mit der richtigen Härte-Einstellung meldet der Automat rechtzeitig, wann er entkalkt werden will. Der Filter hält einen Teil des Kalks zurück.'],
+    ['Nur noch destilliertes Wasser einfüllen.',1,'Dann kalkt nichts, aber das ist teuer, der Kaffee schmeckt fade, und manche Automaten brauchen etwas Mineralien.']],
+ x:'Die Härte des Wassers hängt davon ab, wie viele Calcium- und Magnesium-Ionen gelöst sind. Sie wird in Grad deutscher Härte (°dH) gemessen. Wird das Wasser erhitzt, fällt ein Teil davon als Kalk (Calciumcarbonat) aus. Je härter das Wasser, desto mehr Kalk. Von Ort zu Ort kann die Härte stark schwanken, etwa von 5 °dH bis über 20 °dH.',
+ m:'Emma, der Automat kann nichts dafür, das Wasser hier ist viel härter. Wir messen die Härte, stellen sie ein und setzen einen Filter ein.',th:'Wasserhärte'},
+{id:'aggregat',ic:'🏭',h:'Das Notstromaggregat läuft in der Halle',r:'Du bist Schichtführer. Stromausfall in der Werkstatt, für die Notbeleuchtung wird ein Benzin-Aggregat geholt.',wer:'Kollege Dirk',sag:'Ich stell das Aggregat hier in die Halle, draußen regnet es. Ich mach das Tor einen Spalt auf, das reicht für die Abgase.',
+ v:['Was ist am Abgas eines Benzinmotors in einem geschlossenen Raum besonders gefährlich?',['Es riecht nur unangenehm.','Kohlenmonoxid: unsichtbar, geruchlos und schon in kleinen Mengen giftig.','Das Kohlenstoffdioxid macht nur etwas müde.'],1],
+ t:'Was sagst Du zu Dirk?',
+ w:[['Okay, mit Torspalt.',0,'Ein Spalt reicht nicht, das Kohlenmonoxid sammelt sich in der Halle. Man merkt nichts, wird müde und bewusstlos.'],
+    ['Aggregat ins Freie stellen, mindestens 3 m weg von Türen, Fenstern und Lüftungen, den Auspuff vom Gebäude weg. Gegen den Regen nur einen offenen Wetterschutz, der für das Gerät zugelassen ist.',2,'Im Freien verteilt sich das Abgas. Direkt an der Wand oder unter einem Vordach kann es sich stauen und in die Halle ziehen.'],
+    ['Abgasschlauch aus dem Baumarkt anstecken und aus dem Fenster hängen.',0,'Ein gebastelter Schlauch kann undicht werden oder abrutschen, und keiner merkt es. Das ist lebensgefährlich.']],
+ x:'Im Motor verbrennt Benzin mit Sauerstoff. Reicht der Sauerstoff nicht ganz, entsteht neben CO₂ auch Kohlenmonoxid (CO). CO bindet sich viel stärker an das Blut als Sauerstoff, schon wenige Atemzüge mit viel CO können bewusstlos machen. Man sieht, riecht und schmeckt es nicht. Verbrennungsmotoren gehören deshalb nie in geschlossene Räume.',
+ m:'Dirk, das Aggregat macht Kohlenmonoxid, das merkst Du nicht, bis Du umkippst. Es kommt raus, mindestens drei Meter weg von Tür und Fenster.',th:'Verbrennungsmotor (Viertakt)'},
+{id:'beton',ic:'🧱',h:'Beton mit bloßen Händen',r:'Du bist Polier auf einer Baustelle. Gerade wird eine Bodenplatte betoniert.',wer:'Helfer Pavel',sag:'Handschuhe nerven, damit fühl ich nichts. Beton ist doch nur Sand und Zement, der tut nichts.',
+ v:['Warum kann frischer Beton der Haut schaden?',['Er ist nur rau und kratzt etwas.','Er ist stark alkalisch, eine Lauge mit pH 12 bis 13, und verätzt die Haut langsam.','Er enthält Säure.'],1],
+ t:'Was sagst Du zu Pavel?',
+ w:[['Okay, solange er sich nachher wäscht.',0,'Die Verätzung beginnt, während er arbeitet, und tut oft erst Stunden später weh. Dann sind schon tiefe Wunden da.'],
+    ['Nitril-beschichtete Handschuhe, Schutzbrille, Gummistiefel, Knieschutz und lange Hose. Nasse Kleidung gleich wechseln. Spritzer auf der Haut sofort mit viel Wasser abwaschen.',2,'Was nicht an die Haut kommt, kann nicht ätzen. Wasser spült die Lauge schnell weg.'],
+    ['Er soll nachher Essig auf die Hände geben.',0,'Bis dahin wirkt die Lauge schon seit Stunden. Und auf verätzte Haut gehört kein Essig, sondern sofort viel klares Wasser.']],
+ x:'Zement reagiert mit Wasser, dabei entsteht Calciumhydroxid. Frischer Beton hat deshalb einen pH-Wert von etwa 12 bis 13, das ist eine starke Lauge. Laugen lösen Fette und Eiweiße der Haut. Weil es anfangs kaum wehtut, merken viele die Verätzung zu spät. Wer im frischen Beton kniet, kann tiefe Wunden an den Knien bekommen.',
+ m:'Pavel, Beton ist eine starke Lauge, der verätzt Dir langsam die Haut. Zieh die Handschuhe und den Knieschutz an.',th:'Säuren & Basen'},
+{id:'pvschatten',ic:'☀️',h:'Nur ein kleiner Schatten',r:'Du bist Meister in einem Elektrobetrieb. Auf dem Hallendach soll eine Photovoltaikanlage gebaut werden.',wer:'Kunde Herr Weber',sag:'Der Lüftungskamin wirft nachmittags auf ein Modul einen kleinen Schatten. Das ist doch egal, von 20 Modulen fehlt dann halt ein halbes.',
+ v:['Ein Modul von 20 ist halb verschattet. Wie viel Leistung fehlt?',['Etwa 2,5 %, ein halbes von 20.','Oft mehr, weil im verschatteten Modul ganze Gruppen von Zellen ausfallen.','Gar keine, der Schatten ist ja klein.'],1],
+ t:'Was sagst Du zum Kunden?',
+ w:[['Stimmt, egal.',3,'Über viele Jahre kostet der Schatten jeden Nachmittag Ertrag, meist mehr als erwartet.'],
+    ['Den Schattenverlauf übers Jahr prüfen, die Module anders anordnen oder an verschatteten Stellen Leistungsoptimierer einsetzen.',2,'So kostet der Schatten möglichst wenig Ertrag. Gute Planung spart hier viel Geld.'],
+    ['Den Kamin abreißen.',3,'Der Kamin wird gebraucht. Mit guter Planung lässt sich der Schatten fast immer umgehen.']],
+ x:'Die Zellen in einem Modul und die Module in einem Strang sind in Reihe geschaltet. Durch alle fließt derselbe Strom. Eine verschattete Zelle liefert weniger Strom und würde so den ganzen Strang bremsen. Bypass-Dioden leiten den Strom deshalb an den schwachen Zellen vorbei. Dabei fällt aber oft ein Drittel des Moduls oder mehr aus. Ein kleiner Schatten kostet deshalb oft mehr, als seine Fläche vermuten lässt.',
+ m:'Herr Weber, ein kleiner Schatten kostet oft mehr, als man denkt, weil gleich eine ganze Gruppe Zellen ausfällt. Wir planen die Module um den Kamin herum.',th:'Photovoltaik'},
+{id:'reparaturzeit',ic:'⏱️',h:'Im Schnitt 6 Stunden',r:'Du bist Meister in der Instandhaltung. Der Chef plant die Personalstunden für Reparaturen.',wer:'Dein Chef',sag:'Laut Auswertung dauert eine Reparatur im Durchschnitt 6 Stunden. Also plane ich für jede Störung einen ganzen Arbeitstag ein.',
+ v:['Die letzten 7 Reparaturen dauerten 1, 1, 2, 2, 2, 3 und 30 Stunden. Welche Zahl beschreibt eine typische Reparatur besser?',['Der Mittelwert, knapp 6 h.','Der Median, 2 h.','Der größte Wert, 30 h.'],1],
+ t:'Was sagst Du zum Chef?',
+ w:[['Mit 6 Stunden je Reparatur planen.',1,'Für die Summe aller Stunden im Monat stimmt das sogar. Für die einzelne Reparatur ist es aber fast immer zu viel: Sechs von sieben waren nach höchstens 3 Stunden fertig.'],
+    ['Den Median nennen, also typisch 2 Stunden, und den Ausreißer mit 30 Stunden extra ansehen: Was war da los?',2,'Der Median wird von einem Ausreißer kaum verschoben. Und der Ausreißer selbst zeigt vielleicht ein Problem, das man beheben kann.'],
+    ['Die 30 Stunden einfach aus der Liste löschen.',3,'Unpassende Werte ohne Grund zu löschen, schönt die Statistik. Der Ausreißer gehört dazu, er muss nur getrennt betrachtet werden.']],
+ x:'Mittelwert: (1 + 1 + 2 + 2 + 2 + 3 + 30) h / 7 ≈ 5,9 h. Median: der mittlere Wert der sortierten Liste, hier der vierte, 2 h. Ein einzelner Ausreißer zieht den Mittelwert stark nach oben, den Median aber nicht. Bei schiefen Verteilungen wie Reparaturzeiten, Löhnen oder Wartezeiten beschreibt der Median das Typische besser. Für die Gesamtstunden braucht man trotzdem den Mittelwert: 7 · 5,9 h ≈ 41 h. Mit dem Median wären es nur 14 h, viel zu wenig.',
+ m:'Chef, der Schnitt wird von einer einzigen 30-Stunden-Reparatur hochgezogen. Typisch sind 2 Stunden, so planen wir den einzelnen Termin. Für die Stunden im ganzen Monat nehmen wir weiter den Mittelwert. Und die lange Reparatur schauen wir uns extra an.',th:'Mittelwert, Median & Modalwert'},
+{id:'regelkarte',ic:'📈',h:'Ist doch alles in der Toleranz',r:'Du bist Meister in der Fertigung. An der Drehmaschine wird stündlich eine Stichprobe gemessen und in die Regelkarte eingetragen.',wer:'Maschinenbediener Kemal',sag:'Die letzten 7 Mittelwerte sind zwar jedes Mal etwas größer geworden, aber alle liegen noch innerhalb der Grenzen. Also ist alles gut.',
+ v:['Was bedeutet es, wenn 7 Punkte hintereinander steigen?',['Zufall, solange keiner die Grenze überschreitet.','Einen Trend: Eine Ursache verschiebt den Prozess, zum Beispiel Werkzeugverschleiß oder Erwärmung.','Das Messgerät ist kaputt.'],1],
+ t:'Was sagst Du zu Kemal?',
+ w:[['Weiterlaufen lassen, bis ein Punkt über der Grenze liegt.',1,'Dann reagierst Du später als nötig, und vielleicht sind die ersten Teile schon Ausschuss.'],
+    ['Ursache suchen: Werkzeug prüfen, ggf. wechseln oder korrigieren, den Eingriff in die Regelkarte eintragen.',2,'Genau dafür ist die Regelkarte da: eingreifen, bevor Ausschuss entsteht.'],
+    ['Die Eingriffsgrenzen etwas weiter machen.',3,'Die Grenzen sind aus dem Prozess berechnet. Wer sie verschiebt, sieht Probleme einfach nicht mehr.']],
+ x:'Eine Qualitätsregelkarte zeigt nicht nur, ob ein Punkt außerhalb der Grenzen liegt. Auch Muster sind Warnsignale: 7 Punkte hintereinander steigend oder fallend (Trend) oder 7 Punkte auf einer Seite der Mittellinie (Run). Zufällig passiert so etwas sehr selten. Meist steckt eine Ursache dahinter, die man früh beheben kann.',
+ m:'Kemal, sieben steigende Punkte sind ein Trend, kein Zufall. Schau Dir bitte gleich das Werkzeug an, bevor wir Ausschuss machen.',th:'Qualitätsregelkarte (x̄-Karte)'},
+{id:'lohn',ic:'💶',h:'Minus 20, plus 20, alles wie vorher',r:'Du bist Betriebsrat in einem Zulieferbetrieb. Wegen einer Flaute wurden die Schichtzulagen um 20 % gekürzt.',wer:'Personalleiterin Frau Kraus',sag:'Jetzt läuft es wieder. Wir erhöhen die Zulagen um 20 %, dann ist alles wie vorher.',
+ v:['Eine Zulage von 500 € wird erst um 20 % gekürzt und dann um 20 % erhöht. Wo landet sie?',['Wieder bei 500 €.','Bei 480 €.','Bei 520 €.'],1],
+ t:'Was sagst Du zu Frau Kraus?',
+ w:[['Zustimmen, klingt fair.',1,'Dann fehlen allen dauerhaft 4 % der Zulage. Das summiert sich übers Jahr.'],
+    ['Freundlich vorrechnen: Um wieder auf 500 € zu kommen, muss die Erhöhung 25 % betragen.',2,'Mit der Rechnung auf dem Tisch geht es nicht um Meinungen. Oft war es nur ein Denkfehler.'],
+    ['Sofort mit Streik drohen.',3,'Das darfst Du als Betriebsrat gar nicht (§ 74 BetrVG). Zum Streik aufrufen kann nur die Gewerkschaft. Und vielleicht war es nur ein Rechenfehler.']],
+ x:'Prozente beziehen sich immer auf den aktuellen Grundwert. 20 % von 500 € sind 100 €, es bleiben 400 €. 20 % von 400 € sind aber nur 80 €, dann sind es 480 €. Um von 400 € wieder auf 500 € zu kommen, braucht es 100 € / 400 € = 25 %. Kurz: Nach einer Senkung um p % braucht man mehr als p % zurück.',
+ m:'Frau Kraus, 20 % runter und 20 % rauf ergibt 96 %. Für den alten Stand brauchen wir 25 % Erhöhung.',th:'Prozentrechnung'},
+{id:'komma',ic:'🧮',h:'Der Lkw bringt elf Tonnen',r:'Du bist Meister in der Schlosserei. Für einen Auftrag werden 120 Rundstäbe à 2,5 m bestellt, 3,85 kg je Meter.',wer:'Arbeitsvorbereiter Florian',sag:'Ich hab es in den Rechner getippt: 120 mal 25 mal 3,85, macht 11 550 kg. Ich schick die Bestellung gleich raus.',
+ v:['Ungefähr wie viel wiegen 120 Stäbe à 2,5 m mit 3,85 kg je Meter?',['Etwa 100 kg.','Etwa 1 t.','Etwa 10 t.'],1],
+ t:'Was sagst Du zu Florian?',
+ w:[['Rausschicken, der Rechner rechnet ja richtig.',0,'Der Rechner rechnet, was man eintippt. Hier fehlt ein Komma, und es kommt das Zehnfache, über 11 t Stahl für viel Geld.'],
+    ['Erst überschlagen: 100 · 2,5 m · 4 kg/m ≈ 1000 kg. Das passt nicht zu 11 550 kg, also Eingabe prüfen: 2,5 statt 25.',2,'Ein Überschlag im Kopf fängt Kommafehler sofort ab. Richtig sind 1155 kg.'],
+    ['Zur Sicherheit noch etwas mehr bestellen.',3,'Das Problem ist nicht zu wenig, sondern zehnmal zu viel.']],
+ x:'Überschlagen heißt: mit runden Zahlen rechnen, um die Größenordnung zu prüfen. 120 ≈ 100 und 3,85 ≈ 4, also 100 · 2,5 m · 4 kg/m = 1000 kg. Das genaue Ergebnis ist 120 · 2,5 m · 3,85 kg/m = 1155 kg. Liegt ein Ergebnis zehnmal neben dem Überschlag, ist fast immer ein Komma verrutscht.',
+ m:'Florian, überschlag mal: hundert Stäbe mal zweieinhalb Meter mal vier Kilo sind eine Tonne, nicht elf. Du hast 25 statt 2,5 getippt.',th:'Runden und Überschlag'},
+{id:'rechtwinklig',ic:'📐',h:'Rechter Winkel nach Augenmaß',r:'Du bist Bauleiter. Für ein Hallenfundament mit 6 m × 8 m wird gerade die Schalung aufgestellt.',wer:'Maurer Günther',sag:'Den großen Winkel haben wir nicht dabei. Ich mach das nach Augenmaß, das sieht man doch, ob es rechtwinklig ist.',
+ v:['Wie prüfst Du nur mit einem Maßband, ob die Ecke einen rechten Winkel hat?',['Gar nicht, dazu braucht man einen Winkel.','Auf einer Seite 3 m, auf der anderen 4 m abmessen: Die Schräge dazwischen muss genau 5 m sein.','Mit der Wasserwaage.'],1],
+ t:'Was sagst Du zu Günther?',
+ w:[['Nach Augenmaß, passt schon.',3,'Schon 1° Abweichung macht auf 8 m rund 14 cm aus. Dann passt später das Hallentor nicht.'],
+    ['Mit dem Maßband prüfen: 3 m, 4 m, 5 m, und zum Schluss beide Diagonalen messen, sie müssen gleich lang sein (10 m).',2,'Mit dem Satz des Pythagoras wird jede Ecke genau rechtwinklig. Gleich lange Diagonalen zeigen, dass das ganze Rechteck stimmt.'],
+    ['Einen Winkel aus einem Stück Pappe schneiden.',3,'Ein Pappwinkel ist ungenauer als jedes Maßband und auf 8 m nicht brauchbar.']],
+ x:'Im rechtwinkligen Dreieck gilt a² + b² = c². Mit 3 m und 4 m: 9 + 16 = 25, die Schräge ist also 5 m. Ist sie länger, ist der Winkel größer als 90°, ist sie kürzer, kleiner. Für das ganze Fundament: Diagonale = √(6² + 8²) m = √100 m = 10 m. Sind beide Diagonalen 10 m, ist es ein Rechteck.',
+ m:'Günther, wir brauchen keinen Winkel: 3 Meter, 4 Meter, und die Schräge muss genau 5 sein. Zum Schluss messen wir die Diagonalen, beide müssen 10 Meter haben.',th:'Pythagoras & rechtwinkliges Dreieck'},
+{id:'tankfarbe',ic:'🎨',h:'Ein Eimer reicht doch',r:'Du bist Meister in der Instandhaltung. Ein zylindrischer Wassertank (2 m Durchmesser, 3 m hoch) soll außen zweimal gestrichen werden, mit Deckel.',wer:'Maler Andreas',sag:'Ist ja nur ein kleiner Tank. Ich bestell einen 1-Liter-Eimer Farbe, der reicht.',
+ v:['Wie groß ist die Fläche, die gestrichen werden muss (Mantel und Deckel, einmal)?',['Etwa 6 m².','Etwa 22 m².','Etwa 60 m².'],1],
+ t:'Was sagst Du zu Andreas?',
+ w:[['1 Liter bestellen.',3,'Bei 8 m² je Liter reicht ein Liter nicht mal für einen Anstrich auf dem Deckel und einem Stück Mantel.'],
+    ['Fläche ausrechnen, mit der Ergiebigkeit von der Dose und zwei Anstrichen: etwa 6 Liter bestellen.',2,'Mit der Rechnung kommt genug Farbe aus einer Charge, ohne Farbunterschiede durch Nachbestellen.'],
+    ['20 Liter bestellen, zur Sicherheit.',1,'Dann reicht es sicher, aber 14 Liter bleiben übrig. Das kostet Geld und muss entsorgt werden.']],
+ x:'Mantel eines Zylinders: A = π · d · h = π · 2 m · 3 m ≈ 18,8 m². Deckel: A = π · r² = π · (1 m)² ≈ 3,1 m². Zusammen rund 22 m². Bei zwei Anstrichen sind es 44 m². Steht auf der Dose „8 m² je Liter“, braucht man 44 m² / 8 m²/l ≈ 5,5 l, also etwa 6 Liter.',
+ m:'Andreas, der Tank hat 22 Quadratmeter, mal zwei Anstriche. Wir brauchen gut 5 Liter, ich bestell 6.',th:'Flächen und Körper'}
+);
+/* Fälle des Tages, Paket 4: 18 weitere Themen, damit es 75 sind (31.12.2026) */
+FALL.push(
+{id:'rampe',ic:'🛒',h:'Den Hubwagen schieb ich hoch',r:'Du bist Lagerleiter. Eine Palette mit 800 kg steht auf dem Handhubwagen und soll über eine Rampe mit 10 % Steigung zum Lkw.',wer:'Lagerist Sven',sag:'In der Halle zieh ich die 800 Kilo mit einer Hand. Da komm ich auch die kleine Rampe hoch.',
+ v:['Wie viel Kraft braucht man allein für die Steigung (ohne Reibung)?',['Fast nichts, etwa 50 N.','Rund 780 N, so viel wie 80 kg Gewicht.','Rund 8000 N, die volle Gewichtskraft.'],1],
+ t:'Was sagst Du zu Sven?',
+ w:[['Anlauf nehmen und hoch damit.',0,'Bleibt er auf halber Strecke stehen, rollen 800 kg zurück, und Sven steht genau dahinter.'],
+    ['Die Ware auf vier Fahrten zu je 200 kg aufteilen.',1,'Dann sind es noch rund 200 N je Fahrt. Das ist machbar, kostet aber Zeit und muss jedes Mal gesichert werden.'],
+    ['Den Elektro-Hubwagen oder den Stapler nehmen, wenn er für die Steigung zugelassen ist. Unterhalb der Last steht niemand.',2,'Der Antrieb schafft die Hangabtriebskraft, und die Bremse hält die Last auch auf der Rampe.']],
+ x:'Auf der schiefen Ebene zieht die Hangabtriebskraft F_H = m · g · sin α die Last nach unten. 10 % Steigung sind etwa 5,7°, und sin 5,7° ≈ 0,1. Also: F_H ≈ 800 kg · 9,81 m/s² · 0,1 ≈ 780 N. In der ebenen Halle ist diese Kraft null, dort muss Sven nur die kleine Rollreibung überwinden.',
+ m:'Sven, auf der Rampe ziehen rund 780 Newton nach unten, das hältst Du nicht. Nimm den Elektro-Hubwagen, und keiner stellt sich dahinter.',th:'Schiefe Ebene'},
+{id:'feder',ic:'🪛',h:'Einfach weiter ziehen',r:'Du bist Instandhalter. Eine Feder soll eine Klappe mit 300 N zuhalten. Im Lager liegt eine Feder mit 5 N/mm, sie darf höchstens 45 mm gedehnt werden.',wer:'Azubi Jonas',sag:'5 Newton je Millimeter, also zieh ich sie einfach 60 mm lang. Das gibt genau 300 Newton.',
+ v:['Was passiert, wenn man eine Feder weit über ihre Grenze dehnt?',['Sie zieht einfach immer stärker.','Sie bleibt dauerhaft länger und kann brechen.','Sie wird wieder kürzer als vorher.'],1],
+ t:'Was sagst Du zu Jonas?',
+ w:[['Eine Feder aussuchen, die 300 N innerhalb ihres erlaubten Wegs schafft, zum Beispiel 10 N/mm bei 30 mm.',2,'So bleibt die Feder im elastischen Bereich und hält die Klappe dauerhaft.'],
+    ['Die Feder auf 60 mm ziehen und einhängen.',0,'15 mm über der Grenze leiert sie aus oder bricht. Dann hält nichts mehr die Klappe zu.'],
+    ['Zwei von den vorhandenen Federn nebeneinander einhängen, jede 30 mm gedehnt.',1,'Rechnerisch passt das: 2 · 5 N/mm · 30 mm = 300 N. Bricht eine Feder, fehlt aber die halbe Kraft. Als Übergang gut, danach die passende Feder.']],
+ x:'Das Gesetz von Hooke F = R · s sagt: doppelter Weg, doppelte Kraft. Jonas hat richtig gerechnet: 5 N/mm · 60 mm = 300 N. Das Gesetz gilt aber nur im elastischen Bereich. Hier ist bei 45 mm Schluss, also bei 5 N/mm · 45 mm = 225 N. Darüber verformt sich der Draht dauerhaft.',
+ m:'Jonas, gut gerechnet, aber die Feder darf nur 45 Millimeter weit. Wir nehmen eine stärkere, die bei 30 Millimetern schon 300 Newton hat.',th:'Gesetz von Hooke'},
+{id:'altmotor',ic:'⚙️',h:'Der alte Motor tut es noch',r:'Du bist Meister in der Produktion. Der Motor einer Pumpe ist kaputt. Er gibt 15 kW ab und läuft 6000 Stunden im Jahr.',wer:'Kollege Bernd',sag:'Hinten steht noch einer von 1985, der tut es noch. Ein neuer kostet 1500 Euro, das sparen wir uns.',
+ v:['Was kostet bei so einem Dauerläufer über die Jahre am meisten?',['Der Kaufpreis.','Die Wartung.','Der Strom.'],2],
+ t:'Was sagst Du zu Bernd?',
+ w:[['Den alten nehmen, 1500 Euro sind gespart.',1,'Die Pumpe läuft sofort wieder, das ist gut für den Notfall. Auf Dauer frisst der höhere Verbrauch die Ersparnis aber auf.'],
+    ['Beide Wirkungsgrade vergleichen, die Stromkosten im Jahr ausrechnen und dann entscheiden.',2,'Genau so. Bei 6000 Stunden im Jahr hat sich der neue Motor nach knapp anderthalb Jahren bezahlt gemacht.'],
+    ['Einen doppelt so starken Motor kaufen, dann muss er sich nicht anstrengen.',3,'Die Pumpe braucht trotzdem nur 15 kW. Ein viel zu großer Motor kostet mehr und läuft bei Teillast meist schlechter.']],
+ x:'Der Wirkungsgrad sagt, wie viel vom Strom als Bewegung ankommt: P_zu = P_ab / η. Alter Motor mit η = 88 %: 15 kW / 0,88 ≈ 17,0 kW. Neuer Motor mit η = 93 %: 15 kW / 0,93 ≈ 16,1 kW. Das sind rund 0,9 kW weniger, in 6000 Stunden etwa 5500 kWh. Bei 0,20 € je kWh spart der neue Motor rund 1100 € im Jahr.',
+ m:'Bernd, der alte braucht fast ein Kilowatt mehr, und das 6000 Stunden im Jahr. Das sind 1100 Euro. Der neue hat sich in knapp anderthalb Jahren bezahlt.',th:'Wirkungsgrad'},
+{id:'waschbad',ic:'🫧',h:'Um halb acht ist das Bad heiß',r:'Du bist Schichtleiter. Das Waschbad für Metallteile fasst 500 Liter Wasser und war übers Wochenende aus. Es hat 20 °C und braucht 60 °C. Die Heizung hat 6 kW.',wer:'Kollegin Sabine',sag:'Ich schalt das Bad Montag um sieben ein, um halb acht können wir waschen.',
+ v:['Wie lange braucht die Heizung ungefähr?',['Eine halbe Stunde.','Etwa vier Stunden.','Einen ganzen Tag.'],1],
+ t:'Was sagst Du zu Sabine?',
+ w:[['Den Regler auf 80 °C stellen, dann geht es schneller.',3,'Die Heizung liefert immer 6 kW. Bis 60 °C dauert es genauso lange, danach wird das Bad nur zu heiß.'],
+    ['Das Bad nur halb füllen, dann ist es in der halben Zeit warm.',1,'Das stimmt, halbe Masse heißt halbe Wärme. Aber dann müssen alle Teile auch noch ganz untertauchen.'],
+    ['Eine Zeitschaltuhr einbauen: Heizung ab etwa 3 Uhr an, mit Schutz gegen zu wenig Wasser im Bad.',2,'Dann ist das Bad zu Schichtbeginn warm. Der Trockengehschutz verhindert, dass der Heizstab ohne Wasser glüht.']],
+ x:'Wasser braucht viel Wärme: c = 4,19 kJ/(kg · K). Q = m · c · ΔT = 500 kg · 4,19 kJ/(kg · K) · 40 K ≈ 83 800 kJ, das sind rund 23 kWh. Mit 6 kW dauert das 23 kWh / 6 kW ≈ 3,9 h, und dazu kommen noch Verluste an die Luft.',
+ m:'Sabine, für 500 Liter braucht die Heizung rund vier Stunden. Wir hängen eine Zeitschaltuhr dran, dann ist das Bad um sieben warm.',th:'Wärmekapazität'},
+{id:'heizluefter',ic:'🔌',h:'Das bisschen Strom',r:'Du bist Büroleiter in einem Handwerksbetrieb. Unter einem Schreibtisch läuft seit Wochen ein Heizlüfter mit 2 kW, acht Stunden am Tag.',wer:'Kollegin Petra',sag:'Mir ist halt kalt. Und das bisschen Strom merkt doch keiner.',
+ v:['Was kostet das ungefähr im Monat (20 Arbeitstage, 0,30 € je kWh)?',['Etwa 10 €.','Etwa 100 €.','Etwa 500 €.'],1],
+ t:'Was sagst Du zu Petra?',
+ w:[['Den Heizlüfter einfach wegnehmen.',1,'Der Strom ist gespart, aber Petra friert weiter. Die Ursache ist nicht behoben.'],
+    ['Laufen lassen, das zahlt ja die Firma.',0,'Das sind fast 100 € im Monat für einen einzigen Schreibtisch. Und unter dem Tisch kann sich die Hitze stauen und etwas anfangen zu brennen.'],
+    ['Nach der Ursache suchen: Heizkörper entlüften, Fensterdichtung prüfen. Der Lüfter bleibt nur kurz als Übergang.',2,'Ein warmes Büro steht Petra zu. Oft reicht eine Kleinigkeit, und die normale Heizung schafft es wieder.']],
+ x:'Elektrische Arbeit ist Leistung mal Zeit: W = P · t = 2 kW · 8 h · 20 = 320 kWh. Kosten: 320 kWh · 0,30 €/kWh = 96 €. Alles, was heizt, braucht viel Leistung. Eine LED-Lampe mit 10 W kostet in derselben Zeit nur etwa 0,50 €.',
+ m:'Petra, der Lüfter kostet fast 100 Euro im Monat. Frieren sollst Du nicht: Ich lass heute die Heizung entlüften und schau mir das Fenster an.',th:'Elektrische Arbeit & Leistung'},
+{id:'umlenkrolle',ic:'🪝',h:'Der Haken hält 500 Kilo',r:'Du bist Montageleiter. Ein Motor mit 400 kg soll mit einem Seil über eine Umlenkrolle an der Decke hochgezogen werden. Gezogen wird am anderen Seilende senkrecht nach unten.',wer:'Monteur Ivan',sag:'Der Deckenhaken ist bis 500 Kilo zugelassen, der Motor wiegt 400. Passt doch.',
+ v:['Welche Last hängt beim Ziehen wirklich am Haken?',['200 kg, die Rolle halbiert die Last.','400 kg, so viel wie der Motor.','Rund 800 kg, das Doppelte.'],2],
+ t:'Was sagst Du zu Ivan?',
+ w:[['Hochziehen, 100 kg Reserve sind genug.',0,'Der Haken bekommt rund 800 kg ab, also weit mehr als die erlaubten 500 kg. Er kann ausreißen.'],
+    ['Einen zugelassenen Kettenzug direkt an den Haken hängen, der die Last selbst hält.',1,'Dann zieht niemand zusätzlich am Haken. Er trägt Motor und Kettenzug. Mit einem 30-kg-Kettenzug bleibt aber wenig Reserve.'],
+    ['Nicht am Haken ziehen. Einen Werkstattkran nehmen, der für die Last zugelassen ist, und niemanden darunter lassen.',2,'Der Kran trägt die Last selbst, und die Decke wird gar nicht belastet.']],
+ x:'Eine Umlenkrolle dreht nur die Richtung der Kraft um. Auf der einen Seite zieht der Motor mit rund 4000 N nach unten. Auf der anderen Seite muss man auch mit rund 4000 N nach unten ziehen, damit er hängen bleibt. Beide Kräfte zeigen nach unten und addieren sich am Haken zu rund 8000 N. Zieht man schräg, wird die Summe kleiner. Das zeigt das Kräfteparallelogramm.',
+ m:'Ivan, am Haken zieht der Motor und auf der anderen Seite noch mal dasselbe. Das sind 800 Kilo. Wir holen den Werkstattkran.',th:'Kräfteparallelogramm'},
+{id:'trockeneis',ic:'❄️',h:'Trockeneis auf dem Rücksitz',r:'Du bist Leiter im Versand. Eine Kiste mit 10 kg Trockeneis (festes CO₂) soll mit dem Pkw zum Kunden, eine Stunde Fahrt.',wer:'Fahrerin Nele',sag:'Ich stell die Kiste auf den Rücksitz und mach die Fenster zu, damit es schön kalt bleibt.',
+ v:['Was wird aus Trockeneis, wenn es warm wird?',['Erst flüssig, dann langsam Gas.','Es wird direkt zu Gas, ohne flüssig zu werden.','Es wird zu Wasser.'],1],
+ t:'Was sagst Du zu Nele?',
+ w:[['Fenster zu, dann hält das Eis länger.',0,'Das CO₂ sammelt sich im Auto. Es macht erst müde und schwindlig, dann bewusstlos, und das bei voller Fahrt.'],
+    ['Im Fahrzeug mit getrenntem und belüftetem Laderaum fahren, Lüftung vorn auf Außenluft. Die Kiste ist isoliert, aber nicht luftdicht. Zum Anfassen Kälteschutzhandschuhe.',2,'So kommt kein CO₂ zum Fahrer, und in der Kiste baut sich kein Druck auf. Trockeneis hat −78 °C und macht Erfrierungen.'],
+    ['Die Kiste luftdicht zukleben, dann kommt nichts raus.',0,'Aus festem CO₂ wird sehr viel Gas. In einer dichten Kiste steigt der Druck, bis sie platzt.']],
+ x:'Trockeneis geht bei −78 °C direkt vom festen in den gasförmigen Zustand über, das heißt Sublimieren. Aus 1 kg werden bei Raumtemperatur etwa 540 Liter Gas. Verdampft auf der Fahrt nur 1/2 kg, sind das etwa 270 Liter. In einem Auto mit 3000 Litern Luft sind das rund 9 %. Schon ab etwa 5 % wird CO₂ gefährlich.',
+ m:'Nele, das Trockeneis wird zu Gas, und das atmest Du im Auto ein. Nimm den Transporter mit getrenntem Laderaum und zieh Handschuhe an.',th:'Aggregatzustand',s0:{s:5,m:1}},
+{id:'leiter',ic:'🪜',h:'Die Leiter steht doch gut',r:'Du bist Vorarbeiter auf der Baustelle. Eine 5 m lange Anlegeleiter lehnt an der Wand. Der Fuß steht 3 m von der Wand entfernt.',wer:'Kollege Emre',sag:'Schön flach, da kommt man bequem hoch. Steiler wär mir zu wacklig.',
+ v:['Was passiert bei einer zu flach stehenden Leiter am ehesten?',['Der Fuß rutscht weg.','Sie kippt nach hinten.','Nichts, flach ist am sichersten.'],0],
+ t:'Was sagst Du zu Emre?',
+ w:[['Den Fuß auf etwa 1,7 m an die Wand heranstellen, das sind rund 70°. Dann gegen Wegrutschen sichern.',2,'Mit Sprossen steht eine Anlegeleiter zwischen 65° und 75° richtig, mit Stufen zwischen 60° und 70°.'],
+    ['Den Fuß bis auf 0,5 m heranschieben, je steiler, desto besser.',0,'Das sind rund 84°. Jetzt kippt die Leiter beim Hochsteigen leicht nach hinten.'],
+    ['So lassen, und Du stellst Dich unten drauf.',0,'Rutscht die Leiter, hältst Du sie nicht, und Du stehst genau darunter.']],
+ x:'Leiter, Wand und Boden bilden ein rechtwinkliges Dreieck: cos α = Abstand / Länge. Emres Leiter: cos α = 3 m / 5 m = 0,6, also α ≈ 53°. Das ist zu flach. Für 70° gilt: Abstand = 5 m · cos 70° ≈ 1,7 m. Sie reicht dann 5 m · sin 70° ≈ 4,7 m hoch.',
+ m:'Emre, bei 3 Metern Abstand steht sie auf gut 50 Grad und rutscht weg. Stell den Fuß auf 1,70 Meter ran, dann passt der Winkel.',th:'Sinus & Kosinus'},
+{id:'ruettler',ic:'🌀',h:'Der Lüfter fängt an zu hüpfen',r:'Du bist Instandhalter. Ein Lüfter mit 100 kg steht auf Federfüßen und läuft sonst ruhig mit 1500 Umdrehungen in der Minute. Heute wurde er zum Stromsparen auf 300 gedrosselt, und jetzt schüttelt er sich heftig.',wer:'Helfer Tarek',sag:'Komisch, der dreht doch jetzt viel langsamer. Lass ihn laufen, das gibt sich schon.',
+ v:['Warum schüttelt sich der Lüfter gerade bei der kleinen Drehzahl?',['Weil langsame Maschinen immer mehr wackeln.','Weil die Drehzahl genau zur eigenen Schwingung von Masse und Federn passt.','Weil zu wenig Strom ankommt.'],1],
+ t:'Was sagst Du zu Tarek?',
+ w:[['Laufen lassen, das gibt sich.',0,'Das Schütteln schaukelt sich auf. Schrauben lösen sich, Lager gehen kaputt, und im schlimmsten Fall bricht etwas ab.'],
+    ['Eine schwere Platte unter dem Lüfter befestigen.',1,'Mehr Masse schwingt langsamer, dann passt es bei 300 nicht mehr zusammen. Das ist aber aufwendig, und die Federn müssen das Gewicht tragen.'],
+    ['Gleich abschalten. Dann den Bereich um 300 Umdrehungen in der Steuerung sperren und den Lüfter auf Unwucht prüfen.',2,'Außerhalb dieses Bereichs läuft er ruhig. Und je kleiner die Unwucht, desto weniger wird er überhaupt angestoßen.']],
+ x:'Masse und Federn haben ihr eigenes Tempo: f = 1 / (2 · π) · √(R / m). Mit R = 100 000 N/m für alle Federfüße zusammen und m = 100 kg sind das rund 5 Schwingungen in der Sekunde, also 300 in der Minute. Dreht der Lüfter genau so schnell, stößt ihn die Unwucht jedes Mal im richtigen Moment an, wie beim Anschubsen einer Schaukel. Das heißt Resonanz.',
+ m:'Tarek, schalt ihn ab. Bei 300 Umdrehungen trifft er genau die eigene Schwingung der Federn. Wir sperren den Bereich und lassen das Rad auswuchten.',th:'Schwingung'},
+{id:'kupferdach',ic:'🏠',h:'Verzinkte Schrauben tun es auch',r:'Du bist Meister im Dachhandwerk. Ein Kupferblech soll draußen am Dach festgeschraubt werden. Die Kupferschrauben sind aus.',wer:'Geselle Paul',sag:'Ich nehm die verzinkten Stahlschrauben. Zink rostet ja nicht.',
+ v:['Was passiert, wenn Zink und Kupfer sich berühren und nass werden?',['Nichts, beides sind Metalle.','Das Kupfer löst sich auf.','Das Zink löst sich auf, danach rostet die Schraube.'],2],
+ t:'Was sagst Du zu Paul?',
+ w:[['Verzinkte Schrauben nehmen, aber gut einfetten.',3,'Fett wäscht der Regen mit der Zeit weg. Dann läuft die Reaktion doch, und die Schrauben halten nicht mehr.'],
+    ['Verzinkte Schrauben mit Kunststoffscheiben vom Kupfer trennen.',1,'Der Gedanke ist richtig: ohne Kontakt kein Strom. Am Gewinde und bei beschädigten Scheiben bleibt aber ein Risiko.'],
+    ['Auf Kupfer- oder Edelstahlschrauben warten.',2,'Kupfer an Kupfer ist kein Problem, und Edelstahl hält die Verbindung mit Kupfer aus.']],
+ x:'Zwei verschiedene Metalle und Regenwasser sind eine kleine Batterie. In der Spannungsreihe steht Kupfer bei +0,34 V und Zink bei −0,76 V, das sind 1,10 V Unterschied. Das unedlere Metall gibt Elektronen ab und löst sich auf: Zn → Zn²⁺ + 2 e⁻. Eine kleine Zinkschicht an einem großen Kupferblech ist besonders schnell weg.',
+ m:'Paul, Zink und Kupfer im Regen sind eine Batterie, und das Zink verliert. Nach kurzer Zeit rosten die Schrauben. Wir warten auf Kupfer oder Edelstahl.',th:'Galvanische Zelle & Spannungsreihe'},
+{id:'bauheizer',ic:'🔥',h:'Mit Gas trocknet der Estrich',r:'Du bist Bauleiter. Im Neubau soll der Estrich trocknen. Ein Gasheizer ohne Abgasrohr steht mitten im Raum.',wer:'Polier Hannes',sag:'Fenster zu, Gasheizer voll auf. Je wärmer, desto schneller ist der Boden trocken.',
+ v:['Was entsteht, wenn Propan sauber verbrennt?',['Nur Wärme.','Kohlenstoffdioxid und Wasser.','Nur Kohlenstoffdioxid.'],1],
+ t:'Was sagst Du zu Hannes?',
+ w:[['Fenster zu und volle Leistung.',0,'Der Sauerstoff wird knapp, dann entsteht giftiges Kohlenmonoxid. Und das Wasser aus der Flamme bleibt im Raum.'],
+    ['Den Gasheizer nur unter Aufsicht und mit ständiger Lüftung betreiben.',1,'Die Lüftung bringt Sauerstoff und trägt Feuchte hinaus. Viel Wärme geht dabei aber zum Fenster raus.'],
+    ['Elektrischen Bautrockner aufstellen und nach dem Plan des Estrichlegers trocknen.',2,'Er holt das Wasser aus der Luft in einen Behälter und macht keine Abgase. So trocknet der Estrich gleichmäßig.']],
+ x:'Die Reaktionsgleichung zeigt es: C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O. Aus 44 g Propan werden 72 g Wasser. Aus 1 kg Propan werden also rund 1,6 kg Wasser. Verbrennt der Heizer 10 kg am Tag, kommen etwa 16 Liter Wasser als Dampf in den Raum, den man eigentlich trocknen will.',
+ m:'Hannes, die Gasflamme macht aus jedem Kilo Propan über anderthalb Liter Wasser. Und bei geschlossenen Fenstern droht Kohlenmonoxid. Wir nehmen einen Bautrockner.',th:'Reaktionsgleichungen & Mol'},
+{id:'laerm',ic:'🎧',h:'Dafür gibt es doch Ohrstöpsel',r:'Du bist Meister in der Stanzerei. Eine neue Presse ist so laut, dass am Arbeitsplatz über den Tag 92 dB(A) gemessen werden.',wer:'Kollege Mirko',sag:'Leg halt eine Schachtel Ohrstöpsel hin, dann hat sich das erledigt.',
+ v:['Welche Maßnahme kommt zuerst dran?',['Der Gehörschutz.','Ein Warnschild.','Die Lärmquelle selbst leiser machen oder ersetzen.'],2],
+ t:'Was sagst Du zu Mirko?',
+ w:[['Ohrstöpsel hinlegen, wer will, nimmt sie.',0,'Ab 85 dB(A) über den Tag muss Gehörschutz getragen werden. Freiwillig reicht nicht, und ein Hörschaden heilt nie wieder.'],
+    ['Gehörschutz sofort zur Pflicht machen und dabei bleiben.',1,'Als Sofortmaßnahme ist das richtig. Auf Dauer muss aber zuerst die Maschine leiser werden.'],
+    ['Gehörschutz ab sofort als Pflicht. Dann der Reihe nach prüfen: leiseres Verfahren, Schallschutzkabine, weniger Leute und weniger Zeit im Lärm.',2,'So wirkt der Schutz sofort, und die Ursache wird trotzdem angegangen.']],
+ x:'Das STOP-Prinzip gibt die Reihenfolge vor: S wie Substitution (leiseres Verfahren), T wie technisch (Kabine, Dämpfer), O wie organisatorisch (Abstand, kürzere Zeiten), P wie persönlich (Gehörschutz). Der persönliche Schutz steht am Schluss, weil er nur wirkt, wenn ihn jeder immer richtig trägt.',
+ m:'Mirko, Gehörschutz gibt es ab sofort, und zwar als Pflicht. Aber das ist nur der letzte Punkt. Zuerst lassen wir eine Schallschutzkabine anbieten.',th:'STOP-Prinzip'},
+{id:'nochnie',ic:'📋',h:'Da ist noch nie was passiert',r:'Du bist neuer Meister in der Schlosserei. Für die neue Metallkreissäge gibt es noch keine Gefährdungsbeurteilung. Morgen soll sie laufen.',wer:'Kollege Horst',sag:'Dreißig Jahre säge ich schon, und noch nie ist was passiert. Den Papierkram machen wir, wenn mal Zeit ist.',
+ v:['Wann muss die Gefährdungsbeurteilung gemacht werden?',['Nach dem ersten Unfall.','Bevor die Säge benutzt wird.','Einmal in zehn Jahren.'],1],
+ t:'Was sagst Du zu Horst?',
+ w:[['Morgen loslegen, das Papier kommt später.',0,'Passiert etwas, war die Gefahr nicht geprüft. Dafür kann auch der Meister haften.'],
+    ['Die Beurteilung aus dem Internet ausdrucken und abheften.',3,'Eine Vorlage hilft beim Anfangen. Sie kennt aber weder Eure Säge noch Euren Platz und Eure Leute.'],
+    ['Heute mit Horst an die Säge gehen, Gefahren aufschreiben, Schutzmaßnahmen festlegen und alle unterweisen. Erst dann läuft sie.',2,'Horst weiß aus 30 Jahren genau, wo es gefährlich wird. Mit ihm zusammen geht es schnell und wird gut.']],
+ x:'Die Gefährdungsbeurteilung stellt einfache Fragen: Was kann passieren? Wie wahrscheinlich ist es? Wie schlimm wäre es? Was tun wir dagegen? Danach prüft man, ob es wirkt. „Noch nie passiert“ heißt nur, dass es bisher gut ging. Ein seltener, aber schwerer Unfall ist trotzdem ein hohes Risiko.',
+ m:'Horst, Deine 30 Jahre sind genau das, was ich brauche. Komm, wir gehen eine halbe Stunde an die Säge, und Du zeigst mir, wo es gefährlich ist.',th:'Gefährdungsbeurteilung'},
+{id:'notausgang',ic:'🚪',h:'Nur bis heute Abend',r:'Du bist Schichtleiter im Lager. Vor einer Tür mit grünem Schild stehen drei volle Paletten.',wer:'Staplerfahrer Ralf',sag:'Die stehen nur bis heute Abend da. Durch die Tür geht doch eh nie einer.',
+ v:['Was bedeuten grüne Schilder mit weißem Zeichen?',['Rettung und Erste Hilfe, zum Beispiel ein Fluchtweg.','Hier muss man Schutzkleidung tragen.','Hier darf man parken.'],0],
+ t:'Was sagst Du zu Ralf?',
+ w:[['Bis heute Abend ist das in Ordnung.',0,'Brennt es um drei, ist der Weg zu. Ein Fluchtweg muss immer frei sein, auch für zehn Minuten.'],
+    ['Die Paletten sofort wegfahren lassen. Danach die Fläche vor der Tür am Boden markieren.',2,'Der Weg ist gleich wieder frei, und mit der Markierung stellt dort auch morgen niemand etwas ab.'],
+    ['Eine Palette ein Stück zur Seite, dann kommt man seitlich durch.',0,'Im Rauch und im Gedränge kommt durch einen Spalt niemand schnell hinaus. Die volle Breite muss frei sein.']],
+ x:'Die Farbe sagt schon, worum es geht: Rot mit Balken heißt Verbot. Gelb heißt Warnung. Blau heißt Gebot, zum Beispiel Gehörschutz tragen. Grün heißt Rettung und Erste Hilfe. Rote Quadrate zeigen, wo Feuerlöscher sind. So versteht man die Schilder auch ohne Worte und in jeder Sprache.',
+ m:'Ralf, das ist der Fluchtweg. Fahr die drei bitte gleich weg, noch vor allem anderen. Ich lass die Fläche nachher gelb schraffieren.',th:'Sicherheitszeichen'},
+{id:'lieferant',ic:'🔩',h:'Im Schnitt sind beide gleich',r:'Du bist Meister in der Qualitätssicherung. Bolzen sollen 10,0 mm ± 0,1 mm haben. Lieferant A und B liefern beide im Mittel genau 10,0 mm. A streut mit s = 0,01 mm, B mit s = 0,05 mm.',wer:'Einkäufer Dirk',sag:'Beide haben denselben Mittelwert, aber B ist 5 % billiger. Also nehmen wir B.',
+ v:['Wie viele von 10 000 Bolzen sind bei B außerhalb der Toleranz (Normalverteilung)?',['Keiner, der Mittelwert stimmt ja.','Rund 460.','Rund 5000.'],1],
+ t:'Was sagst Du zu Dirk?',
+ w:[['B nehmen und jeden Bolzen selbst nachmessen.',1,'Dann kommt kein schlechter Bolzen in die Fertigung. Das Messen kostet aber meist mehr als die gesparten 5 %.'],
+    ['Bei A bleiben. B darf wiederkommen, wenn er die Streuung im Griff hat und das mit Zahlen belegt.',2,'Bei A liegen die Toleranzgrenzen 10 s vom Mittelwert weg, da fällt praktisch nichts heraus.'],
+    ['B nehmen, im Schnitt passt es ja.',3,'Rund 460 von 10 000 Bolzen klemmen oder wackeln. Die Nacharbeit frisst die Ersparnis auf.']],
+ x:'Der Mittelwert sagt nur, wo die Mitte liegt. Die Standardabweichung s sagt, wie weit die Teile darum streuen. Bei B sind ± 0,1 mm genau ± 2 s. In diesem Bereich liegen bei einer Normalverteilung etwa 95,4 % der Teile. Etwa 4,6 % liegen draußen, bei 10 000 Bolzen also rund 460.',
+ m:'Dirk, der Mittelwert ist gleich, aber B streut fünfmal so stark. Von 10 000 Bolzen passen rund 460 nicht. Das ist teurer als die 5 Prozent.',th:'Spannweite, Varianz & Standardabweichung'},
+{id:'monteure',ic:'👷',h:'Zwölf Mann, zwei Stunden',r:'Du bist Montageleiter. Zwei Monteure brauchen für den Umbau einer Anlage 12 Stunden. Morgen muss es in einer Schicht von 8 Stunden fertig sein.',wer:'Chef Karl',sag:'Dann schicken wir zwölf Leute, und nach zwei Stunden sind alle wieder da.',
+ v:['Wie lange brauchen drei Monteure, wenn alle gleich schnell sind?',['18 Stunden.','8 Stunden.','4 Stunden.'],1],
+ t:'Was sagst Du zu Karl?',
+ w:[['Zwölf Leute hinschicken.',3,'Auf dem Papier stimmen die zwei Stunden. An der Anlage haben aber nur vier Leute Platz, der Rest steht herum.'],
+    ['Drei Leute, das geht genau auf.',1,'24 h / 3 = 8 h stimmt. Klemmt aber nur eine Schraube, wird es nicht fertig. Es gibt keinen Puffer.'],
+    ['Vier Leute einplanen, das sind rechnerisch 6 Stunden. Dann bleiben 2 Stunden Puffer.',2,'Vier haben noch Platz zum Arbeiten, und für Überraschungen bleibt Zeit.']],
+ x:'Hier gilt der umgekehrte Dreisatz: mehr Leute, weniger Zeit. Die Arbeit bleibt gleich: 2 · 12 h = 24 Arbeitsstunden. Bei drei Leuten sind es 24 h / 3 = 8 h, bei vier 24 h / 4 = 6 h, bei zwölf 24 h / 12 = 2 h. Der Dreisatz stimmt aber nur, solange sich die Leute nicht im Weg stehen.',
+ m:'Chef, rechnerisch stimmt es, aber an der Anlage haben nur vier Platz. Mit vier Leuten sind wir in sechs Stunden durch und haben zwei Stunden Puffer.',th:'Dreisatz (proportional & umgekehrt)'},
+{id:'diagramm',ic:'📊',h:'Dreimal so viele Reklamationen!',r:'Du bist Meister in der Fertigung. In der Besprechung zeigt ein Säulendiagramm die Reklamationen: Im Mai waren es 100, im Juni 104. Die Achse beginnt bei 98.',wer:'Abteilungsleiterin Frau Vogt',sag:'Schauen Sie sich das an! Die Säule im Juni ist dreimal so hoch wie im Mai. Was ist da bei Ihnen los?',
+ v:['Um wie viel sind die Reklamationen wirklich gestiegen?',['Um 4 %.','Um 40 %.','Auf das Dreifache.'],0],
+ t:'Was sagst Du zu Frau Vogt?',
+ w:[['Sofort die halbe Schicht austauschen.',3,'4 mehr von 100 kann reiner Zufall sein. Eine große Maßnahme ohne Ursache macht es eher schlechter.'],
+    ['Auf die Achse hinweisen und die 4 % nennen. Dann den Verlauf der letzten zwölf Monate und die Gründe anschauen.',2,'Erst richtig ablesen, dann den Trend prüfen. So sieht man, ob wirklich etwas dahintersteckt.'],
+    ['Sagen, dass es nur 4 % sind, und das Thema abhaken.',1,'Die Zahl stimmt. Steigt es aber jeden Monat um 4 %, sollte man das früh merken.']],
+ x:'Die Achse beginnt bei 98 statt bei 0. Dadurch ist die Säule im Mai 100 − 98 = 2 Teile hoch und im Juni 104 − 98 = 6 Teile. Das sieht nach dem Dreifachen aus. Echt gestiegen ist es um 4 von 100, also um 4 %. Darum zuerst immer auf die Achsen schauen: Wo beginnen sie, und welche Einheit steht dran?',
+ m:'Frau Vogt, die Achse fängt bei 98 an, deshalb wirkt es so groß. Es sind 4 Prozent mehr. Ich schau mir trotzdem den Verlauf übers Jahr an.',th:'Diagramme lesen'},
+{id:'windrad',ic:'🌬️',h:'Halber Wind, halber Strom',r:'Du bist technischer Leiter. Die Firma will ein kleines Windrad aufs Gelände stellen. Laut Prospekt liefert es 5 kW bei 10 m/s. Bei Euch weht der Wind meist nur mit 5 m/s.',wer:'Chefin Frau Lang',sag:'Halber Wind, halber Strom. Dann sind das immer noch 2,5 kW, das reicht uns.',
+ v:['Wie viel Leistung bringt das Windrad bei halbem Wind ungefähr?',['Die Hälfte, 2,5 kW.','Ein Viertel, 1,25 kW.','Ein Achtel, gut 0,6 kW.'],2],
+ t:'Was sagst Du zu Frau Lang?',
+ w:[['Erst den Wind am Standort über längere Zeit messen lassen und mit einer Solaranlage vergleichen.',2,'Beim Wind entscheidet der Standort. Erst mit echten Messwerten kann man den Ertrag rechnen.'],
+    ['Einen höheren Mast planen.',1,'Weiter oben weht mehr Wind, das hilft wirklich. Es kostet aber mehr und braucht meist eine Genehmigung. Ohne Messung bleibt es geraten.'],
+    ['Bestellen, 2,5 kW sind doch gut.',3,'Es kommt nur etwa ein Viertel davon heraus. So wird das Windrad kaum je bezahlt.']],
+ x:'Die Leistung im Wind wächst mit der dritten Potenz der Windgeschwindigkeit: P ~ v³. Bei halbem Wind bleibt 1/2 · 1/2 · 1/2 = 1/8 übrig, also 5 kW / 8 ≈ 0,6 kW. Das hat zwei Gründe: Es kommt nur halb so viel Luft an, und jedes Kilogramm davon hat nur ein Viertel der Energie. Doppelter Wind bringt umgekehrt das Achtfache.',
+ m:'Frau Lang, bei halbem Wind bleibt nur ein Achtel, also gut 600 Watt. Lassen Sie uns erst messen und Solar danebenrechnen.',th:'Windkraftanlage'}
+);
+/* Fälle des Tages, Paket 5: zehn Themen, die noch keinen Fall hatten, damit sind es 85 (31.12.2026) */
+FALL.push(
+{id:'bach',ic:'💧',h:'Der Bach macht unseren Strom',r:'Du bist technischer Leiter. Hinter der Halle fließt ein Bach über ein altes Wehr: 2 m Höhenunterschied, 100 Liter in der Sekunde. Die Halle braucht im Schnitt 100 kW.',wer:'Chef Herr Berger',sag:'Hören Sie, wie das rauscht! Da bauen wir eine Turbine ein, und die Halle läuft umsonst.',
+ v:['Wie viel elektrische Leistung bringt der Bach ungefähr?',['Etwa 1,6 kW.','Etwa 16 kW.','Etwa 160 kW.'],0],
+ t:'Was sagst Du zu Herrn Berger?',
+ w:[['Eine Turbine mit 100 kW bestellen.',3,'Die Turbine kann nur umwandeln, was der Bach liefert. Eine größere Maschine macht nicht mehr Wasser.'],
+    ['Fallhöhe und Wassermenge über ein ganzes Jahr messen, den Ertrag ausrechnen und beim Amt nach der Genehmigung fragen.',2,'Im Sommer führt ein Bach oft viel weniger Wasser. Und für jede Nutzung braucht man eine Erlaubnis der Wasserbehörde.'],
+    ['Eine kleine Turbine für den Strom einplanen, der Tag und Nacht gebraucht wird.',1,'Technisch passt das, 1,6 kW laufen rund um die Uhr. Ob sich der Umbau lohnt, muss man aber erst rechnen.']],
+ x:'Entscheidend sind Wassermenge und Fallhöhe: P = ρ · g · Q · h · η. Mit Q = 0,1 m³/s, h = 2 m und η = 80 % sind das 1000 kg/m³ · 9,81 m/s² · 0,1 m³/s · 2 m · 0,8 ≈ 1600 W. Für 100 kW bräuchte man bei gleicher Wassermenge gut 60-mal so viel Fallhöhe. Darum stehen große Wasserkraftwerke am Stausee oder am breiten Fluss.',
+ m:'Herr Berger, rauschen tut er schön, aber es sind nur rund 1,6 Kilowatt. Für die Halle reicht das nie. Lassen Sie uns erst messen, dann rechnen.',th:'Wasserkraftwerke'},
+{id:'bohrung',ic:'🌋',h:'Unten ist es doch heiß',r:'Du bist Energiebeauftragter. Für das neue Bürogebäude ist eine Bohrung mit 100 m Tiefe für eine Erdwärmesonde geplant, dazu eine Wärmepumpe.',wer:'Kaufmann Herr Seidel',sag:'Die Wärmepumpe streichen wir. Unten in der Erde ist es heiß, das leiten wir direkt in die Heizung.',
+ v:['Wie warm ist es in 100 m Tiefe ungefähr?',['Etwa 13 °C.','Etwa 40 °C.','Etwa 90 °C.'],0],
+ t:'Was sagst Du zu Herrn Seidel?',
+ w:[['Die Wärmepumpe streichen, das spart Geld.',3,'Mit 13 °C wird kein Büro warm. Ohne Wärmepumpe ist die Bohrung zum Heizen nutzlos.'],
+    ['Bei der Sonde mit Wärmepumpe bleiben und vorher die Genehmigung und den Untergrund klären.',2,'Die Wärmepumpe hebt die 13 °C auf Heiztemperatur. Weil der Boden auch im Winter gleich warm bleibt, arbeitet sie sparsam.'],
+    ['Stattdessen 2500 m tief bohren.',1,'Dort sind es rund 85 °C, das reicht zum direkten Heizen. So eine Bohrung kostet aber Millionen und lohnt sich eher für einen ganzen Stadtteil.']],
+ x:'Ab etwa 15 m Tiefe hat der Boden das ganze Jahr etwa 10 °C. Nach unten wird es im Mittel nur etwa 3 K je 100 m wärmer. In 100 m sind es also rund 13 °C, in 2500 m rund 10 °C + 25 · 3 K = 85 °C. Für die flache Erdwärme braucht man deshalb immer eine Wärmepumpe.',
+ m:'Herr Seidel, in 100 Metern sind es nur 13 Grad. Die Wärmepumpe macht daraus erst Heizwärme. Heiß genug wird es erst weit über 2000 Meter tief.',th:'Geothermie'},
+{id:'kollektor',ic:'🌞',h:'Häng das E-Auto ans Dach',r:'Du bist Haustechniker. Auf dem Dach liegen 10 m² Solarkollektoren, durch die Wasser für die Duschen fließt.',wer:'Hausmeister Rudi',sag:'Wir haben doch Solar auf dem Dach. Dann zieh ein Kabel runter und lad das E-Auto damit.',
+ v:['Was liefert ein Solarkollektor?',['Strom.','Warmes Wasser.','Beides zu gleichen Teilen.'],1],
+ t:'Was sagst Du zu Rudi?',
+ w:[['Die Kollektoren weiter für die Duschen nutzen und fürs E-Auto Photovoltaik-Module auf der freien Dachfläche planen.',2,'Jede Fläche macht das, was sie kann: Kollektoren machen Wärme, Module machen Strom.'],
+    ['Die Kollektoren abbauen und dort Photovoltaik-Module hinsetzen.',1,'Dann gibt es Strom fürs Auto. Das warme Wasser muss aber jemand anders machen, zum Beispiel der Heizkessel.'],
+    ['Ein Kabel an die Kollektoren anschließen.',3,'Da ist nichts zum Anschließen. In den Rohren fließt nur eine heiße Flüssigkeit, kein Strom.']],
+ x:'Solarthermie und Photovoltaik sehen ähnlich aus, tun aber etwas anderes. Bei 800 W/m² Sonne treffen auf 10 m² rund 8 kW. Ein Kollektor macht daraus etwa 4 bis 5 kW Wärme. Photovoltaik-Module machen auf derselben Fläche etwa 1,6 kW Strom. Wärme lässt sich eben viel leichter gewinnen, aber das Auto kann mit ihr nicht fahren.',
+ m:'Rudi, das sind Kollektoren, die machen nur warmes Wasser für die Duschen. Fürs Auto brauchen wir Photovoltaik. Platz wäre auf der Südseite noch.',th:'Solarthermie'},
+{id:'gaerschacht',ic:'🕳️',h:'Nur kurz den Schlüssel holen',r:'Du bist Betriebsleiter einer Biogasanlage. Einem Mitarbeiter ist der Schraubenschlüssel in einen Schacht neben dem Gärbehälter gefallen.',wer:'Mitarbeiter Jan',sag:'Ich halt die Luft an, steig kurz runter und bin in zehn Sekunden wieder oben.',
+ v:['Was ist im Schacht so gefährlich?',['Nur die Dunkelheit.','Unsichtbares Gas, das giftig ist und den Sauerstoff verdrängt.','Die Kälte am Boden.'],1],
+ t:'Was sagst Du zu Jan?',
+ w:[['Schnell runter, zehn Sekunden sind kein Problem.',0,'Schon wenige Atemzüge können bewusstlos machen. Oft sterben auch die, die ohne Schutz hinterhersteigen, um zu helfen.'],
+    ['Den Schacht verschließen, absperren und einen neuen Schlüssel holen.',1,'Das ist sicher, kein Werkzeug ist ein Leben wert. Liegt der Schlüssel in einer Pumpe, muss er aber doch noch heraus.'],
+    ['Niemand steigt ein, bevor belüftet und die Luft gemessen ist. Dann nur mit Freigabeschein, Sicherung am Seil und einem Posten oben.',2,'So ist es für enge Räume vorgeschrieben. Der Posten holt Hilfe und steigt nie selbst hinterher.']],
+ x:'Biogas besteht zu etwa 50 bis 60 % aus Methan (CH₄) und sonst fast ganz aus Kohlenstoffdioxid (CO₂). Dazu kommt etwas Schwefelwasserstoff (H₂S). CO₂ und H₂S sind schwerer als Luft und sammeln sich im Schacht. H₂S riecht erst nach faulen Eiern. In hoher Konzentration betäubt es die Nase, und man riecht nichts mehr. Methan ist zusätzlich explosiv. Im Blockheizkraftwerk (BHKW) macht man aus genau diesem Gas Strom und Wärme.',
+ m:'Jan, da unten kann Gas stehen, das Du nicht siehst und vielleicht nicht riechst. Keiner geht rein. Wir sperren ab, lüften und messen erst.',th:'Biogasanlage mit BHKW'},
+{id:'h2stapler',ic:'🚜',h:'Der neue Stapler tropft',r:'Du bist Lagerleiter. Seit heute fährt in der Halle ein Stapler mit Brennstoffzelle. Unter ihm steht eine kleine Pfütze.',wer:'Staplerfahrer Kemal',sag:'Der verliert was! Ich steck einen Stopfen in das Rohr hinten, dann ist Ruhe.',
+ v:['Was tropft da aus dem Rohr?',['Flüssiger Wasserstoff.','Batteriesäure.','Wasser.'],2],
+ t:'Was sagst Du zu Kemal?',
+ w:[['Den Stapler sofort stilllegen und den Kundendienst holen.',1,'Vorsicht ist nie falsch, wenn man es nicht weiß. Oft ist aber nur der Wassertank voll, und das sieht man mit einem Blick selbst.'],
+    ['Das Rohr zustopfen.',3,'Dann kann sich das Wasser bis in die Brennstoffzelle stauen, und der Stapler geht mit einer Störung aus.'],
+    ['Das Wasser aufwischen, damit niemand ausrutscht. Dann den Wassertank prüfen und an der Tankstelle leeren. Tropft es weiter, den Kundendienst rufen.',2,'Normalerweise sammelt der Stapler das Wasser in einem Tank. Beim Tanken von Wasserstoff wird es abgepumpt. Eine Pfütze heißt: Der Tank ist voll oder etwas ist undicht.']],
+ x:'In der Brennstoffzelle reagiert Wasserstoff mit Sauerstoff aus der Luft: 2 H₂ + O₂ → 2 H₂O. Dabei entstehen Strom und Wärme, und als einziger Stoff bleibt Wasser übrig. Aus 1 kg Wasserstoff werden rund 9 kg Wasser, also 9 Liter. Darum haben viele Stapler einen Wassertank, der beim Tanken geleert wird. Giftige Abgase gibt es nicht, deshalb darf er in der Halle fahren. Beim Tanken gilt trotzdem: Rauchverbot, denn Wasserstoff ist leicht entzündlich.',
+ m:'Kemal, das ist nur Wasser aus der Brennstoffzelle. Auf den Boden gehört es aber nicht. Lass das Rohr offen, wir wischen auf und schauen, ob der Wassertank voll ist.',th:'Brennstoffzelle (Wasserstoff)'},
+{id:'salzkruste',ic:'🧽',h:'Bremsenreiniger löst alles',r:'Du bist Werkstattmeister. Am Winterdienst-Fahrzeug sitzt eine dicke weiße Salzkruste, daneben klebt altes Fett.',wer:'Azubi Lina',sag:'Ich hab schon zwei Dosen Bremsenreiniger draufgesprüht. Das Fett ist weg, aber das Salz bewegt sich nicht.',
+ v:['Womit löst man eine Salzkruste am besten?',['Mit Wasser.','Mit noch mehr Bremsenreiniger.','Mit Öl.'],0],
+ t:'Was sagst Du zu Lina?',
+ w:[['Noch eine Dose Bremsenreiniger nehmen.',3,'Salz löst sich darin praktisch nicht, egal wie viel man nimmt. Dazu kommen Dämpfe, die man einatmet und die leicht brennen.'],
+    ['Das Salz mit viel warmem Wasser abspülen, das Fett mit Kaltreiniger lösen. Beides auf dem Waschplatz mit Ölabscheider.',2,'Jeder Schmutz bekommt das Mittel, das zu ihm passt. Der Abscheider hält Öl und Fett zurück.'],
+    ['Die Kruste mit dem Spachtel abkratzen.',1,'Das Grobe geht so ab. Reste bleiben in den Ecken und machen Rost, und der Lack bekommt leicht Kratzer.']],
+ x:'Salz (NaCl) besteht aus Ionen: Na⁺ und Cl⁻ halten sich mit elektrischer Anziehung fest, das ist die Ionenbindung. Wassermoleküle haben ein leicht positives und ein leicht negatives Ende. Sie drängen sich zwischen die Ionen und ziehen sie heraus. Fett und Bremsenreiniger haben solche Enden kaum. Darum lösen sie einander gut, aber kein Salz. Merksatz: Gleiches löst sich in Gleichem.',
+ m:'Lina, Salz braucht Wasser, Fett braucht Reiniger. Spül die Kruste mit warmem Wasser ab, und lass den Bremsenreiniger dafür stehen.',th:'Bindungstypen'},
+{id:'verpolt',ic:'🪙',h:'Plus oder Minus ist doch egal',r:'Du bist Schichtleiter in der Galvanik. Messinggriffe sollen im Bad eine Kupferschicht bekommen. Nach zehn Minuten werden sie rau und dünner statt schöner.',wer:'Neuer Kollege Marek',sag:'Ich hab die Griffe an Plus gehängt. Plus oder Minus ist doch egal, Hauptsache, es fließt Strom.',
+ v:['An welchem Pol setzt sich das Kupfer ab?',['Am Pluspol.','Am Minuspol.','An beiden gleich viel.'],1],
+ t:'Was sagst Du zu Marek?',
+ w:[['Den Strom höher drehen, dann kommt mehr Kupfer drauf.',3,'An Plus löst sich das Messing dann nur noch schneller auf.'],
+    ['Strom aus, umklemmen und gleich mit denselben Griffen weitermachen.',1,'Die Pole stimmen jetzt. Auf der angegriffenen, rauen Oberfläche wird die Schicht aber nicht schön und hält schlechter.'],
+    ['Strom aus. Griffe aussortieren und prüfen, neue vorbereitete Griffe an Minus hängen und die Kupferplatten an Plus. Die Anschlüsse farbig markieren.',2,'So wächst die Schicht richtig, und mit der Markierung passiert der Fehler nicht wieder.']],
+ x:'Im Bad schwimmen Kupfer-Ionen Cu²⁺. Sie sind positiv und wandern zum Minuspol (Kathode). Dort nehmen sie Elektronen auf und werden zu festem Kupfer: Cu²⁺ + 2 e⁻ → Cu. Am Pluspol (Anode) läuft es umgekehrt: Metall gibt Elektronen ab und geht in Lösung. Darum hängt man dort Kupferplatten hin, die den Nachschub liefern.',
+ m:'Marek, das Kupfer geht immer zum Minuspol. An Plus lösen sich die Griffe auf. Strom aus, die prüfen wir, und die neuen kommen an Minus.',th:'Elektrolyse'},
+{id:'trafo',ic:'🔋',h:'24 Volt sind 24 Volt',r:'Du bist Meister in der Instandhaltung. Das Netzteil einer Maschinensteuerung ist kaputt. Auf der Steuerung steht: 24 V DC.',wer:'Kollege Uwe',sag:'Im Schrank liegt noch ein Klingeltrafo, da steht auch 24 V drauf, 24 V AC. Den klemm ich schnell an.',
+ v:['Was bedeutet der Unterschied zwischen DC und AC?',['DC ist Gleichstrom, AC ist Wechselstrom.','DC ist stärker als AC.','Das sind nur zwei Hersteller.'],0],
+ t:'Was sagst Du zu Uwe?',
+ w:[['Ein passendes Netzteil mit 24 V DC und genug Strom besorgen, Plus und Minus richtig anschließen.',2,'Spannung, Stromart, Stromstärke und Polung passen dann. Das macht jemand, der dafür ausgebildet ist.'],
+    ['Den Trafo anklemmen, 24 V sind 24 V.',0,'Die Steuerung bekommt 50-mal in der Sekunde die falsche Richtung und Spitzen bis 34 V. Sie kann kaputtgehen oder die Maschine falsch schalten.'],
+    ['Hinter den Trafo einen Gleichrichter mit Spannungsregler bauen.',1,'So entsteht wirklich Gleichspannung, genau das steckt auch in einem Netzteil. Selbst gebaut gehört es aber nicht in eine Maschine.']],
+ x:'Bei Gleichstrom (DC) fließen die Elektronen immer in dieselbe Richtung. Bei Wechselstrom (AC) aus dem 50-Hz-Netz wechselt die Richtung ständig, 50 volle Schwingungen in der Sekunde. 24 V AC ist dabei der Effektivwert. Die Spitze liegt höher: 24 V · √2 ≈ 34 V. Elektronik in Steuerungen braucht eine ruhige Gleichspannung.',
+ m:'Uwe, da steht DC, der Trafo liefert aber AC. Damit machst Du die Steuerung kaputt. Wir holen ein Netzteil mit 24 Volt Gleichspannung.',th:'Gleich- & Wechselstrom'},
+{id:'kessel',ic:'🛢️',h:'Ist doch nur Luft drin',r:'Du bist Meister in der Instandhaltung. An einem Druckluftbehälter mit 500 Litern ist ein Ventil undicht. Das Manometer zeigt 10 bar Überdruck.',wer:'Azubi Finn',sag:'Ich schraub das Ventil schnell raus. Da sind doch nur 500 Liter Luft drin, die wiegt ja nichts.',
+ v:['Wie viel Luft steckt in dem Behälter ungefähr?',['Etwa 0,6 kg.','Etwa 6,5 kg.','Etwa 65 kg.'],1],
+ t:'Was sagst Du zu Finn?',
+ w:[['Schnell rausschrauben, es zischt halt kurz.',0,'Das Ventil schießt heraus wie ein Geschoss. Dazu kommen der Luftstrahl und ein Knall, der das Gehör schädigt.'],
+    ['Erst auf 2 bar ablassen, dann rausschrauben.',0,'Auch 2 bar drücken auf ein Ventil mit 5 cm² noch mit rund 100 N. Gearbeitet wird erst, wenn das Manometer 0 zeigt.'],
+    ['Den Kompressor abschalten und gegen Einschalten sichern, den Behälter absperren und langsam bis auf 0 bar entlüften. Dann das Ventil tauschen.',2,'Ohne Druck ist das Ventil harmlos. Zum Entlüften gibt es ein eigenes Ablassventil, am besten mit Schalldämpfer.']],
+ x:'Beim Verdichten passt viel mehr Luft in denselben Raum. Im Normzustand (0 °C, 1,013 bar) hat Luft 1,29 kg/m³. Bei 10 bar Überdruck sind es 11 bar absolut. Bei 20 °C gilt: ρ = 1,29 kg/m³ · 11 bar / 1,013 bar · 273 K / 293 K ≈ 13 kg/m³. In 0,5 m³ sind das rund 6,5 kg. Entspannt wären es etwa 5400 Liter, und die wollen alle auf einmal hinaus.',
+ m:'Finn, da sind über 6 Kilo Luft drin, die unter 10 bar stehen. Das Ventil fliegt Dir um die Ohren. Erst sichern, entlüften, und bei null fangen wir an.',th:'Gasdichte (Normzustand → Betrieb)'},
+{id:'autobahn',ic:'🚐',h:'Dann fahr ich halt 150',r:'Du bist Serviceleiter. Eine Monteurin ist spät dran, bis zum Kunden sind es noch 120 km Autobahn. Mit 130 km/h käme sie zehn Minuten zu spät.',wer:'Monteurin Clara',sag:'Dann fahr ich halt 150, das hol ich locker wieder rein.',
+ v:['Wie viel Zeit spart sie auf 120 km mit 150 statt 130 km/h?',['Gut 7 Minuten.','Etwa 20 Minuten.','Eine halbe Stunde.'],0],
+ t:'Was sagst Du zu Clara?',
+ w:[['Ja, gib Gas.',0,'Auch mit 150 käme sie zu spät. Der Bremsweg ist dabei ein Drittel länger, und der voll beladene Transporter liegt schlechter auf der Straße.'],
+    ['Du rufst den Kunden an und verschiebst um 15 Minuten. Clara fährt normal weiter.',2,'Ein Anruf dauert zwei Minuten. Der Kunde kann planen, und Clara kommt entspannt an.'],
+    ['Sie soll wenigstens den Halt beim Bäcker weglassen.',1,'Zehn Minuten Halt sind mehr Zeit, als das schnelle Fahren bringt. Beim Kunden anrufen sollte man trotzdem.']],
+ x:'Bei gleichförmiger Bewegung gilt t = s / v. Mit 130 km/h: 120 km / 130 km/h ≈ 0,92 h ≈ 55 min. Mit 150 km/h: 120 km / 150 km/h = 0,8 h = 48 min. Das sind gut 7 Minuten, und auch nur, wenn die Bahn ganz frei ist. Mit jeder Baustelle und jedem Lkw schrumpft der Vorteil. Der Bremsweg wächst dagegen mit dem Quadrat der Geschwindigkeit: s = v² / (2 · a). Bei einer Vollbremsung mit 7 m/s² sind es aus 130 km/h rund 93 m, aus 150 km/h rund 124 m. Wo man aus 130 km/h schon steht, ist man aus 150 km/h noch mit 75 km/h unterwegs.',
+ m:'Clara, mit 150 sparst Du höchstens 7 Minuten, brauchst aber 30 Meter mehr zum Bremsen. Fahr normal, ich ruf den Kunden an.',th:'Gleichförmige Bewegung'}
+);
+/* Fälle des Tages, Paket 6: Umrechnen, Sicherheit, Histogramm, damit sind es 90 (31.12.2026) */
+FALL.push(
+{id:'psi',ic:'🧭',h:'Da stehen ja 90 drauf!',r:'Du bist Werkstattmeister. Ein Kompressor aus den USA ist neu in der Werkstatt. Der Schlagschrauber braucht 6 bar. Das Manometer zeigt 90.',wer:'Azubi Mia',sag:'90 bar! Das ist ja lebensgefährlich. Ich dreh sofort runter auf 6.',
+ v:['Auf der Skala steht klein „psi“. Wie viel sind 90 psi ungefähr?',['Etwa 0,9 bar.','Etwa 6 bar.','Etwa 90 bar.'],1],
+ t:'Was sagst Du zu Mia?',
+ w:[['Auf 6 herunterdrehen lassen.',3,'6 psi sind nur rund 0,4 bar. Damit dreht der Schlagschrauber gar nicht mehr.'],
+    ['Das Manometer gegen eins mit bar-Skala tauschen lassen.',1,'Auf Dauer ist das eine gute Idee, dann verwechselt es niemand mehr. Heute hilft erst einmal Umrechnen.'],
+    ['Zuerst die Einheit lesen und umrechnen. Die 90 psi passen. Dann gut sichtbar „90 psi ≈ 6 bar“ ans Manometer schreiben.',2,'Die Einstellung stimmt schon, und mit dem Schild weiß es ab jetzt jeder.']],
+ x:'In den USA misst man Druck in psi, das heißt „Pfund je Quadratzoll“. 1 bar sind etwa 14,5 psi. Also: 90 / 14,5 ≈ 6,2 bar. Eine Zahl ohne Einheit sagt nichts. Darum zuerst immer schauen, was hinter der Zahl steht. Dass Mia bei 90 bar erschrickt, ist trotzdem gut: Normale Werkstatt-Kompressoren schaffen nur etwa 8 bis 15 bar.',
+ m:'Mia, gut, dass Du hinschaust. Da steht aber psi, nicht bar. 90 psi sind gut 6 bar, das passt genau. Wir schreiben es groß daneben.',th:'Druck ⇄'},
+{id:'dichtung',ic:'📐',h:'200 Quadratmeter Gummi',r:'Du bist Meister in der Instandhaltung. Ihr braucht 50 Dichtungen, jede aus einem Stück Gummimatte von 20 cm mal 20 cm.',wer:'Azubi Noah',sag:'Eine hat 400 cm², alle zusammen 20 000 cm². 1 Meter sind 100 Zentimeter, also sind das 200 Quadratmeter. Ich bestell gleich.',
+ v:['Wie viele Quadratzentimeter hat 1 m²?',['100 cm².','1000 cm².','10 000 cm².'],2],
+ t:'Was sagst Du zu Noah?',
+ w:[['Genau 2 m² bestellen.',1,'Richtig gerechnet. Wenn die Matte aber nur 1,10 m breit ist oder ein Schnitt danebengeht, reicht es nicht.'],
+    ['Die 200 m² bestellen.',3,'Das ist hundertmal so viel wie nötig, etwa die Fläche eines Tennisfelds.'],
+    ['Auf 2 m² korrigieren, die Breite der Matte prüfen und mit Verschnitt etwa 2,5 m² bestellen.',2,'So reicht das Material auch dann, wenn beim Zuschneiden Reste bleiben.']],
+ x:'Bei Flächen wird zweimal umgerechnet, in der Länge und in der Breite: 1 m² = 100 cm · 100 cm = 10 000 cm². Also: 20 000 cm² / 10 000 = 2 m². Eine schnelle Probe hilft: Fünf Stücke mit 20 cm ergeben nebeneinander 1 m. Auf 1 m² passen also 5 · 5 = 25 Stück, und 50 Stück brauchen 2 m².',
+ m:'Noah, bei Flächen musst Du zweimal mit 100 rechnen. Es sind 2 Quadratmeter, nicht 200. Mit Verschnitt nehmen wir zweieinhalb.',th:'Fläche ⇄'},
+{id:'schutzkontakt',ic:'🔌',h:'Der Stecker passt nicht rein',r:'Du bist Vorarbeiter. Eine alte Ständerbohrmaschine mit Metallgehäuse soll an eine dünne, flache Verlängerung. Der runde Schutzkontakt-Stecker passt nicht in die flache Buchse.',wer:'Kollege Siggi',sag:'Kein Problem, ich feil den Stecker rund herum ab, dann geht er rein. Der Schutzkontakt stört doch nur.',
+ v:['Wofür ist der Schutzkontakt am Stecker da?',['Damit der Stecker fester sitzt.','Er leitet den Strom bei einem Fehler ab, damit die Sicherung oder der FI abschaltet.','Er spart Strom.'],1],
+ t:'Was sagst Du zu Siggi?',
+ w:[['Den Stecker abfeilen lassen, Hauptsache, sie läuft.',0,'Löst sich innen ein Kabel, steht das ganze Metallgehäuse unter 230 V. Dann schaltet nichts ab, bis jemand hinfasst.'],
+    ['Eine geprüfte Verlängerung mit Schutzkontakt holen, die für die Leistung passt, und an einer Steckdose mit FI anschließen.',2,'So ist der Schutzleiter durchgehend verbunden. Und das dickere Kabel wird bei der Maschine nicht heiß.'],
+    ['Die Löcher mit einem Akku-Bohrer machen und die Ständerbohrmaschine stehen lassen.',1,'Sicher ist das, der Akku hat nur eine kleine Spannung. Für genaue, gerade Löcher in Metall ist die Ständerbohrmaschine aber besser.']],
+ x:'Geräte mit Metallgehäuse gehören meist zur Schutzklasse I: Das Gehäuse ist mit dem Schutzleiter verbunden, dem grün-gelben Kabel. Berührt innen ein Leiter das Gehäuse, fließt sofort ein großer Strom über den Schutzleiter, und die Sicherung oder der FI schaltet ab. Geräte der Schutzklasse II sind doppelt isoliert, erkennbar am Zeichen mit zwei Quadraten. Nur sie dürfen einen Stecker ohne Schutzkontakt haben.',
+ m:'Siggi, Finger weg vom Stecker. Der Schutzkontakt rettet Dir das Leben, wenn das Gehäuse unter Strom steht. Hol die gelbe Verlängerung aus dem Lager.',th:'Schutzmaßnahmen & Schutzklassen'},
+{id:'verduennen',ic:'⚗️',h:'Schnell Wasser dazu',r:'Du bist Laborleiter. Für ein Beizbad soll konzentrierte Schwefelsäure (96 %) verdünnt werden. Der Becher mit der Säure steht schon da.',wer:'Neue Kollegin Aylin',sag:'Ich kipp jetzt einfach das Wasser zur Säure, dann ist sie verdünnt.',
+ v:['Was passiert, wenn man Wasser in konzentrierte Schwefelsäure gießt?',['Es wird schlagartig heiß, das Wasser kocht und spritzt mit Säure heraus.','Nichts Besonderes, es mischt sich.','Die Säure wird fest.'],0],
+ t:'Was sagst Du zu Aylin?',
+ w:[['In Zukunft fertig verdünnte Säure kaufen.',1,'Auf Dauer ist das oft die sicherste Lösung, weil niemand mehr mischen muss. Für heute ist damit aber noch nichts verdünnt.'],
+    ['Wasser dazugießen, aber schnell, dann ist es gleich vorbei.',0,'Je mehr auf einmal, desto heftiger. Heiße Säure spritzt ins Gesicht und in die Augen.'],
+    ['Umgekehrt: Wasser vorlegen, die Säure langsam und unter Rühren zugeben. Schutzbrille, Gesichtsschutz, säurefeste Handschuhe und Schürze an, im Abzug arbeiten.',2,'Das viele Wasser nimmt die Wärme auf, und die schwere Säure sinkt nach unten. So bleibt es ruhig.']],
+ x:'Schwefelsäure und Wasser setzen beim Mischen sehr viel Wärme frei. Konzentrierte Säure ist mit 1,84 kg/l fast doppelt so schwer wie Wasser. Gießt man Wasser darauf, bleibt es oben, kocht sofort und spritzt. Gießt man die Säure ins Wasser, sinkt sie, und die Wärme verteilt sich. Der Merkspruch dazu: Erst das Wasser, dann die Säure, sonst geschieht das Ungeheure.',
+ m:'Aylin, stopp, genau andersherum. Erst das Wasser, dann langsam die Säure hinein und rühren. Und vorher bitte die ganze Schutzausrüstung an.',th:'Laborregeln'},
+{id:'zweiberge',ic:'⛰️',h:'Zwei Berge im Diagramm',r:'Du bist Meister in der Dreherei. Bolzen sollen 20,00 mm haben, erlaubt sind ± 0,08 mm. Zwei Maschinen drehen in dieselbe Kiste. Das Histogramm zeigt zwei Berge, einen bei 19,95 mm und einen bei 20,05 mm.',wer:'Prüfer Leon',sag:'Der Mittelwert ist genau 20,00. Besser geht es nicht, wir lassen alles so.',
+ v:['Was bedeuten zwei Berge in einem Histogramm meistens?',['Es wurde falsch gemessen.','Zwei verschiedene Quellen wurden gemischt, zum Beispiel zwei Maschinen.','Die Bolzen sind besonders genau.'],1],
+ t:'Was sagst Du zu Leon?',
+ w:[['Alles so lassen, der Mittelwert passt.',3,'Kaum ein Bolzen hat wirklich 20,00 mm. Verstellt sich eine Maschine nur ein wenig, liegen viele Teile außerhalb der Toleranz.'],
+    ['Alle Bolzen einzeln nachmessen und die schlechten aussortieren.',1,'Der Kunde bekommt dann gute Teile. Die Ursache bleibt aber, und das Messen kostet jeden Tag Zeit.'],
+    ['Die Teile nach Maschinen trennen, zwei Histogramme machen und jede Maschine auf 20,00 mm einstellen.',2,'So sieht man sofort, welche Maschine zu klein und welche zu groß dreht. Danach wird aus zwei Bergen einer.']],
+ x:'Ein Histogramm zeigt, wie oft jedes Maß vorkommt. Läuft alles gleichmäßig, entsteht ein Berg in der Mitte. Hier dreht eine Maschine 0,05 mm zu klein und die andere 0,05 mm zu groß. Im Mittel ergibt das (19,95 mm + 20,05 mm) / 2 = 20,00 mm. Der Mittelwert allein sieht also perfekt aus und verdeckt den Fehler. Erst das Bild zeigt ihn.',
+ m:'Leon, der Mittelwert täuscht. Eine Maschine dreht zu klein, die andere zu groß. Trenn die Teile nach Maschine, dann stellen wir beide nach.',th:'Histogramm'}
+);
+/*FALL-ENDE*/
+ /* Reihenfolge der Tage gemischt (fester Startwert), Antworten je Fall fest gemischt, damit die beste nicht immer an derselben Stelle steht */
+ const hs=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
+ const perm=(n,seed)=>{const a=[...Array(n).keys()];let s=seed;for(let i=n-1;i>0;i--){s=Math.imul(s^s>>>15,2246822507)+0x9E3779B9>>>0;const j=s%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+ const FX=FALL.map(f=>Object.assign(f,{i:M.findIndex(m=>m.name===f.th),ov:perm(3,hs(f.id+'v')),ow:perm(3,hs(f.id+'w'))})).filter(f=>f.i>=0);
+ {const o=perm(FX.length,hs('fdt2027'));const c=o.map(k=>FX[k]);FX.length=0;FX.push(...c)}
+ function fallIdx(){const T=today(),st=store.get('ll_fdt',null);if(st&&st.d===T.k&&FX[st.n])return st.n;return T.n%FX.length}
+
+ document.head.insertAdjacentHTML('beforeend',`<style id="htcss">
+.hc.htc{padding:12px 14px;border-top-color:#F5B841}
+.htc>h2{margin:0 0 8px;font-size:17px}
+.htr{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line,rgba(0,0,0,.1))}
+.htr:first-of-type{border-top:0}
+.htr .hti{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,#F5B841 16%,transparent)}
+.htr .htt{flex:1;min-width:0}.htr .htt small{display:block;font-size:12.5px;opacity:.75;line-height:1.3}.htr .htt b{display:block;font-size:15px;line-height:1.3}
+.htr .chip{flex:none;margin:0}
+.htx{display:flex;gap:16px;margin-top:2px}.htx button{background:none;border:0;padding:4px 0;font:inherit;font-size:13px;font-weight:600;color:var(--acc);cursor:pointer}
+/* Fall */
+.fdt h3{margin:12px 0 6px;font-size:15px}#home .hc.fdt p,#tdth p{max-width:none}.fdt .chip:disabled{opacity:.45;cursor:default}.fdt p{text-align:left;hyphens:manual;margin:0 0 8px;line-height:1.45}
+.fdt .frl{font-size:14px;opacity:.85}
+.fdt .fsb{position:relative;background:color-mix(in srgb,var(--acc) 8%,var(--card));border-radius:14px;padding:10px 12px;margin:6px 0 10px 8px}
+.fdt .fsb:before{content:"";position:absolute;left:-8px;top:14px;border:8px solid transparent;border-right-color:color-mix(in srgb,var(--acc) 8%,var(--card));border-left:0}
+.fdt .fsb small{display:block;font-weight:700;font-size:12.5px;margin-bottom:2px;opacity:.8}
+.fdt .fop{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line,rgba(0,0,0,.15));background:var(--card);font:inherit;font-size:14.5px;line-height:1.35;color:inherit;cursor:pointer}
+.fdt .fop[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 25%,transparent)}
+.fdt .fop.g2{border-color:#2E9E6A;background:color-mix(in srgb,#2E9E6A 9%,var(--card))}.fdt .fop.g1{border-color:#D99A1E;background:color-mix(in srgb,#D99A1E 9%,var(--card))}.fdt .fop.g0{border-color:#D63C3C;background:color-mix(in srgb,#D63C3C 8%,var(--card))}
+.hc.fdt p b,.fdt b{font-weight:700;color:inherit;text-transform:none;letter-spacing:0;font-size:inherit}
+.fdt .ffb{font-size:14px;margin:2px 0 8px 4px}.fdt .ffb b{margin-right:4px}
+.fdt textarea{width:100%;box-sizing:border-box;min-height:64px;border-radius:12px;border:1.5px solid var(--line,rgba(0,0,0,.15));padding:9px 11px;font:inherit;font-size:15px;background:var(--card);color:inherit}
+.fdt .fhn{font-size:13px;opacity:.75}
+.fdt .fx2{border-left:4px solid #F5B841;padding:2px 0 2px 10px;margin:8px 0}
+.fdt .fbt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.fdt .fbt .chip{margin:0}
+.fdt .fst{font-size:12.5px;opacity:.7;margin-bottom:4px}
+.fdt .frp{font-size:13px;background:color-mix(in srgb,#F5B841 12%,transparent);border-radius:10px;padding:7px 10px;margin:4px 0 10px}
+.fdt .fnh{margin:4px 0 10px;padding:9px 12px;border-radius:12px;border:1.5px solid color-mix(in srgb,#F5B841 60%,transparent);background:color-mix(in srgb,#F5B841 10%,var(--card))}.fdt .fnh p{margin:0;font-size:14px}
+/* Neugier-Hinweis auf der Themenseite */
+#tdth{margin:6px 0 12px;padding:11px 14px;border-radius:14px;border:1.5px solid color-mix(in srgb,#F5B841 60%,transparent);background:color-mix(in srgb,#F5B841 10%,var(--card))}
+#tdth h3{margin:0 0 4px;font-size:16px}#tdth p{margin:0 0 6px;font-size:14.5px;line-height:1.45;text-align:left;hyphens:manual}
+#tdth ol{margin:2px 0 6px;padding-left:22px;font-size:14px;line-height:1.5}
+#tdth .htx{flex-wrap:nowrap;gap:0 14px;margin-top:4px}#tdth .htx button{white-space:nowrap;font-size:13px}
+@media (max-width:400px){#tdth .htx{gap:0 10px}#tdth .htx button{font-size:12.5px}}
+</style>`);
+
+ /* ---------- Startseite ---------- */
+ let FOPEN=false,FS=null;
+ function card(){const i=tdtIdx(),f=FX[fallIdx()];
+  return `<div class="hc qk htc" id="htc"><h2>🧰 Heute im Lernlabor</h2>
+<div class="htr"><span class="hti" aria-hidden="true">🏭</span><span class="htt"><small>Fall des Tages · 3 Minuten</small><b>${e(f.h)}</b></span><button type="button" class="chip pri" data-ht="f">Los →</button></div>
+<div class="htr"><span class="hti" aria-hidden="true">🎲</span><span class="htt"><small>Thema des Tages · ${e(M[i].F)}</small><b>${e(tName(i))}</b></span><button type="button" class="chip" data-ht="t">Ansehen →</button></div>
+<div class="htx"><button type="button" data-ht="r">🎲 Anderes Thema</button></div></div>`}
+ function place(H){const old=H.querySelector('#htc');if(old)old.remove();const ref=H.querySelector('.rfkl')||H.querySelector('.rfmain')||H.querySelector('.nxk');const h=FOPEN?fallHtml():card();
+  if(ref)ref.insertAdjacentHTML('afterend',h);else H.insertAdjacentHTML('afterbegin',h);wire(H)}
+ function wire(H){const c=H.querySelector('#htc');if(!c)return;
+  c.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{const k=b.dataset.ht;
+   if(k==='t')openTopic(tdtIdx(),'t');
+   else if(k==='r'){tdtReroll();place(H)}
+   else if(k==='f'){FOPEN=true;FS={f:fallIdx(),s:0,v:-1,t:'',w:[]};place(H);H.querySelector('#htc').scrollIntoView({block:'start',behavior:'smooth'})}
+   else if(k==='x'){FOPEN=false;place(H)}
+   else if(k==='hn'){store.set('ll_fdth',0);place(H)}
+   else if(k==='fn'){const T=today(),n=(FS.f+1)%FX.length;store.set('ll_fdt',{d:T.k,n});FS={f:n,s:0,v:-1,t:'',w:[]};place(H)}
+   else if(k==='go'){FS.s++;place(H);const s=H.querySelector('#htc .fcur');if(s)s.scrollIntoView({block:'nearest',behavior:'smooth'})}
+   else if(k==='th')openTopic(FX[FS.f].i,'f')});
+  c.querySelectorAll('[data-fv]').forEach(b=>b.onclick=()=>{FS.v=+b.dataset.fv;place(H)});
+  c.querySelectorAll('[data-fw]').forEach(b=>b.onclick=()=>{const j=+b.dataset.fw;if(!FS.w.includes(j))FS.w.push(j);place(H)});
+  const ta=c.querySelector('textarea');if(ta)ta.oninput=()=>{FS.t=ta.value}}
+ const GR=[['⚠️','Riskant'],['🤔','Geht, aber …'],['👍','Gute Wahl'],['✗','Bringt nichts']];
+ function fallHtml(){const f=FX[FS.f],s=FS.s;let h=`<div class="hc qk htc fdt" id="htc"><div class="fst">🏭 Fall des Tages · Schritt ${Math.min(s+1,4)} von 4</div><h2>${f.ic} ${e(f.h)}</h2>
+<p class="frl">🎭 ${e(f.r)}</p><div class="fsb"><small>${e(f.wer)}:</small>„${e(f.sag)}“</div>`;
+  if(s===0&&store.get('ll_fdth',1)!==0)h+=`<div class="fnh" role="note"><p>🌱 Kann gut sein, dass das im Unterricht noch gar nicht dran war. <b>Das macht nichts.</b> Du musst hier nichts wissen, sondern nur mitdenken und raten. Neugier reicht.</p><div class="htx"><button type="button" data-ht="hn">Nicht mehr zeigen</button></div></div>`;
+  if(s===0)h+=`<p class="frp">👥 <b>Zu zweit?</b> Eine Person liest den Kollegen vor, die andere antwortet als Meister. Erst danach weitertippen.</p>`;
+  /* 1 Vermutung */
+  h+=`<div${s===0?' class="fcur"':''}><h3>🤔 1. Was vermutest Du?</h3><p>${e(f.v[0])}</p>`+f.ov.map(j=>[f.v[1][j],j]).map(([t,j])=>`<button type="button" class="fop${s>=3?(j===f.v[2]?' g2':j===FS.v?' g0':''):''}" data-fv="${j}" aria-pressed="${FS.v===j}"${s>0?' disabled':''}>${e(t)}</button>`).join('')+
+   (s===0?`<p class="fhn">Noch kein richtig oder falsch. Merk Dir Deine Vermutung, die Auflösung kommt am Ende.</p><div class="fbt"><button type="button" class="chip pri" data-ht="go"${FS.v<0?' disabled':''}>Weiter →</button></div>`:'')+`</div>`;
+  /* 2 eigene Antwort */
+  if(s>=1)h+=`<div${s===1?' class="fcur"':''}><h3>💬 2. ${e(f.t)}</h3>`+(s===1?`<textarea aria-label="Deine Antwort" placeholder="Deine Antwort in ein, zwei Sätzen …">${e(FS.t)}</textarea><p class="fhn">Nur für Dich, wird nicht gespeichert. Du kannst es auch nur im Kopf überlegen.</p><div class="fbt"><button type="button" class="chip pri" data-ht="go">Weiter →</button></div>`:(FS.t.trim()?`<div class="fsb"><small>Du:</small>„${e(FS.t.trim())}“</div>`:`<p class="fhn">(im Kopf überlegt)</p>`))+`</div>`;
+  /* 3 Was tust Du */
+  if(s>=2){h+=`<div${s===2?' class="fcur"':''}><h3>🛠️ 3. Was tust Du jetzt?</h3><p class="fhn">Tippe an, was Du machen würdest. Du darfst auch die anderen Möglichkeiten ansehen.</p>`+f.ow.map(j=>[...f.w[j],j]).map(([t,g,fb,j])=>{const on=FS.w.includes(j);return `<button type="button" class="fop${on?' g'+(g===3?0:g):''}" data-fw="${j}"${s>2?' disabled':''}>${e(t)}</button>`+(on?`<p class="ffb"><b>${GR[g][0]} ${GR[g][1]}</b>${e(fb)}</p>`:'')}).join('')+
+   (s===2?`<div class="fbt"><button type="button" class="chip pri" data-ht="go"${FS.w.length?'':' disabled'}>Zur Auflösung →</button></div>`:'')+`</div>`}
+  /* 4 Auflösung */
+  if(s>=3){const ok=FS.v===f.v[2];h+=`<div class="fcur"><h3>💡 4. Was steckt dahinter?</h3><p><b>Deine Vermutung:</b> ${ok?'✓ Genau richtig: ':'Knapp daneben, und genau dafür ist der Fall da. Richtig ist: '}${e(f.v[1][f.v[2]])}</p><p class="fx2">${e(f.x)}</p><h3>🎭 So könntest Du antworten</h3><div class="fsb"><small>Du:</small>„${e(f.m)}“</div>
+<p>Willst Du sehen, wie das genau funktioniert? Im Thema <b>${e(tName(f.i))}</b> kannst Du es selbst ausprobieren.</p>
+<div class="fbt"><button type="button" class="chip pri" data-ht="th">Thema ${e(tName(f.i))} öffnen →</button><button type="button" class="chip" data-ht="fn">Nächster Fall</button><button type="button" class="chip" data-ht="x">Schließen</button></div></div>`}
+  else h+=`<div class="htx" style="margin-top:10px"><button type="button" data-ht="x">Schließen</button></div>`;
+  return h+'</div>'}
+
+ /* ---------- Themenseite: Neugier-Hinweis ---------- */
+ let TD=null;
+ function openTopic(i,k){TD={i,k,fall:k==='f'?FX[FS.f]:null};FOPEN=false;go(i);if(k==='f'&&TD.fall.s0){/* Fall wählt den passenden Stoff vor */Object.assign(S[i],TD.fall.s0);if(M[i].sync)M[i].sync(S[i],Object.keys(TD.fall.s0)[0])}window.scrollTo(0,0)}
+ function hint(){const o=document.getElementById('tdth');if(!TD||cur!==TD.i||store.get('ll_tdth',1)===0){if(o)o.remove();if(TD&&cur!==TD.i)TD=null;return}
+  if(o)return;const n=tName(cur),seen=REC.slice(1).includes(M[cur].name),hasA=!!(typeof AUF!=='undefined'&&AUF[M[cur].name]);
+  const t1=TD.fall?`<h3>🏭 Aus dem Fall des Tages: ${e(n)}</h3><p>Hier siehst Du, was hinter dem Fall „${e(TD.fall.h)}“ steckt.</p>`:`<h3>🎲 Thema des Tages: ${e(n)}</h3>`;
+  const t2=seen?`<p>Das hattest Du schon einmal offen. Schau heute mit frischem Blick hin: Fällt Dir etwas Neues auf?</p>`:`<p>Kann gut sein, dass das im Unterricht noch gar nicht dran war. Genau so ist es gedacht. <b>Du musst heute nicht alles verstehen.</b> Sei einfach neugierig: Was passiert, wenn Du an einem Regler drehst? Was überrascht Dich?</p>`;
+  const d=document.createElement('div');d.id='tdth';d.setAttribute('role','note');
+  const um=M[cur].F==='Umrechnen';d.innerHTML=t1+(um?t2.replace('wenn Du an einem Regler drehst','wenn Du eine andere Zahl eingibst'):t2)+`<p><b>Tipp für 5 Minuten:</b> ${um?'Sieh Dir <b>Kurz erklärt</b> an und rechne dann ein paar eigene Werte um.':'Geh die Schritte unten durch, <b>1 Vermuten</b>, <b>2 Ansehen</b>, <b>3 Ausprobieren</b>.'}${hasA?' Wenn Du magst, probier danach den 🎯 Auftrag.':''} Üben darf heute warten.</p><div class="htx"><button type="button" data-h="x">Verstanden</button>${TD.fall?'':'<button type="button" data-h="r">🎲 Anderes Thema</button>'}<button type="button" data-h="n">Nicht mehr zeigen</button></div>`;
+  const ds=document.getElementById('desc');if(!ds)return;ds.parentNode.insertBefore(d,ds);
+  d.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const k=b.dataset.h;if(k==='r'){const j=tdtReroll();TD={i:j,k:'t'};go(j);window.scrollTo(0,0)}else{if(k==='n')store.set('ll_tdth',0);TD=null;d.remove()}})}
+ const n0=nav;nav=function(){const r=n0.apply(this,arguments);try{hint()}catch(x){console.error(x)}return r};
+ const hv=homeView;homeView=function(){const r=hv.apply(this,arguments);try{place(document.getElementById('home'))}catch(x){console.error(x)}return r};
+ window.llHeute={POOL,FALL:FX,tdtIdx,fallIdx,open:(n)=>{FOPEN=true;FS={f:n||0,s:0,v:-1,t:'',w:[]};place(document.getElementById('home'))},set:(o)=>{Object.assign(FS,o);place(document.getElementById('home'))}};
+ if(!H0.hidden)place(H0)})();
+</script>
 <script>/* ---------- Weihnachts-Edition (Markus 24.12.2026): nur auf der Startseite, nur vom 1.12. bis 6.1., rein dekorativ ----------
    Ganz abschalten: XM.an auf false setzen (oder diesen Block löschen, er hängt an nichts anderem).
    Teilnehmende können die Deko mit „Ausblenden“ für die laufende Saison wegblenden (ll_xmas = Saisonjahr), Schnee einzeln (ll_xsnow). */
